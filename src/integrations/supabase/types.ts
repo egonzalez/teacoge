@@ -14,16 +14,397 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      abc_events: {
+        Row: {
+          antecedent: string | null
+          behavior: string
+          consequence: string | null
+          created_at: string
+          created_by: string
+          environment: Database["public"]["Enums"]["log_environment"]
+          id: string
+          inferred_function: Database["public"]["Enums"]["behavior_function"]
+          intensity: number | null
+          patient_id: string
+          raw_audio_transcription: string | null
+          timestamp: string
+        }
+        Insert: {
+          antecedent?: string | null
+          behavior: string
+          consequence?: string | null
+          created_at?: string
+          created_by?: string
+          environment?: Database["public"]["Enums"]["log_environment"]
+          id?: string
+          inferred_function?: Database["public"]["Enums"]["behavior_function"]
+          intensity?: number | null
+          patient_id: string
+          raw_audio_transcription?: string | null
+          timestamp?: string
+        }
+        Update: {
+          antecedent?: string | null
+          behavior?: string
+          consequence?: string | null
+          created_at?: string
+          created_by?: string
+          environment?: Database["public"]["Enums"]["log_environment"]
+          id?: string
+          inferred_function?: Database["public"]["Enums"]["behavior_function"]
+          intensity?: number | null
+          patient_id?: string
+          raw_audio_transcription?: string | null
+          timestamp?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "abc_events_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      meal_logs: {
+        Row: {
+          amount_eaten_percentage: number | null
+          created_at: string
+          created_by: string
+          food_description: string | null
+          id: string
+          meal_type: string | null
+          patient_id: string
+          raw_audio_transcription: string | null
+          sensory_rejection: string | null
+          timestamp: string
+        }
+        Insert: {
+          amount_eaten_percentage?: number | null
+          created_at?: string
+          created_by?: string
+          food_description?: string | null
+          id?: string
+          meal_type?: string | null
+          patient_id: string
+          raw_audio_transcription?: string | null
+          sensory_rejection?: string | null
+          timestamp?: string
+        }
+        Update: {
+          amount_eaten_percentage?: number | null
+          created_at?: string
+          created_by?: string
+          food_description?: string | null
+          id?: string
+          meal_type?: string | null
+          patient_id?: string
+          raw_audio_transcription?: string | null
+          sensory_rejection?: string | null
+          timestamp?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meal_logs_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      medication_logs: {
+        Row: {
+          administered_time: string
+          created_at: string
+          created_by: string
+          dose: string | null
+          id: string
+          medication_name: string
+          patient_id: string
+          raw_audio_transcription: string | null
+          scheduled_time: string | null
+          side_effects: string | null
+        }
+        Insert: {
+          administered_time?: string
+          created_at?: string
+          created_by?: string
+          dose?: string | null
+          id?: string
+          medication_name: string
+          patient_id: string
+          raw_audio_transcription?: string | null
+          scheduled_time?: string | null
+          side_effects?: string | null
+        }
+        Update: {
+          administered_time?: string
+          created_at?: string
+          created_by?: string
+          dose?: string | null
+          id?: string
+          medication_name?: string
+          patient_id?: string
+          raw_audio_transcription?: string | null
+          scheduled_time?: string | null
+          side_effects?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "medication_logs_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      patient_access: {
+        Row: {
+          can_read: boolean
+          can_view_analytics: boolean
+          can_write: boolean
+          created_at: string
+          id: string
+          patient_id: string
+          user_id: string
+        }
+        Insert: {
+          can_read?: boolean
+          can_view_analytics?: boolean
+          can_write?: boolean
+          created_at?: string
+          id?: string
+          patient_id: string
+          user_id: string
+        }
+        Update: {
+          can_read?: boolean
+          can_view_analytics?: boolean
+          can_write?: boolean
+          created_at?: string
+          id?: string
+          patient_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "patient_access_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      patients: {
+        Row: {
+          birth_date: string | null
+          created_at: string
+          created_by: string
+          first_name: string
+          id: string
+          sensory_notes: string | null
+        }
+        Insert: {
+          birth_date?: string | null
+          created_at?: string
+          created_by?: string
+          first_name: string
+          id?: string
+          sensory_notes?: string | null
+        }
+        Update: {
+          birth_date?: string | null
+          created_at?: string
+          created_by?: string
+          first_name?: string
+          id?: string
+          sensory_notes?: string | null
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          email: string | null
+          full_name: string | null
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id: string
+          role?: Database["public"]["Enums"]["app_role"]
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+        }
+        Relationships: []
+      }
+      sleep_logs: {
+        Row: {
+          awakenings: number
+          created_at: string
+          created_by: string
+          id: string
+          notes: string | null
+          patient_id: string
+          quality: number | null
+          raw_audio_transcription: string | null
+          sleep_end: string | null
+          sleep_start: string
+        }
+        Insert: {
+          awakenings?: number
+          created_at?: string
+          created_by?: string
+          id?: string
+          notes?: string | null
+          patient_id: string
+          quality?: number | null
+          raw_audio_transcription?: string | null
+          sleep_end?: string | null
+          sleep_start?: string
+        }
+        Update: {
+          awakenings?: number
+          created_at?: string
+          created_by?: string
+          id?: string
+          notes?: string | null
+          patient_id?: string
+          quality?: number | null
+          raw_audio_transcription?: string | null
+          sleep_end?: string | null
+          sleep_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sleep_logs_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sphincter_logs: {
+        Row: {
+          bristol_scale: number | null
+          created_at: string
+          created_by: string
+          id: string
+          initiative: Database["public"]["Enums"]["sphincter_initiative"]
+          location: Database["public"]["Enums"]["sphincter_location"]
+          notes: string | null
+          patient_id: string
+          raw_audio_transcription: string | null
+          timestamp: string
+          type: Database["public"]["Enums"]["sphincter_type"]
+        }
+        Insert: {
+          bristol_scale?: number | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          initiative?: Database["public"]["Enums"]["sphincter_initiative"]
+          location?: Database["public"]["Enums"]["sphincter_location"]
+          notes?: string | null
+          patient_id: string
+          raw_audio_transcription?: string | null
+          timestamp?: string
+          type: Database["public"]["Enums"]["sphincter_type"]
+        }
+        Update: {
+          bristol_scale?: number | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          initiative?: Database["public"]["Enums"]["sphincter_initiative"]
+          location?: Database["public"]["Enums"]["sphincter_location"]
+          notes?: string | null
+          patient_id?: string
+          raw_audio_transcription?: string | null
+          timestamp?: string
+          type?: Database["public"]["Enums"]["sphincter_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sphincter_logs_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wellbeing_logs: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          mood: string | null
+          patient_id: string
+          support_request: string | null
+          timestamp: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          mood?: string | null
+          patient_id: string
+          support_request?: string | null
+          timestamp?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          mood?: string | null
+          patient_id?: string
+          support_request?: string | null
+          timestamp?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wellbeing_logs_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      can_read_patient: { Args: { _patient_id: string }; Returns: boolean }
+      can_write_patient: { Args: { _patient_id: string }; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "FAMILY" | "THERAPIST" | "EDUCATOR" | "PATIENT_TEA"
+      behavior_function:
+        | "ESCAPE"
+        | "TANGIBLE"
+        | "SENSORY"
+        | "ATTENTION"
+        | "UNKNOWN"
+      log_environment: "HOME" | "SCHOOL" | "OTHER"
+      sphincter_initiative: "INDEPENDENT" | "PROMPTED" | "ACCIDENT"
+      sphincter_location: "TOILET" | "POTTY" | "DIAPER" | "ACCIDENT"
+      sphincter_type: "URINE" | "FECES"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +531,19 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["FAMILY", "THERAPIST", "EDUCATOR", "PATIENT_TEA"],
+      behavior_function: [
+        "ESCAPE",
+        "TANGIBLE",
+        "SENSORY",
+        "ATTENTION",
+        "UNKNOWN",
+      ],
+      log_environment: ["HOME", "SCHOOL", "OTHER"],
+      sphincter_initiative: ["INDEPENDENT", "PROMPTED", "ACCIDENT"],
+      sphincter_location: ["TOILET", "POTTY", "DIAPER", "ACCIDENT"],
+      sphincter_type: ["URINE", "FECES"],
+    },
   },
 } as const
