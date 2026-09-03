@@ -1,0 +1,220 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
+const MODEL = "google/gemini-2.5-flash";
+
+const SYSTEM_PROMPT = `Eres un asistente clínico que convierte lenguaje natural en español en registros estructurados de una bitácora bioconductual para personas con TEA.
+Devuelve SOLO JSON válido con esta forma:
+{
+ "summary": "resumen corto en español",
+ "abc_events": [{"timestamp":"HH:MM","antecedent":"","behavior":"","intensity":1-5,"consequence":"","inferred_function":"ESCAPE|TANGIBLE|SENSORY|ATTENTION|UNKNOWN","environment":"HOME|SCHOOL|OTHER"}],
+ "sphincter_logs": [{"timestamp":"HH:MM","type":"URINE|FECES","location":"TOILET|POTTY|DIAPER|ACCIDENT","initiative":"INDEPENDENT|PROMPTED|ACCIDENT","bristol_scale":1-7}],
+ "meal_logs": [{"timestamp":"HH:MM","meal_type":"","food_description":"","amount_eaten_percentage":0-100,"sensory_rejection":""}],
+ "sleep_logs": [{"sleep_start":"HH:MM","sleep_end":"HH:MM","awakenings":0,"quality":""}],
+ "medication_logs": [{"scheduled_time":"HH:MM","administered_time":"HH:MM","medication_name":"","dose":"","side_effects":""}],
+ "wellbeing_logs": [{"timestamp":"HH:MM","mood":"","support_request":""}]
+}
+Una misma frase puede generar varios registros a la vez (por ejemplo esfínteres + evento ABC). Omite arrays vacíos si no aplican. No inventes datos que no se dicen.`;
+
+function timeToIso(value: unknown): string {
+  if (typeof value !== "string") return new Date().toISOString();
+  const match = value.match(/^(\d{1,2}):(\d{2})/);
+  if (!match) return new Date().toISOString();
+  const d = new Date();
+  d.setHours(Number(match[1]), Number(match[2]), 0, 0);
+  return d.toISOString();
+}
+
+const clamp = (v: unknown, min: number, max: number) =>
+  typeof v === "number" && Number.isFinite(v) ? Math.min(max, Math.max(min, Math.round(v))) : null;
+
+const text = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
+
+async function callGateway(body: unknown) {
+  const key = process.env["LOVABLE_API_KEY"];
+  if (!key) throw new Error("Falta la clave de IA. Activa Lovable AI en el proyecto.");
+
+  const res = await fetch(GATEWAY, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+  if (res.status === 429) throw new Error("Demasiadas peticiones de IA. Prueba en un minuto.");
+  if (res.status === 402) throw new Error("Sin créditos de IA disponibles.");
+  if (!res.ok) throw new Error(`Error de IA (${res.status})`);
+
+  const json = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+  return json.choices?.[0]?.message?.content ?? "";
+}
+
+export const transcribeAudio = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) =>
+    z.object({ audioBase64: z.string().min(10), mimeType: z.string() }).parse(data),
+  )
+  .handler(async ({ data }) => {
+    const content = await callGateway({
+      model: MODEL,
+      messages: [
+        {
+          role: "user",
+          content: [
+            {
+              type: "text",
+              text: "Transcribe literalmente este audio en español. Devuelve solo la transcripción.",
+            },
+            {
+              type: "input_audio",
+              input_audio: {
+                data: data.audioBase64,
+                format: data.mimeType.includes("wav") ? "wav" : "webm",
+              },
+            },
+          ],
+        },
+      ],
+    });
+
+    return { transcription: content.trim() };
+  });
+
+export const processVoice = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) =>
+    z.object({ patientId: z.string().uuid(), transcription: z.string().min(3) }).parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    const raw = await callGateway({
+      model: MODEL,
+      messages: [
+        { role: "system", content: SYSTEM_PROMPT },
+        { role: "user", content: data.transcription },
+      ],
+    });
+
+    const cleaned = raw.replace(/```json|```/g, "").trim();
+    let parsed: Record<string, unknown> = {};
+    try {
+      parsed = JSON.parse(cleaned) as Record<string, unknown>;
+    } catch {
+      throw new Error("La IA no devolvió un registro válido. Prueba a reformular.");
+    }
+
+    const arr = (key: string) =>
+      (Array.isArray(parsed[key]) ? (parsed[key] as Record<string, unknown>[]) : []).slice(0, 5);
+
+    const supabase = context.supabase;
+    const patient_id = data.patientId;
+    const raw_audio_transcription = data.transcription;
+    const created: string[] = [];
+
+    const abc = arr("abc_events").map((e) => ({
+      patient_id,
+      raw_audio_transcription,
+      timestamp: timeToIso(e["timestamp"]),
+      antecedent: text(e["antecedent"]),
+      behavior: text(e["behavior"]) ?? "Conducta registrada",
+      intensity: clamp(e["intensity"], 1, 5),
+      consequence: text(e["consequence"]),
+      inferred_function: (["ESCAPE", "TANGIBLE", "SENSORY", "ATTENTION"].includes(
+        String(e["inferred_function"]),
+      )
+        ? String(e["inferred_function"])
+        : "UNKNOWN") as "ESCAPE" | "TANGIBLE" | "SENSORY" | "ATTENTION" | "UNKNOWN",
+      environment: (["HOME", "SCHOOL", "OTHER"].includes(String(e["environment"]))
+        ? String(e["environment"])
+        : "HOME") as "HOME" | "SCHOOL" | "OTHER",
+    }));
+    if (abc.length) {
+      const { error } = await supabase.from("abc_events").insert(abc);
+      if (error) throw new Error(error.message);
+      created.push(`${abc.length} conducta(s)`);
+    }
+
+    const sph = arr("sphincter_logs")
+      .filter((e) => ["URINE", "FECES"].includes(String(e["type"])))
+      .map((e) => ({
+        patient_id,
+        raw_audio_transcription,
+        timestamp: timeToIso(e["timestamp"]),
+        type: String(e["type"]) as "URINE" | "FECES",
+        location: (["TOILET", "POTTY", "DIAPER", "ACCIDENT"].includes(String(e["location"]))
+          ? String(e["location"])
+          : "TOILET") as "TOILET" | "POTTY" | "DIAPER" | "ACCIDENT",
+        initiative: (["INDEPENDENT", "PROMPTED", "ACCIDENT"].includes(String(e["initiative"]))
+          ? String(e["initiative"])
+          : "PROMPTED") as "INDEPENDENT" | "PROMPTED" | "ACCIDENT",
+        bristol_scale: clamp(e["bristol_scale"], 1, 7),
+      }));
+    if (sph.length) {
+      const { error } = await supabase.from("sphincter_logs").insert(sph);
+      if (error) throw new Error(error.message);
+      created.push(`${sph.length} esfínteres`);
+    }
+
+    const meals = arr("meal_logs").map((e) => ({
+      patient_id,
+      raw_audio_transcription,
+      timestamp: timeToIso(e["timestamp"]),
+      meal_type: text(e["meal_type"]),
+      food_description: text(e["food_description"]),
+      amount_eaten_percentage: clamp(e["amount_eaten_percentage"], 0, 100),
+      sensory_rejection: text(e["sensory_rejection"]),
+    }));
+    if (meals.length) {
+      const { error } = await supabase.from("meal_logs").insert(meals);
+      if (error) throw new Error(error.message);
+      created.push(`${meals.length} comida(s)`);
+    }
+
+    const sleep = arr("sleep_logs").map((e) => ({
+      patient_id,
+      raw_audio_transcription,
+      sleep_start: timeToIso(e["sleep_start"]),
+      sleep_end: e["sleep_end"] ? timeToIso(e["sleep_end"]) : null,
+      awakenings: clamp(e["awakenings"], 0, 30),
+      quality: text(e["quality"]),
+    }));
+    if (sleep.length) {
+      const { error } = await supabase.from("sleep_logs").insert(sleep);
+      if (error) throw new Error(error.message);
+      created.push(`${sleep.length} sueño`);
+    }
+
+    const meds = arr("medication_logs").map((e) => ({
+      patient_id,
+      raw_audio_transcription,
+      scheduled_time: e["scheduled_time"] ? timeToIso(e["scheduled_time"]) : null,
+      administered_time: timeToIso(e["administered_time"] ?? e["scheduled_time"]),
+      medication_name: text(e["medication_name"]) ?? "Medicación",
+      dose: text(e["dose"]),
+      side_effects: text(e["side_effects"]),
+    }));
+    if (meds.length) {
+      const { error } = await supabase.from("medication_logs").insert(meds);
+      if (error) throw new Error(error.message);
+      created.push(`${meds.length} medicación`);
+    }
+
+    const well = arr("wellbeing_logs").map((e) => ({
+      patient_id,
+      timestamp: timeToIso(e["timestamp"]),
+      mood: text(e["mood"]),
+      support_request: text(e["support_request"]),
+    }));
+    if (well.length) {
+      const { error } = await supabase.from("wellbeing_logs").insert(well);
+      if (error) throw new Error(error.message);
+      created.push(`${well.length} ánimo`);
+    }
+
+    return {
+      summary: text(parsed["summary"]) ?? "Registro guardado",
+      created,
+      transcription: data.transcription,
+    };
+  });
