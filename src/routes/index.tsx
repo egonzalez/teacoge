@@ -1,24 +1,199 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { Search } from "lucide-react";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+import { AppShell } from "@/components/AppShell";
+import { KIND_ACCENT, KIND_LABEL, formatDay, formatTime, type LogKind } from "@/lib/logs";
+
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "AutoABC Log · Bitácora bioconductual por voz para TEA" },
+      {
+        name: "description",
+        content:
+          "Registra por voz sueño, comidas, esfínteres y conductas ABC. Línea de tiempo diaria unificada para familias que acompañan a personas con TEA.",
+      },
+      { property: "og:title", content: "AutoABC Log · Bitácora bioconductual por voz" },
+      {
+        property: "og:description",
+        content: "Habla y la IA clasifica el registro: sueño, comidas, esfínteres y conductas ABC.",
+      },
+    ],
+  }),
+  component: FamilyPage,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+const FILTERS: { key: string; label: string; kinds?: LogKind[]; word?: string }[] = [
+  { key: "all", label: "Todo" },
+  { key: "sleep", label: "Sueño", kinds: ["SLEEP"] },
+  { key: "crisis", label: "Crisis", kinds: ["ABC"] },
+  { key: "med", label: "Medicación", kinds: ["MEDICATION"] },
+  { key: "food", label: "Comidas", kinds: ["MEAL"] },
+  { key: "sph", label: "Esfínteres", kinds: ["SPHINCTER"] },
+];
+
+function FamilyPage() {
+  const [filter, setFilter] = useState("all");
+  const [term, setTerm] = useState("");
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <AppShell>
+      {({ patient, logs, loading }) => {
+        const entries = logs?.entries ?? [];
+        const filtered = entries.filter((e) => {
+          const active = FILTERS.find((f) => f.key === filter);
+          const kindOk = !active?.kinds || active.kinds.includes(e.kind);
+          const text = `${e.title} ${e.subtitle} ${e.keywords}`.toLowerCase();
+          return kindOk && (!term.trim() || text.includes(term.trim().toLowerCase()));
+        });
+
+        return (
+          <>
+            <p className="text-xs font-bold tracking-[0.2em] text-coral uppercase">Vista Familia</p>
+            <h1 className="mt-1 text-2xl text-balance sm:text-3xl">
+              Día de {patient.first_name}
+              {patient.birth_date ? `, ${ageOf(patient.birth_date)} años` : ""}
+            </h1>
+            <p className="mt-1 text-[13px] text-ink-soft">
+              {entries[0] ? formatDay(entries[0].at) : formatDay(new Date().toISOString())}
+            </p>
+
+            <div className="mt-4 flex items-center gap-2 rounded-xl border-2 border-ink/10 bg-cream px-3 py-3">
+              <Search className="size-4 shrink-0 text-ink-soft" />
+              <input
+                value={term}
+                onChange={(e) => setTerm(e.target.value)}
+                placeholder="Buscar: sueño, crisis, medicación…"
+                className="w-full min-w-0 bg-transparent text-[15px] font-semibold outline-none placeholder:font-normal placeholder:text-ink-soft"
+              />
+            </div>
+
+            <div className="mt-3 -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+              {FILTERS.map((f) => (
+                <button
+                  key={f.key}
+                  onClick={() => setFilter(f.key)}
+                  className={`shrink-0 ${filter === f.key ? "chip-filter-active" : "chip-filter"}`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+
+            <DaySummary entries={entries} />
+
+            <div className="relative mt-6">
+              <div className="absolute top-2 bottom-2 left-[13px] w-[6px] rounded-full bg-ink/10" />
+              <div className="space-y-3">
+                {loading && <div className="card-note h-20 animate-pulse" />}
+                {!loading && filtered.length === 0 && (
+                  <div className="card-note ml-10 p-4">
+                    <p className="font-bold">Todavía no hay registros.</p>
+                    <p className="text-[13px] text-ink-soft">
+                      Pulsa el micrófono y cuenta cómo va el día: la IA lo clasifica solo.
+                    </p>
+                  </div>
+                )}
+                {filtered.map((e, i) => {
+                  const accent = KIND_ACCENT[e.kind];
+                  return (
+                    <div
+                      key={e.id}
+                      className="animate-drop-in relative pl-10"
+                      style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}
+                    >
+                      <span
+                        className={`absolute top-4 left-[6px] size-4 rounded-full ring-4 ring-canvas ${accent.dot}`}
+                      />
+                      <div className="card-note p-3.5">
+                        <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
+                          <span
+                            className={`grid size-9 shrink-0 place-items-center rounded-xl font-display text-sm font-semibold ${accent.tile}`}
+                          >
+                            {e.initial}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-[15px] font-bold">{e.title}</p>
+                            <p className="truncate text-[12px] text-ink-soft">
+                              {formatTime(e.at)} · {e.subtitle}
+                            </p>
+                          </div>
+                          <span
+                            className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${accent.chip}`}
+                          >
+                            {KIND_LABEL[e.kind]}
+                          </span>
+                        </div>
+
+                        {e.abc && (
+                          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                            {[
+                              ["Antecedente", e.abc.antecedent],
+                              ["Función", e.abc.fn],
+                              ["Consecuencia", e.abc.consequence],
+                            ].map(([label, value]) => (
+                              <div key={label} className="rounded-xl bg-canvas p-2">
+                                <p className="text-[10px] font-bold tracking-wide text-ink-soft uppercase">
+                                  {label}
+                                </p>
+                                <p className="mt-0.5 text-[12px] font-bold">{value}</p>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </>
+        );
+      }}
+    </AppShell>
+  );
+}
+
+function ageOf(birth: string) {
+  const b = new Date(birth);
+  const diff = Date.now() - b.getTime();
+  return Math.max(0, Math.floor(diff / (365.25 * 24 * 3600 * 1000)));
+}
+
+function DaySummary({ entries }: { entries: { kind: LogKind; at: string }[] }) {
+  const today = useMemo(() => {
+    const start = new Date();
+    start.setHours(0, 0, 0, 0);
+    return entries.filter((e) => new Date(e.at).getTime() >= start.getTime());
+  }, [entries]);
+
+  const count = (k: LogKind) => today.filter((e) => e.kind === k).length;
+  const crises = count("ABC");
+
+  const cards = [
+    {
+      label: "Regulación",
+      value: crises === 0 ? "Día estable" : `${crises} crisis hoy`,
+      tone: crises === 0 ? "bg-mint/15 text-mint" : "bg-berry/15 text-berry",
+    },
+    { label: "Comidas", value: `${count("MEAL")} registradas`, tone: "bg-butter/20 text-butter-ink" },
+    { label: "Esfínteres", value: `${count("SPHINCTER")} registros`, tone: "bg-sky/15 text-sky" },
+    { label: "Medicación", value: `${count("MEDICATION")} dosis`, tone: "bg-coral/15 text-coral" },
+  ];
+
+  return (
+    <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      {cards.map((c) => (
+        <div key={c.label} className="card-note p-3">
+          <p className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">{c.label}</p>
+          <span
+            className={`mt-2 inline-block rounded-full px-2.5 py-1 text-[12px] font-bold ${c.tone}`}
+          >
+            {c.value}
+          </span>
+        </div>
+      ))}
     </div>
   );
 }
