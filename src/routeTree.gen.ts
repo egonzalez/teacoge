@@ -10,33 +10,53 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ProfesionalRouteImport } from './routes/profesional'
+import { Route as TeaRouteImport } from './routes/tea'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProfesionalRoute = ProfesionalRouteImport.update({
+  id: '/profesional',
+  path: '/profesional',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TeaRoute = TeaRouteImport.update({
+  id: '/tea',
+  path: '/tea',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/profesional': typeof ProfesionalRoute
+  '/tea': typeof TeaRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/profesional': typeof ProfesionalRoute
+  '/tea': typeof TeaRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/profesional': typeof ProfesionalRoute
+  '/tea': typeof TeaRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/profesional' | '/tea'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/profesional' | '/tea'
+  id: '__root__' | '/' | '/profesional' | '/tea'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ProfesionalRoute: typeof ProfesionalRoute
+  TeaRoute: typeof TeaRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +68,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/profesional': {
+      id: '/profesional'
+      path: '/profesional'
+      fullPath: '/profesional'
+      preLoaderRoute: typeof ProfesionalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tea': {
+      id: '/tea'
+      path: '/tea'
+      fullPath: '/tea'
+      preLoaderRoute: typeof TeaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ProfesionalRoute: ProfesionalRoute,
+  TeaRoute: TeaRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
