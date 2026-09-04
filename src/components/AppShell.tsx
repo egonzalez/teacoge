@@ -1,0 +1,131 @@
+import { useState, type ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
+import { toast } from "sonner";
+
+import { MicFab } from "@/components/MicFab";
+import { TopBar } from "@/components/TopBar";
+import { useAuth } from "@/hooks/useAuth";
+import { usePatientLogs, usePatients, type Patient, type PatientLogs } from "@/hooks/usePatientData";
+import { supabase } from "@/integrations/supabase/client";
+
+type ShellRender = (args: {
+  patient: Patient;
+  logs: PatientLogs | undefined;
+  loading: boolean;
+}) => ReactNode;
+
+export function AppShell({
+  children,
+  contrast = false,
+}: {
+  children: ShellRender;
+  contrast?: boolean;
+}) {
+  const { user, loading: authLoading } = useAuth();
+  const patients = usePatients(Boolean(user));
+  const patient = patients.data?.[0];
+  const logs = usePatientLogs(patient?.id);
+
+  return (
+    <div className={contrast ? "tea-contrast min-h-screen" : "min-h-screen"}>
+      <TopBar email={user?.email} />
+      <main className="mx-auto max-w-5xl px-4 pt-5 pb-32">
+        {authLoading && <div className="card-note h-40 animate-pulse" />}
+
+        {!authLoading && !user && <SignInPrompt />}
+
+        {!authLoading && user && patients.isLoading && (
+          <div className="card-note h-40 animate-pulse" />
+        )}
+
+        {!authLoading && user && !patients.isLoading && !patient && (
+          <CreatePatient onCreated={() => patients.refetch()} />
+        )}
+
+        {!authLoading && user && patient && (
+          <>
+            {children({ patient, logs: logs.data, loading: logs.isLoading })}
+            <MicFab patientId={patient.id} />
+          </>
+        )}
+      </main>
+    </div>
+  );
+}
+
+function SignInPrompt() {
+  return (
+    <div className="card-note p-5">
+      <h1 className="text-2xl">Bitácora bioconductual por voz</h1>
+      <p className="mt-2 text-[14px] text-ink-soft">
+        Inicia sesión para ver la línea de tiempo, el panel profesional y el panel de lectura fácil.
+      </p>
+      <Link
+        to="/auth"
+        className="mt-4 inline-flex rounded-2xl bg-coral px-5 py-3 text-[15px] font-bold text-cream"
+      >
+        Entrar o crear cuenta
+      </Link>
+    </div>
+  );
+}
+
+function CreatePatient({ onCreated }: { onCreated: () => void }) {
+  const [name, setName] = useState("");
+  const [birth, setBirth] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const save = async () => {
+    if (!name.trim()) return;
+    setSaving(true);
+    const { error } = await supabase
+      .from("patients")
+      .insert({ first_name: name.trim(), birth_date: birth || null });
+    setSaving(false);
+    if (error) toast.error(error.message);
+    else {
+      toast.success("Perfil creado");
+      onCreated();
+    }
+  };
+
+  return (
+    <div className="card-note p-5">
+      <h1 className="text-2xl">Crea el primer perfil</h1>
+      <p className="mt-1 text-[14px] text-ink-soft">
+        Solo necesitamos un nombre para empezar a registrar.
+      </p>
+      <div className="mt-4 grid gap-3">
+        <label className="grid gap-1.5">
+          <span className="text-[12px] font-bold tracking-wide text-ink-soft uppercase">
+            Nombre
+          </span>
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Mateo"
+            className="rounded-xl border-2 border-ink/10 bg-cream px-3 py-3 text-[15px] font-semibold outline-none"
+          />
+        </label>
+        <label className="grid gap-1.5">
+          <span className="text-[12px] font-bold tracking-wide text-ink-soft uppercase">
+            Fecha de nacimiento (opcional)
+          </span>
+          <input
+            type="date"
+            value={birth}
+            onChange={(e) => setBirth(e.target.value)}
+            className="rounded-xl border-2 border-ink/10 bg-cream px-3 py-3 text-[15px] font-semibold outline-none"
+          />
+        </label>
+        <button
+          onClick={save}
+          disabled={saving || !name.trim()}
+          className="rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-cream disabled:opacity-60"
+        >
+          {saving ? "Guardando…" : "Crear perfil"}
+        </button>
+      </div>
+    </div>
+  );
+}
