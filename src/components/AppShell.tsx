@@ -28,7 +28,7 @@ export function AppShell({
 
   return (
     <div className={contrast ? "tea-contrast min-h-screen" : "min-h-screen"}>
-      <TopBar email={user?.email} />
+      <TopBar email={user?.email ?? null} />
       <main className="mx-auto max-w-5xl px-4 pt-5 pb-32">
         {authLoading && <div className="card-note h-40 animate-pulse" />}
 
