@@ -1,0 +1,157 @@
+import { useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { Mic, Square, X, Loader2, Send } from "lucide-react";
+import { toast } from "sonner";
+
+import { processVoice, transcribeAudio } from "@/lib/voice.functions";
+
+type Phase = "idle" | "recording" | "transcribing" | "review" | "saving";
+
+function toBase64(blob: Blob) {
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "");
+    reader.onerror = () => reject(new Error("No se pudo leer el audio"));
+    reader.readAsDataURL(blob);
+  });
+}
+
+export function MicFab({ patientId }: { patientId: string }) {
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [text, setText] = useState("");
+  const recorder = useRef<MediaRecorder | null>(null);
+  const chunks = useRef<Blob[]>([]);
+  const queryClient = useQueryClient();
+  const transcribe = useServerFn(transcribeAudio);
+  const process = useServerFn(processVoice);
+
+  const start = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const rec = new MediaRecorder(stream);
+      chunks.current = [];
+      rec.ondataavailable = (e) => e.data.size && chunks.current.push(e.data);
+      rec.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        const blob = new Blob(chunks.current, { type: rec.mimeType || "audio/webm" });
+        setPhase("transcribing");
+        try {
+          const audioBase64 = await toBase64(blob);
+          const res = await transcribe({ data: { audioBase64, mimeType: blob.type } });
+          setText(res.transcription);
+          setPhase("review");
+        } catch (err) {
+          toast.error(err instanceof Error ? err.message : "Error al transcribir");
+          setPhase("review");
+        }
+      };
+      recorder.current = rec;
+      rec.start();
+      setText("");
+      setPhase("recording");
+    } catch {
+      toast.error("No se pudo acceder al micrófono. Puedes escribir el registro.");
+      setPhase("review");
+    }
+  };
+
+  const save = async () => {
+    if (text.trim().length < 3) return;
+    setPhase("saving");
+    try {
+      const res = await process({ data: { patientId, transcription: text.trim() } });
+      toast.success(res.summary, {
+        description: res.created.length ? res.created.join(" · ") : undefined,
+      });
+      queryClient.invalidateQueries({ queryKey: ["logs", patientId] });
+      setPhase("idle");
+      setText("");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "No se pudo guardar");
+      setPhase("review");
+    }
+  };
+
+  const open = phase !== "idle";
+
+  return (
+    <>
+      <button
+        onClick={() => (phase === "idle" ? start() : undefined)}
+        aria-label="Registrar por voz"
+        className="animate-soft-pulse fixed bottom-6 left-1/2 z-40 grid size-16 -translate-x-1/2 place-items-center rounded-full bg-coral text-cream shadow-lg"
+      >
+        <Mic className="size-7" />
+      </button>
+
+      {open && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 px-4 pb-4 sm:items-center sm:pb-0">
+          <div className="card-note w-full max-w-md p-5">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-xl">Registro por voz</h2>
+              <button
+                onClick={() => {
+                  if (phase === "recording") recorder.current?.stop();
+                  setPhase("idle");
+                }}
+                aria-label="Cerrar"
+                className="grid size-9 place-items-center rounded-xl border-2 border-ink/10 bg-canvas"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+
+            {phase === "recording" && (
+              <div className="mt-5 grid place-items-center gap-4">
+                <div className="animate-breathe grid size-28 place-items-center rounded-full bg-coral/20">
+                  <Mic className="size-10 text-coral" />
+                </div>
+                <p className="text-[14px] text-ink-soft">Cuéntame cómo va el día…</p>
+                <button
+                  onClick={() => recorder.current?.stop()}
+                  className="flex items-center gap-2 rounded-2xl bg-berry px-5 py-3 text-[15px] font-bold text-cream"
+                >
+                  <Square className="size-4" /> Terminar
+                </button>
+              </div>
+            )}
+
+            {phase === "transcribing" && (
+              <div className="mt-6 flex items-center gap-3 text-[15px] font-bold">
+                <Loader2 className="size-5 animate-spin text-coral" /> Transcribiendo…
+              </div>
+            )}
+
+            {(phase === "review" || phase === "saving") && (
+              <div className="mt-4 grid gap-3">
+                <p className="text-[13px] text-ink-soft">
+                  Revisa o escribe el registro. La IA lo clasificará solo.
+                </p>
+                <textarea
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                  rows={5}
+                  placeholder="Mateo hizo caca en el orinal a las 10 y tuvo una rabieta por el ruido…"
+                  className="rounded-xl border-2 border-ink/10 bg-canvas p-3 text-[15px] font-semibold outline-none"
+                />
+                <button
+                  onClick={save}
+                  disabled={phase === "saving" || text.trim().length < 3}
+                  className="flex items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-cream disabled:opacity-60"
+                >
+                  {phase === "saving" ? (
+                    <Loader2 className="size-5 animate-spin" />
+                  ) : (
+                    <Send className="size-4" />
+                  )}
+                  {phase === "saving" ? "Guardando…" : "Guardar registro"}
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
