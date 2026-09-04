@@ -176,8 +176,9 @@ export const processVoice = createServerFn({ method: "POST" })
       raw_audio_transcription,
       sleep_start: timeToIso(e["sleep_start"]),
       sleep_end: e["sleep_end"] ? timeToIso(e["sleep_end"]) : null,
-      awakenings: clamp(e["awakenings"], 0, 30),
-      quality: text(e["quality"]),
+      awakenings: clamp(e["awakenings"], 0, 30) ?? 0,
+      quality: clamp(e["quality"], 1, 5),
+
     }));
     if (sleep.length) {
       const { error } = await supabase.from("sleep_logs").insert(sleep);
