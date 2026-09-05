@@ -17,8 +17,17 @@ function toBase64(blob: Blob) {
   });
 }
 
-export function MicFab({ patientId }: { patientId: string }) {
+export function MicFab({
+  patientId,
+  patients = [],
+  onPatientResolved,
+}: {
+  patientId: string;
+  patients?: { id: string; first_name: string }[];
+  onPatientResolved?: (id: string) => void;
+}) {
   const [phase, setPhase] = useState<Phase>("idle");
+  const [target, setTarget] = useState(patientId);
   const [text, setText] = useState("");
   const recorder = useRef<MediaRecorder | null>(null);
   const chunks = useRef<Blob[]>([]);
