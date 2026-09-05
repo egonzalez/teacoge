@@ -33,3 +33,8 @@
 - [x] Uso como app en Android e iOS (instalable desde el navegador, PWA)
 
 - [x] Invitaciones: elegir varias personas y el nivel de acceso de cada una
+
+## Nuevas peticiones (05/09, mediodía)
+- [x] Códigos de invitación de 6 dígitos numéricos
+- [x] Mostrar el usuario conectado y cambiar contraseña (mín. 8, mayúsculas, minúsculas, números, sin repetir las últimas 5)
+- [x] Menú de usuario con modo claro/oscuro, cambio de contraseña y EULA (/eula)
