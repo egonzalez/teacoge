@@ -29,7 +29,7 @@ export function ShareAccess({ patientId }: { patientId: string }) {
     setBusy(true);
     try {
       const res = await create({
-        data: { patientId, email, role, canWrite, canViewAnalytics: role !== "FAMILY" },
+        data: { patientId, email, role: "FAMILY" as const, canWrite, canViewAnalytics: false },
       });
       setEmail("");
       refresh();
