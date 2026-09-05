@@ -111,81 +111,76 @@ function LogsPage() {
 
             <DaySummary entries={entries} />
 
-
-            <div className="relative mt-6">
-              <div className="absolute top-2 bottom-2 left-[13px] w-[6px] rounded-full bg-ink/10" />
-              <div className="space-y-3">
-                {loading && <div className="card-note h-20 animate-pulse" />}
-                {!loading && filtered.length === 0 && (
-                  <div className="card-note ml-10 p-4">
-                    <p className="font-bold">Todavía no hay registros.</p>
-                    <p className="text-[15px] text-ink-soft">
-                      Pulsa el micrófono y cuenta cómo va el día, o añádelo a mano.
-                    </p>
-                  </div>
-                )}
-                {filtered.map((e, i) => {
-                  const accent = KIND_ACCENT[e.kind];
-                  return (
-                    <div
-                      key={e.id}
-                      className="animate-drop-in relative pl-10"
-                      style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}
-                    >
-                      <span
-                        className={`absolute top-4 left-[6px] size-4 rounded-full ring-4 ring-canvas ${accent.dot}`}
-                      />
-                      <div className="card-note p-3.5">
-                        <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
-                          <span
-                            className={`grid size-9 shrink-0 place-items-center rounded-xl font-display text-sm font-semibold ${accent.tile}`}
-                          >
-                            {e.initial}
-                          </span>
-                          <div className="min-w-0">
-                            <p className="text-[17px] font-bold">{e.title}</p>
-                            <p className="truncate text-[14px] text-ink-soft">
-                              {formatTime(e.at)} · {e.subtitle}
-                            </p>
-                          </div>
-                          <div className="flex shrink-0 items-center gap-2">
+            <div className="mt-6 space-y-4">
+              {loading && <div className="card-note h-20 animate-pulse" />}
+              {!loading &&
+                KINDS.filter((k) => !active?.kinds || active.kinds.includes(k))
+                  .map((k) => ({ kind: k, items: filtered.filter((e) => e.kind === k) }))
+                  .map(({ kind, items }) => {
+                    const accent = KIND_ACCENT[kind];
+                    return (
+                      <div key={kind} className="card-note p-4">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2.5">
                             <span
-                              className={`hidden rounded-full px-2.5 py-1 text-[13px] font-bold sm:inline ${accent.chip}`}
+                              className={`grid size-9 place-items-center rounded-xl font-display text-sm font-semibold ${accent.tile}`}
                             >
-                              {KIND_LABEL[e.kind]}
+                              {KIND_LABEL[kind][0]}
                             </span>
-                            <button
-                              onClick={() => setEditing({ kind: e.kind, entry: e })}
-                              aria-label={`Editar registro de ${KIND_LABEL[e.kind]}`}
-                              className="grid size-9 place-items-center rounded-xl border-2 border-ink/10 bg-canvas"
-                            >
-                              <Pencil className="size-4" />
-                            </button>
+                            <p className="text-lg font-extrabold">{KIND_LABEL[kind]}</p>
                           </div>
+                          <span className={`rounded-full px-3 py-1 text-[14px] font-bold ${accent.chip}`}>
+                            {items.length}
+                          </span>
                         </div>
 
-                        {e.abc && (
-                          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                            {[
-                              ["Antecedentes", e.abc.antecedent],
-                              ["Desencadenantes", e.abc.triggers],
-                              ["Consecuencia", e.abc.consequence],
-                              ["Regulación", e.abc.regulation],
-                            ].map(([label, value]) => (
-                              <div key={label} className="rounded-xl bg-canvas p-2">
-                                <p className="text-[12px] font-bold tracking-wide text-ink-soft uppercase">
-                                  {label}
-                                </p>
-                                <p className="mt-0.5 text-[14px] font-bold">{value}</p>
+                        {items.length > 0 && (
+                          <div className="mt-3 space-y-2.5">
+                            {items.map((e) => (
+                              <div
+                                key={e.id}
+                                className="rounded-xl border-2 border-ink/10 bg-canvas p-3"
+                              >
+                                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
+                                  <div className="min-w-0">
+                                    <p className="text-[17px] font-bold">{e.title}</p>
+                                    <p className="truncate text-[14px] text-ink-soft">
+                                      {formatTime(e.at)} · {e.subtitle}
+                                    </p>
+                                  </div>
+                                  <button
+                                    onClick={() => setEditing({ kind: e.kind, entry: e })}
+                                    aria-label={`Editar registro de ${KIND_LABEL[e.kind]}`}
+                                    className="grid size-9 shrink-0 place-items-center rounded-xl border-2 border-ink/10 bg-cream"
+                                  >
+                                    <Pencil className="size-4" />
+                                  </button>
+                                </div>
+
+                                {e.abc && (
+                                  <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                                    {[
+                                      ["Antecedentes", e.abc.antecedent],
+                                      ["Desencadenantes", e.abc.triggers],
+                                      ["Consecuencia", e.abc.consequence],
+                                      ["Regulación", e.abc.regulation],
+                                    ].map(([label, value]) => (
+                                      <div key={label} className="rounded-xl bg-cream p-2">
+                                        <p className="text-[12px] font-bold tracking-wide text-ink-soft uppercase">
+                                          {label}
+                                        </p>
+                                        <p className="mt-0.5 text-[14px] font-bold">{value || "—"}</p>
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
                               </div>
                             ))}
                           </div>
                         )}
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
+                    );
+                  })}
             </div>
 
             {editing && (
