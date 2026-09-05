@@ -105,11 +105,12 @@ function SignInPrompt() {
 
 function CreatePatient({ onCreated }: { onCreated: () => void }) {
   const [name, setName] = useState("");
+  const [surname, setSurname] = useState("");
   const [birth, setBirth] = useState("");
   const [saving, setSaving] = useState(false);
 
   const save = async () => {
-    if (!name.trim()) return;
+    if (!name.trim() || !surname.trim()) return;
     setSaving(true);
     const { data: auth } = await supabase.auth.getUser();
     if (!auth.user) {
@@ -117,9 +118,11 @@ function CreatePatient({ onCreated }: { onCreated: () => void }) {
       toast.error("Vuelve a iniciar sesión para crear el perfil");
       return;
     }
-    const { error } = await supabase
-      .from("patients")
-      .insert({ first_name: name.trim(), birth_date: birth || null, created_by: auth.user.id });
+    const { error } = await supabase.from("patients").insert({
+      first_name: `${name.trim()} ${surname.trim()}`,
+      birth_date: birth || null,
+      created_by: auth.user.id,
+    });
     setSaving(false);
     if (error) toast.error(error.message);
     else {
@@ -132,7 +135,7 @@ function CreatePatient({ onCreated }: { onCreated: () => void }) {
     <div className="card-note p-5">
       <h1 className="text-2xl">Crea el primer perfil</h1>
       <p className="mt-1 text-[14px] text-ink-soft">
-        Solo necesitamos un nombre para empezar a registrar.
+        Indica nombre y apellido para empezar a registrar.
       </p>
       <div className="mt-4 grid gap-3">
         <label className="grid gap-1.5">
@@ -142,7 +145,20 @@ function CreatePatient({ onCreated }: { onCreated: () => void }) {
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
+            required
             placeholder="Mateo"
+            className="rounded-xl border-2 border-ink/10 bg-cream px-3 py-3 text-[15px] font-semibold outline-none"
+          />
+        </label>
+        <label className="grid gap-1.5">
+          <span className="text-[12px] font-bold tracking-wide text-ink-soft uppercase">
+            Apellido
+          </span>
+          <input
+            value={surname}
+            onChange={(e) => setSurname(e.target.value)}
+            required
+            placeholder="García"
             className="rounded-xl border-2 border-ink/10 bg-cream px-3 py-3 text-[15px] font-semibold outline-none"
           />
         </label>
@@ -159,7 +175,7 @@ function CreatePatient({ onCreated }: { onCreated: () => void }) {
         </label>
         <button
           onClick={save}
-          disabled={saving || !name.trim()}
+          disabled={saving || !name.trim() || !surname.trim()}
           className="rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-ink disabled:opacity-60"
         >
           {saving ? "Guardando…" : "Crear perfil"}
@@ -168,3 +184,4 @@ function CreatePatient({ onCreated }: { onCreated: () => void }) {
     </div>
   );
 }
+

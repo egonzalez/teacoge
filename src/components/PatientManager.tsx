@@ -124,7 +124,9 @@ function PatientForm({
   onClose: () => void;
   onSelect: (id: string) => void;
 }) {
-  const [name, setName] = useState(patient?.first_name ?? "");
+  const parts = (patient?.first_name ?? "").trim().split(/\s+/);
+  const [name, setName] = useState(parts[0] ?? "");
+  const [surname, setSurname] = useState(parts.slice(1).join(" "));
   const [birth, setBirth] = useState(patient?.birth_date ?? "");
   const [notes, setNotes] = useState(patient?.sensory_notes ?? "");
   const [busy, setBusy] = useState(false);
@@ -135,13 +137,14 @@ function PatientForm({
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!name.trim() || !surname.trim()) return;
     setBusy(true);
     const values = {
-      first_name: name.trim(),
+      first_name: `${name.trim()} ${surname.trim()}`,
       birth_date: birth || null,
       sensory_notes: notes.trim() || null,
     };
+
     const { data: auth } = await supabase.auth.getUser();
     const createdBy = auth.user?.id;
     if (!patient && !createdBy) {
@@ -218,6 +221,19 @@ function PatientForm({
           </label>
           <label className="grid gap-1.5">
             <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
+              Apellido
+            </span>
+            <input
+              value={surname}
+              onChange={(e) => setSurname(e.target.value)}
+              required
+              placeholder="García"
+              className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+            />
+          </label>
+
+          <label className="grid gap-1.5">
+            <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
               Fecha de nacimiento (opcional)
             </span>
             <input
@@ -256,7 +272,7 @@ function PatientForm({
         <div className="mt-4 flex gap-2">
           <button
             type="submit"
-            disabled={busy || !name.trim()}
+            disabled={busy || !name.trim() || !surname.trim()}
             className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-ink disabled:opacity-60"
           >
             {busy && <Loader2 className="size-4 animate-spin" />}
