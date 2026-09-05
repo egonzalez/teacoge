@@ -14,3 +14,10 @@
 
 ## Pendiente
 - [ ] Despublicar la app: lo hace el usuario desde Ajustes del proyecto (no disponible por herramienta)
+
+## Nuevas peticiones (05/09)
+- [ ] Quitar acceso con Google
+- [ ] Eliminar el menú "Mi día" y las vistas Familia/Profesional (una sola vista de registros)
+- [ ] Enviar el acceso por correo al compartir
+- [ ] Acceso rápido desde el móvil (icono en pantalla de inicio)
+- [ ] Tema oscuro
