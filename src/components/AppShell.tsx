@@ -23,7 +23,9 @@ export function AppShell({
 }) {
   const { user, loading: authLoading } = useAuth();
   const patients = usePatients(Boolean(user));
-  const patient = patients.data?.[0];
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const list = patients.data ?? [];
+  const patient = list.find((p) => p.id === selectedId) ?? list[0];
   const logs = usePatientLogs(patient?.id);
 
   return (
@@ -44,10 +46,16 @@ export function AppShell({
 
         {!authLoading && user && patient && (
           <>
+            <PatientManager
+              patients={list}
+              selectedId={patient.id}
+              onSelect={(id) => setSelectedId(id)}
+            />
             {children({ patient, logs: logs.data, loading: logs.isLoading })}
             <MicFab patientId={patient.id} />
           </>
         )}
+
       </main>
     </div>
   );
