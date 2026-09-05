@@ -44,6 +44,7 @@ function LogsPage() {
   const [filter, setFilter] = useState("all");
   const [term, setTerm] = useState("");
   const [editing, setEditing] = useState<{ kind: LogKind; entry?: TimelineEntry } | null>(null);
+  const [picking, setPicking] = useState(false);
 
   return (
     <AppShell>
