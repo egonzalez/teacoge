@@ -69,7 +69,15 @@ export function MicFab({
     if (text.trim().length < 3) return;
     setPhase("saving");
     try {
-      const res = await process({ data: { patientId, transcription: text.trim() } });
+      const res = await process({
+        data: {
+          patientId: target,
+          transcription: text.trim(),
+          patients: patients.map((p) => ({ id: p.id, name: p.first_name })),
+        },
+      });
+      if (res.patientId !== target) onPatientResolved?.(res.patientId);
+      queryClient.invalidateQueries({ queryKey: ["logs", res.patientId] });
       toast.success(res.summary, {
         description: res.created.length ? res.created.join(" · ") : undefined,
       });
