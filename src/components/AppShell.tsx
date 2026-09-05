@@ -32,6 +32,11 @@ export function AppShell({
   const logs = usePatientLogs(patient?.id);
 
   return (
+    <ExportProvider
+      value={
+        patient ? { patientName: patient.first_name, entries: logs.data?.entries ?? [] } : null
+      }
+    >
     <div className={contrast ? "tea-contrast min-h-screen" : "min-h-screen"}>
       <TopBar
         email={user?.email ?? null}
