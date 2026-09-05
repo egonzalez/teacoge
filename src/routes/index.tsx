@@ -92,77 +92,112 @@ function LogsPage() {
               />
             </div>
 
-            <div className="mt-4 space-y-3">
-              {loading && <div className="card-note h-16 animate-pulse" />}
-              {!loading &&
-                KINDS.filter((k) => !active?.kinds || active.kinds.includes(k))
-                  .map((k) => ({ kind: k, items: filtered.filter((e) => e.kind === k) }))
-                  .map(({ kind, items }) => {
-                    const accent = KIND_ACCENT[kind];
-                    return (
-                      <div key={kind} className="card-note p-3.5">
-                        <div className="flex items-center gap-2.5">
-                          <span
-                            className={`grid size-9 place-items-center rounded-xl font-display text-sm font-semibold ${accent.tile}`}
-                          >
-                            {KIND_LABEL[kind][0]}
-                          </span>
-                          <p className="flex-1 text-[17px] font-extrabold">{KIND_LABEL[kind]}</p>
-                          <span className={`rounded-full px-2.5 py-0.5 text-[13px] font-bold ${accent.chip}`}>
-                            {items.length}
-                          </span>
-                        </div>
+            <div className="card-note mt-4 p-3.5">
+              <div className="flex items-center gap-2.5">
+                <p className="flex-1 text-[17px] font-extrabold">Registros</p>
+                <span className="rounded-full bg-coral/15 px-2.5 py-0.5 text-[13px] font-bold text-coral">
+                  {filtered.length}
+                </span>
+                <button
+                  onClick={() => setPicking(true)}
+                  aria-label="Añadir un registro a mano"
+                  className="flex items-center gap-1.5 rounded-xl bg-coral px-3 py-2 text-[14px] font-bold text-ink"
+                >
+                  <Plus className="size-4" strokeWidth={3} />
+                  Añadir
+                </button>
+              </div>
 
-                        {items.length > 0 && (
-                          <div className="mt-2.5 space-y-2">
-                            {items.map((e) => (
-                              <div
-                                key={e.id}
-                                className="rounded-xl border-2 border-ink/10 bg-canvas p-2.5"
-                              >
-                                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
-                                  <div className="min-w-0">
-                                    <p className="text-[16px] font-bold leading-tight">{e.title}</p>
-                                    <p className="truncate text-[13px] text-ink-soft">
-                                      {formatTime(e.at)} · {e.subtitle}
-                                    </p>
-                                  </div>
-                                  <button
-                                    onClick={() => setEditing({ kind: e.kind, entry: e })}
-                                    aria-label={`Editar registro de ${KIND_LABEL[e.kind]}`}
-                                    className="grid size-8 shrink-0 place-items-center rounded-lg border-2 border-ink/10 bg-cream"
-                                  >
-                                    <Pencil className="size-3.5" />
-                                  </button>
-                                </div>
+              {loading && <div className="mt-3 h-16 animate-pulse rounded-xl bg-cream" />}
 
-                                {e.abc && (e.abc.antecedent || e.abc.triggers || e.abc.consequence || e.abc.regulation) && (
-                                  <div className="mt-2 grid grid-cols-2 gap-1.5">
-                                    {[
-                                      ["Ant.", e.abc.antecedent],
-                                      ["Desc.", e.abc.triggers],
-                                      ["Cons.", e.abc.consequence],
-                                      ["Reg.", e.abc.regulation],
-                                    ]
-                                      .filter(([, v]) => v)
-                                      .map(([label, value]) => (
-                                        <div key={label} className="rounded-lg bg-cream px-2 py-1">
-                                          <p className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
-                                            {label}
-                                          </p>
-                                          <p className="text-[13px] font-bold leading-tight">{value}</p>
-                                        </div>
-                                      ))}
-                                  </div>
-                                )}
-                              </div>
-                            ))}
+              {!loading && (
+                <div className="mt-3 space-y-2">
+                  {[...filtered]
+                    .sort((a, b) => (a.at < b.at ? 1 : -1))
+                    .map((e) => {
+                      const accent = KIND_ACCENT[e.kind];
+                      return (
+                        <div key={e.id} className="rounded-xl border-2 border-ink/10 bg-canvas p-2.5">
+                          <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2">
+                            <span
+                              className={`grid size-9 place-items-center rounded-xl font-display text-sm font-semibold ${accent.tile}`}
+                            >
+                              {KIND_LABEL[e.kind][0]}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="text-[16px] font-bold leading-tight">{e.title}</p>
+                              <p className="truncate text-[13px] text-ink-soft">
+                                {KIND_LABEL[e.kind]} · {formatTime(e.at)} · {e.subtitle}
+                              </p>
+                            </div>
+                            <button
+                              onClick={() => setEditing({ kind: e.kind, entry: e })}
+                              aria-label={`Editar registro de ${KIND_LABEL[e.kind]}`}
+                              className="grid size-8 shrink-0 place-items-center rounded-lg border-2 border-ink/10 bg-cream"
+                            >
+                              <Pencil className="size-3.5" />
+                            </button>
                           </div>
-                        )}
-                      </div>
-                    );
-                  })}
+
+                          {e.abc &&
+                            (e.abc.antecedent || e.abc.triggers || e.abc.consequence || e.abc.regulation) && (
+                              <div className="mt-2 grid grid-cols-2 gap-1.5">
+                                {[
+                                  ["Ant.", e.abc.antecedent],
+                                  ["Desc.", e.abc.triggers],
+                                  ["Cons.", e.abc.consequence],
+                                  ["Reg.", e.abc.regulation],
+                                ]
+                                  .filter(([, v]) => v)
+                                  .map(([label, value]) => (
+                                    <div key={label} className="rounded-lg bg-cream px-2 py-1">
+                                      <p className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
+                                        {label}
+                                      </p>
+                                      <p className="text-[13px] font-bold leading-tight">{value}</p>
+                                    </div>
+                                  ))}
+                              </div>
+                            )}
+                        </div>
+                      );
+                    })}
+                </div>
+              )}
             </div>
+
+            {picking && (
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label="Elegir tipo de registro"
+                onClick={() => setPicking(false)}
+                className="fixed inset-0 z-50 grid place-items-end bg-ink/70 backdrop-blur-sm sm:place-items-center sm:p-4"
+              >
+                <div onClick={(ev) => ev.stopPropagation()} className="card-note w-full max-w-md p-5">
+                  <p className="font-display text-xl">Añadir registro</p>
+                  <div className="mt-4 grid gap-2">
+                    {KINDS.map((k) => (
+                      <button
+                        key={k}
+                        onClick={() => {
+                          setPicking(false);
+                          setEditing({ kind: k });
+                        }}
+                        className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-left text-[15px] font-bold"
+                      >
+                        <span
+                          className={`grid size-8 place-items-center rounded-lg font-display text-sm ${KIND_ACCENT[k].tile}`}
+                        >
+                          {KIND_LABEL[k][0]}
+                        </span>
+                        {KIND_LABEL[k]}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
 
             {editing && (
               <LogEditor
