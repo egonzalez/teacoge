@@ -24,7 +24,19 @@
 
 ## 4. Requisito previo: dominio de correo
 
-Para que la app envíe los correos por sí sola hace falta configurar un dominio propio de envío (por ejemplo `abalog.org`, que ya mencionaste). Hasta que esté verificado, la app crea la invitación pero avisa de que el envío está pendiente. Te mostraré el asistente de configuración de correo al empezar.
+
+## 5. Pantalla de invitaciones
+
+- Nueva pantalla "Invitaciones" en el menú de tu cuenta, con la lista completa de invitaciones enviadas.
+- Desde ahí envías un enlace indicando el correo, el rol (Terapeuta o Docente) y las personas con su nivel (solo ver / puede editar).
+- Cada fila muestra el correo, el rol, las personas incluidas, el estado (pendiente, aceptada, caducada) y, si fue aceptada, quién la aceptó y cuándo.
+- Acciones por invitación: reenviar el correo, copiar el enlace y anular.
+
+## 6. Comprobación con una cuenta de Terapeuta
+
+Crearé una segunda cuenta de prueba con rol Terapeuta, le asignaré solo una de las personas y comprobaré, entrando con esa cuenta, que únicamente ve esa persona y sus registros (y que no puede invitar, editar la ficha ni borrarla). Te contaré el resultado.
+
+
 
 ## Detalles técnicos
 
