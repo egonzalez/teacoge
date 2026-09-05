@@ -4,7 +4,10 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
-const MODEL = "google/gemini-2.5-flash";
+const STT_GATEWAY = "https://ai.gateway.lovable.dev/v1/audio/transcriptions";
+const MODEL = "google/gemini-3.7-flash";
+const STT_MODEL = "openai/gpt-4o-mini-transcribe";
+
 
 const SYSTEM_PROMPT = `Eres un asistente clínico que convierte lenguaje natural en español en registros estructurados de una bitácora bioconductual para personas con TEA.
 Devuelve SOLO JSON válido con esta forma:
