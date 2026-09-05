@@ -59,10 +59,13 @@ export function ShareAccess({
 
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-end overflow-y-auto bg-ink/60 p-0 sm:place-items-center sm:p-4"
-      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Compartir acceso"
+      className="fixed inset-0 z-50 grid place-items-end overflow-y-auto bg-ink/70 p-0 backdrop-blur-sm sm:place-items-center sm:p-4"
     >
-      <div onClick={(e) => e.stopPropagation()} className="card-note w-full max-w-lg p-5">
+      <div ref={panelRef} tabIndex={-1} className="card-note w-full max-w-lg p-5 outline-none">
+
         <div className="flex items-center gap-2">
           <UserPlus className="size-5 shrink-0 text-coral" />
           <p className="min-w-0 flex-1 font-display text-xl">Compartir acceso</p>
