@@ -3,6 +3,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Loader2, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
+import { ModalPortal } from "@/components/ModalPortal";
+
 import { KIND_LABEL, KIND_TABLE, type LogKind, type TimelineEntry } from "@/lib/logs";
 import { deleteLog, fromInputValue, insertLog, toInputValue, updateLog } from "@/lib/logCrud";
 
@@ -186,7 +188,8 @@ export function LogEditor({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-canvas/80 px-3 py-4 sm:items-center">
+    <ModalPortal>
+    <div className="fixed inset-0 z-[100] flex items-end justify-center overflow-y-auto bg-ink/70 px-3 py-4 backdrop-blur-sm sm:items-center">
       <form onSubmit={submit} className="card-note w-full max-w-md p-4">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-xl">
@@ -272,5 +275,6 @@ export function LogEditor({
         </div>
       </form>
     </div>
+    </ModalPortal>
   );
 }

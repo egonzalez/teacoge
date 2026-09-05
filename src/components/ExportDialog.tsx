@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { FileDown, Loader2, Mail, MessageCircle, Sheet, X } from "lucide-react";
 import { toast } from "sonner";
 
+import { ModalPortal } from "@/components/ModalPortal";
+
 import { exportFile, shareFile, type ExportFormat } from "@/lib/export";
 import type { TimelineEntry } from "@/lib/logs";
 
@@ -50,11 +52,12 @@ export function ExportDialog({
   ];
 
   return (
+    <ModalPortal>
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Exportar registros"
-      className="fixed inset-0 z-50 grid place-items-end overflow-y-auto bg-ink/70 p-0 backdrop-blur-sm sm:place-items-center sm:p-4"
+      className="fixed inset-0 z-[100] grid place-items-end overflow-y-auto bg-ink/70 p-0 backdrop-blur-sm sm:place-items-center sm:p-4"
     >
       <div
         ref={panelRef}
@@ -133,5 +136,6 @@ export function ExportDialog({
         </div>
       </div>
     </div>
+    </ModalPortal>
   );
 }
