@@ -1,0 +1,113 @@
+import { useState } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { FileText, KeyRound, LogOut, Moon, Sun, User, X } from "lucide-react";
+
+import { ChangePasswordDialog } from "@/components/AccountMenu";
+import { useTheme } from "@/hooks/useTheme";
+import { supabase } from "@/integrations/supabase/client";
+
+export function UserMenu({ email, name }: { email: string; name?: string | null }) {
+  const [open, setOpen] = useState(false);
+  const [pwd, setPwd] = useState(false);
+  const { theme, toggle } = useTheme();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  const signOut = async () => {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    navigate({ to: "/auth", replace: true });
+  };
+
+  const initials = (name ?? email).trim().slice(0, 1).toUpperCase();
+
+  return (
+    <>
+      <button
+        onClick={() => setOpen(true)}
+        className="flex min-w-0 shrink items-center gap-2 rounded-xl border-2 border-ink/10 bg-cream px-2 py-1.5 text-left"
+      >
+        <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-coral font-display text-[13px] font-semibold text-ink">
+          {initials}
+        </span>
+        <span className="hidden min-w-0 flex-col leading-tight sm:flex">
+          <span className="truncate text-[12px] font-bold">{name ?? email}</span>
+          {name && <span className="truncate text-[11px] text-ink-soft">{email}</span>}
+        </span>
+      </button>
+
+      {open && (
+        <div
+          className="fixed inset-0 z-50 grid place-items-end bg-ink/60 sm:place-items-center sm:p-4"
+          onClick={() => setOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="card-note w-full max-w-md p-5"
+          >
+            <div className="flex items-start gap-2">
+              <User className="mt-1 size-4 text-coral" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-display text-xl">{name ?? "Tu cuenta"}</p>
+                <p className="truncate text-[13px] text-ink-soft">{email}</p>
+              </div>
+              <button
+                onClick={() => setOpen(false)}
+                aria-label="Cerrar"
+                className="grid size-9 shrink-0 place-items-center rounded-xl border-2 border-ink/10 bg-cream"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+
+            <div className="mt-4 grid gap-2">
+              <button
+                onClick={toggle}
+                className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-left text-[14px] font-bold"
+              >
+                {theme === "dark" ? (
+                  <Sun className="size-4 text-butter" />
+                ) : (
+                  <Moon className="size-4 text-sky" />
+                )}
+                {theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
+              </button>
+
+              <button
+                onClick={() => {
+                  setOpen(false);
+                  setPwd(true);
+                }}
+                className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-left text-[14px] font-bold"
+              >
+                <KeyRound className="size-4 text-coral" />
+                Cambiar contraseña
+              </button>
+
+              <Link
+                to="/eula"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-[14px] font-bold"
+              >
+                <FileText className="size-4 text-mint" />
+                Condiciones de uso (EULA)
+              </Link>
+
+              <button
+                onClick={signOut}
+                className="flex items-center gap-2.5 rounded-xl border-2 border-berry/40 bg-berry/10 px-3 py-3 text-left text-[14px] font-bold text-berry"
+              >
+                <LogOut className="size-4" />
+                Cerrar sesión
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {pwd && <ChangePasswordDialog onClose={() => setPwd(false)} />}
+    </>
+  );
+}

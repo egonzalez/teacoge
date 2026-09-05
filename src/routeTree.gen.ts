@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as EulaRouteImport } from './routes/eula'
 import { Route as InvitacionRouteImport } from './routes/invitacion'
 
 const IndexRoute = IndexRouteImport.update({
@@ -23,6 +24,11 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EulaRoute = EulaRouteImport.update({
+  id: '/eula',
+  path: '/eula',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const InvitacionRoute = InvitacionRouteImport.update({
   id: '/invitacion',
   path: '/invitacion',
@@ -32,30 +38,34 @@ const InvitacionRoute = InvitacionRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/eula': typeof EulaRoute
   '/invitacion': typeof InvitacionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/eula': typeof EulaRoute
   '/invitacion': typeof InvitacionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/eula': typeof EulaRoute
   '/invitacion': typeof InvitacionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/invitacion'
+  fullPaths: '/' | '/auth' | '/eula' | '/invitacion'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/invitacion'
-  id: '__root__' | '/' | '/auth' | '/invitacion'
+  to: '/' | '/auth' | '/eula' | '/invitacion'
+  id: '__root__' | '/' | '/auth' | '/eula' | '/invitacion'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
+  EulaRoute: typeof EulaRoute
   InvitacionRoute: typeof InvitacionRoute
 }
 
@@ -75,6 +85,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/eula': {
+      id: '/eula'
+      path: '/eula'
+      fullPath: '/eula'
+      preLoaderRoute: typeof EulaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/invitacion': {
       id: '/invitacion'
       path: '/invitacion'
@@ -88,6 +105,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
+  EulaRoute: EulaRoute,
   InvitacionRoute: InvitacionRoute,
 }
 export const routeTree = rootRouteImport
