@@ -18,6 +18,22 @@ export function ShareAccess({
   const [email, setEmail] = useState("");
   const [levels, setLevels] = useState<Record<string, Level>>({});
   const [busy, setBusy] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    panelRef.current?.focus();
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
+
 
   const queryClient = useQueryClient();
   const fetchInvites = useServerFn(listInvites);
