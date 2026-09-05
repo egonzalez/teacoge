@@ -168,7 +168,26 @@ export function PatientForm({
         .order("created_at", { ascending: false })
         .limit(1)
         .maybeSingle();
-      if (created?.id) onSelect(created.id);
+      if (created?.id) {
+        // Vincula al creador con su rol de perfil (Madre/Padre, Terapeuta o Docente).
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("role")
+          .eq("id", createdBy!)
+          .maybeSingle();
+        await supabase.from("patient_access").upsert(
+          {
+            patient_id: created.id,
+            user_id: createdBy!,
+            can_read: true,
+            can_write: true,
+            can_view_analytics: true,
+            role: (profile?.role as "FAMILY" | "THERAPIST" | "EDUCATOR") ?? "FAMILY",
+          },
+          { onConflict: "patient_id,user_id" },
+        );
+        onSelect(created.id);
+      }
     }
     setBusy(false);
     await refresh();
