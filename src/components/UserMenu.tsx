@@ -1,18 +1,39 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { FileDown, FileText, KeyRound, LogOut, Moon, Sheet, Sun, User, X } from "lucide-react";
+import {
+  FileDown,
+  FileText,
+  KeyRound,
+  LogOut,
+  Moon,
+  Sheet,
+  Sun,
+  User,
+  UserPlus,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { ChangePasswordDialog } from "@/components/AccountMenu";
+import { ShareAccess } from "@/components/ShareAccess";
 import { useTheme } from "@/hooks/useTheme";
 import { supabase } from "@/integrations/supabase/client";
 import { exportExcel, exportPdf } from "@/lib/export";
 import { useExportTarget } from "@/lib/exportContext";
 
-export function UserMenu({ email, name }: { email: string; name?: string | null }) {
+export function UserMenu({
+  email,
+  name,
+  patients = [],
+}: {
+  email: string;
+  name?: string | null;
+  patients?: { id: string; first_name: string }[];
+}) {
   const [open, setOpen] = useState(false);
   const [pwd, setPwd] = useState(false);
+  const [share, setShare] = useState(false);
   const [exporting, setExporting] = useState(false);
   const { theme, toggle } = useTheme();
   const navigate = useNavigate();
@@ -127,6 +148,19 @@ export function UserMenu({ email, name }: { email: string; name?: string | null 
                 </>
               )}
 
+              {patients.length > 0 && (
+                <button
+                  onClick={() => {
+                    setOpen(false);
+                    setShare(true);
+                  }}
+                  className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-left text-[14px] font-bold"
+                >
+                  <UserPlus className="size-4 text-sky" />
+                  Compartir acceso
+                </button>
+              )}
+
               <Link
                 to="/eula"
                 onClick={() => setOpen(false)}
@@ -149,6 +183,7 @@ export function UserMenu({ email, name }: { email: string; name?: string | null 
       )}
 
       {pwd && <ChangePasswordDialog onClose={() => setPwd(false)} />}
+      {share && <ShareAccess patients={patients} onClose={() => setShare(false)} />}
     </>
   );
 }
