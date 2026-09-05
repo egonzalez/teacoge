@@ -152,6 +152,8 @@ export const processVoice = createServerFn({ method: "POST" })
       raw_audio_transcription,
       timestamp: timeToIso(e["timestamp"]),
       antecedent: text(e["antecedent"]),
+      triggers: text(e["triggers"]),
+      regulation: text(e["regulation"]),
       behavior: text(e["behavior"]) ?? "Conducta registrada",
       intensity: clamp(e["intensity"], 1, 5),
       consequence: text(e["consequence"]),
