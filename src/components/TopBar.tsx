@@ -16,7 +16,7 @@ export function TopBar({
   patients?: Patient[];
   selectedId?: string | null;
   currentUserId?: string | null;
-  onSelectPatient?: (id: string) => void;
+  onSelectPatient?: ((id: string) => void) | undefined;
 }) {
   return (
     <header className="sticky top-0 z-40 border-b-2 border-ink/10 bg-canvas/95 backdrop-blur">

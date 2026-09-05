@@ -25,7 +25,7 @@ export function UserMenu({
   patients?: Patient[];
   selectedId?: string | null;
   currentUserId?: string | null;
-  onSelectPatient?: (id: string) => void;
+  onSelectPatient?: ((id: string) => void) | undefined;
 }) {
   const [open, setOpen] = useState(false);
   const [pwd, setPwd] = useState(false);
