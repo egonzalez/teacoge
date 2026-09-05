@@ -10,7 +10,7 @@ const SYSTEM_PROMPT = `Eres un asistente clínico que convierte lenguaje natural
 Devuelve SOLO JSON válido con esta forma:
 {
  "summary": "resumen corto en español",
- "abc_events": [{"timestamp":"HH:MM","antecedent":"","behavior":"","intensity":1-5,"consequence":"","inferred_function":"ESCAPE|TANGIBLE|SENSORY|ATTENTION|UNKNOWN","environment":"HOME|SCHOOL|OTHER"}],
+ "abc_events": [{"timestamp":"HH:MM","antecedent":"","triggers":"","behavior":"","intensity":1-5,"consequence":"","regulation":"","inferred_function":"ESCAPE|TANGIBLE|SENSORY|ATTENTION|UNKNOWN","environment":"HOME|SCHOOL|OTHER"}],
  "sphincter_logs": [{"timestamp":"HH:MM","type":"URINE|FECES","location":"TOILET|POTTY|DIAPER|ACCIDENT","initiative":"INDEPENDENT|PROMPTED|ACCIDENT","bristol_scale":1-7}],
  "meal_logs": [{"timestamp":"HH:MM","meal_type":"","food_description":"","amount_eaten_percentage":0-100,"sensory_rejection":""}],
  "sleep_logs": [{"sleep_start":"HH:MM","sleep_end":"HH:MM","awakenings":0,"quality":""}],
