@@ -35,6 +35,7 @@ function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
+  const [surname, setSurname] = useState("");
   const [role, setRole] = useState<"FAMILY" | "THERAPIST" | "EDUCATOR">("FAMILY");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
@@ -43,12 +44,17 @@ function AuthPage() {
 
   useEffect(() => {
     if (loading || !user) return;
-    const meta = user.user_metadata as { full_name?: string; role?: string } | undefined;
+    const meta = user.user_metadata as {
+      full_name?: string;
+      surname?: string;
+      role?: string;
+    } | undefined;
     void supabase.from("profiles").upsert(
       {
         id: user.id,
         email: user.email ?? null,
         full_name: meta?.full_name ?? null,
+        surname: meta?.surname ?? null,
         role: (meta?.role as "FAMILY" | "THERAPIST" | "EDUCATOR") ?? "FAMILY",
       },
       { onConflict: "id" },
@@ -78,7 +84,7 @@ function AuthPage() {
           password,
           options: {
             emailRedirectTo: window.location.origin,
-            data: { full_name: name, role },
+            data: { full_name: name, surname, role },
           },
         });
         if (error) throw error;
@@ -139,18 +145,32 @@ function AuthPage() {
 
             <form onSubmit={submit} className="mt-4 grid gap-3">
               {mode === "signup" && (
-                <label className="grid gap-1.5">
-                  <span className="text-[12px] font-bold tracking-wide text-ink-soft uppercase">
-                    Nombre
-                  </span>
-                  <input
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    autoComplete="name"
-                    className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-[15px] font-semibold outline-none"
-                  />
-                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <label className="grid gap-1.5">
+                    <span className="text-[12px] font-bold tracking-wide text-ink-soft uppercase">
+                      Nombre
+                    </span>
+                    <input
+                      required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      autoComplete="given-name"
+                      className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-[15px] font-semibold outline-none"
+                    />
+                  </label>
+                  <label className="grid gap-1.5">
+                    <span className="text-[12px] font-bold tracking-wide text-ink-soft uppercase">
+                      Apellido
+                    </span>
+                    <input
+                      required
+                      value={surname}
+                      onChange={(e) => setSurname(e.target.value)}
+                      autoComplete="family-name"
+                      className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-[15px] font-semibold outline-none"
+                    />
+                  </label>
+                </div>
               )}
               {mode === "signup" && (
                 <label className="grid gap-1.5">
