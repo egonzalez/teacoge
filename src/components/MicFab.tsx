@@ -100,11 +100,12 @@ export function MicFab({
       <button
         onClick={() => (phase === "idle" ? start() : undefined)}
         aria-label="Registrar por voz"
-        className="animate-soft-pulse fixed bottom-5 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2.5 rounded-full bg-coral px-5 py-4 text-ink shadow-lg"
+        title="Registrar por voz"
+        className="animate-soft-pulse fixed bottom-5 left-1/2 z-40 grid size-20 -translate-x-1/2 place-items-center rounded-full bg-coral text-ink shadow-lg"
       >
-        <Mic className="size-7" strokeWidth={2.5} />
-        <span className="text-[16px] font-extrabold">Registrar por voz</span>
+        <Mic className="size-9" strokeWidth={2.5} />
       </button>
+
 
       {open && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-canvas/80 px-4 pb-4 sm:items-center sm:pb-0">
