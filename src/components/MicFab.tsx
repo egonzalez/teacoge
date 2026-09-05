@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Mic, Square, X, Loader2, Send } from "lucide-react";
@@ -17,8 +17,21 @@ function toBase64(blob: Blob) {
   });
 }
 
-export function MicFab({ patientId }: { patientId: string }) {
+export function MicFab({
+  patientId,
+  patients = [],
+  onPatientResolved,
+}: {
+  patientId: string;
+  patients?: { id: string; first_name: string }[];
+  onPatientResolved?: (id: string) => void;
+}) {
   const [phase, setPhase] = useState<Phase>("idle");
+  const [target, setTarget] = useState(patientId);
+
+  useEffect(() => {
+    setTarget(patientId);
+  }, [patientId]);
   const [text, setText] = useState("");
   const recorder = useRef<MediaRecorder | null>(null);
   const chunks = useRef<Blob[]>([]);
@@ -60,11 +73,18 @@ export function MicFab({ patientId }: { patientId: string }) {
     if (text.trim().length < 3) return;
     setPhase("saving");
     try {
-      const res = await process({ data: { patientId, transcription: text.trim() } });
-      toast.success(res.summary, {
+      const res = await process({
+        data: {
+          patientId: target,
+          transcription: text.trim(),
+          patients: patients.map((p) => ({ id: p.id, name: p.first_name })),
+        },
+      });
+      if (res.patientId !== target) onPatientResolved?.(res.patientId);
+      queryClient.invalidateQueries({ queryKey: ["logs", res.patientId] });
+      toast.success(res.patientName ? `${res.patientName}: ${res.summary}` : res.summary, {
         description: res.created.length ? res.created.join(" · ") : undefined,
       });
-      queryClient.invalidateQueries({ queryKey: ["logs", patientId] });
       setPhase("idle");
       setText("");
     } catch (err) {
@@ -126,8 +146,27 @@ export function MicFab({ patientId }: { patientId: string }) {
             {(phase === "review" || phase === "saving") && (
               <div className="mt-4 grid gap-3">
                 <p className="text-[13px] text-ink-soft">
-                  Revisa o escribe el registro. La IA lo clasificará solo.
+                  Revisa o escribe el registro. La IA lo clasificará solo. Si dices el nombre de la
+                  persona, se guardará en su ficha.
                 </p>
+                {patients.length > 1 && (
+                  <label className="grid gap-1.5">
+                    <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
+                      Persona
+                    </span>
+                    <select
+                      value={target}
+                      onChange={(e) => setTarget(e.target.value)}
+                      className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+                    >
+                      {patients.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.first_name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
                 <textarea
                   value={text}
                   onChange={(e) => setText(e.target.value)}

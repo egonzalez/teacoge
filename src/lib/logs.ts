@@ -1,12 +1,11 @@
-export type LogKind = "SLEEP" | "MEAL" | "SPHINCTER" | "ABC" | "MEDICATION" | "WELLBEING";
+export type LogKind = "SLEEP" | "MEAL" | "SPHINCTER" | "ABC" | "MEDICATION";
 
 export type LogTable =
   | "sleep_logs"
   | "meal_logs"
   | "sphincter_logs"
   | "abc_events"
-  | "medication_logs"
-  | "wellbeing_logs";
+  | "medication_logs";
 
 export type TimelineEntry = {
   id: string;
@@ -34,7 +33,6 @@ export const KIND_LABEL: Record<LogKind, string> = {
   SPHINCTER: "Esfínteres",
   ABC: "Crisis",
   MEDICATION: "Medicación",
-  WELLBEING: "Ánimo",
 };
 
 export const KIND_TABLE: Record<LogKind, LogTable> = {
@@ -43,7 +41,6 @@ export const KIND_TABLE: Record<LogKind, LogTable> = {
   SPHINCTER: "sphincter_logs",
   ABC: "abc_events",
   MEDICATION: "medication_logs",
-  WELLBEING: "wellbeing_logs",
 };
 
 export const KIND_ACCENT: Record<LogKind, { dot: string; tile: string; chip: string }> = {
@@ -56,7 +53,6 @@ export const KIND_ACCENT: Record<LogKind, { dot: string; tile: string; chip: str
   SPHINCTER: { dot: "bg-mint", tile: "bg-mint/15 text-mint", chip: "bg-mint/15 text-mint" },
   ABC: { dot: "bg-berry", tile: "bg-berry/15 text-berry", chip: "bg-berry/15 text-berry" },
   MEDICATION: { dot: "bg-coral", tile: "bg-coral/15 text-coral", chip: "bg-coral/15 text-coral" },
-  WELLBEING: { dot: "bg-mint", tile: "bg-mint/15 text-mint", chip: "bg-mint/15 text-mint" },
 };
 
 export const FUNCTION_LABEL: Record<string, string> = {
@@ -108,7 +104,6 @@ export function buildTimeline(data: {
   meals: Row[];
   sleep: Row[];
   medication: Row[];
-  wellbeing: Row[];
 }): TimelineEntry[] {
   const entries: TimelineEntry[] = [];
 
@@ -209,20 +204,6 @@ export function buildTimeline(data: {
     });
   }
 
-  for (const r of data.wellbeing) {
-    entries.push({
-      id: `well-${str(r["id"])}`,
-      rowId: str(r["id"]),
-      table: "wellbeing_logs",
-      row: r,
-      kind: "WELLBEING",
-      at: str(r["timestamp"]),
-      title: str(r["mood"]) || str(r["support_request"]) || "Estado de ánimo",
-      subtitle: str(r["support_request"]) ? "Apoyo solicitado" : "Autorregistro",
-      initial: "Á",
-      keywords: "animo emocion calma descanso ruido",
-    });
-  }
 
   return entries
     .filter((e) => e.at)

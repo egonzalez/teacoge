@@ -103,11 +103,6 @@ const FIELDS: Record<LogKind, Field[]> = {
     { name: "dose", label: "Dosis", type: "text" },
     { name: "side_effects", label: "Efectos secundarios", type: "textarea" },
   ],
-  WELLBEING: [
-    { name: "timestamp", label: "Fecha y hora", type: "datetime", required: true },
-    { name: "mood", label: "Ánimo", type: "text" },
-    { name: "support_request", label: "Apoyo pedido", type: "text" },
-  ],
 };
 
 function initialValues(kind: LogKind, entry?: TimelineEntry) {

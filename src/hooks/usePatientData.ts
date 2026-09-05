@@ -17,7 +17,6 @@ const LOG_TABLES = [
   "meal_logs",
   "sleep_logs",
   "medication_logs",
-  "wellbeing_logs",
 ] as const;
 
 export function usePatients(enabled: boolean) {
@@ -53,16 +52,15 @@ export function usePatientLogs(patientId: string | undefined) {
       const pick = (table: (typeof LOG_TABLES)[number]) =>
         supabase.from(table).select("*").eq("patient_id", patientId!).limit(500);
 
-      const [abc, sph, meals, sleep, meds, well] = await Promise.all([
+      const [abc, sph, meals, sleep, meds] = await Promise.all([
         pick("abc_events"),
         pick("sphincter_logs"),
         pick("meal_logs"),
         pick("sleep_logs"),
         pick("medication_logs"),
-        pick("wellbeing_logs"),
       ]);
 
-      for (const res of [abc, sph, meals, sleep, meds, well]) {
+      for (const res of [abc, sph, meals, sleep, meds]) {
         if (res.error) throw new Error(res.error.message);
       }
 
@@ -75,7 +73,6 @@ export function usePatientLogs(patientId: string | undefined) {
           meals: rows(meals),
           sleep: rows(sleep),
           medication: rows(meds),
-          wellbeing: rows(well),
         }),
         abc: rows(abc),
         sleep: rows(sleep),

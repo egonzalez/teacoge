@@ -10,14 +10,20 @@ const SYSTEM_PROMPT = `Eres un asistente clínico que convierte lenguaje natural
 Devuelve SOLO JSON válido con esta forma:
 {
  "summary": "resumen corto en español",
- "abc_events": [{"timestamp":"HH:MM","antecedent":"","behavior":"","intensity":1-5,"consequence":"","inferred_function":"ESCAPE|TANGIBLE|SENSORY|ATTENTION|UNKNOWN","environment":"HOME|SCHOOL|OTHER"}],
+ "abc_events": [{"timestamp":"HH:MM","antecedent":"","triggers":"","behavior":"","intensity":1-5,"consequence":"","regulation":"","inferred_function":"ESCAPE|TANGIBLE|SENSORY|ATTENTION|UNKNOWN","environment":"HOME|SCHOOL|OTHER"}],
  "sphincter_logs": [{"timestamp":"HH:MM","type":"URINE|FECES","location":"TOILET|POTTY|DIAPER|ACCIDENT","initiative":"INDEPENDENT|PROMPTED|ACCIDENT","bristol_scale":1-7}],
  "meal_logs": [{"timestamp":"HH:MM","meal_type":"","food_description":"","amount_eaten_percentage":0-100,"sensory_rejection":""}],
  "sleep_logs": [{"sleep_start":"HH:MM","sleep_end":"HH:MM","awakenings":0,"quality":""}],
- "medication_logs": [{"scheduled_time":"HH:MM","administered_time":"HH:MM","medication_name":"","dose":"","side_effects":""}],
- "wellbeing_logs": [{"timestamp":"HH:MM","mood":"","support_request":""}]
+ "medication_logs": [{"scheduled_time":"HH:MM","administered_time":"HH:MM","medication_name":"","dose":"","side_effects":""}]
 }
-Una misma frase puede generar varios registros a la vez (por ejemplo esfínteres + evento ABC). Omite arrays vacíos si no aplican. No inventes datos que no se dicen.`;
+Una misma frase puede generar varios registros a la vez (por ejemplo esfínteres + evento ABC). Omite arrays vacíos si no aplican. No inventes datos que no se dicen.
+En cada crisis o conducta (abc_events) separa bien y rellena siempre que la frase lo permita:
+- "antecedent": qué estaba pasando justo antes (situación, actividad, lugar, personas).
+- "triggers": el desencadenante concreto (ruido, cambio de rutina, negativa, luz, transición...).
+- "behavior": lo que hizo la persona.
+- "consequence": qué pasó después y qué hicieron los adultos.
+- "regulation": qué ayudó a calmarse o recuperar la calma (presión profunda, retirada a un espacio tranquilo, música, tiempo, respiración...).
+Si algún dato no se dice, deja ese campo vacío en lugar de inventarlo.`;
 
 function timeToIso(value: unknown): string {
   if (typeof value !== "string") return new Date().toISOString();
@@ -82,16 +88,37 @@ export const transcribeAudio = createServerFn({ method: "POST" })
     return { transcription: content.trim() };
   });
 
+const normalize = (v: string) =>
+  v
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+
 export const processVoice = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) =>
-    z.object({ patientId: z.string().uuid(), transcription: z.string().min(3) }).parse(data),
+    z
+      .object({
+        patientId: z.string().uuid(),
+        transcription: z.string().min(3),
+        patients: z
+          .array(z.object({ id: z.string().uuid(), name: z.string() }))
+          .optional()
+          .default([]),
+      })
+      .parse(data),
   )
   .handler(async ({ data, context }) => {
+    const names = data.patients.map((p) => p.name).filter(Boolean);
+    const roster = names.length
+      ? `\nPersonas registrables: ${names.join(", ")}. Si la frase menciona a una de ellas, añade el campo "person" con ese nombre exacto.`
+      : "";
+
     const raw = await callGateway({
       model: MODEL,
       messages: [
-        { role: "system", content: SYSTEM_PROMPT },
+        { role: "system", content: SYSTEM_PROMPT + roster },
         { role: "user", content: data.transcription },
       ],
     });
@@ -108,7 +135,14 @@ export const processVoice = createServerFn({ method: "POST" })
       (Array.isArray(parsed[key]) ? (parsed[key] as Record<string, unknown>[]) : []).slice(0, 5);
 
     const supabase = context.supabase;
-    const patient_id = data.patientId;
+    const spoken = text(parsed["person"]);
+    const haystack = normalize(`${spoken ?? ""} ${data.transcription}`);
+    const matched =
+      data.patients.find((p) => p.name && normalize(p.name) === normalize(spoken ?? "")) ??
+      data.patients.find((p) => p.name && haystack.includes(normalize(p.name)));
+
+    const patient_id = matched?.id ?? data.patientId;
+    const patientName = matched?.name ?? null;
     const raw_audio_transcription = data.transcription;
     const created: string[] = [];
 
@@ -117,6 +151,8 @@ export const processVoice = createServerFn({ method: "POST" })
       raw_audio_transcription,
       timestamp: timeToIso(e["timestamp"]),
       antecedent: text(e["antecedent"]),
+      triggers: text(e["triggers"]),
+      regulation: text(e["regulation"]),
       behavior: text(e["behavior"]) ?? "Conducta registrada",
       intensity: clamp(e["intensity"], 1, 5),
       consequence: text(e["consequence"]),
@@ -201,21 +237,11 @@ export const processVoice = createServerFn({ method: "POST" })
       created.push(`${meds.length} medicación`);
     }
 
-    const well = arr("wellbeing_logs").map((e) => ({
-      patient_id,
-      timestamp: timeToIso(e["timestamp"]),
-      mood: text(e["mood"]),
-      support_request: text(e["support_request"]),
-    }));
-    if (well.length) {
-      const { error } = await supabase.from("wellbeing_logs").insert(well);
-      if (error) throw new Error(error.message);
-      created.push(`${well.length} ánimo`);
-    }
-
     return {
       summary: text(parsed["summary"]) ?? "Registro guardado",
       created,
+      patientId: patient_id,
+      patientName,
       transcription: data.transcription,
     };
   });
