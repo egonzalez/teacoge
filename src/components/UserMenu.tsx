@@ -1,25 +1,13 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  FileDown,
-  FileText,
-  KeyRound,
-  LogOut,
-  Moon,
-  Sheet,
-  Sun,
-  User,
-  UserPlus,
-  X,
-} from "lucide-react";
-import { toast } from "sonner";
+import { FileDown, FileText, KeyRound, LogOut, Moon, Sun, User, UserPlus, X } from "lucide-react";
 
 import { ChangePasswordDialog } from "@/components/AccountMenu";
+import { ExportDialog } from "@/components/ExportDialog";
 import { ShareAccess } from "@/components/ShareAccess";
 import { useTheme } from "@/hooks/useTheme";
 import { supabase } from "@/integrations/supabase/client";
-import { exportExcel, exportPdf } from "@/lib/export";
 import { useExportTarget } from "@/lib/exportContext";
 
 export function UserMenu({
@@ -40,20 +28,7 @@ export function UserMenu({
   const queryClient = useQueryClient();
   const target = useExportTarget();
 
-  const runExport = async (kind: "excel" | "pdf") => {
-    if (!target) return;
-    setExporting(true);
-    try {
-      if (kind === "excel") await exportExcel(target.patientName, target.entries);
-      else await exportPdf(target.patientName, target.entries);
-      toast.success(kind === "excel" ? "Excel descargado" : "PDF descargado");
-      setOpen(false);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "No se pudo exportar");
-    } finally {
-      setExporting(false);
-    }
-  };
+
 
   const signOut = async () => {
     await queryClient.cancelQueries();
@@ -128,25 +103,18 @@ export function UserMenu({
               </button>
 
               {target && (
-                <>
-                  <button
-                    onClick={() => runExport("excel")}
-                    disabled={exporting}
-                    className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-left text-[14px] font-bold disabled:opacity-60"
-                  >
-                    <Sheet className="size-4 text-mint" />
-                    Exportar registros a Excel
-                  </button>
-                  <button
-                    onClick={() => runExport("pdf")}
-                    disabled={exporting}
-                    className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-left text-[14px] font-bold disabled:opacity-60"
-                  >
-                    <FileDown className="size-4 text-berry" />
-                    Exportar registros a PDF
-                  </button>
-                </>
+                <button
+                  onClick={() => {
+                    setOpen(false);
+                    setExporting(true);
+                  }}
+                  className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-left text-[14px] font-bold"
+                >
+                  <FileDown className="size-4 text-berry" />
+                  Exportar
+                </button>
               )}
+
 
               {patients.length > 0 && (
                 <button
@@ -184,6 +152,14 @@ export function UserMenu({
 
       {pwd && <ChangePasswordDialog onClose={() => setPwd(false)} />}
       {share && <ShareAccess patients={patients} onClose={() => setShare(false)} />}
+      {exporting && target && (
+        <ExportDialog
+          patientName={target.patientName}
+          entries={target.entries}
+          onClose={() => setExporting(false)}
+        />
+      )}
+
     </>
   );
 }

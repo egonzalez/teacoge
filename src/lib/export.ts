@@ -83,12 +83,12 @@ export function buildSheets(entries: TimelineEntry[]): Sheet[] {
   return sheets.filter((s) => s.rows.length > 0);
 }
 
-function fileBase(patientName: string) {
+export function fileBase(patientName: string) {
   const day = new Date().toISOString().slice(0, 10);
   return `TEA-ABALog-${patientName.replace(/\s+/g, "-")}-${day}`;
 }
 
-export async function exportExcel(patientName: string, entries: TimelineEntry[]) {
+async function buildExcelBlob(entries: TimelineEntry[]) {
   const sheets = buildSheets(entries);
   if (!sheets.length) throw new Error("No hay registros que exportar");
   const XLSX = await import("xlsx");
@@ -100,10 +100,13 @@ export async function exportExcel(patientName: string, entries: TimelineEntry[])
       KIND_LABEL[sheet.kind].slice(0, 31),
     );
   }
-  XLSX.writeFile(book, `${fileBase(patientName)}.xlsx`);
+  const data = XLSX.write(book, { type: "array", bookType: "xlsx" }) as ArrayBuffer;
+  return new Blob([data], {
+    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  });
 }
 
-export async function exportPdf(patientName: string, entries: TimelineEntry[]) {
+async function buildPdfBlob(patientName: string, entries: TimelineEntry[]) {
   const sheets = buildSheets(entries);
   if (!sheets.length) throw new Error("No hay registros que exportar");
   const { jsPDF } = await import("jspdf");
@@ -142,5 +145,75 @@ export async function exportPdf(patientName: string, entries: TimelineEntry[]) {
     y += 4;
   }
 
-  doc.save(`${fileBase(patientName)}.pdf`);
+  return doc.output("blob") as Blob;
 }
+
+export type ExportFormat = "excel" | "pdf";
+
+export async function buildExportFile(
+  format: ExportFormat,
+  patientName: string,
+  entries: TimelineEntry[],
+) {
+  const blob =
+    format === "excel" ? await buildExcelBlob(entries) : await buildPdfBlob(patientName, entries);
+  const name = `${fileBase(patientName)}.${format === "excel" ? "xlsx" : "pdf"}`;
+  return { blob, name };
+}
+
+function download(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+export async function exportFile(
+  format: ExportFormat,
+  patientName: string,
+  entries: TimelineEntry[],
+) {
+  const { blob, name } = await buildExportFile(format, patientName, entries);
+  download(blob, name);
+  return name;
+}
+
+export async function shareFile(
+  format: ExportFormat,
+  patientName: string,
+  entries: TimelineEntry[],
+  channel: "email" | "whatsapp",
+) {
+  const { blob, name } = await buildExportFile(format, patientName, entries);
+  const file = new File([blob], name, { type: blob.type });
+  const text = `Registros de ${patientName} (TEA ABALog)`;
+
+  const nav = navigator as Navigator & {
+    canShare?: (d: { files?: File[] }) => boolean;
+    share?: (d: { files?: File[]; title?: string; text?: string }) => Promise<void>;
+  };
+  if (nav.share && nav.canShare?.({ files: [file] })) {
+    await nav.share({ files: [file], title: text, text });
+    return "shared" as const;
+  }
+
+  download(blob, name);
+  const body = `${text}. Adjunta el archivo descargado: ${name}`;
+  const url =
+    channel === "email"
+      ? `mailto:?subject=${encodeURIComponent(text)}&body=${encodeURIComponent(body)}`
+      : `https://wa.me/?text=${encodeURIComponent(body)}`;
+  window.open(url, "_blank");
+  return "fallback" as const;
+}
+
+export async function exportExcel(patientName: string, entries: TimelineEntry[]) {
+  await exportFile("excel", patientName, entries);
+}
+
+export async function exportPdf(patientName: string, entries: TimelineEntry[]) {
+  await exportFile("pdf", patientName, entries);
+}
+
