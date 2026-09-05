@@ -25,3 +25,9 @@
 - [x] Voz: detectar el nombre de la persona dicho en la transcripción y guardar el registro en su ficha; selector de persona al entrar.
 - [x] Voz: en crisis rellenar antecedente, desencadenantes, consecuencia y regulación.
 - [x] Eliminar el registro de Ánimo (Medicación se mantiene).
+
+## Nuevas peticiones (05/09, tarde)
+- [x] Corregir el error al añadir personas (RLS / devolución de la ficha creada)
+- [x] Invitación por enlace de correo: se entra solo con el correo, sin crear cuenta ni contraseña (/invitacion)
+- [ ] Enviar los correos desde no-reply@abalog.org (requiere configurar el dominio y su DNS)
+- [x] Uso como app en Android e iOS (instalable desde el navegador, PWA)
