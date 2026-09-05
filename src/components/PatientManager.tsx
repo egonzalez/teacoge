@@ -124,7 +124,9 @@ function PatientForm({
   onClose: () => void;
   onSelect: (id: string) => void;
 }) {
-  const [name, setName] = useState(patient?.first_name ?? "");
+  const parts = (patient?.first_name ?? "").trim().split(/\s+/);
+  const [name, setName] = useState(parts[0] ?? "");
+  const [surname, setSurname] = useState(parts.slice(1).join(" "));
   const [birth, setBirth] = useState(patient?.birth_date ?? "");
   const [notes, setNotes] = useState(patient?.sensory_notes ?? "");
   const [busy, setBusy] = useState(false);
@@ -135,13 +137,14 @@ function PatientForm({
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!name.trim() || !surname.trim()) return;
     setBusy(true);
     const values = {
-      first_name: name.trim(),
+      first_name: `${name.trim()} ${surname.trim()}`,
       birth_date: birth || null,
       sensory_notes: notes.trim() || null,
     };
+
     const { data: auth } = await supabase.auth.getUser();
     const createdBy = auth.user?.id;
     if (!patient && !createdBy) {
