@@ -22,9 +22,9 @@ export function TopBar({
     <header className="sticky top-0 z-40 border-b-2 border-ink/10 bg-canvas/95 backdrop-blur">
       <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3">
         <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-coral font-display text-sm font-semibold text-ink">
-          AB
+          CG
         </span>
-        <p className="min-w-0 flex-1 truncate font-display text-base font-semibold">TEA ABALog</p>
+        <p className="min-w-0 flex-1 truncate font-display text-base font-semibold">ContiGO</p>
         {email ? (
           <UserMenu
             email={email}

@@ -12,13 +12,13 @@ import { useAuth } from "@/hooks/useAuth";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Entrar · TEA ABALog" },
+      { title: "Entrar · ContiGO" },
       {
         name: "description",
         content:
-          "Accede a TEA ABALog con email o código de invitación para registrar por voz descanso, alimentación, esfínteres y conductas ABC.",
+          "Accede a ContiGO con email o código de invitación para registrar por voz descanso, alimentación, esfínteres y conductas ABC.",
       },
-      { property: "og:title", content: "Entrar · TEA ABALog" },
+      { property: "og:title", content: "Entrar · ContiGO" },
       {
         property: "og:description",
         content: "Inicia sesión para acceder a las vistas Familia, Profesional y Mi día.",
@@ -105,7 +105,7 @@ function AuthPage() {
           AB
         </span>
         <div>
-          <h1 className="text-2xl leading-tight">TEA ABALog</h1>
+          <h1 className="text-2xl leading-tight">ContiGO</h1>
           <p className="text-[13px] text-ink-soft">Bitácora bioconductual por voz</p>
         </div>
       </div>

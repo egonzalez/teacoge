@@ -1,6 +1,6 @@
 {
-  "name": "TEA ABALog",
-  "short_name": "TEA ABALog",
+  "name": "ContiGO",
+  "short_name": "ContiGO",
   "description": "Registros bioconductuales por voz",
   "start_url": "/",
   "display": "standalone",

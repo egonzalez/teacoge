@@ -4,7 +4,10 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
-const MODEL = "google/gemini-2.5-flash";
+const STT_GATEWAY = "https://ai.gateway.lovable.dev/v1/audio/transcriptions";
+const MODEL = "google/gemini-3.7-flash";
+const STT_MODEL = "openai/gpt-4o-mini-transcribe";
+
 
 const SYSTEM_PROMPT = `Eres un asistente clínico que convierte lenguaje natural en español en registros estructurados de una bitácora bioconductual para personas con TEA.
 Devuelve SOLO JSON válido con esta forma:
@@ -63,32 +66,48 @@ export const transcribeAudio = createServerFn({ method: "POST" })
     z.object({ audioBase64: z.string().min(10), mimeType: z.string() }).parse(data),
   )
   .handler(async ({ data }) => {
-    const content = await callGateway({
-      model: MODEL,
-      messages: [
-        {
-          role: "user",
-          content: [
-            {
-              type: "text",
-              text: "Transcribe literalmente este audio en español. Devuelve solo la transcripción.",
-            },
-            {
-              type: "input_audio",
-              input_audio: {
-                data: data.audioBase64,
-                format: data.mimeType.includes("wav") ? "wav" : "webm",
-              },
-            },
-          ],
-        },
-      ],
+    const key = process.env["LOVABLE_API_KEY"];
+    if (!key) throw new Error("Falta la clave de IA. Activa Lovable AI en el proyecto.");
+
+    const bytes = Uint8Array.from(atob(data.audioBase64), (c) => c.charCodeAt(0));
+    if (bytes.byteLength < 2048) {
+      throw new Error("La grabación fue demasiado corta. Inténtalo otra vez.");
+    }
+    const base = data.mimeType.split(";")[0] ?? "";
+    const ext =
+      base === "audio/mp4" || base === "video/mp4"
+        ? "mp4"
+        : base === "audio/mpeg"
+          ? "mp3"
+          : base === "audio/wav" || base === "audio/x-wav"
+            ? "wav"
+            : base === "audio/ogg"
+              ? "ogg"
+              : "webm";
+
+    const form = new FormData();
+    form.append("model", STT_MODEL);
+    form.append("file", new Blob([bytes], { type: base || "audio/webm" }), `voz.${ext}`);
+
+    const res = await fetch(STT_GATEWAY, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}` },
+      body: form,
     });
 
-    return { transcription: content.trim() };
+    if (res.status === 429) throw new Error("Demasiadas peticiones de IA. Prueba en un minuto.");
+    if (res.status === 402) throw new Error("Sin créditos de IA disponibles.");
+    if (!res.ok) {
+      const detail = await res.text().catch(() => "");
+      throw new Error(`No se pudo transcribir el audio (${res.status}). ${detail.slice(0, 200)}`);
+    }
+
+    const json = (await res.json()) as { text?: string };
+    return { transcription: (json.text ?? "").trim() };
   });
 
 const normalize = (v: string) =>
+
   v
     .toLowerCase()
     .normalize("NFD")

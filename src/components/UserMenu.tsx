@@ -1,9 +1,21 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { FileDown, FileText, KeyRound, LogOut, Moon, Sun, User, UserPlus, Users, X } from "lucide-react";
+import {
+  FileDown,
+  FileText,
+  History as HistoryIcon,
+  KeyRound,
+  LogOut,
+  Moon,
+  Sun,
+  User,
+  UserPlus,
+  Users,
+  X,
+} from "lucide-react";
 
-import { ChangePasswordDialog } from "@/components/AccountMenu";
+
 import { ExportDialog } from "@/components/ExportDialog";
 import { PatientsDialog } from "@/components/PatientManager";
 import { ShareAccess } from "@/components/ShareAccess";
@@ -28,7 +40,6 @@ export function UserMenu({
   onSelectPatient?: ((id: string) => void) | undefined;
 }) {
   const [open, setOpen] = useState(false);
-  const [pwd, setPwd] = useState(false);
   const [share, setShare] = useState(false);
   const [people, setPeople] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -101,16 +112,33 @@ export function UserMenu({
                 {theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
               </button>
 
-              <button
-                onClick={() => {
-                  setOpen(false);
-                  setPwd(true);
-                }}
-                className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-left text-[14px] font-bold"
+              <Link
+                to="/perfil"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-[14px] font-bold"
               >
                 <KeyRound className="size-4 text-coral" />
-                Cambiar contraseña
-              </button>
+                Tu perfil y contraseña
+              </Link>
+
+              <Link
+                to="/pacientes"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-[14px] font-bold"
+              >
+                <Users className="size-4 text-coral" />
+                Personas
+              </Link>
+
+              <Link
+                to="/historial"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-[14px] font-bold"
+              >
+                <HistoryIcon className="size-4 text-sky" />
+                Historial
+              </Link>
+
 
               {target && (
                 <button
@@ -171,7 +199,6 @@ export function UserMenu({
         </div>
       )}
 
-      {pwd && <ChangePasswordDialog onClose={() => setPwd(false)} />}
       {share && <ShareAccess patients={patients} onClose={() => setShare(false)} />}
       {people && (
         <PatientsDialog
