@@ -1,0 +1,49 @@
+import { useQuery } from "@tanstack/react-query";
+
+import { supabase } from "@/integrations/supabase/client";
+import { buildTimeline, type TimelineEntry } from "@/lib/logs";
+
+export type HistoryEntry = TimelineEntry & { patientId: string };
+
+const TABLES = [
+  "abc_events",
+  "sphincter_logs",
+  "meal_logs",
+  "sleep_logs",
+  "medication_logs",
+] as const;
+
+type Row = Record<string, unknown>;
+
+export function useAllLogs(enabled: boolean) {
+  return useQuery({
+    queryKey: ["history"],
+    enabled,
+    queryFn: async (): Promise<HistoryEntry[]> => {
+      const results = await Promise.all(
+        TABLES.map((t) => supabase.from(t).select("*").limit(2000)),
+      );
+      for (const res of results) if (res.error) throw new Error(res.error.message);
+
+      const [abc, sph, meals, sleep, meds] = results.map((r) => (r.data ?? []) as Row[]);
+      const ids = new Set<string>();
+      for (const rows of [abc, sph, meals, sleep, meds])
+        for (const row of rows ?? []) ids.add(String(row["patient_id"]));
+
+      const out: HistoryEntry[] = [];
+      for (const id of ids) {
+        const of = (rows: Row[] | undefined) =>
+          (rows ?? []).filter((r) => String(r["patient_id"]) === id);
+        const entries = buildTimeline({
+          abc: of(abc),
+          sphincter: of(sph),
+          meals: of(meals),
+          sleep: of(sleep),
+          medication: of(meds),
+        });
+        for (const e of entries) out.push({ ...e, patientId: id });
+      }
+      return out.sort((a, b) => (a.at < b.at ? 1 : -1));
+    },
+  });
+}
