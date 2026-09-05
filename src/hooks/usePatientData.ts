@@ -9,7 +9,9 @@ export type Patient = {
   first_name: string;
   birth_date: string | null;
   sensory_notes: string | null;
+  created_by: string;
 };
+
 
 const LOG_TABLES = [
   "abc_events",
@@ -26,7 +28,7 @@ export function usePatients(enabled: boolean) {
     queryFn: async (): Promise<Patient[]> => {
       const { data, error } = await supabase
         .from("patients")
-        .select("id, first_name, birth_date, sensory_notes")
+        .select("id, first_name, birth_date, sensory_notes, created_by")
         .order("created_at", { ascending: true });
       if (error) throw new Error(error.message);
       return (data ?? []) as Patient[];
