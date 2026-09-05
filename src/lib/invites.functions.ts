@@ -126,6 +126,7 @@ export const redeemInvite = createServerFn({ method: "POST" })
         can_read: invite.can_read,
         can_write: invite.can_write,
         can_view_analytics: invite.can_view_analytics,
+        role: invite.role,
       })),
       { onConflict: "patient_id,user_id" },
     );
