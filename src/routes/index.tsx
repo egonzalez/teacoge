@@ -7,7 +7,6 @@ import { LogEditor } from "@/components/LogEditor";
 import {
   KIND_ACCENT,
   KIND_LABEL,
-  formatDay,
   formatTime,
   type LogKind,
   type TimelineEntry,
@@ -208,10 +207,4 @@ function LogsPage() {
       }}
     </AppShell>
   );
-}
-
-function ageOf(birth: string) {
-  const b = new Date(birth);
-  const diff = Date.now() - b.getTime();
-  return Math.max(0, Math.floor(diff / (365.25 * 24 * 3600 * 1000)));
 }
