@@ -1,12 +1,11 @@
-export type LogKind = "SLEEP" | "MEAL" | "SPHINCTER" | "ABC" | "MEDICATION" | "WELLBEING";
+export type LogKind = "SLEEP" | "MEAL" | "SPHINCTER" | "ABC" | "MEDICATION";
 
 export type LogTable =
   | "sleep_logs"
   | "meal_logs"
   | "sphincter_logs"
   | "abc_events"
-  | "medication_logs"
-  | "wellbeing_logs";
+  | "medication_logs";
 
 export type TimelineEntry = {
   id: string;
@@ -108,7 +107,6 @@ export function buildTimeline(data: {
   meals: Row[];
   sleep: Row[];
   medication: Row[];
-  wellbeing: Row[];
 }): TimelineEntry[] {
   const entries: TimelineEntry[] = [];
 
@@ -209,20 +207,6 @@ export function buildTimeline(data: {
     });
   }
 
-  for (const r of data.wellbeing) {
-    entries.push({
-      id: `well-${str(r["id"])}`,
-      rowId: str(r["id"]),
-      table: "wellbeing_logs",
-      row: r,
-      kind: "WELLBEING",
-      at: str(r["timestamp"]),
-      title: str(r["mood"]) || str(r["support_request"]) || "Estado de ánimo",
-      subtitle: str(r["support_request"]) ? "Apoyo solicitado" : "Autorregistro",
-      initial: "Á",
-      keywords: "animo emocion calma descanso ruido",
-    });
-  }
 
   return entries
     .filter((e) => e.at)
