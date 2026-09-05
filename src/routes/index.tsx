@@ -119,29 +119,6 @@ function LogsPage() {
             </div>
 
 
-            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
-              <button
-                onClick={() => setPicker(true)}
-                className="flex items-center justify-center gap-2 rounded-2xl bg-coral py-3 text-[14px] font-bold text-ink"
-              >
-                <Plus className="size-4" /> Añadir a mano
-              </button>
-              <button
-                onClick={() => runExport("excel")}
-                disabled={exporting}
-                className="flex items-center justify-center gap-2 rounded-2xl border-2 border-ink/10 bg-cream py-3 text-[14px] font-bold disabled:opacity-60"
-              >
-                <Sheet className="size-4" /> Exportar Excel
-              </button>
-              <button
-                onClick={() => runExport("pdf")}
-                disabled={exporting}
-                className="flex items-center justify-center gap-2 rounded-2xl border-2 border-ink/10 bg-cream py-3 text-[14px] font-bold disabled:opacity-60"
-              >
-                <FileDown className="size-4" /> Exportar PDF
-              </button>
-            </div>
-
             <DaySummary entries={entries} />
 
             <ShareAccess patients={patients} />
