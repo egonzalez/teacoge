@@ -70,15 +70,33 @@ export function ShareAccess({ patientId }: { patientId: string }) {
           </label>
 
 
-          <label className="flex items-center gap-2 text-[14px] font-semibold">
-            <input
-              type="checkbox"
-              checked={canWrite}
-              onChange={(e) => setCanWrite(e.target.checked)}
-              className="size-5 accent-coral"
-            />
-            Puede añadir y editar registros
-          </label>
+          <div className="grid gap-1.5">
+            <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
+              Nivel de permisos
+            </span>
+            <div className="grid grid-cols-2 gap-2">
+              {(
+                [
+                  { v: true, label: "Puede editar", hint: "Añade, modifica y borra registros" },
+                  { v: false, label: "Solo visualizar", hint: "Únicamente puede consultar" },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.label}
+                  type="button"
+                  onClick={() => setCanWrite(opt.v)}
+                  className={
+                    canWrite === opt.v
+                      ? "rounded-xl border-2 border-coral bg-coral/15 px-3 py-2.5 text-left"
+                      : "rounded-xl border-2 border-ink/10 bg-canvas px-3 py-2.5 text-left"
+                  }
+                >
+                  <span className="block text-[14px] font-bold">{opt.label}</span>
+                  <span className="block text-[11px] text-ink-soft">{opt.hint}</span>
+                </button>
+              ))}
+            </div>
+          </div>
 
           <button
             onClick={submit}
