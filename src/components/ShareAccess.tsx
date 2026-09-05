@@ -6,17 +6,9 @@ import { toast } from "sonner";
 
 import { createInvite, listInvites, revokeInvite } from "@/lib/invites.functions";
 
-const ROLES = [
-  { value: "FAMILY", label: "Familia" },
-  { value: "THERAPIST", label: "Terapeuta" },
-  { value: "EDUCATOR", label: "Docente" },
-  { value: "PATIENT_TEA", label: "La propia persona" },
-] as const;
-
 export function ShareAccess({ patientId }: { patientId: string }) {
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState<(typeof ROLES)[number]["value"]>("FAMILY");
   const [canWrite, setCanWrite] = useState(true);
   const [busy, setBusy] = useState(false);
 
