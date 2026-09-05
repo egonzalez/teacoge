@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
+import { Check, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { ModalPortal } from "@/components/ModalPortal";
@@ -8,59 +8,108 @@ import { ModalPortal } from "@/components/ModalPortal";
 import { supabase } from "@/integrations/supabase/client";
 import type { Patient } from "@/hooks/usePatientData";
 
-export function PatientManager({
+export function PatientsDialog({
   patients,
   selectedId,
+  currentUserId,
   onSelect,
+  onClose,
 }: {
   patients: Patient[];
-  selectedId: string;
+  selectedId: string | null;
+  currentUserId: string | null;
   onSelect: (id: string) => void;
+  onClose: () => void;
 }) {
   const [editing, setEditing] = useState<Patient | null | "new">(null);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !editing) onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [editing, onClose]);
+
   return (
-    <section className="card-note mb-4 p-3">
-      <p className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
-        Personas a registrar
-      </p>
-      <div className="mt-2 flex items-center gap-2">
-        <select
-          value={selectedId}
-          onChange={(e) => onSelect(e.target.value)}
-          className="min-w-0 flex-1 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+    <>
+      <ModalPortal>
+        <div
+          className="fixed inset-0 z-[100] flex items-end justify-center overflow-y-auto bg-ink/70 px-3 py-4 backdrop-blur-sm sm:items-center"
+          onClick={onClose}
         >
-          {patients.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.first_name}
-            </option>
-          ))}
-        </select>
-        <button
-          onClick={() => setEditing(patients.find((p) => p.id === selectedId) ?? null)}
-          aria-label="Editar persona"
-          className="grid size-10 shrink-0 place-items-center rounded-xl border-2 border-ink/10 bg-canvas"
-        >
-          <Pencil className="size-4" />
-        </button>
-        <button
-          onClick={() => setEditing("new")}
-          aria-label="Añadir persona"
-          className="grid size-10 shrink-0 place-items-center rounded-xl bg-coral text-ink"
-        >
-          <Plus className="size-5" />
-        </button>
-      </div>
+          <div onClick={(e) => e.stopPropagation()} className="card-note w-full max-w-md p-4">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-xl">Personas a registrar</h2>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Cerrar"
+                className="grid size-9 shrink-0 place-items-center rounded-xl border-2 border-ink/10 bg-canvas"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+
+            <div className="mt-3 grid gap-2">
+              {patients.map((p) => {
+                const on = p.id === selectedId;
+                return (
+                  <div
+                    key={p.id}
+                    className={`flex items-center gap-2 rounded-xl border-2 px-2.5 py-2 ${
+                      on ? "border-coral bg-coral/10" : "border-ink/10 bg-canvas"
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelect(p.id);
+                        onClose();
+                      }}
+                      className="flex min-w-0 flex-1 items-center gap-2 py-1 text-left"
+                    >
+                      {on ? (
+                        <Check className="size-4 shrink-0 text-coral" strokeWidth={3} />
+                      ) : (
+                        <span className="size-4 shrink-0" />
+                      )}
+                      <span className="truncate text-[15px] font-bold">{p.first_name}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditing(p)}
+                      aria-label={`Editar ${p.first_name}`}
+                      className="grid size-9 shrink-0 place-items-center rounded-xl border-2 border-ink/10 bg-cream"
+                    >
+                      <Pencil className="size-4" />
+                    </button>
+                  </div>
+                );
+              })}
+
+              <button
+                type="button"
+                onClick={() => setEditing("new")}
+                className="mt-1 flex items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-ink"
+              >
+                <Plus className="size-5" strokeWidth={3} />
+                Añadir persona
+              </button>
+            </div>
+          </div>
+        </div>
+      </ModalPortal>
 
       {editing && (
         <PatientForm
           patient={editing === "new" ? null : editing}
-          canDelete={patients.length > 1}
+          canDelete={editing !== "new" && editing.created_by === currentUserId}
           onClose={() => setEditing(null)}
           onSelect={onSelect}
         />
       )}
-    </section>
+    </>
   );
 }
 
@@ -140,7 +189,7 @@ function PatientForm({
 
   return (
     <ModalPortal>
-    <div className="fixed inset-0 z-[100] flex items-end justify-center overflow-y-auto bg-ink/70 px-3 py-4 backdrop-blur-sm sm:items-center">
+    <div className="fixed inset-0 z-[110] flex items-end justify-center overflow-y-auto bg-ink/70 px-3 py-4 backdrop-blur-sm sm:items-center">
       <form onSubmit={save} className="card-note w-full max-w-md p-4">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-xl">{patient ? "Editar persona" : "Nueva persona"}</h2>
@@ -191,6 +240,12 @@ function PatientForm({
             />
           </label>
         </div>
+
+        {patient && !canDelete && (
+          <p className="mt-3 rounded-xl border-2 border-ink/10 bg-cream p-3 text-[13px] font-bold text-ink-soft">
+            Solo quien creó esta persona puede eliminarla.
+          </p>
+        )}
 
         {confirm && (
           <p className="mt-3 rounded-xl border-2 border-berry/40 bg-berry/10 p-3 text-[13px] font-bold text-berry">

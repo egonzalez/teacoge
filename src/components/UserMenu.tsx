@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { FileDown, FileText, KeyRound, LogOut, Moon, Sun, User, UserPlus, X } from "lucide-react";
+import { FileDown, FileText, KeyRound, LogOut, Moon, Sun, User, UserPlus, Users, X } from "lucide-react";
 
 import { ChangePasswordDialog } from "@/components/AccountMenu";
 import { ExportDialog } from "@/components/ExportDialog";
+import { PatientsDialog } from "@/components/PatientManager";
 import { ShareAccess } from "@/components/ShareAccess";
 import { useTheme } from "@/hooks/useTheme";
+import type { Patient } from "@/hooks/usePatientData";
 import { supabase } from "@/integrations/supabase/client";
 import { useExportTarget } from "@/lib/exportContext";
 
@@ -14,19 +16,27 @@ export function UserMenu({
   email,
   name,
   patients = [],
+  selectedId = null,
+  currentUserId = null,
+  onSelectPatient,
 }: {
   email: string;
   name?: string | null;
-  patients?: { id: string; first_name: string }[];
+  patients?: Patient[];
+  selectedId?: string | null;
+  currentUserId?: string | null;
+  onSelectPatient?: ((id: string) => void) | undefined;
 }) {
   const [open, setOpen] = useState(false);
   const [pwd, setPwd] = useState(false);
   const [share, setShare] = useState(false);
+  const [people, setPeople] = useState(false);
   const [exporting, setExporting] = useState(false);
   const { theme, toggle } = useTheme();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const target = useExportTarget();
+
 
 
 
@@ -115,6 +125,17 @@ export function UserMenu({
                 </button>
               )}
 
+              <button
+                onClick={() => {
+                  setOpen(false);
+                  setPeople(true);
+                }}
+                className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-left text-[14px] font-bold"
+              >
+                <Users className="size-4 text-coral" />
+                Personas a registrar
+              </button>
+
 
               {patients.length > 0 && (
                 <button
@@ -152,6 +173,16 @@ export function UserMenu({
 
       {pwd && <ChangePasswordDialog onClose={() => setPwd(false)} />}
       {share && <ShareAccess patients={patients} onClose={() => setShare(false)} />}
+      {people && (
+        <PatientsDialog
+          patients={patients}
+          selectedId={selectedId}
+          currentUserId={currentUserId}
+          onSelect={(id) => onSelectPatient?.(id)}
+          onClose={() => setPeople(false)}
+        />
+      )}
+
       {exporting && target && (
         <ExportDialog
           patientName={target.patientName}
