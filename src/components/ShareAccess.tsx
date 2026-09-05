@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Copy, Loader2, Trash2, UserPlus } from "lucide-react";
+import { Copy, Loader2, Mail, Trash2, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 
 import { createInvite, listInvites, revokeInvite } from "@/lib/invites.functions";
@@ -130,6 +130,15 @@ export function ShareAccess({ patientId }: { patientId: string }) {
                     {inv.accepted_at ? "ya usada" : inv.can_write ? "puede editar" : "solo lectura"}
                   </p>
                 </div>
+                {inv.email && (
+                  <a
+                    href={`mailto:${inv.email}?subject=${encodeURIComponent("Acceso a AutoABC Log")}&body=${encodeURIComponent(`Te comparto el acceso para registrar en AutoABC Log.\n\nEntra en ${typeof window === "undefined" ? "" : window.location.origin}/auth, crea tu cuenta y escribe este código de invitación: ${inv.code}`)}`}
+                    aria-label="Enviar por correo"
+                    className="grid size-9 shrink-0 place-items-center rounded-xl border-2 border-coral/50 bg-coral/15 text-coral"
+                  >
+                    <Mail className="size-4" />
+                  </a>
+                )}
                 <button
                   onClick={() => {
                     navigator.clipboard?.writeText(inv.code);

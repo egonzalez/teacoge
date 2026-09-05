@@ -5,7 +5,6 @@ import { toast } from "sonner";
 
 import { useServerFn } from "@tanstack/react-start";
 
-import { lovable } from "@/integrations/lovable";
 import { redeemInvite } from "@/lib/invites.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -87,13 +86,6 @@ function AuthPage() {
     }
   };
 
-  const google = async () => {
-    try {
-      await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "No se pudo entrar con Google");
-    }
-  };
 
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-10">
@@ -196,22 +188,6 @@ function AuthPage() {
               </button>
             </form>
 
-            <div className="my-4 flex items-center gap-3 text-[12px] font-bold text-ink-soft">
-              <span className="h-0.5 flex-1 rounded-full bg-ink/10" />o<span className="h-0.5 flex-1 rounded-full bg-ink/10" />
-            </div>
-
-            <button
-              onClick={google}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink/10 bg-canvas py-3.5 text-[15px] font-bold"
-            >
-              <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
-                <path
-                  fill="#EA4335"
-                  d="M12 10.2v3.9h5.5c-.24 1.4-1.7 4.1-5.5 4.1A6.2 6.2 0 1 1 16.1 7.4l2.7-2.6A9.9 9.9 0 1 0 22 12c0-.6-.06-1.2-.16-1.8H12Z"
-                />
-              </svg>
-              Continuar con Google
-            </button>
           </>
         )}
       </div>
