@@ -1,0 +1,281 @@
+import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Loader2, Trash2, X } from "lucide-react";
+import { toast } from "sonner";
+
+import { KIND_LABEL, KIND_TABLE, type LogKind, type TimelineEntry } from "@/lib/logs";
+import { deleteLog, fromInputValue, insertLog, toInputValue, updateLog } from "@/lib/logCrud";
+
+type Field = {
+  name: string;
+  label: string;
+  type: "datetime" | "text" | "textarea" | "number" | "select";
+  options?: { value: string; label: string }[];
+  min?: number;
+  max?: number;
+  required?: boolean;
+};
+
+const FIELDS: Record<LogKind, Field[]> = {
+  ABC: [
+    { name: "timestamp", label: "Fecha y hora", type: "datetime", required: true },
+    { name: "behavior", label: "Conducta observada", type: "textarea", required: true },
+    { name: "antecedent", label: "Antecedentes", type: "textarea" },
+    { name: "triggers", label: "Desencadenantes", type: "textarea" },
+    { name: "consequence", label: "Consecuencia", type: "textarea" },
+    { name: "regulation", label: "Regulación", type: "textarea" },
+    { name: "intensity", label: "Intensidad (1-5)", type: "number", min: 1, max: 5 },
+    {
+      name: "inferred_function",
+      label: "Función",
+      type: "select",
+      options: [
+        { value: "UNKNOWN", label: "Sin determinar" },
+        { value: "ESCAPE", label: "Escape" },
+        { value: "TANGIBLE", label: "Tangible" },
+        { value: "SENSORY", label: "Sensorial" },
+        { value: "ATTENTION", label: "Atención" },
+      ],
+    },
+    {
+      name: "environment",
+      label: "Entorno",
+      type: "select",
+      options: [
+        { value: "HOME", label: "Hogar" },
+        { value: "SCHOOL", label: "Escuela" },
+        { value: "OTHER", label: "Otro" },
+      ],
+    },
+  ],
+  SLEEP: [
+    { name: "sleep_start", label: "Se acostó", type: "datetime", required: true },
+    { name: "sleep_end", label: "Se despertó", type: "datetime" },
+    { name: "awakenings", label: "Despertares", type: "number", min: 0, max: 30 },
+    { name: "quality", label: "Calidad (1-5)", type: "number", min: 1, max: 5 },
+    { name: "notes", label: "Notas", type: "textarea" },
+  ],
+  MEAL: [
+    { name: "timestamp", label: "Fecha y hora", type: "datetime", required: true },
+    { name: "meal_type", label: "Toma (desayuno, comida…)", type: "text" },
+    { name: "food_description", label: "Qué comió", type: "textarea" },
+    { name: "amount_eaten_percentage", label: "% que comió", type: "number", min: 0, max: 100 },
+    { name: "sensory_rejection", label: "Rechazo sensorial", type: "text" },
+  ],
+  SPHINCTER: [
+    { name: "timestamp", label: "Fecha y hora", type: "datetime", required: true },
+    {
+      name: "type",
+      label: "Tipo",
+      type: "select",
+      options: [
+        { value: "URINE", label: "Pipí" },
+        { value: "FECES", label: "Caca" },
+      ],
+    },
+    {
+      name: "location",
+      label: "Lugar",
+      type: "select",
+      options: [
+        { value: "TOILET", label: "Váter" },
+        { value: "POTTY", label: "Orinal" },
+        { value: "DIAPER", label: "Pañal" },
+        { value: "ACCIDENT", label: "Escape" },
+      ],
+    },
+    {
+      name: "initiative",
+      label: "Iniciativa",
+      type: "select",
+      options: [
+        { value: "INDEPENDENT", label: "Autónomo" },
+        { value: "PROMPTED", label: "Con ayuda" },
+        { value: "ACCIDENT", label: "Accidente" },
+      ],
+    },
+    { name: "bristol_scale", label: "Escala Bristol (1-7)", type: "number", min: 1, max: 7 },
+    { name: "notes", label: "Notas", type: "textarea" },
+  ],
+  MEDICATION: [
+    { name: "administered_time", label: "Hora de la toma", type: "datetime", required: true },
+    { name: "medication_name", label: "Medicación", type: "text", required: true },
+    { name: "dose", label: "Dosis", type: "text" },
+    { name: "side_effects", label: "Efectos secundarios", type: "textarea" },
+  ],
+  WELLBEING: [
+    { name: "timestamp", label: "Fecha y hora", type: "datetime", required: true },
+    { name: "mood", label: "Ánimo", type: "text" },
+    { name: "support_request", label: "Apoyo pedido", type: "text" },
+  ],
+};
+
+function initialValues(kind: LogKind, entry?: TimelineEntry) {
+  const values: Record<string, string> = {};
+  for (const field of FIELDS[kind]) {
+    const raw = entry?.row[field.name];
+    if (field.type === "datetime") {
+      values[field.name] = entry
+        ? toInputValue(raw)
+        : field.name === "sleep_end"
+          ? ""
+          : toInputValue(new Date().toISOString());
+    } else if (raw === null || raw === undefined) {
+      values[field.name] = field.type === "select" ? (field.options?.[0]?.value ?? "") : "";
+    } else {
+      values[field.name] = String(raw);
+    }
+  }
+  return values;
+}
+
+export function LogEditor({
+  patientId,
+  kind,
+  entry,
+  onClose,
+}: {
+  patientId: string;
+  kind: LogKind;
+  entry?: TimelineEntry;
+  onClose: () => void;
+}) {
+  const [values, setValues] = useState<Record<string, string>>(() => initialValues(kind, entry));
+  const [busy, setBusy] = useState(false);
+  const queryClient = useQueryClient();
+  const fields = FIELDS[kind];
+  const table = KIND_TABLE[kind];
+
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ["logs", patientId] });
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      const payload: Record<string, unknown> = {};
+      for (const field of fields) {
+        const value = values[field.name] ?? "";
+        if (field.type === "datetime") payload[field.name] = fromInputValue(value);
+        else if (field.type === "number") payload[field.name] = value === "" ? null : Number(value);
+        else if (field.type === "select") payload[field.name] = value || null;
+        else payload[field.name] = value.trim() || null;
+      }
+      if (kind === "SLEEP" && payload["awakenings"] === null) payload["awakenings"] = 0;
+
+      if (entry) await updateLog(table, entry.rowId, payload);
+      else await insertLog(table, { ...payload, patient_id: patientId });
+
+      refresh();
+      toast.success(entry ? "Registro actualizado" : "Registro añadido");
+      onClose();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "No se pudo guardar");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async () => {
+    if (!entry) return;
+    setBusy(true);
+    try {
+      await deleteLog(table, entry.rowId);
+      refresh();
+      toast.success("Registro eliminado");
+      onClose();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "No se pudo eliminar");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-ink/40 px-3 py-4 sm:items-center">
+      <form onSubmit={submit} className="card-note w-full max-w-md p-4">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-xl">
+            {entry ? "Editar" : "Nuevo"} · {KIND_LABEL[kind]}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Cerrar"
+            className="grid size-9 shrink-0 place-items-center rounded-xl border-2 border-ink/10 bg-canvas"
+          >
+            <X className="size-4" />
+          </button>
+        </div>
+
+        <div className="mt-3 grid gap-3">
+          {fields.map((field) => (
+            <label key={field.name} className="grid gap-1.5">
+              <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
+                {field.label}
+              </span>
+              {field.type === "textarea" ? (
+                <textarea
+                  rows={2}
+                  required={field.required}
+                  value={values[field.name] ?? ""}
+                  onChange={(e) => setValues((v) => ({ ...v, [field.name]: e.target.value }))}
+                  className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+                />
+              ) : field.type === "select" ? (
+                <select
+                  value={values[field.name] ?? ""}
+                  onChange={(e) => setValues((v) => ({ ...v, [field.name]: e.target.value }))}
+                  className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+                >
+                  {field.options?.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  type={
+                    field.type === "datetime"
+                      ? "datetime-local"
+                      : field.type === "number"
+                        ? "number"
+                        : "text"
+                  }
+                  min={field.min}
+                  max={field.max}
+                  required={field.required}
+                  value={values[field.name] ?? ""}
+                  onChange={(e) => setValues((v) => ({ ...v, [field.name]: e.target.value }))}
+                  className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+                />
+              )}
+            </label>
+          ))}
+        </div>
+
+        <div className="mt-4 flex gap-2">
+          <button
+            type="submit"
+            disabled={busy}
+            className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-cream disabled:opacity-60"
+          >
+            {busy && <Loader2 className="size-4 animate-spin" />}
+            {entry ? "Guardar cambios" : "Añadir registro"}
+          </button>
+          {entry && (
+            <button
+              type="button"
+              onClick={remove}
+              disabled={busy}
+              aria-label="Eliminar registro"
+              className="grid w-14 place-items-center rounded-2xl border-2 border-berry bg-berry/10 text-berry disabled:opacity-60"
+            >
+              <Trash2 className="size-5" />
+            </button>
+          )}
+        </div>
+      </form>
+    </div>
+  );
+}
