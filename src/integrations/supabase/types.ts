@@ -430,6 +430,27 @@ export type Database = {
           },
         ]
       }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["platform_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["platform_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["platform_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       wellbeing_logs: {
         Row: {
           created_at: string
@@ -475,6 +496,13 @@ export type Database = {
     Functions: {
       can_read_patient: { Args: { _patient_id: string }; Returns: boolean }
       can_write_patient: { Args: { _patient_id: string }; Returns: boolean }
+      has_platform_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["platform_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role: "FAMILY" | "THERAPIST" | "EDUCATOR" | "PATIENT_TEA"
@@ -485,6 +513,7 @@ export type Database = {
         | "ATTENTION"
         | "UNKNOWN"
       log_environment: "HOME" | "SCHOOL" | "OTHER"
+      platform_role: "ADMIN" | "MEMBER"
       sphincter_initiative: "INDEPENDENT" | "PROMPTED" | "ACCIDENT"
       sphincter_location: "TOILET" | "POTTY" | "DIAPER" | "ACCIDENT"
       sphincter_type: "URINE" | "FECES"
@@ -624,6 +653,7 @@ export const Constants = {
         "UNKNOWN",
       ],
       log_environment: ["HOME", "SCHOOL", "OTHER"],
+      platform_role: ["ADMIN", "MEMBER"],
       sphincter_initiative: ["INDEPENDENT", "PROMPTED", "ACCIDENT"],
       sphincter_location: ["TOILET", "POTTY", "DIAPER", "ACCIDENT"],
       sphincter_type: ["URINE", "FECES"],
