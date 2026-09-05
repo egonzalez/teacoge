@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
-import { Route as ProfesionalRouteImport } from './routes/profesional'
 import { Route as TeaRouteImport } from './routes/tea'
 
 const IndexRoute = IndexRouteImport.update({
@@ -24,11 +23,6 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ProfesionalRoute = ProfesionalRouteImport.update({
-  id: '/profesional',
-  path: '/profesional',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const TeaRoute = TeaRouteImport.update({
   id: '/tea',
   path: '/tea',
@@ -38,34 +32,30 @@ const TeaRoute = TeaRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/profesional': typeof ProfesionalRoute
   '/tea': typeof TeaRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/profesional': typeof ProfesionalRoute
   '/tea': typeof TeaRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/profesional': typeof ProfesionalRoute
   '/tea': typeof TeaRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/profesional' | '/tea'
+  fullPaths: '/' | '/auth' | '/tea'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/profesional' | '/tea'
-  id: '__root__' | '/' | '/auth' | '/profesional' | '/tea'
+  to: '/' | '/auth' | '/tea'
+  id: '__root__' | '/' | '/auth' | '/tea'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
-  ProfesionalRoute: typeof ProfesionalRoute
   TeaRoute: typeof TeaRoute
 }
 
@@ -85,13 +75,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/profesional': {
-      id: '/profesional'
-      path: '/profesional'
-      fullPath: '/profesional'
-      preLoaderRoute: typeof ProfesionalRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/tea': {
       id: '/tea'
       path: '/tea'
@@ -105,7 +88,6 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
-  ProfesionalRoute: ProfesionalRoute,
   TeaRoute: TeaRoute,
 }
 export const routeTree = rootRouteImport

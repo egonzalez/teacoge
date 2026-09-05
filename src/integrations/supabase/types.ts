@@ -27,7 +27,9 @@ export type Database = {
           intensity: number | null
           patient_id: string
           raw_audio_transcription: string | null
+          regulation: string | null
           timestamp: string
+          triggers: string | null
         }
         Insert: {
           antecedent?: string | null
@@ -41,7 +43,9 @@ export type Database = {
           intensity?: number | null
           patient_id: string
           raw_audio_transcription?: string | null
+          regulation?: string | null
           timestamp?: string
+          triggers?: string | null
         }
         Update: {
           antecedent?: string | null
@@ -55,7 +59,9 @@ export type Database = {
           intensity?: number | null
           patient_id?: string
           raw_audio_transcription?: string | null
+          regulation?: string | null
           timestamp?: string
+          triggers?: string | null
         }
         Relationships: [
           {
@@ -192,6 +198,62 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "patient_access_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      patient_invites: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          can_read: boolean
+          can_view_analytics: boolean
+          can_write: boolean
+          code: string
+          created_at: string
+          created_by: string
+          email: string | null
+          expires_at: string
+          id: string
+          patient_id: string
+          role: Database["public"]["Enums"]["app_role"]
+        }
+        Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          can_read?: boolean
+          can_view_analytics?: boolean
+          can_write?: boolean
+          code: string
+          created_at?: string
+          created_by?: string
+          email?: string | null
+          expires_at?: string
+          id?: string
+          patient_id: string
+          role?: Database["public"]["Enums"]["app_role"]
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          can_read?: boolean
+          can_view_analytics?: boolean
+          can_write?: boolean
+          code?: string
+          created_at?: string
+          created_by?: string
+          email?: string | null
+          expires_at?: string
+          id?: string
+          patient_id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "patient_invites_patient_id_fkey"
             columns: ["patient_id"]
             isOneToOne: false
             referencedRelation: "patients"

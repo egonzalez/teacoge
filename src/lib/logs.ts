@@ -1,23 +1,49 @@
 export type LogKind = "SLEEP" | "MEAL" | "SPHINCTER" | "ABC" | "MEDICATION" | "WELLBEING";
 
+export type LogTable =
+  | "sleep_logs"
+  | "meal_logs"
+  | "sphincter_logs"
+  | "abc_events"
+  | "medication_logs"
+  | "wellbeing_logs";
+
 export type TimelineEntry = {
   id: string;
+  rowId: string;
+  table: LogTable;
+  row: Record<string, unknown>;
   kind: LogKind;
   at: string;
   title: string;
   subtitle: string;
   initial: string;
   keywords: string;
-  abc?: { antecedent: string; fn: string; consequence: string };
+  abc?: {
+    antecedent: string;
+    triggers: string;
+    consequence: string;
+    regulation: string;
+    fn: string;
+  };
 };
 
 export const KIND_LABEL: Record<LogKind, string> = {
-  SLEEP: "Sueño",
-  MEAL: "Comida",
+  SLEEP: "Descanso",
+  MEAL: "Alimentación",
   SPHINCTER: "Esfínteres",
-  ABC: "Conducta",
+  ABC: "Crisis",
   MEDICATION: "Medicación",
   WELLBEING: "Ánimo",
+};
+
+export const KIND_TABLE: Record<LogKind, LogTable> = {
+  SLEEP: "sleep_logs",
+  MEAL: "meal_logs",
+  SPHINCTER: "sphincter_logs",
+  ABC: "abc_events",
+  MEDICATION: "medication_logs",
+  WELLBEING: "wellbeing_logs",
 };
 
 export const KIND_ACCENT: Record<LogKind, { dot: string; tile: string; chip: string }> = {
@@ -47,14 +73,14 @@ export const ENVIRONMENT_LABEL: Record<string, string> = {
   OTHER: "Otro",
 };
 
-const SPHINCTER_TYPE: Record<string, string> = { URINE: "Pipí", FECES: "Caca" };
-const SPHINCTER_LOCATION: Record<string, string> = {
+export const SPHINCTER_TYPE: Record<string, string> = { URINE: "Pipí", FECES: "Caca" };
+export const SPHINCTER_LOCATION: Record<string, string> = {
   TOILET: "en el váter",
   POTTY: "en el orinal",
   DIAPER: "en el pañal",
   ACCIDENT: "escape",
 };
-const SPHINCTER_INITIATIVE: Record<string, string> = {
+export const SPHINCTER_INITIATIVE: Record<string, string> = {
   INDEPENDENT: "autónomo",
   PROMPTED: "con ayuda",
   ACCIDENT: "accidente",
@@ -90,16 +116,21 @@ export function buildTimeline(data: {
     const fn = FUNCTION_LABEL[str(r["inferred_function"])] ?? "Sin determinar";
     entries.push({
       id: `abc-${str(r["id"])}`,
+      rowId: str(r["id"]),
+      table: "abc_events",
+      row: r,
       kind: "ABC",
       at: str(r["timestamp"]),
       title: str(r["behavior"]) || "Evento conductual",
       subtitle: `${ENVIRONMENT_LABEL[str(r["environment"])] ?? "Hogar"} · intensidad ${num(r["intensity"]) ?? "—"}/5`,
       initial: "C",
-      keywords: `conducta crisis rabieta ${str(r["antecedent"])} ${fn}`,
+      keywords: `conducta crisis rabieta ${str(r["antecedent"])} ${str(r["triggers"])} ${fn}`,
       abc: {
         antecedent: str(r["antecedent"]) || "—",
-        fn,
+        triggers: str(r["triggers"]) || "—",
         consequence: str(r["consequence"]) || "—",
+        regulation: str(r["regulation"]) || "—",
+        fn,
       },
     });
   }
@@ -107,6 +138,9 @@ export function buildTimeline(data: {
   for (const r of data.sphincter) {
     entries.push({
       id: `sph-${str(r["id"])}`,
+      rowId: str(r["id"]),
+      table: "sphincter_logs",
+      row: r,
       kind: "SPHINCTER",
       at: str(r["timestamp"]),
       title: `${SPHINCTER_TYPE[str(r["type"])] ?? "Registro"} ${SPHINCTER_LOCATION[str(r["location"])] ?? ""}`.trim(),
@@ -121,16 +155,19 @@ export function buildTimeline(data: {
   for (const r of data.meals) {
     entries.push({
       id: `meal-${str(r["id"])}`,
+      rowId: str(r["id"]),
+      table: "meal_logs",
+      row: r,
       kind: "MEAL",
       at: str(r["timestamp"]),
-      title: str(r["food_description"]) || str(r["meal_type"]) || "Comida",
-      subtitle: `${str(r["meal_type"]) || "Comida"}${
+      title: str(r["food_description"]) || str(r["meal_type"]) || "Alimentación",
+      subtitle: `${str(r["meal_type"]) || "Alimentación"}${
         num(r["amount_eaten_percentage"]) !== null
           ? ` · comió ${num(r["amount_eaten_percentage"])}%`
           : ""
       }${str(r["sensory_rejection"]) ? ` · rechazo: ${str(r["sensory_rejection"])}` : ""}`,
       initial: "A",
-      keywords: `comida alimentacion desayuno cena ${str(r["sensory_rejection"])}`,
+      keywords: `alimentacion comida desayuno cena ${str(r["sensory_rejection"])}`,
     });
   }
 
@@ -141,18 +178,26 @@ export function buildTimeline(data: {
       start && end ? (new Date(end).getTime() - new Date(start).getTime()) / 3600000 : null;
     entries.push({
       id: `sleep-${str(r["id"])}`,
+      rowId: str(r["id"]),
+      table: "sleep_logs",
+      row: r,
       kind: "SLEEP",
       at: end || start,
-      title: hours ? `Durmió ${hours.toFixed(1)} h` : "Registro de sueño",
-      subtitle: `${num(r["awakenings"]) ?? 0} despertares${str(r["quality"]) ? ` · ${str(r["quality"])}` : ""}`,
-      initial: "S",
-      keywords: "sueño dormir descanso noche despertares",
+      title: hours ? `Descansó ${hours.toFixed(1)} h` : "Registro de descanso",
+      subtitle: `${num(r["awakenings"]) ?? 0} despertares${
+        num(r["quality"]) ? ` · calidad ${num(r["quality"])}/5` : ""
+      }`,
+      initial: "D",
+      keywords: "descanso sueño dormir noche despertares",
     });
   }
 
   for (const r of data.medication) {
     entries.push({
       id: `med-${str(r["id"])}`,
+      rowId: str(r["id"]),
+      table: "medication_logs",
+      row: r,
       kind: "MEDICATION",
       at: str(r["administered_time"]) || str(r["scheduled_time"]),
       title: str(r["medication_name"]) || "Medicación",
@@ -167,6 +212,9 @@ export function buildTimeline(data: {
   for (const r of data.wellbeing) {
     entries.push({
       id: `well-${str(r["id"])}`,
+      rowId: str(r["id"]),
+      table: "wellbeing_logs",
+      row: r,
       kind: "WELLBEING",
       at: str(r["timestamp"]),
       title: str(r["mood"]) || str(r["support_request"]) || "Estado de ánimo",
