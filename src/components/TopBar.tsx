@@ -21,7 +21,7 @@ export function TopBar({ email }: { email?: string | null }) {
         <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-coral font-display text-sm font-semibold text-ink">
           AB
         </span>
-        <p className="min-w-0 flex-1 truncate font-display text-base font-semibold">AutoABC Log</p>
+        <p className="min-w-0 flex-1 truncate font-display text-base font-semibold">TEA ABALog</p>
         {email ? (
           <button
             onClick={signOut}

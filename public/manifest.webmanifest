@@ -1,6 +1,6 @@
 {
-  "name": "AutoABC Log",
-  "short_name": "AutoABC",
+  "name": "TEA ABALog",
+  "short_name": "TEA ABALog",
   "description": "Registros bioconductuales por voz",
   "start_url": "/",
   "display": "standalone",

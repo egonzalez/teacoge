@@ -93,7 +93,7 @@ export function buildSheets(entries: TimelineEntry[]): Sheet[] {
 
 function fileBase(patientName: string) {
   const day = new Date().toISOString().slice(0, 10);
-  return `AutoABC-${patientName.replace(/\s+/g, "-")}-${day}`;
+  return `TEA-ABALog-${patientName.replace(/\s+/g, "-")}-${day}`;
 }
 
 export async function exportExcel(patientName: string, entries: TimelineEntry[]) {
@@ -133,7 +133,7 @@ export async function exportPdf(patientName: string, entries: TimelineEntry[]) {
     }
   };
 
-  line(`AutoABC Log · ${patientName}`, 18, true);
+  line(`TEA ABALog · ${patientName}`, 18, true);
   line(`Informe generado el ${new Date().toLocaleDateString("es-ES")}`, 10);
   y += 8;
 

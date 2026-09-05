@@ -132,7 +132,7 @@ export function ShareAccess({ patientId }: { patientId: string }) {
                 </div>
                 {inv.email && (
                   <a
-                    href={`mailto:${inv.email}?subject=${encodeURIComponent("Acceso a AutoABC Log")}&body=${encodeURIComponent(`Te comparto el acceso para registrar en AutoABC Log.\n\nEntra en ${typeof window === "undefined" ? "" : window.location.origin}/auth, crea tu cuenta y escribe este código de invitación: ${inv.code}`)}`}
+                    href={`mailto:${inv.email}?subject=${encodeURIComponent("Acceso a TEA ABALog")}&body=${encodeURIComponent(`Te comparto el acceso para registrar en TEA ABALog.\n\nEntra en ${typeof window === "undefined" ? "" : window.location.origin}/auth, crea tu cuenta y escribe este código de invitación: ${inv.code}`)}`}
                     aria-label="Enviar por correo"
                     className="grid size-9 shrink-0 place-items-center rounded-xl border-2 border-coral/50 bg-coral/15 text-coral"
                   >
