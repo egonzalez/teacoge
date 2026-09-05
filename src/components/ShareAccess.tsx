@@ -195,7 +195,7 @@ export function ShareAccess({ patients }: { patients: { id: string; first_name: 
             })}
           </div>
         </div>
-      )}
-    </section>
+      </div>
+    </div>
   );
 }
