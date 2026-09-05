@@ -107,9 +107,13 @@ function AuthPage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-10">
       <div className="mb-5 flex items-center gap-3">
-        <span className="grid size-11 place-items-center rounded-2xl bg-coral font-display text-base font-semibold text-ink">
-          AB
-        </span>
+        <img
+          src="/logo.png"
+          alt="ContiGO"
+          width={44}
+          height={44}
+          className="size-11 rounded-2xl"
+        />
         <div>
           <h1 className="text-2xl leading-tight">ContiGO</h1>
           <p className="text-[13px] text-ink-soft">Bitácora bioconductual por voz</p>
