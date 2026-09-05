@@ -24,4 +24,4 @@
 
 - [ ] Voz: detectar el nombre de la persona dicho en la transcripción y guardar el registro en su ficha; selector de persona al entrar.
 - [ ] Voz: en crisis rellenar antecedente, desencadenantes, consecuencia y regulación.
-- [ ] Eliminar los registros de Ánimo y Medicación de la app.
+- [ ] Eliminar el registro de Ánimo (Medicación se mantiene).
