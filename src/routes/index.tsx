@@ -78,33 +78,40 @@ function LogsPage() {
               />
             </div>
 
-            <div className="mt-3 -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-              {FILTERS.map((f) => (
-                <div key={f.key} className="flex shrink-0 items-center gap-1">
-                  <button
-                    onClick={() => setFilter(f.key)}
-                    className={filter === f.key ? "chip-filter-active" : "chip-filter"}
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {FILTERS.map((f) => {
+                const on = filter === f.key;
+                return (
+                  <div
+                    key={f.key}
+                    className={`flex items-stretch gap-2 rounded-2xl border-4 p-1.5 ${
+                      on ? "border-coral bg-coral/20" : "border-ink/20 bg-cream"
+                    }`}
                   >
-                    {f.label}
-                  </button>
-                  {f.kinds && (
                     <button
-                      onClick={() => setEditing({ kind: f.kinds![0]! })}
-                      aria-label={`Añadir a mano un registro de ${f.label}`}
-                      title={`Añadir a mano un registro de ${f.label}`}
-                      className="grid size-9 place-items-center rounded-full bg-coral text-ink"
+                      onClick={() => setFilter(f.key)}
+                      aria-pressed={on}
+                      className="min-w-0 flex-1 rounded-xl px-2 py-3 text-left text-[17px] leading-tight font-extrabold sm:text-lg"
                     >
-                      <Plus className="size-4" />
+                      {f.label}
                     </button>
-                  )}
-                </div>
-              ))}
+                    {f.kinds && (
+                      <button
+                        onClick={() => setEditing({ kind: f.kinds![0]! })}
+                        aria-label={`Añadir a mano un registro de ${f.label}`}
+                        title={`Añadir a mano un registro de ${f.label}`}
+                        className="grid size-12 shrink-0 place-items-center rounded-xl border-2 border-ink/20 bg-coral text-ink"
+                      >
+                        <Plus className="size-6" strokeWidth={3} />
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
             </div>
-
 
             <DaySummary entries={entries} />
 
-            <ShareAccess patients={patients} />
 
             <div className="relative mt-6">
               <div className="absolute top-2 bottom-2 left-[13px] w-[6px] rounded-full bg-ink/10" />
