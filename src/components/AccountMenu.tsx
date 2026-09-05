@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, KeyRound, Loader2, X } from "lucide-react";
 import { toast } from "sonner";
@@ -43,12 +44,14 @@ export function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
     }
   };
 
-  return (
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Cambiar contraseña"
-      className="fixed inset-0 z-50 grid place-items-end overflow-y-auto bg-ink/70 p-0 backdrop-blur-sm sm:place-items-center sm:p-4"
+      className="fixed inset-0 z-[100] grid place-items-end overflow-y-auto bg-ink/70 p-0 backdrop-blur-sm sm:place-items-center sm:p-4"
     >
       <form
         ref={panelRef}
@@ -128,6 +131,7 @@ export function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
           Guardar nueva contraseña
         </button>
       </form>
-    </div>
+    </div>,
+    document.body,
   );
 }
