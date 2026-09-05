@@ -26,7 +26,7 @@ export function ShareAccess({
 
   const invites = useQuery({
     queryKey: ["invites"],
-    enabled: open,
+    
     queryFn: () => fetchInvites(),
   });
 
