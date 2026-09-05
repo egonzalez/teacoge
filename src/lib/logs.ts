@@ -33,7 +33,6 @@ export const KIND_LABEL: Record<LogKind, string> = {
   SPHINCTER: "Esfínteres",
   ABC: "Crisis",
   MEDICATION: "Medicación",
-  WELLBEING: "Ánimo",
 };
 
 export const KIND_TABLE: Record<LogKind, LogTable> = {
@@ -42,7 +41,6 @@ export const KIND_TABLE: Record<LogKind, LogTable> = {
   SPHINCTER: "sphincter_logs",
   ABC: "abc_events",
   MEDICATION: "medication_logs",
-  WELLBEING: "wellbeing_logs",
 };
 
 export const KIND_ACCENT: Record<LogKind, { dot: string; tile: string; chip: string }> = {
@@ -55,7 +53,6 @@ export const KIND_ACCENT: Record<LogKind, { dot: string; tile: string; chip: str
   SPHINCTER: { dot: "bg-mint", tile: "bg-mint/15 text-mint", chip: "bg-mint/15 text-mint" },
   ABC: { dot: "bg-berry", tile: "bg-berry/15 text-berry", chip: "bg-berry/15 text-berry" },
   MEDICATION: { dot: "bg-coral", tile: "bg-coral/15 text-coral", chip: "bg-coral/15 text-coral" },
-  WELLBEING: { dot: "bg-mint", tile: "bg-mint/15 text-mint", chip: "bg-mint/15 text-mint" },
 };
 
 export const FUNCTION_LABEL: Record<string, string> = {

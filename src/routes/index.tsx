@@ -36,7 +36,7 @@ export const Route = createFileRoute("/")({
   component: LogsPage,
 });
 
-const KINDS: LogKind[] = ["ABC", "SLEEP", "MEAL", "SPHINCTER", "MEDICATION", "WELLBEING"];
+const KINDS: LogKind[] = ["ABC", "SLEEP", "MEAL", "SPHINCTER", "MEDICATION"];
 
 const FILTERS: { key: string; label: string; kinds?: LogKind[] }[] = [
   { key: "all", label: "Todo" },
