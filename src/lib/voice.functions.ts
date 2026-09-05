@@ -82,16 +82,37 @@ export const transcribeAudio = createServerFn({ method: "POST" })
     return { transcription: content.trim() };
   });
 
+const normalize = (v: string) =>
+  v
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+
 export const processVoice = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) =>
-    z.object({ patientId: z.string().uuid(), transcription: z.string().min(3) }).parse(data),
+    z
+      .object({
+        patientId: z.string().uuid(),
+        transcription: z.string().min(3),
+        patients: z
+          .array(z.object({ id: z.string().uuid(), name: z.string() }))
+          .optional()
+          .default([]),
+      })
+      .parse(data),
   )
   .handler(async ({ data, context }) => {
+    const names = data.patients.map((p) => p.name).filter(Boolean);
+    const roster = names.length
+      ? `\nPersonas registrables: ${names.join(", ")}. Si la frase menciona a una de ellas, añade el campo "person" con ese nombre exacto.`
+      : "";
+
     const raw = await callGateway({
       model: MODEL,
       messages: [
-        { role: "system", content: SYSTEM_PROMPT },
+        { role: "system", content: SYSTEM_PROMPT + roster },
         { role: "user", content: data.transcription },
       ],
     });
