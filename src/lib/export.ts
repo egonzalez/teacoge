@@ -195,11 +195,12 @@ export async function shareFile(
     share?: (d: { files?: File[]; title?: string; text?: string }) => Promise<void>;
   };
 
-  // El único modo real de adjuntar el archivo es la hoja de compartir del sistema.
+  // En Android, varias aplicaciones descartan el adjunto cuando Web Share recibe
+  // texto y archivos a la vez. Compartimos solo el archivo para conservarlo.
   if (nav.share) {
     try {
       if (!nav.canShare || nav.canShare({ files: [file] })) {
-        await nav.share({ files: [file], title: text, text });
+        await nav.share({ files: [file] });
         return "shared" as const;
       }
     } catch (err) {
