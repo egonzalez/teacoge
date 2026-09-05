@@ -91,9 +91,14 @@ function PatientForm({
       birth_date: birth || null,
       sensory_notes: notes.trim() || null,
     };
+    const { data: auth } = await supabase.auth.getUser();
     const res = patient
       ? await supabase.from("patients").update(values).eq("id", patient.id)
-      : await supabase.from("patients").insert(values).select("id").maybeSingle();
+      : await supabase
+          .from("patients")
+          .insert({ ...values, created_by: auth.user?.id })
+          .select("id")
+          .maybeSingle();
     setBusy(false);
     if (res.error) {
       toast.error(res.error.message);
