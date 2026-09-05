@@ -101,16 +101,33 @@ export function UserMenu({
                 {theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
               </button>
 
-              <button
-                onClick={() => {
-                  setOpen(false);
-                  setPwd(true);
-                }}
-                className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-left text-[14px] font-bold"
+              <Link
+                to="/perfil"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-[14px] font-bold"
               >
                 <KeyRound className="size-4 text-coral" />
-                Cambiar contraseña
-              </button>
+                Tu perfil y contraseña
+              </Link>
+
+              <Link
+                to="/pacientes"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-[14px] font-bold"
+              >
+                <Users className="size-4 text-coral" />
+                Personas
+              </Link>
+
+              <Link
+                to="/historial"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-[14px] font-bold"
+              >
+                <History className="size-4 text-sky" />
+                Historial
+              </Link>
+
 
               {target && (
                 <button
