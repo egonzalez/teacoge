@@ -167,6 +167,27 @@ export type Database = {
           },
         ]
       }
+      password_history: {
+        Row: {
+          created_at: string
+          hash: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          hash: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          hash?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       patient_access: {
         Row: {
           can_read: boolean
