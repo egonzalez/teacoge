@@ -77,27 +77,6 @@ function LogsPage() {
                     className={on ? "chip-filter-active" : "chip-filter"}
                   >
                     {f.label}
-                    {f.kinds && (
-                      <span
-                        role="button"
-                        tabIndex={0}
-                        onClick={(ev) => {
-                          ev.stopPropagation();
-                          setEditing({ kind: f.kinds![0]! });
-                        }}
-                        onKeyDown={(ev) => {
-                          if (ev.key === "Enter" || ev.key === " ") {
-                            ev.preventDefault();
-                            ev.stopPropagation();
-                            setEditing({ kind: f.kinds![0]! });
-                          }
-                        }}
-                        aria-label={`Añadir a mano un registro de ${f.label}`}
-                        className="ml-1.5 grid size-5 place-items-center rounded-full bg-coral text-ink"
-                      >
-                        <Plus className="size-3.5" strokeWidth={3} />
-                      </span>
-                    )}
                   </button>
                 );
               })}
