@@ -131,6 +131,7 @@ export function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
           Guardar nueva contraseña
         </button>
       </form>
-    </div>
+    </div>,
+    document.body,
   );
 }
