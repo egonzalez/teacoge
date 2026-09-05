@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, KeyRound, Loader2, X } from "lucide-react";
 import { toast } from "sonner";
@@ -11,6 +11,19 @@ export function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
   const [repeat, setRepeat] = useState("");
   const [busy, setBusy] = useState(false);
   const submitFn = useServerFn(changePassword);
+  const panelRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    panelRef.current?.focus();
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
 
   const failing = passwordRules.filter((r) => !r.test(next));
   const valid = failing.length === 0 && next === repeat && current.length > 0;
@@ -31,11 +44,19 @@ export function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-end bg-ink/60 p-0 sm:place-items-center sm:p-4">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Cambiar contraseña"
+      className="fixed inset-0 z-50 grid place-items-end overflow-y-auto bg-ink/70 p-0 backdrop-blur-sm sm:place-items-center sm:p-4"
+    >
       <form
+        ref={panelRef}
+        tabIndex={-1}
         onSubmit={submit}
-        className="card-note max-h-[92vh] w-full max-w-md overflow-y-auto p-5"
+        className="card-note max-h-[92vh] w-full max-w-md overflow-y-auto p-5 outline-none"
       >
+
         <div className="flex items-center gap-2">
           <KeyRound className="size-4 text-coral" />
           <p className="flex-1 font-display text-xl">Cambiar contraseña</p>
