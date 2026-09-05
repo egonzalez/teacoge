@@ -43,6 +43,16 @@ function AuthPage() {
 
   useEffect(() => {
     if (loading || !user) return;
+    const meta = user.user_metadata as { full_name?: string; role?: string } | undefined;
+    void supabase.from("profiles").upsert(
+      {
+        id: user.id,
+        email: user.email ?? null,
+        full_name: meta?.full_name ?? null,
+        role: (meta?.role as "FAMILY" | "THERAPIST" | "EDUCATOR") ?? "FAMILY",
+      },
+      { onConflict: "id" },
+    );
     const code = window.sessionStorage.getItem("autoabc-invite");
     if (!code) {
       navigate({ to: "/", replace: true });
@@ -68,7 +78,7 @@ function AuthPage() {
           password,
           options: {
             emailRedirectTo: window.location.origin,
-            data: { full_name: name },
+            data: { full_name: name, role },
           },
         });
         if (error) throw error;
@@ -134,11 +144,28 @@ function AuthPage() {
                     Nombre
                   </span>
                   <input
+                    required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     autoComplete="name"
                     className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-[15px] font-semibold outline-none"
                   />
+                </label>
+              )}
+              {mode === "signup" && (
+                <label className="grid gap-1.5">
+                  <span className="text-[12px] font-bold tracking-wide text-ink-soft uppercase">
+                    Perfil
+                  </span>
+                  <select
+                    value={role}
+                    onChange={(e) => setRole(e.target.value as typeof role)}
+                    className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-[15px] font-semibold outline-none"
+                  >
+                    <option value="FAMILY">Familia</option>
+                    <option value="THERAPIST">Terapeuta</option>
+                    <option value="EDUCATOR">Docente</option>
+                  </select>
                 </label>
               )}
               <label className="grid gap-1.5">
