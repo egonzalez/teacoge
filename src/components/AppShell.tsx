@@ -1,15 +1,16 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 
 import { MicFab } from "@/components/MicFab";
-import { PatientManager } from "@/components/PatientManager";
 import { TopBar } from "@/components/TopBar";
 
 import { ExportProvider } from "@/lib/exportContext";
 import { useAuth } from "@/hooks/useAuth";
 import { usePatientLogs, usePatients, type Patient, type PatientLogs } from "@/hooks/usePatientData";
 import { supabase } from "@/integrations/supabase/client";
+
+const STORE_KEY = "abalog-selected-patient";
 
 type ShellRender = (args: {
   patient: Patient;
@@ -32,6 +33,17 @@ export function AppShell({
   const patient = list.find((p) => p.id === selectedId) ?? list[0];
   const logs = usePatientLogs(patient?.id);
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const stored = window.localStorage.getItem(STORE_KEY);
+    if (stored) setSelectedId(stored);
+  }, []);
+
+  const select = (id: string) => {
+    setSelectedId(id);
+    if (typeof window !== "undefined") window.localStorage.setItem(STORE_KEY, id);
+  };
+
   return (
     <ExportProvider
       value={
@@ -43,6 +55,9 @@ export function AppShell({
         email={user?.email ?? null}
         name={(user?.user_metadata as { full_name?: string } | undefined)?.full_name ?? null}
         patients={list}
+        selectedId={patient?.id ?? null}
+        currentUserId={user?.id ?? null}
+        onSelectPatient={select}
       />
       <main className="mx-auto max-w-5xl px-4 pt-5 pb-32">
         {authLoading && <div className="card-note h-40 animate-pulse" />}
@@ -59,11 +74,6 @@ export function AppShell({
 
         {!authLoading && user && patient && (
           <>
-            <PatientManager
-              patients={list}
-              selectedId={patient.id}
-              onSelect={(id) => setSelectedId(id)}
-            />
             {children({ patient, patients: list, logs: logs.data, loading: logs.isLoading })}
             <MicFab patientId={patient.id} />
           </>
@@ -74,6 +84,7 @@ export function AppShell({
     </ExportProvider>
   );
 }
+
 
 function SignInPrompt() {
   return (
