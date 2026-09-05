@@ -3,7 +3,9 @@ import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 
 import { MicFab } from "@/components/MicFab";
+import { PatientManager } from "@/components/PatientManager";
 import { TopBar } from "@/components/TopBar";
+
 import { useAuth } from "@/hooks/useAuth";
 import { usePatientLogs, usePatients, type Patient, type PatientLogs } from "@/hooks/usePatientData";
 import { supabase } from "@/integrations/supabase/client";
