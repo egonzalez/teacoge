@@ -221,6 +221,19 @@ function PatientForm({
           </label>
           <label className="grid gap-1.5">
             <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
+              Apellido
+            </span>
+            <input
+              value={surname}
+              onChange={(e) => setSurname(e.target.value)}
+              required
+              placeholder="García"
+              className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+            />
+          </label>
+
+          <label className="grid gap-1.5">
+            <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
               Fecha de nacimiento (opcional)
             </span>
             <input
