@@ -222,6 +222,20 @@ export const processVoice = createServerFn({ method: "POST" })
       created.push(`${sleep.length} sueño`);
     }
 
+    const meds = arr("medication_logs").map((e) => ({
+      patient_id,
+      raw_audio_transcription,
+      scheduled_time: e["scheduled_time"] ? timeToIso(e["scheduled_time"]) : null,
+      administered_time: timeToIso(e["administered_time"] ?? e["scheduled_time"]),
+      medication_name: text(e["medication_name"]) ?? "Medicación",
+      dose: text(e["dose"]),
+      side_effects: text(e["side_effects"]),
+    }));
+    if (meds.length) {
+      const { error } = await supabase.from("medication_logs").insert(meds);
+      if (error) throw new Error(error.message);
+      created.push(`${meds.length} medicación`);
+    }
 
     return {
       summary: text(parsed["summary"]) ?? "Registro guardado",
