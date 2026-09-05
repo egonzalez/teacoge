@@ -6,6 +6,7 @@ import { MicFab } from "@/components/MicFab";
 import { PatientManager } from "@/components/PatientManager";
 import { TopBar } from "@/components/TopBar";
 
+import { ExportProvider } from "@/lib/exportContext";
 import { useAuth } from "@/hooks/useAuth";
 import { usePatientLogs, usePatients, type Patient, type PatientLogs } from "@/hooks/usePatientData";
 import { supabase } from "@/integrations/supabase/client";
