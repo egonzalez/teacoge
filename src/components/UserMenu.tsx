@@ -16,7 +16,6 @@ import {
 } from "lucide-react";
 
 
-import { ChangePasswordDialog } from "@/components/AccountMenu";
 import { ExportDialog } from "@/components/ExportDialog";
 import { PatientsDialog } from "@/components/PatientManager";
 import { ShareAccess } from "@/components/ShareAccess";
@@ -41,7 +40,6 @@ export function UserMenu({
   onSelectPatient?: ((id: string) => void) | undefined;
 }) {
   const [open, setOpen] = useState(false);
-  const [pwd, setPwd] = useState(false);
   const [share, setShare] = useState(false);
   const [people, setPeople] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -201,7 +199,6 @@ export function UserMenu({
         </div>
       )}
 
-      {pwd && <ChangePasswordDialog onClose={() => setPwd(false)} />}
       {share && <ShareAccess patients={patients} onClose={() => setShare(false)} />}
       {people && (
         <PatientsDialog
