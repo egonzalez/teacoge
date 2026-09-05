@@ -35,8 +35,12 @@ export function ExportDialog({
   const run = async (fn: () => Promise<unknown>, ok: string) => {
     setBusy(true);
     try {
-      await fn();
-      toast.success(ok);
+      const res = await fn();
+      if (res === "fallback") {
+        toast.info("Este dispositivo no permite adjuntar automáticamente: se ha descargado el archivo, adjúntalo al mensaje.");
+      } else {
+        toast.success(ok);
+      }
       onClose();
     } catch (err) {
       if ((err as Error)?.name === "AbortError") return;
@@ -45,6 +49,7 @@ export function ExportDialog({
       setBusy(false);
     }
   };
+
 
   const options: { id: ExportFormat; label: string; icon: typeof Sheet }[] = [
     { id: "excel", label: "Excel", icon: Sheet },
