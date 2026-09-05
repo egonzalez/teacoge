@@ -78,10 +78,9 @@ export function MicFab({
       });
       if (res.patientId !== target) onPatientResolved?.(res.patientId);
       queryClient.invalidateQueries({ queryKey: ["logs", res.patientId] });
-      toast.success(res.summary, {
+      toast.success(res.patientName ? `${res.patientName}: ${res.summary}` : res.summary, {
         description: res.created.length ? res.created.join(" · ") : undefined,
       });
-      queryClient.invalidateQueries({ queryKey: ["logs", patientId] });
       setPhase("idle");
       setText("");
     } catch (err) {
