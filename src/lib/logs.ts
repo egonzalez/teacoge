@@ -29,7 +29,7 @@ export type TimelineEntry = {
 
 export const KIND_LABEL: Record<LogKind, string> = {
   SLEEP: "Descanso",
-  MEAL: "Alimentación",
+  MEAL: "Comida",
   SPHINCTER: "Esfínteres",
   ABC: "Crisis",
   MEDICATION: "Medicación",
@@ -155,8 +155,8 @@ export function buildTimeline(data: {
       row: r,
       kind: "MEAL",
       at: str(r["timestamp"]),
-      title: str(r["food_description"]) || str(r["meal_type"]) || "Alimentación",
-      subtitle: `${str(r["meal_type"]) || "Alimentación"}${
+      title: str(r["food_description"]) || str(r["meal_type"]) || "Comida",
+      subtitle: `${str(r["meal_type"]) || "Comida"}${
         num(r["amount_eaten_percentage"]) !== null
           ? ` · comió ${num(r["amount_eaten_percentage"])}%`
           : ""

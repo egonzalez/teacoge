@@ -226,12 +226,12 @@ function DaySummary({ entries }: { entries: { kind: LogKind; at: string }[] }) {
       tone: crises === 0 ? "bg-mint/15 text-mint" : "bg-berry/15 text-berry",
     },
     {
-      label: "Alimentación",
-      value: `${count("MEAL")} registradas`,
+      label: "Comida",
+      value: count("MEAL") ? `${count("MEAL")} registradas` : "",
       tone: "bg-butter/20 text-butter-ink",
     },
-    { label: "Esfínteres", value: `${count("SPHINCTER")} registros`, tone: "bg-sky/15 text-sky" },
-    { label: "Medicación", value: `${count("MEDICATION")} dosis`, tone: "bg-coral/15 text-coral" },
+    { label: "Esfínteres", value: count("SPHINCTER") ? `${count("SPHINCTER")} registros` : "", tone: "bg-sky/15 text-sky" },
+    { label: "Medicación", value: count("MEDICATION") ? `${count("MEDICATION")} dosis` : "", tone: "bg-coral/15 text-coral" },
   ];
 
   return (
