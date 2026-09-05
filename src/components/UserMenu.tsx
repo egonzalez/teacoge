@@ -173,6 +173,16 @@ export function UserMenu({
 
       {pwd && <ChangePasswordDialog onClose={() => setPwd(false)} />}
       {share && <ShareAccess patients={patients} onClose={() => setShare(false)} />}
+      {people && (
+        <PatientsDialog
+          patients={patients}
+          selectedId={selectedId}
+          currentUserId={currentUserId}
+          onSelect={(id) => onSelectPatient?.(id)}
+          onClose={() => setPeople(false)}
+        />
+      )}
+
       {exporting && target && (
         <ExportDialog
           patientName={target.patientName}
