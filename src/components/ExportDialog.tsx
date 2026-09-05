@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { FileDown, Loader2, Mail, MessageCircle, Sheet, X } from "lucide-react";
+import { FileDown, Loader2, Sheet, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { ModalPortal } from "@/components/ModalPortal";
 
-import { exportFile, shareFile, type ExportFormat } from "@/lib/export";
+import { exportFile, type ExportFormat } from "@/lib/export";
 import type { TimelineEntry } from "@/lib/logs";
 
 export function ExportDialog({
