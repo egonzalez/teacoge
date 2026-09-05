@@ -128,7 +128,7 @@ async function buildPdfBlob(patientName: string, entries: TimelineEntry[]) {
     }
   };
 
-  line(`Contigo · ${patientName}`, 18, true);
+  line(`ContiGO · ${patientName}`, 18, true);
   line(`Informe generado el ${new Date().toLocaleDateString("es-ES")}`, 10);
   y += 8;
 

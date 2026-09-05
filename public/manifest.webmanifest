@@ -1,6 +1,6 @@
 {
-  "name": "Contigo",
-  "short_name": "Contigo",
+  "name": "ContiGO",
+  "short_name": "ContiGO",
   "description": "Registros bioconductuales por voz",
   "start_url": "/",
   "display": "standalone",

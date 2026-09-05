@@ -38,3 +38,11 @@
 - [x] Códigos de invitación de 6 dígitos numéricos
 - [x] Mostrar el usuario conectado y cambiar contraseña (mín. 8, mayúsculas, minúsculas, números, sin repetir las últimas 5)
 - [x] Menú de usuario con modo claro/oscuro, cambio de contraseña y EULA (/eula)
+
+## Nuevas peticiones (05/09, tarde 2)
+- [x] Renombrar la app a ContiGO
+- [x] Rol de administrador (tabla user_roles) que puede ver, editar y borrar cualquier persona
+- [ ] Pantalla de pacientes (ver, editar, borrar)
+- [ ] Pantalla de historial con filtro por persona y periodo
+- [ ] Pantalla de perfil (nombre y contraseña; contraseña en ventana modal)
+- [x] Voz real: grabar, transcribir con IA y guardar el registro
