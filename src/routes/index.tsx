@@ -59,13 +59,8 @@ function LogsPage() {
 
         return (
           <>
-            <h1 className="text-2xl text-balance sm:text-3xl">
-              Día de {patient.first_name}
-              {patient.birth_date ? `, ${ageOf(patient.birth_date)} años` : ""}
-            </h1>
-            <p className="mt-1 text-[15px] text-ink-soft">
-              {entries[0] ? formatDay(entries[0].at) : formatDay(new Date().toISOString())}
-            </p>
+            <h1 className="text-2xl text-balance sm:text-3xl">{patient.first_name}</h1>
+
 
             <div className="mt-3 flex flex-wrap gap-2">
               {FILTERS.map((f) => {
