@@ -3,7 +3,10 @@ import { useEffect, useState } from "react";
 import { Loader2, Mail } from "lucide-react";
 import { toast } from "sonner";
 
+import { useServerFn } from "@tanstack/react-start";
+
 import { lovable } from "@/integrations/lovable";
+import { redeemInvite } from "@/lib/invites.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -35,14 +38,29 @@ function AuthPage() {
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
+  const [invite, setInvite] = useState("");
+  const redeem = useServerFn(redeemInvite);
 
   useEffect(() => {
-    if (!loading && user) navigate({ to: "/", replace: true });
-  }, [loading, user, navigate]);
+    if (loading || !user) return;
+    const code = window.sessionStorage.getItem("autoabc-invite");
+    if (!code) {
+      navigate({ to: "/", replace: true });
+      return;
+    }
+    window.sessionStorage.removeItem("autoabc-invite");
+    redeem({ data: { code } })
+      .then(() => toast.success("Invitación aceptada: ya tienes acceso"))
+      .catch((err: unknown) =>
+        toast.error(err instanceof Error ? err.message : "No se pudo usar la invitación"),
+      )
+      .finally(() => navigate({ to: "/", replace: true }));
+  }, [loading, user, navigate, redeem]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
+    if (invite.trim()) window.sessionStorage.setItem("autoabc-invite", invite.trim());
     try {
       if (mode === "signup") {
         const { data, error } = await supabase.auth.signUp({
@@ -155,6 +173,17 @@ function AuthPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   autoComplete={mode === "signup" ? "new-password" : "current-password"}
                   className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-[15px] font-semibold outline-none"
+                />
+              </label>
+              <label className="grid gap-1.5">
+                <span className="text-[12px] font-bold tracking-wide text-ink-soft uppercase">
+                  Código de invitación (opcional)
+                </span>
+                <input
+                  value={invite}
+                  onChange={(e) => setInvite(e.target.value.toUpperCase())}
+                  placeholder="ABCD-EFGH"
+                  className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-[15px] font-semibold tracking-wide outline-none"
                 />
               </label>
               <button
