@@ -130,15 +130,22 @@ function InvitePage() {
                   Invitación {code}
                 </p>
                 {details.data && (
-                  <p className="mt-0.5 text-[13px] font-semibold text-ink-soft">
-                    {details.data.used
-                      ? "Esta invitación ya se ha utilizado."
-                      : details.data.expired
-                        ? "Esta invitación ha caducado; pide una nueva."
-                        : details.data.canWrite
-                          ? "Permisos: puedes añadir, modificar y borrar registros."
-                          : "Permisos: solo visualizar registros."}
-                  </p>
+                  <div className="mt-0.5 text-[13px] font-semibold text-ink-soft">
+                    {details.data.used ? (
+                      <p>Esta invitación ya se ha utilizado.</p>
+                    ) : details.data.expired ? (
+                      <p>Esta invitación ha caducado; pide una nueva.</p>
+                    ) : (
+                      <ul className="grid gap-0.5">
+                        {details.data.people.map((p) => (
+                          <li key={p.name}>
+                            {p.name} ·{" "}
+                            {p.canWrite ? "puedes añadir y editar registros" : "solo visualizar"}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
                 )}
               </div>
             )}

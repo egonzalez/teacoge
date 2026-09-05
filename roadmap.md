@@ -31,3 +31,5 @@
 - [x] Invitación por enlace de correo: se entra solo con el correo, sin crear cuenta ni contraseña (/invitacion)
 - [ ] Enviar los correos desde no-reply@abalog.org (requiere configurar el dominio y su DNS)
 - [x] Uso como app en Android e iOS (instalable desde el navegador, PWA)
+
+- [x] Invitaciones: elegir varias personas y el nivel de acceso de cada una

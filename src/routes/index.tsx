@@ -52,7 +52,7 @@ function LogsPage() {
 
   return (
     <AppShell>
-      {({ patient, logs, loading }) => {
+      {({ patient, patients, logs, loading }) => {
         const entries = logs?.entries ?? [];
         const active = FILTERS.find((f) => f.key === filter);
         const filtered = entries.filter((e) => {
@@ -132,7 +132,7 @@ function LogsPage() {
 
             <DaySummary entries={entries} />
 
-            <ShareAccess patientId={patient.id} />
+            <ShareAccess patients={patients} />
 
             <div className="relative mt-6">
               <div className="absolute top-2 bottom-2 left-[13px] w-[6px] rounded-full bg-ink/10" />
