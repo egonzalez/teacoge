@@ -1,12 +1,11 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { LogOut, Users, LineChart, Heart } from "lucide-react";
+import { LogOut, NotebookPen, Heart } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 
 const TABS = [
-  { to: "/", label: "Familia", Icon: Users },
-  { to: "/profesional", label: "Profesional", Icon: LineChart },
+  { to: "/", label: "Registros", Icon: NotebookPen },
   { to: "/tea", label: "Mi día", Icon: Heart },
 ] as const;
 
@@ -48,7 +47,7 @@ export function TopBar({ email }: { email?: string | null }) {
       </div>
 
       <nav className="mx-auto max-w-5xl px-4 pb-2">
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 gap-2">
           {TABS.map(({ to, label, Icon }) => (
             <Link
               key={to}
