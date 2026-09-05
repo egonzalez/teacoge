@@ -6,12 +6,11 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 const ROLES = ["FAMILY", "THERAPIST", "EDUCATOR", "PATIENT_TEA"] as const;
 
 function makeCode() {
-  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let out = "";
-  const bytes = new Uint8Array(8);
+  const bytes = new Uint8Array(6);
   crypto.getRandomValues(bytes);
-  for (const b of bytes) out += alphabet[b % alphabet.length];
-  return `${out.slice(0, 4)}-${out.slice(4)}`;
+  for (const b of bytes) out += String(b % 10);
+  return out;
 }
 
 export type InviteGroup = {
