@@ -142,8 +142,27 @@ export function MicFab({
             {(phase === "review" || phase === "saving") && (
               <div className="mt-4 grid gap-3">
                 <p className="text-[13px] text-ink-soft">
-                  Revisa o escribe el registro. La IA lo clasificará solo.
+                  Revisa o escribe el registro. La IA lo clasificará solo. Si dices el nombre de la
+                  persona, se guardará en su ficha.
                 </p>
+                {patients.length > 1 && (
+                  <label className="grid gap-1.5">
+                    <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
+                      Persona
+                    </span>
+                    <select
+                      value={target}
+                      onChange={(e) => setTarget(e.target.value)}
+                      className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+                    >
+                      {patients.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.first_name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
                 <textarea
                   value={text}
                   onChange={(e) => setText(e.target.value)}
