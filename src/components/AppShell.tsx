@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 type ShellRender = (args: {
   patient: Patient;
+  patients: Patient[];
   logs: PatientLogs | undefined;
   loading: boolean;
 }) => ReactNode;
@@ -53,7 +54,7 @@ export function AppShell({
               selectedId={patient.id}
               onSelect={(id) => setSelectedId(id)}
             />
-            {children({ patient, logs: logs.data, loading: logs.isLoading })}
+            {children({ patient, patients: list, logs: logs.data, loading: logs.isLoading })}
             <MicFab patientId={patient.id} />
           </>
         )}
