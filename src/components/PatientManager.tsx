@@ -92,11 +92,17 @@ function PatientForm({
       sensory_notes: notes.trim() || null,
     };
     const { data: auth } = await supabase.auth.getUser();
+    const createdBy = auth.user?.id;
+    if (!patient && !createdBy) {
+      setBusy(false);
+      toast.error("Vuelve a iniciar sesión para añadir personas");
+      return;
+    }
     const res = patient
       ? await supabase.from("patients").update(values).eq("id", patient.id)
       : await supabase
           .from("patients")
-          .insert({ ...values, created_by: auth.user?.id })
+          .insert({ ...values, created_by: createdBy! })
           .select("id")
           .maybeSingle();
     setBusy(false);
