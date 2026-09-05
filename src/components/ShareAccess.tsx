@@ -8,8 +8,13 @@ import { createInvite, listInvites, revokeInvite } from "@/lib/invites.functions
 
 type Level = "none" | "read" | "write";
 
-export function ShareAccess({ patients }: { patients: { id: string; first_name: string }[] }) {
-  const [open, setOpen] = useState(false);
+export function ShareAccess({
+  patients,
+  onClose,
+}: {
+  patients: { id: string; first_name: string }[];
+  onClose: () => void;
+}) {
   const [email, setEmail] = useState("");
   const [levels, setLevels] = useState<Record<string, Level>>({});
   const [busy, setBusy] = useState(false);
