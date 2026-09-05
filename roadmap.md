@@ -51,3 +51,7 @@
 - [x] Logotipo de la app; al pulsarlo vuelve a la pantalla principal
 - [x] Perfiles de usuario con apellido (nombre + apellido)
 - [x] Al crear una persona, vincular al creador con su rol (Madre/Padre, Terapeuta, Docente) en patient_access
+
+## Nuevas peticiones (05/09, tarde 4)
+- [x] Pantalla de invitaciones (/invitaciones) con rol, nivel por persona y estado de aceptación
+- [x] Color azul en botones y logo azul oscuro; micrófono verde
