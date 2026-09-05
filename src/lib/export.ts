@@ -180,47 +180,6 @@ export async function exportFile(
   return name;
 }
 
-export async function shareFile(
-  format: ExportFormat,
-  patientName: string,
-  entries: TimelineEntry[],
-  channel: "email" | "whatsapp",
-) {
-  const { blob, name } = await buildExportFile(format, patientName, entries);
-  const file = new File([blob], name, { type: blob.type });
-  const text = `Registros de ${patientName} (TEA ABALog)`;
-
-  const nav = navigator as Navigator & {
-    canShare?: (d: { files?: File[] }) => boolean;
-    share?: (d: { files?: File[]; title?: string; text?: string }) => Promise<void>;
-  };
-
-  // En Android, varias aplicaciones descartan el adjunto cuando Web Share recibe
-  // texto y archivos a la vez. Compartimos solo el archivo para conservarlo.
-  if (nav.share) {
-    try {
-      if (!nav.canShare || nav.canShare({ files: [file] })) {
-        await nav.share({ files: [file] });
-        return "shared" as const;
-      }
-    } catch (err) {
-      if ((err as Error)?.name === "AbortError") throw err;
-    }
-  }
-
-  // Sin hoja de compartir (normalmente en ordenador) no se puede adjuntar:
-  // descargamos el archivo y abrimos el mensaje para adjuntarlo a mano.
-  download(blob, name);
-  const body = `${text}. Adjunta el archivo descargado: ${name}`;
-  const url =
-    channel === "email"
-      ? `mailto:?subject=${encodeURIComponent(text)}&body=${encodeURIComponent(body)}`
-      : `https://wa.me/?text=${encodeURIComponent(body)}`;
-  window.open(url, "_blank");
-  return "fallback" as const;
-}
-
-
 export async function exportExcel(patientName: string, entries: TimelineEntry[]) {
   await exportFile("excel", patientName, entries);
 }
