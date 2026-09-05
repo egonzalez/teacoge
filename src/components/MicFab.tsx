@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Mic, Square, X, Loader2, Send } from "lucide-react";
@@ -28,6 +28,10 @@ export function MicFab({
 }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [target, setTarget] = useState(patientId);
+
+  useEffect(() => {
+    setTarget(patientId);
+  }, [patientId]);
   const [text, setText] = useState("");
   const recorder = useRef<MediaRecorder | null>(null);
   const chunks = useRef<Blob[]>([]);
