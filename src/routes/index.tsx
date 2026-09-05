@@ -1,56 +1,82 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Search } from "lucide-react";
+import { FileDown, Pencil, Plus, Search, Sheet, X } from "lucide-react";
+import { toast } from "sonner";
 
 import { AppShell } from "@/components/AppShell";
-import { KIND_ACCENT, KIND_LABEL, formatDay, formatTime, type LogKind } from "@/lib/logs";
+import { LogEditor } from "@/components/LogEditor";
+import { ShareAccess } from "@/components/ShareAccess";
+import { exportExcel, exportPdf } from "@/lib/export";
+import {
+  KIND_ACCENT,
+  KIND_LABEL,
+  formatDay,
+  formatTime,
+  type LogKind,
+  type TimelineEntry,
+} from "@/lib/logs";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "AutoABC Log · Bitácora bioconductual por voz para TEA" },
+      { title: "AutoABC Log · Registros bioconductuales por voz para TEA" },
       {
         name: "description",
         content:
-          "Registra por voz sueño, comidas, esfínteres y conductas ABC. Línea de tiempo diaria unificada para familias que acompañan a personas con TEA.",
+          "Registra por voz descanso, alimentación, esfínteres y crisis. Línea de tiempo editable y exportable a Excel y PDF para acompañar a personas con TEA.",
       },
-      { property: "og:title", content: "AutoABC Log · Bitácora bioconductual por voz" },
+      { property: "og:title", content: "AutoABC Log · Registros bioconductuales por voz" },
       {
         property: "og:description",
-        content: "Habla y la IA clasifica el registro: sueño, comidas, esfínteres y conductas ABC.",
+        content:
+          "Habla y la IA clasifica el registro: descanso, alimentación, esfínteres, medicación y crisis.",
       },
     ],
   }),
-  component: FamilyPage,
+  component: LogsPage,
 });
 
-const FILTERS: { key: string; label: string; kinds?: LogKind[]; word?: string }[] = [
+const KINDS: LogKind[] = ["ABC", "SLEEP", "MEAL", "SPHINCTER", "MEDICATION", "WELLBEING"];
+
+const FILTERS: { key: string; label: string; kinds?: LogKind[] }[] = [
   { key: "all", label: "Todo" },
-  { key: "sleep", label: "Sueño", kinds: ["SLEEP"] },
-  { key: "crisis", label: "Crisis", kinds: ["ABC"] },
-  { key: "med", label: "Medicación", kinds: ["MEDICATION"] },
-  { key: "food", label: "Comidas", kinds: ["MEAL"] },
-  { key: "sph", label: "Esfínteres", kinds: ["SPHINCTER"] },
+  ...KINDS.map((k) => ({ key: k, label: KIND_LABEL[k], kinds: [k] })),
 ];
 
-function FamilyPage() {
+function LogsPage() {
   const [filter, setFilter] = useState("all");
   const [term, setTerm] = useState("");
+  const [picker, setPicker] = useState(false);
+  const [editing, setEditing] = useState<{ kind: LogKind; entry?: TimelineEntry } | null>(null);
+  const [exporting, setExporting] = useState(false);
 
   return (
     <AppShell>
       {({ patient, logs, loading }) => {
         const entries = logs?.entries ?? [];
+        const active = FILTERS.find((f) => f.key === filter);
         const filtered = entries.filter((e) => {
-          const active = FILTERS.find((f) => f.key === filter);
           const kindOk = !active?.kinds || active.kinds.includes(e.kind);
           const text = `${e.title} ${e.subtitle} ${e.keywords}`.toLowerCase();
           return kindOk && (!term.trim() || text.includes(term.trim().toLowerCase()));
         });
 
+        const runExport = async (kind: "excel" | "pdf") => {
+          setExporting(true);
+          try {
+            if (kind === "excel") await exportExcel(patient.first_name, filtered);
+            else await exportPdf(patient.first_name, filtered);
+            toast.success(kind === "excel" ? "Excel descargado" : "PDF descargado");
+          } catch (err) {
+            toast.error(err instanceof Error ? err.message : "No se pudo exportar");
+          } finally {
+            setExporting(false);
+          }
+        };
+
         return (
           <>
-            <p className="text-xs font-bold tracking-[0.2em] text-coral uppercase">Vista Familia</p>
+            <p className="text-xs font-bold tracking-[0.2em] text-coral uppercase">Registros</p>
             <h1 className="mt-1 text-2xl text-balance sm:text-3xl">
               Día de {patient.first_name}
               {patient.birth_date ? `, ${ageOf(patient.birth_date)} años` : ""}
@@ -64,7 +90,7 @@ function FamilyPage() {
               <input
                 value={term}
                 onChange={(e) => setTerm(e.target.value)}
-                placeholder="Buscar: sueño, crisis, medicación…"
+                placeholder="Buscar: descanso, crisis, medicación…"
                 className="w-full min-w-0 bg-transparent text-[15px] font-semibold outline-none placeholder:font-normal placeholder:text-ink-soft"
               />
             </div>
@@ -81,7 +107,32 @@ function FamilyPage() {
               ))}
             </div>
 
+            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <button
+                onClick={() => setPicker(true)}
+                className="flex items-center justify-center gap-2 rounded-2xl bg-coral py-3 text-[14px] font-bold text-ink"
+              >
+                <Plus className="size-4" /> Añadir a mano
+              </button>
+              <button
+                onClick={() => runExport("excel")}
+                disabled={exporting}
+                className="flex items-center justify-center gap-2 rounded-2xl border-2 border-ink/10 bg-cream py-3 text-[14px] font-bold disabled:opacity-60"
+              >
+                <Sheet className="size-4" /> Exportar Excel
+              </button>
+              <button
+                onClick={() => runExport("pdf")}
+                disabled={exporting}
+                className="flex items-center justify-center gap-2 rounded-2xl border-2 border-ink/10 bg-cream py-3 text-[14px] font-bold disabled:opacity-60"
+              >
+                <FileDown className="size-4" /> Exportar PDF
+              </button>
+            </div>
+
             <DaySummary entries={entries} />
+
+            <ShareAccess patientId={patient.id} />
 
             <div className="relative mt-6">
               <div className="absolute top-2 bottom-2 left-[13px] w-[6px] rounded-full bg-ink/10" />
@@ -91,7 +142,7 @@ function FamilyPage() {
                   <div className="card-note ml-10 p-4">
                     <p className="font-bold">Todavía no hay registros.</p>
                     <p className="text-[13px] text-ink-soft">
-                      Pulsa el micrófono y cuenta cómo va el día: la IA lo clasifica solo.
+                      Pulsa el micrófono y cuenta cómo va el día, o añádelo a mano.
                     </p>
                   </div>
                 )}
@@ -119,19 +170,29 @@ function FamilyPage() {
                               {formatTime(e.at)} · {e.subtitle}
                             </p>
                           </div>
-                          <span
-                            className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${accent.chip}`}
-                          >
-                            {KIND_LABEL[e.kind]}
-                          </span>
+                          <div className="flex shrink-0 items-center gap-2">
+                            <span
+                              className={`hidden rounded-full px-2.5 py-1 text-[11px] font-bold sm:inline ${accent.chip}`}
+                            >
+                              {KIND_LABEL[e.kind]}
+                            </span>
+                            <button
+                              onClick={() => setEditing({ kind: e.kind, entry: e })}
+                              aria-label={`Editar registro de ${KIND_LABEL[e.kind]}`}
+                              className="grid size-9 place-items-center rounded-xl border-2 border-ink/10 bg-canvas"
+                            >
+                              <Pencil className="size-4" />
+                            </button>
+                          </div>
                         </div>
 
                         {e.abc && (
-                          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                             {[
-                              ["Antecedente", e.abc.antecedent],
-                              ["Función", e.abc.fn],
+                              ["Antecedentes", e.abc.antecedent],
+                              ["Desencadenantes", e.abc.triggers],
                               ["Consecuencia", e.abc.consequence],
+                              ["Regulación", e.abc.regulation],
                             ].map(([label, value]) => (
                               <div key={label} className="rounded-xl bg-canvas p-2">
                                 <p className="text-[10px] font-bold tracking-wide text-ink-soft uppercase">
@@ -148,6 +209,46 @@ function FamilyPage() {
                 })}
               </div>
             </div>
+
+            {picker && (
+              <div className="fixed inset-0 z-50 flex items-end justify-center bg-canvas/80 px-3 pb-4 sm:items-center sm:pb-0">
+                <div className="card-note w-full max-w-md p-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <h2 className="text-xl">¿Qué quieres registrar?</h2>
+                    <button
+                      onClick={() => setPicker(false)}
+                      aria-label="Cerrar"
+                      className="grid size-9 place-items-center rounded-xl border-2 border-ink/10 bg-canvas"
+                    >
+                      <X className="size-4" />
+                    </button>
+                  </div>
+                  <div className="mt-4 grid grid-cols-2 gap-2">
+                    {KINDS.map((k) => (
+                      <button
+                        key={k}
+                        onClick={() => {
+                          setPicker(false);
+                          setEditing({ kind: k });
+                        }}
+                        className={`rounded-2xl border-2 border-ink/10 px-3 py-4 text-[15px] font-bold ${KIND_ACCENT[k].chip}`}
+                      >
+                        {KIND_LABEL[k]}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {editing && (
+              <LogEditor
+                patientId={patient.id}
+                kind={editing.kind}
+                entry={editing.entry}
+                onClose={() => setEditing(null)}
+              />
+            )}
           </>
         );
       }}
@@ -177,7 +278,11 @@ function DaySummary({ entries }: { entries: { kind: LogKind; at: string }[] }) {
       value: crises === 0 ? "Día estable" : `${crises} crisis hoy`,
       tone: crises === 0 ? "bg-mint/15 text-mint" : "bg-berry/15 text-berry",
     },
-    { label: "Comidas", value: `${count("MEAL")} registradas`, tone: "bg-butter/20 text-butter-ink" },
+    {
+      label: "Alimentación",
+      value: `${count("MEAL")} registradas`,
+      tone: "bg-butter/20 text-butter-ink",
+    },
     { label: "Esfínteres", value: `${count("SPHINCTER")} registros`, tone: "bg-sky/15 text-sky" },
     { label: "Medicación", value: `${count("MEDICATION")} dosis`, tone: "bg-coral/15 text-coral" },
   ];

@@ -1,12 +1,23 @@
 # AutoABC Log — Roadmap
 
+## Hecho
+- [x] Dirección de diseño Carnival Note (mobile-first)
+- [x] Base de datos + RLS + GRANTs + realtime (perfiles, personas, accesos, ABC, esfínteres, comidas, sueño, medicación, ánimo, invitaciones)
+- [x] Acceso con email/contraseña y Google
+- [x] Micrófono flotante con transcripción y clasificación por IA
+- [x] Vista Registros: buscador, filtros, línea de tiempo, resumen del día
+- [x] Añadir, editar y borrar cualquier registro a mano
+- [x] Exportar a Excel y PDF
+- [x] Compartir acceso por código de invitación
+- [x] Canjear código de invitación al entrar o crear cuenta
+- [x] Panel "Mi día" en lectura fácil con caritas, apoyos y pantalla de calma
+
 ## Pendiente
-- [ ] Elegir dirección de diseño (prototipos generados)
-- [ ] Esquema de base de datos (profiles, patients, patient_access, abc_events, sphincter_logs, meal_logs, sleep_logs, medication_logs) + RLS + GRANTs + realtime
-- [ ] Auth (email/password + Google) y perfiles con rol
-- [ ] Botón flotante de micrófono con grabación en el navegador
-- [ ] Backend "process-voice": transcripción + extracción a JSON + guardado automático
-- [ ] Vista Familia: buscador con filtros + timeline unificado + tarjetas del día
-- [ ] Dashboard Profesional: incidentes por hora/entorno, funciones conductuales, correlaciones
-- [ ] Panel TEA: lectura fácil, rutina, 4 caritas, apoyos rápidos, pantalla de calma
-- [ ] Diseño responsive mobile-first en todas las vistas (móvil como prioridad)
+- [ ] Despublicar la app: lo hace el usuario desde Ajustes del proyecto (no disponible por herramienta)
+
+## Nuevas peticiones (05/09)
+- [x] Quitar acceso con Google
+- [x] Eliminar el menú "Mi día" y las vistas Familia/Profesional (una sola vista de registros)
+- [x] Enviar el acceso por correo al compartir
+- [x] Acceso rápido desde el móvil (icono en pantalla de inicio)
+- [x] Tema oscuro
