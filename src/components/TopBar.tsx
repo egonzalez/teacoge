@@ -2,7 +2,15 @@ import { Link } from "@tanstack/react-router";
 
 import { UserMenu } from "@/components/UserMenu";
 
-export function TopBar({ email, name }: { email?: string | null; name?: string | null }) {
+export function TopBar({
+  email,
+  name,
+  patients = [],
+}: {
+  email?: string | null;
+  name?: string | null;
+  patients?: { id: string; first_name: string }[];
+}) {
   return (
     <header className="sticky top-0 z-40 border-b-2 border-ink/10 bg-canvas/95 backdrop-blur">
       <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3">
@@ -11,7 +19,7 @@ export function TopBar({ email, name }: { email?: string | null; name?: string |
         </span>
         <p className="min-w-0 flex-1 truncate font-display text-base font-semibold">TEA ABALog</p>
         {email ? (
-          <UserMenu email={email} name={name ?? null} />
+          <UserMenu email={email} name={name ?? null} patients={patients} />
         ) : (
           <Link
             to="/auth"

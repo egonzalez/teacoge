@@ -1,15 +1,20 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Copy, Loader2, Mail, Trash2, UserPlus } from "lucide-react";
+import { Copy, Loader2, Mail, Trash2, UserPlus, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { createInvite, listInvites, revokeInvite } from "@/lib/invites.functions";
 
 type Level = "none" | "read" | "write";
 
-export function ShareAccess({ patients }: { patients: { id: string; first_name: string }[] }) {
-  const [open, setOpen] = useState(false);
+export function ShareAccess({
+  patients,
+  onClose,
+}: {
+  patients: { id: string; first_name: string }[];
+  onClose: () => void;
+}) {
   const [email, setEmail] = useState("");
   const [levels, setLevels] = useState<Record<string, Level>>({});
   const [busy, setBusy] = useState(false);
@@ -21,7 +26,7 @@ export function ShareAccess({ patients }: { patients: { id: string; first_name: 
 
   const invites = useQuery({
     queryKey: ["invites"],
-    enabled: open,
+    
     queryFn: () => fetchInvites(),
   });
 
@@ -53,17 +58,23 @@ export function ShareAccess({ patients }: { patients: { id: string; first_name: 
   };
 
   return (
-    <section className="card-note mt-4 p-4">
-      <button
-        onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center gap-2 text-left text-[15px] font-bold"
-      >
-        <UserPlus className="size-4 shrink-0 text-coral" />
-        Compartir acceso por invitación
-        <span className="ml-auto text-[12px] text-ink-soft">{open ? "Ocultar" : "Abrir"}</span>
-      </button>
+    <div
+      className="fixed inset-0 z-50 grid place-items-end overflow-y-auto bg-ink/60 p-0 sm:place-items-center sm:p-4"
+      onClick={onClose}
+    >
+      <div onClick={(e) => e.stopPropagation()} className="card-note w-full max-w-lg p-5">
+        <div className="flex items-center gap-2">
+          <UserPlus className="size-5 shrink-0 text-coral" />
+          <p className="min-w-0 flex-1 font-display text-xl">Compartir acceso</p>
+          <button
+            onClick={onClose}
+            aria-label="Cerrar"
+            className="grid size-10 shrink-0 place-items-center rounded-xl border-2 border-ink/10 bg-cream"
+          >
+            <X className="size-5" />
+          </button>
+        </div>
 
-      {open && (
         <div className="mt-4 grid gap-3">
           <label className="grid gap-1.5">
             <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
@@ -195,7 +206,7 @@ export function ShareAccess({ patients }: { patients: { id: string; first_name: 
             })}
           </div>
         </div>
-      )}
-    </section>
+      </div>
+    </div>
   );
 }
