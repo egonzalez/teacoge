@@ -7,6 +7,7 @@ import {
   History as HistoryIcon,
   KeyRound,
   LogOut,
+  MailPlus,
   Moon,
   Sun,
   User,
