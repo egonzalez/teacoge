@@ -14,17 +14,48 @@ function makeCode() {
   return `${out.slice(0, 4)}-${out.slice(4)}`;
 }
 
+export type InviteGroup = {
+  code: string;
+  email: string | null;
+  expires_at: string;
+  accepted_at: string | null;
+  people: { patientId: string; name: string; canWrite: boolean }[];
+};
+
 export const listInvites = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data) => z.object({ patientId: z.string().uuid() }).parse(data))
-  .handler(async ({ data, context }) => {
+  .handler(async ({ context }): Promise<InviteGroup[]> => {
     const { data: rows, error } = await context.supabase
       .from("patient_invites")
-      .select("id, code, email, role, can_write, can_view_analytics, expires_at, accepted_at")
-      .eq("patient_id", data.patientId)
+      .select(
+        "id, code, email, can_write, expires_at, accepted_at, patient_id, patients(first_name)",
+      )
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
-    return rows ?? [];
+
+    const groups = new Map<string, InviteGroup>();
+    for (const row of rows ?? []) {
+      const person = row.patients as { first_name: string } | null;
+      const existing = groups.get(row.code);
+      const entry: InviteGroup["people"][number] = {
+        patientId: row.patient_id,
+        name: person?.first_name ?? "Persona",
+        canWrite: row.can_write,
+      };
+      if (existing) {
+        existing.people.push(entry);
+        if (row.accepted_at) existing.accepted_at = row.accepted_at;
+      } else {
+        groups.set(row.code, {
+          code: row.code,
+          email: row.email,
+          expires_at: row.expires_at,
+          accepted_at: row.accepted_at,
+          people: [entry],
+        });
+      }
+    }
+    return [...groups.values()];
   });
 
 export const createInvite = createServerFn({ method: "POST" })
@@ -32,34 +63,40 @@ export const createInvite = createServerFn({ method: "POST" })
   .inputValidator((data) =>
     z
       .object({
-        patientId: z.string().uuid(),
+        targets: z
+          .array(z.object({ patientId: z.string().uuid(), canWrite: z.boolean() }))
+          .min(1, "Selecciona al menos una persona"),
         email: z.string().email().optional().or(z.literal("")),
         role: z.enum(ROLES).default("FAMILY"),
-        canWrite: z.boolean().default(true),
-        canViewAnalytics: z.boolean().default(false),
       })
       .parse(data),
   )
   .handler(async ({ data, context }) => {
     const code = makeCode();
-    const { error } = await context.supabase.from("patient_invites").insert({
-      patient_id: data.patientId,
-      code,
-      email: data.email ? data.email.trim().toLowerCase() : null,
-      role: data.role,
-      can_read: true,
-      can_write: data.canWrite,
-      can_view_analytics: data.canViewAnalytics,
-    });
+    const email = data.email ? data.email.trim().toLowerCase() : null;
+    const { error } = await context.supabase.from("patient_invites").insert(
+      data.targets.map((t) => ({
+        patient_id: t.patientId,
+        code,
+        email,
+        role: data.role,
+        can_read: true,
+        can_write: t.canWrite,
+        can_view_analytics: false,
+      })),
+    );
     if (error) throw new Error(error.message);
     return { code };
   });
 
 export const revokeInvite = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data) => z.object({ id: z.string().uuid() }).parse(data))
+  .inputValidator((data) => z.object({ code: z.string().min(4) }).parse(data))
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase.from("patient_invites").delete().eq("id", data.id);
+    const { error } = await context.supabase
+      .from("patient_invites")
+      .delete()
+      .eq("code", data.code.trim().toUpperCase());
     if (error) throw new Error(error.message);
     return { ok: true };
   });
@@ -71,25 +108,26 @@ export const redeemInvite = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const code = data.code.trim().toUpperCase();
 
-    const { data: invite, error } = await supabaseAdmin
+    const { data: invites, error } = await supabaseAdmin
       .from("patient_invites")
       .select("*")
-      .eq("code", code)
-      .maybeSingle();
+      .eq("code", code);
     if (error) throw new Error(error.message);
-    if (!invite) throw new Error("La invitación no existe o ya se usó.");
-    if (invite.accepted_at) throw new Error("Esa invitación ya se ha utilizado.");
-    if (new Date(invite.expires_at).getTime() < Date.now())
+    if (!invites || invites.length === 0) throw new Error("La invitación no existe o ya se usó.");
+
+    const first = invites[0]!;
+    if (invites.every((i) => i.accepted_at)) throw new Error("Esa invitación ya se ha utilizado.");
+    if (new Date(first.expires_at).getTime() < Date.now())
       throw new Error("La invitación ha caducado. Pide una nueva.");
 
     const { error: accessError } = await supabaseAdmin.from("patient_access").upsert(
-      {
+      invites.map((invite) => ({
         patient_id: invite.patient_id,
         user_id: context.userId,
         can_read: invite.can_read,
         can_write: invite.can_write,
         can_view_analytics: invite.can_view_analytics,
-      },
+      })),
       { onConflict: "patient_id,user_id" },
     );
     if (accessError) throw new Error(accessError.message);
@@ -97,25 +135,27 @@ export const redeemInvite = createServerFn({ method: "POST" })
     await supabaseAdmin
       .from("patient_invites")
       .update({ accepted_at: new Date().toISOString(), accepted_by: context.userId })
-      .eq("id", invite.id);
+      .eq("code", code);
 
-
-    return { patientId: invite.patient_id };
+    return { patientId: first.patient_id, count: invites.length };
   });
 
 export const peekInvite = createServerFn({ method: "POST" })
   .inputValidator((data) => z.object({ code: z.string().min(4) }).parse(data))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: invite } = await supabaseAdmin
+    const { data: invites } = await supabaseAdmin
       .from("patient_invites")
-      .select("can_write, accepted_at, expires_at")
-      .eq("code", data.code.trim().toUpperCase())
-      .maybeSingle();
-    if (!invite) return null;
+      .select("can_write, accepted_at, expires_at, patients(first_name)")
+      .eq("code", data.code.trim().toUpperCase());
+    if (!invites || invites.length === 0) return null;
+    const first = invites[0]!;
     return {
-      canWrite: invite.can_write,
-      used: Boolean(invite.accepted_at),
-      expired: new Date(invite.expires_at).getTime() < Date.now(),
+      used: invites.every((i) => Boolean(i.accepted_at)),
+      expired: new Date(first.expires_at).getTime() < Date.now(),
+      people: invites.map((i) => ({
+        name: (i.patients as { first_name: string } | null)?.first_name ?? "Persona",
+        canWrite: i.can_write,
+      })),
     };
   });
