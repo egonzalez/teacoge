@@ -139,6 +139,12 @@ export function ExportDialog({
             Compartir por WhatsApp
           </button>
         </div>
+
+        <p className="mt-3 text-[12px] leading-snug text-ink-soft">
+          En el móvil el archivo se adjunta solo al elegir la app en la ventana de compartir. En el
+          ordenador se descarga y hay que adjuntarlo al mensaje.
+        </p>
+
       </div>
     </div>
     </ModalPortal>
