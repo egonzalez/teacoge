@@ -69,22 +69,6 @@ export function ShareAccess({ patientId }: { patientId: string }) {
             />
           </label>
 
-          <label className="grid gap-1.5">
-            <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
-              Perfil
-            </span>
-            <select
-              value={role}
-              onChange={(e) => setRole(e.target.value as (typeof ROLES)[number]["value"])}
-              className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
-            >
-              {ROLES.map((r) => (
-                <option key={r.value} value={r.value}>
-                  {r.label}
-                </option>
-              ))}
-            </select>
-          </label>
 
           <label className="flex items-center gap-2 text-[14px] font-semibold">
             <input
