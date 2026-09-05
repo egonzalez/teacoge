@@ -100,21 +100,24 @@ function PatientForm({
     }
     const res = patient
       ? await supabase.from("patients").update(values).eq("id", patient.id)
-      : await supabase
-          .from("patients")
-          .insert({ ...values, created_by: createdBy! })
-          .select("id")
-          .maybeSingle();
-    setBusy(false);
+      : await supabase.from("patients").insert({ ...values, created_by: createdBy! });
     if (res.error) {
+      setBusy(false);
       toast.error(res.error.message);
       return;
     }
-    refresh();
     if (!patient) {
-      const created = res.data as { id: string } | null;
+      const { data: created } = await supabase
+        .from("patients")
+        .select("id")
+        .eq("first_name", values.first_name)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
       if (created?.id) onSelect(created.id);
     }
+    setBusy(false);
+    await refresh();
     toast.success(patient ? "Persona actualizada" : "Persona añadida");
     onClose();
   };
