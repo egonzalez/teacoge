@@ -4,7 +4,6 @@ import { Pencil, Plus, Search } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
 import { LogEditor } from "@/components/LogEditor";
-import { ShareAccess } from "@/components/ShareAccess";
 import {
   KIND_ACCENT,
   KIND_LABEL,
@@ -48,7 +47,7 @@ function LogsPage() {
 
   return (
     <AppShell>
-      {({ patient, patients, logs, loading }) => {
+      {({ patient, logs, loading }) => {
         const entries = logs?.entries ?? [];
         const active = FILTERS.find((f) => f.key === filter);
         const filtered = entries.filter((e) => {
@@ -64,7 +63,7 @@ function LogsPage() {
               Día de {patient.first_name}
               {patient.birth_date ? `, ${ageOf(patient.birth_date)} años` : ""}
             </h1>
-            <p className="mt-1 text-[13px] text-ink-soft">
+            <p className="mt-1 text-[15px] text-ink-soft">
               {entries[0] ? formatDay(entries[0].at) : formatDay(new Date().toISOString())}
             </p>
 
@@ -74,7 +73,7 @@ function LogsPage() {
                 value={term}
                 onChange={(e) => setTerm(e.target.value)}
                 placeholder="Buscar: descanso, crisis, medicación…"
-                className="w-full min-w-0 bg-transparent text-[15px] font-semibold outline-none placeholder:font-normal placeholder:text-ink-soft"
+                className="w-full min-w-0 bg-transparent text-[17px] font-semibold outline-none placeholder:font-normal placeholder:text-ink-soft"
               />
             </div>
 
@@ -120,7 +119,7 @@ function LogsPage() {
                 {!loading && filtered.length === 0 && (
                   <div className="card-note ml-10 p-4">
                     <p className="font-bold">Todavía no hay registros.</p>
-                    <p className="text-[13px] text-ink-soft">
+                    <p className="text-[15px] text-ink-soft">
                       Pulsa el micrófono y cuenta cómo va el día, o añádelo a mano.
                     </p>
                   </div>
@@ -144,14 +143,14 @@ function LogsPage() {
                             {e.initial}
                           </span>
                           <div className="min-w-0">
-                            <p className="text-[15px] font-bold">{e.title}</p>
-                            <p className="truncate text-[12px] text-ink-soft">
+                            <p className="text-[17px] font-bold">{e.title}</p>
+                            <p className="truncate text-[14px] text-ink-soft">
                               {formatTime(e.at)} · {e.subtitle}
                             </p>
                           </div>
                           <div className="flex shrink-0 items-center gap-2">
                             <span
-                              className={`hidden rounded-full px-2.5 py-1 text-[11px] font-bold sm:inline ${accent.chip}`}
+                              className={`hidden rounded-full px-2.5 py-1 text-[13px] font-bold sm:inline ${accent.chip}`}
                             >
                               {KIND_LABEL[e.kind]}
                             </span>
@@ -174,10 +173,10 @@ function LogsPage() {
                               ["Regulación", e.abc.regulation],
                             ].map(([label, value]) => (
                               <div key={label} className="rounded-xl bg-canvas p-2">
-                                <p className="text-[10px] font-bold tracking-wide text-ink-soft uppercase">
+                                <p className="text-[12px] font-bold tracking-wide text-ink-soft uppercase">
                                   {label}
                                 </p>
-                                <p className="mt-0.5 text-[12px] font-bold">{value}</p>
+                                <p className="mt-0.5 text-[14px] font-bold">{value}</p>
                               </div>
                             ))}
                           </div>
@@ -239,9 +238,9 @@ function DaySummary({ entries }: { entries: { kind: LogKind; at: string }[] }) {
     <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
       {cards.map((c) => (
         <div key={c.label} className="card-note p-3">
-          <p className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">{c.label}</p>
+          <p className="text-[13px] font-bold tracking-wide text-ink-soft uppercase">{c.label}</p>
           <span
-            className={`mt-2 inline-block rounded-full px-2.5 py-1 text-[12px] font-bold ${c.tone}`}
+            className={`mt-2 inline-block rounded-full px-3 py-1.5 text-[14px] font-bold ${c.tone}`}
           >
             {c.value}
           </span>
