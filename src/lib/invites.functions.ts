@@ -16,8 +16,12 @@ function makeCode() {
 export type InviteGroup = {
   code: string;
   email: string | null;
+  role: (typeof ROLES)[number];
+  created_at: string;
   expires_at: string;
   accepted_at: string | null;
+  accepted_by: string | null;
+  accepted_name: string | null;
   people: { patientId: string; name: string; canWrite: boolean }[];
 };
 
@@ -27,7 +31,7 @@ export const listInvites = createServerFn({ method: "GET" })
     const { data: rows, error } = await context.supabase
       .from("patient_invites")
       .select(
-        "id, code, email, can_write, expires_at, accepted_at, patient_id, patients(first_name)",
+        "id, code, email, role, can_write, created_at, expires_at, accepted_at, accepted_by, patient_id, patients(first_name)",
       )
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
@@ -43,18 +47,42 @@ export const listInvites = createServerFn({ method: "GET" })
       };
       if (existing) {
         existing.people.push(entry);
-        if (row.accepted_at) existing.accepted_at = row.accepted_at;
+        if (row.accepted_at) {
+          existing.accepted_at = row.accepted_at;
+          existing.accepted_by = row.accepted_by;
+        }
       } else {
         groups.set(row.code, {
           code: row.code,
           email: row.email,
+          role: row.role,
+          created_at: row.created_at,
           expires_at: row.expires_at,
           accepted_at: row.accepted_at,
+          accepted_by: row.accepted_by,
+          accepted_name: null,
           people: [entry],
         });
       }
     }
-    return [...groups.values()];
+
+    const list = [...groups.values()];
+    const ids = [...new Set(list.map((g) => g.accepted_by).filter((v): v is string => Boolean(v)))];
+    if (ids.length > 0) {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data: people } = await supabaseAdmin
+        .from("profiles")
+        .select("id, full_name, surname, email")
+        .in("id", ids);
+      const byId = new Map(
+        (people ?? []).map((p) => [
+          p.id,
+          [p.full_name, p.surname].filter(Boolean).join(" ").trim() || p.email || null,
+        ]),
+      );
+      for (const g of list) if (g.accepted_by) g.accepted_name = byId.get(g.accepted_by) ?? null;
+    }
+    return list;
   });
 
 export const createInvite = createServerFn({ method: "POST" })
