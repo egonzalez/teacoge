@@ -97,15 +97,27 @@ function LogsPage() {
 
             <div className="mt-3 -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
               {FILTERS.map((f) => (
-                <button
-                  key={f.key}
-                  onClick={() => setFilter(f.key)}
-                  className={`shrink-0 ${filter === f.key ? "chip-filter-active" : "chip-filter"}`}
-                >
-                  {f.label}
-                </button>
+                <div key={f.key} className="flex shrink-0 items-center gap-1">
+                  <button
+                    onClick={() => setFilter(f.key)}
+                    className={filter === f.key ? "chip-filter-active" : "chip-filter"}
+                  >
+                    {f.label}
+                  </button>
+                  {f.kinds && (
+                    <button
+                      onClick={() => setEditing({ kind: f.kinds![0]! })}
+                      aria-label={`Añadir a mano un registro de ${f.label}`}
+                      title={`Añadir a mano un registro de ${f.label}`}
+                      className="grid size-9 place-items-center rounded-full bg-coral text-ink"
+                    >
+                      <Plus className="size-4" />
+                    </button>
+                  )}
+                </div>
               ))}
             </div>
+
 
             <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
               <button
