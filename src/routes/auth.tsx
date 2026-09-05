@@ -162,7 +162,7 @@ function AuthPage() {
                     onChange={(e) => setRole(e.target.value as typeof role)}
                     className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-[15px] font-semibold outline-none"
                   >
-                    <option value="FAMILY">Familia</option>
+                    <option value="FAMILY">Madre, Padre/Tutor/a legal</option>
                     <option value="THERAPIST">Terapeuta</option>
                     <option value="EDUCATOR">Docente</option>
                   </select>
