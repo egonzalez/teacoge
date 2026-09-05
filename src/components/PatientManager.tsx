@@ -113,7 +113,7 @@ export function PatientsDialog({
   );
 }
 
-function PatientForm({
+export function PatientForm({
   patient,
   canDelete,
   onClose,
