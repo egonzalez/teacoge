@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as EulaRouteImport } from './routes/eula'
 import { Route as InvitacionRouteImport } from './routes/invitacion'
+import { Route as PacientesRouteImport } from './routes/pacientes'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,18 +35,25 @@ const InvitacionRoute = InvitacionRouteImport.update({
   path: '/invitacion',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PacientesRoute = PacientesRouteImport.update({
+  id: '/pacientes',
+  path: '/pacientes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/eula': typeof EulaRoute
   '/invitacion': typeof InvitacionRoute
+  '/pacientes': typeof PacientesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/eula': typeof EulaRoute
   '/invitacion': typeof InvitacionRoute
+  '/pacientes': typeof PacientesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -53,13 +61,14 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/eula': typeof EulaRoute
   '/invitacion': typeof InvitacionRoute
+  '/pacientes': typeof PacientesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/eula' | '/invitacion'
+  fullPaths: '/' | '/auth' | '/eula' | '/invitacion' | '/pacientes'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/eula' | '/invitacion'
-  id: '__root__' | '/' | '/auth' | '/eula' | '/invitacion'
+  to: '/' | '/auth' | '/eula' | '/invitacion' | '/pacientes'
+  id: '__root__' | '/' | '/auth' | '/eula' | '/invitacion' | '/pacientes'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -67,6 +76,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   EulaRoute: typeof EulaRoute
   InvitacionRoute: typeof InvitacionRoute
+  PacientesRoute: typeof PacientesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -99,6 +109,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InvitacionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pacientes': {
+      id: '/pacientes'
+      path: '/pacientes'
+      fullPath: '/pacientes'
+      preLoaderRoute: typeof PacientesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -107,6 +124,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   EulaRoute: EulaRoute,
   InvitacionRoute: InvitacionRoute,
+  PacientesRoute: PacientesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { CalendarDays, Pencil, Plus, ShieldCheck } from "lucide-react";
 
 import { PageShell } from "@/components/PageShell";
+import { useAuth } from "@/hooks/useAuth";
 import { PatientForm } from "@/components/PatientManager";
 import { useIsAdmin } from "@/hooks/useRole";
 import type { Patient } from "@/hooks/usePatientData";
@@ -32,12 +33,12 @@ const STORE_KEY = "abalog-selected-patient";
 
 function PatientsPage() {
   const [editing, setEditing] = useState<Patient | null | "new">(null);
+  const { user } = useAuth();
+  const { isAdmin } = useIsAdmin(user?.id);
 
   return (
     <PageShell>
       {({ userId, patients, loading }) => {
-        const { isAdmin } = useIsAdmin(userId);
-
         return (
           <>
             <div className="flex flex-wrap items-center gap-3">
