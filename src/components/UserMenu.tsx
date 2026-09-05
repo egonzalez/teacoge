@@ -128,25 +128,18 @@ export function UserMenu({
               </button>
 
               {target && (
-                <>
-                  <button
-                    onClick={() => runExport("excel")}
-                    disabled={exporting}
-                    className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-left text-[14px] font-bold disabled:opacity-60"
-                  >
-                    <Sheet className="size-4 text-mint" />
-                    Exportar registros a Excel
-                  </button>
-                  <button
-                    onClick={() => runExport("pdf")}
-                    disabled={exporting}
-                    className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-left text-[14px] font-bold disabled:opacity-60"
-                  >
-                    <FileDown className="size-4 text-berry" />
-                    Exportar registros a PDF
-                  </button>
-                </>
+                <button
+                  onClick={() => {
+                    setOpen(false);
+                    setExporting(true);
+                  }}
+                  className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-left text-[14px] font-bold"
+                >
+                  <FileDown className="size-4 text-berry" />
+                  Exportar
+                </button>
               )}
+
 
               {patients.length > 0 && (
                 <button
