@@ -110,7 +110,7 @@ function LogsPage() {
             <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
               <button
                 onClick={() => setPicker(true)}
-                className="flex items-center justify-center gap-2 rounded-2xl bg-coral py-3 text-[14px] font-bold text-cream"
+                className="flex items-center justify-center gap-2 rounded-2xl bg-coral py-3 text-[14px] font-bold text-ink"
               >
                 <Plus className="size-4" /> Añadir a mano
               </button>
@@ -211,7 +211,7 @@ function LogsPage() {
             </div>
 
             {picker && (
-              <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 px-3 pb-4 sm:items-center sm:pb-0">
+              <div className="fixed inset-0 z-50 flex items-end justify-center bg-canvas/80 px-3 pb-4 sm:items-center sm:pb-0">
                 <div className="card-note w-full max-w-md p-4">
                   <div className="flex items-center justify-between gap-3">
                     <h2 className="text-xl">¿Qué quieres registrar?</h2>

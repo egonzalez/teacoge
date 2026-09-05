@@ -107,7 +107,7 @@ export function ShareAccess({ patientId }: { patientId: string }) {
           <button
             onClick={submit}
             disabled={busy}
-            className="flex items-center justify-center gap-2 rounded-2xl bg-coral py-3 text-[15px] font-bold text-cream disabled:opacity-60"
+            className="flex items-center justify-center gap-2 rounded-2xl bg-coral py-3 text-[15px] font-bold text-ink disabled:opacity-60"
           >
             {busy && <Loader2 className="size-4 animate-spin" />}
             Crear código de invitación

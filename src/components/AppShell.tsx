@@ -62,7 +62,7 @@ function SignInPrompt() {
       </p>
       <Link
         to="/auth"
-        className="mt-4 inline-flex rounded-2xl bg-coral px-5 py-3 text-[15px] font-bold text-cream"
+        className="mt-4 inline-flex rounded-2xl bg-coral px-5 py-3 text-[15px] font-bold text-ink"
       >
         Entrar o crear cuenta
       </Link>
@@ -121,7 +121,7 @@ function CreatePatient({ onCreated }: { onCreated: () => void }) {
         <button
           onClick={save}
           disabled={saving || !name.trim()}
-          className="rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-cream disabled:opacity-60"
+          className="rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-ink disabled:opacity-60"
         >
           {saving ? "Guardando…" : "Crear perfil"}
         </button>

@@ -191,7 +191,7 @@ export function LogEditor({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-ink/40 px-3 py-4 sm:items-center">
+    <div className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-canvas/80 px-3 py-4 sm:items-center">
       <form onSubmit={submit} className="card-note w-full max-w-md p-4">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-xl">
@@ -258,7 +258,7 @@ export function LogEditor({
           <button
             type="submit"
             disabled={busy}
-            className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-cream disabled:opacity-60"
+            className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-ink disabled:opacity-60"
           >
             {busy && <Loader2 className="size-4 animate-spin" />}
             {entry ? "Guardar cambios" : "Añadir registro"}

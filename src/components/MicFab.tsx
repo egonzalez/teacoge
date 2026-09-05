@@ -80,13 +80,13 @@ export function MicFab({ patientId }: { patientId: string }) {
       <button
         onClick={() => (phase === "idle" ? start() : undefined)}
         aria-label="Registrar por voz"
-        className="animate-soft-pulse fixed bottom-6 left-1/2 z-40 grid size-16 -translate-x-1/2 place-items-center rounded-full bg-coral text-cream shadow-lg"
+        className="animate-soft-pulse fixed bottom-6 left-1/2 z-40 grid size-16 -translate-x-1/2 place-items-center rounded-full bg-coral text-ink shadow-lg"
       >
         <Mic className="size-7" />
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 px-4 pb-4 sm:items-center sm:pb-0">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-canvas/80 px-4 pb-4 sm:items-center sm:pb-0">
           <div className="card-note w-full max-w-md p-5">
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-xl">Registro por voz</h2>
@@ -110,7 +110,7 @@ export function MicFab({ patientId }: { patientId: string }) {
                 <p className="text-[14px] text-ink-soft">Cuéntame cómo va el día…</p>
                 <button
                   onClick={() => recorder.current?.stop()}
-                  className="flex items-center gap-2 rounded-2xl bg-berry px-5 py-3 text-[15px] font-bold text-cream"
+                  className="flex items-center gap-2 rounded-2xl bg-berry px-5 py-3 text-[15px] font-bold text-ink"
                 >
                   <Square className="size-4" /> Terminar
                 </button>
@@ -138,7 +138,7 @@ export function MicFab({ patientId }: { patientId: string }) {
                 <button
                   onClick={save}
                   disabled={phase === "saving" || text.trim().length < 3}
-                  className="flex items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-cream disabled:opacity-60"
+                  className="flex items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-ink disabled:opacity-60"
                 >
                   {phase === "saving" ? (
                     <Loader2 className="size-5 animate-spin" />

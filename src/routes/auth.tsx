@@ -98,7 +98,7 @@ function AuthPage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-10">
       <div className="mb-5 flex items-center gap-3">
-        <span className="grid size-11 place-items-center rounded-2xl bg-coral font-display text-base font-semibold text-cream">
+        <span className="grid size-11 place-items-center rounded-2xl bg-coral font-display text-base font-semibold text-ink">
           AB
         </span>
         <div>
@@ -125,7 +125,7 @@ function AuthPage() {
                   onClick={() => setMode(m)}
                   className={
                     mode === m
-                      ? "rounded-xl border-2 border-coral bg-coral py-2.5 text-[13px] font-bold text-cream"
+                      ? "rounded-xl border-2 border-coral bg-coral py-2.5 text-[13px] font-bold text-ink"
                       : "rounded-xl border-2 border-ink/10 bg-canvas py-2.5 text-[13px] font-bold"
                   }
                 >
@@ -189,7 +189,7 @@ function AuthPage() {
               <button
                 type="submit"
                 disabled={busy}
-                className="flex items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-cream disabled:opacity-60"
+                className="flex items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-ink disabled:opacity-60"
               >
                 {busy && <Loader2 className="size-4 animate-spin" />}
                 {mode === "signin" ? "Entrar" : "Crear cuenta"}
