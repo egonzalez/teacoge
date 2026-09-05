@@ -42,7 +42,7 @@
 ## Nuevas peticiones (05/09, tarde 2)
 - [x] Renombrar la app a ContiGO
 - [x] Rol de administrador (tabla user_roles) que puede ver, editar y borrar cualquier persona
-- [ ] Pantalla de pacientes (ver, editar, borrar)
-- [ ] Pantalla de historial con filtro por persona y periodo
-- [ ] Pantalla de perfil (nombre y contraseña; contraseña en ventana modal)
+- [x] Pantalla de pacientes (ver, editar, borrar)
+- [x] Pantalla de historial con filtro por persona y periodo
+- [x] Pantalla de perfil (nombre y contraseña; contraseña en ventana modal)
 - [x] Voz real: grabar, transcribir con IA y guardar el registro
