@@ -99,11 +99,6 @@ export const redeemInvite = createServerFn({ method: "POST" })
       .update({ accepted_at: new Date().toISOString(), accepted_by: context.userId })
       .eq("id", invite.id);
 
-    await supabaseAdmin
-      .from("profiles")
-      .update({ role: invite.role })
-      .eq("id", context.userId)
-      .is("role", null);
 
     return { patientId: invite.patient_id };
   });

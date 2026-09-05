@@ -6,17 +6,9 @@ import { toast } from "sonner";
 
 import { createInvite, listInvites, revokeInvite } from "@/lib/invites.functions";
 
-const ROLES = [
-  { value: "FAMILY", label: "Familia" },
-  { value: "THERAPIST", label: "Terapeuta" },
-  { value: "EDUCATOR", label: "Docente" },
-  { value: "PATIENT_TEA", label: "La propia persona" },
-] as const;
-
 export function ShareAccess({ patientId }: { patientId: string }) {
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState<(typeof ROLES)[number]["value"]>("FAMILY");
   const [canWrite, setCanWrite] = useState(true);
   const [busy, setBusy] = useState(false);
 
@@ -37,7 +29,7 @@ export function ShareAccess({ patientId }: { patientId: string }) {
     setBusy(true);
     try {
       const res = await create({
-        data: { patientId, email, role, canWrite, canViewAnalytics: role !== "FAMILY" },
+        data: { patientId, email, role: "FAMILY" as const, canWrite, canViewAnalytics: false },
       });
       setEmail("");
       refresh();
@@ -77,22 +69,6 @@ export function ShareAccess({ patientId }: { patientId: string }) {
             />
           </label>
 
-          <label className="grid gap-1.5">
-            <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
-              Perfil
-            </span>
-            <select
-              value={role}
-              onChange={(e) => setRole(e.target.value as (typeof ROLES)[number]["value"])}
-              className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
-            >
-              {ROLES.map((r) => (
-                <option key={r.value} value={r.value}>
-                  {r.label}
-                </option>
-              ))}
-            </select>
-          </label>
 
           <label className="flex items-center gap-2 text-[14px] font-semibold">
             <input
