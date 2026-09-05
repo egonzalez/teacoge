@@ -137,7 +137,7 @@ export function UserMenu({
                 onClick={() => setOpen(false)}
                 className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-[14px] font-bold"
               >
-                <History className="size-4 text-sky" />
+                <HistoryIcon className="size-4 text-sky" />
                 Historial
               </Link>
 
