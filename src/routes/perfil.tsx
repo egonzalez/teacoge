@@ -34,24 +34,31 @@ function ProfilePage() {
   const { user } = useAuth();
   const { isAdmin } = useIsAdmin(user?.id);
   const [name, setName] = useState("");
+  const [surname, setSurname] = useState("");
   const [saving, setSaving] = useState(false);
   const [pwd, setPwd] = useState(false);
 
   useEffect(() => {
-    const meta = user?.user_metadata as { full_name?: string } | undefined;
+    const meta = user?.user_metadata as { full_name?: string; surname?: string } | undefined;
     if (meta?.full_name) setName(meta.full_name);
+    if (meta?.surname) setSurname(meta.surname);
   }, [user]);
 
   const save = async () => {
     if (!name.trim() || !user) return;
     setSaving(true);
-    const { error } = await supabase.auth.updateUser({ data: { full_name: name.trim() } });
+    const { error } = await supabase.auth.updateUser({
+      data: { full_name: name.trim(), surname: surname.trim() },
+    });
     if (!error) {
-      await supabase.from("profiles").update({ full_name: name.trim() }).eq("id", user.id);
+      await supabase
+        .from("profiles")
+        .update({ full_name: name.trim(), surname: surname.trim() || null })
+        .eq("id", user.id);
     }
     setSaving(false);
     if (error) toast.error(error.message);
-    else toast.success("Nombre actualizado");
+    else toast.success("Perfil actualizado");
   };
 
   return (
@@ -68,17 +75,30 @@ function ProfilePage() {
           )}
 
           <div className="card-note mt-4 grid gap-3 p-4">
-            <label className="grid gap-1.5">
-              <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
-                Nombre
-              </span>
-              <input
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Tu nombre"
-                className="rounded-xl border-2 border-ink/10 bg-cream px-3 py-2.5 text-[15px] font-semibold outline-none"
-              />
-            </label>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="grid gap-1.5">
+                <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
+                  Nombre
+                </span>
+                <input
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Tu nombre"
+                  className="rounded-xl border-2 border-ink/10 bg-cream px-3 py-2.5 text-[15px] font-semibold outline-none"
+                />
+              </label>
+              <label className="grid gap-1.5">
+                <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
+                  Apellido
+                </span>
+                <input
+                  value={surname}
+                  onChange={(e) => setSurname(e.target.value)}
+                  placeholder="Tu apellido"
+                  className="rounded-xl border-2 border-ink/10 bg-cream px-3 py-2.5 text-[15px] font-semibold outline-none"
+                />
+              </label>
+            </div>
 
             <label className="grid gap-1.5">
               <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
