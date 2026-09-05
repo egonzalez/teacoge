@@ -88,9 +88,15 @@ function CreatePatient({ onCreated }: { onCreated: () => void }) {
   const save = async () => {
     if (!name.trim()) return;
     setSaving(true);
+    const { data: auth } = await supabase.auth.getUser();
+    if (!auth.user) {
+      setSaving(false);
+      toast.error("Vuelve a iniciar sesión para crear el perfil");
+      return;
+    }
     const { error } = await supabase
       .from("patients")
-      .insert({ first_name: name.trim(), birth_date: birth || null });
+      .insert({ first_name: name.trim(), birth_date: birth || null, created_by: auth.user.id });
     setSaving(false);
     if (error) toast.error(error.message);
     else {
