@@ -18,16 +18,16 @@ export const Route = createFileRoute("/invitacion")({
   }),
   head: () => ({
     meta: [
-      { title: "Invitación de acceso · TEA ABALog" },
+      { title: "Invitación de acceso · Contigo" },
       {
         name: "description",
         content:
-          "Entra con tu correo usando el enlace de invitación de TEA ABALog: sin contraseñas ni cuentas nuevas, solo un enlace de un solo uso.",
+          "Entra con tu correo usando el enlace de invitación de Contigo: sin contraseñas ni cuentas nuevas, solo un enlace de un solo uso.",
       },
-      { property: "og:title", content: "Invitación de acceso · TEA ABALog" },
+      { property: "og:title", content: "Invitación de acceso · Contigo" },
       {
         property: "og:description",
-        content: "Acepta la invitación y empieza a registrar por voz en TEA ABALog.",
+        content: "Acepta la invitación y empieza a registrar por voz en Contigo.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -97,7 +97,7 @@ function InvitePage() {
           AB
         </span>
         <div>
-          <h1 className="text-2xl leading-tight">TEA ABALog</h1>
+          <h1 className="text-2xl leading-tight">Contigo</h1>
           <p className="text-[13px] text-ink-soft">Te han invitado a registrar</p>
         </div>
       </div>

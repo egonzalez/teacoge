@@ -191,7 +191,7 @@ export function ShareAccess({
                   </div>
                   {inv.email && (
                     <a
-                      href={`mailto:${inv.email}?subject=${encodeURIComponent("Acceso a TEA ABALog")}&body=${encodeURIComponent(`Te comparto el acceso para registrar en TEA ABALog.\n\nAbre este enlace y entra solo con tu correo (sin crear ninguna cuenta):\n${typeof window === "undefined" ? "" : window.location.origin}/invitacion?code=${inv.code}\n\nCódigo de invitación: ${inv.code}\nAcceso concedido:\n${detail}`)}`}
+                      href={`mailto:${inv.email}?subject=${encodeURIComponent("Acceso a Contigo")}&body=${encodeURIComponent(`Te comparto el acceso para registrar en Contigo.\n\nAbre este enlace y entra solo con tu correo (sin crear ninguna cuenta):\n${typeof window === "undefined" ? "" : window.location.origin}/invitacion?code=${inv.code}\n\nCódigo de invitación: ${inv.code}\nAcceso concedido:\n${detail}`)}`}
                       aria-label="Enviar por correo"
                       className="grid size-9 shrink-0 place-items-center rounded-xl border-2 border-coral/50 bg-coral/15 text-coral"
                     >

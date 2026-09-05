@@ -24,7 +24,7 @@ export function TopBar({
         <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-coral font-display text-sm font-semibold text-ink">
           AB
         </span>
-        <p className="min-w-0 flex-1 truncate font-display text-base font-semibold">TEA ABALog</p>
+        <p className="min-w-0 flex-1 truncate font-display text-base font-semibold">Contigo</p>
         {email ? (
           <UserMenu
             email={email}
