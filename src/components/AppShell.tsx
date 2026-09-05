@@ -58,7 +58,7 @@ function SignInPrompt() {
     <div className="card-note p-5">
       <h1 className="text-2xl">Bitácora bioconductual por voz</h1>
       <p className="mt-2 text-[14px] text-ink-soft">
-        Inicia sesión para ver la línea de tiempo, el panel profesional y el panel de lectura fácil.
+        Inicia sesión para registrar por voz y ver la línea de tiempo de la persona a la que acompañas.
       </p>
       <Link
         to="/auth"
