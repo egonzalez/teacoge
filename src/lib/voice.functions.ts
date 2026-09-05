@@ -17,7 +17,14 @@ Devuelve SOLO JSON válido con esta forma:
  "medication_logs": [{"scheduled_time":"HH:MM","administered_time":"HH:MM","medication_name":"","dose":"","side_effects":""}],
  "wellbeing_logs": [{"timestamp":"HH:MM","mood":"","support_request":""}]
 }
-Una misma frase puede generar varios registros a la vez (por ejemplo esfínteres + evento ABC). Omite arrays vacíos si no aplican. No inventes datos que no se dicen.`;
+Una misma frase puede generar varios registros a la vez (por ejemplo esfínteres + evento ABC). Omite arrays vacíos si no aplican. No inventes datos que no se dicen.
+En cada crisis o conducta (abc_events) separa bien y rellena siempre que la frase lo permita:
+- "antecedent": qué estaba pasando justo antes (situación, actividad, lugar, personas).
+- "triggers": el desencadenante concreto (ruido, cambio de rutina, negativa, luz, transición...).
+- "behavior": lo que hizo la persona.
+- "consequence": qué pasó después y qué hicieron los adultos.
+- "regulation": qué ayudó a calmarse o recuperar la calma (presión profunda, retirada a un espacio tranquilo, música, tiempo, respiración...).
+Si algún dato no se dice, deja ese campo vacío en lugar de inventarlo.`;
 
 function timeToIso(value: unknown): string {
   if (typeof value !== "string") return new Date().toISOString();
