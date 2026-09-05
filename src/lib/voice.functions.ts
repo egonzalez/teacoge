@@ -129,7 +129,14 @@ export const processVoice = createServerFn({ method: "POST" })
       (Array.isArray(parsed[key]) ? (parsed[key] as Record<string, unknown>[]) : []).slice(0, 5);
 
     const supabase = context.supabase;
-    const patient_id = data.patientId;
+    const spoken = text(parsed["person"]);
+    const haystack = normalize(`${spoken ?? ""} ${data.transcription}`);
+    const matched =
+      data.patients.find((p) => p.name && normalize(p.name) === normalize(spoken ?? "")) ??
+      data.patients.find((p) => p.name && haystack.includes(normalize(p.name)));
+
+    const patient_id = matched?.id ?? data.patientId;
+    const patientName = matched?.name ?? null;
     const raw_audio_transcription = data.transcription;
     const created: string[] = [];
 
@@ -237,6 +244,8 @@ export const processVoice = createServerFn({ method: "POST" })
     return {
       summary: text(parsed["summary"]) ?? "Registro guardado",
       created,
+      patientId: patient_id,
+      patientName,
       transcription: data.transcription,
     };
   });
