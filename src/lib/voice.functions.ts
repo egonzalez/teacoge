@@ -14,7 +14,7 @@ Devuelve SOLO JSON válido con esta forma:
  "sphincter_logs": [{"timestamp":"HH:MM","type":"URINE|FECES","location":"TOILET|POTTY|DIAPER|ACCIDENT","initiative":"INDEPENDENT|PROMPTED|ACCIDENT","bristol_scale":1-7}],
  "meal_logs": [{"timestamp":"HH:MM","meal_type":"","food_description":"","amount_eaten_percentage":0-100,"sensory_rejection":""}],
  "sleep_logs": [{"sleep_start":"HH:MM","sleep_end":"HH:MM","awakenings":0,"quality":""}],
- "sleep_logs_extra": []
+ "medication_logs": [{"scheduled_time":"HH:MM","administered_time":"HH:MM","medication_name":"","dose":"","side_effects":""}]
 }
 Una misma frase puede generar varios registros a la vez (por ejemplo esfínteres + evento ABC). Omite arrays vacíos si no aplican. No inventes datos que no se dicen.
 En cada crisis o conducta (abc_events) separa bien y rellena siempre que la frase lo permita:
