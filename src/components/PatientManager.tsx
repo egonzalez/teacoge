@@ -272,7 +272,7 @@ function PatientForm({
         <div className="mt-4 flex gap-2">
           <button
             type="submit"
-            disabled={busy || !name.trim()}
+            disabled={busy || !name.trim() || !surname.trim()}
             className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-ink disabled:opacity-60"
           >
             {busy && <Loader2 className="size-4 animate-spin" />}
