@@ -137,7 +137,7 @@ export function LogEditor({
 }: {
   patientId: string;
   kind: LogKind;
-  entry?: TimelineEntry;
+  entry?: TimelineEntry | undefined;
   onClose: () => void;
 }) {
   const [values, setValues] = useState<Record<string, string>>(() => initialValues(kind, entry));
