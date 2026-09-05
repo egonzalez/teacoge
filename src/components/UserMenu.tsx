@@ -7,6 +7,7 @@ import {
   History as HistoryIcon,
   KeyRound,
   LogOut,
+  MailPlus,
   Moon,
   Sun,
   User,
@@ -128,6 +129,15 @@ export function UserMenu({
               >
                 <Users className="size-4 text-coral" />
                 Personas
+              </Link>
+
+              <Link
+                to="/invitaciones"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-[14px] font-bold"
+              >
+                <MailPlus className="size-4 text-sky" />
+                Invitaciones
               </Link>
 
               <Link

@@ -101,7 +101,7 @@ export function MicFab({
         onClick={() => (phase === "idle" ? start() : undefined)}
         aria-label="Registrar por voz"
         title="Registrar por voz"
-        className="animate-soft-pulse fixed bottom-5 left-1/2 z-40 grid size-20 -translate-x-1/2 place-items-center rounded-full bg-coral text-ink shadow-lg"
+        className="animate-soft-pulse fixed bottom-5 left-1/2 z-40 grid size-20 -translate-x-1/2 place-items-center rounded-full bg-mic text-ink shadow-lg"
       >
         <Mic className="size-9" strokeWidth={2.5} />
       </button>
@@ -126,8 +126,8 @@ export function MicFab({
 
             {phase === "recording" && (
               <div className="mt-5 grid place-items-center gap-4">
-                <div className="animate-breathe grid size-28 place-items-center rounded-full bg-coral/20">
-                  <Mic className="size-10 text-coral" />
+                <div className="animate-breathe grid size-28 place-items-center rounded-full bg-mic/20">
+                  <Mic className="size-10 text-mic" />
                 </div>
                 <p className="text-[14px] text-ink-soft">Cuéntame cómo va el día…</p>
                 <button
@@ -141,7 +141,7 @@ export function MicFab({
 
             {phase === "transcribing" && (
               <div className="mt-6 flex items-center gap-3 text-[15px] font-bold">
-                <Loader2 className="size-5 animate-spin text-coral" /> Transcribiendo…
+                <Loader2 className="size-5 animate-spin text-mic" /> Transcribiendo…
               </div>
             )}
 
