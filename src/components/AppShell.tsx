@@ -118,17 +118,46 @@ function CreatePatient({ onCreated }: { onCreated: () => void }) {
       toast.error("Vuelve a iniciar sesión para crear el perfil");
       return;
     }
+    const fullName = `${name.trim()} ${surname.trim()}`;
     const { error } = await supabase.from("patients").insert({
-      first_name: `${name.trim()} ${surname.trim()}`,
+      first_name: fullName,
       birth_date: birth || null,
       created_by: auth.user.id,
     });
-    setSaving(false);
-    if (error) toast.error(error.message);
-    else {
-      toast.success("Perfil creado");
-      onCreated();
+    if (error) {
+      setSaving(false);
+      toast.error(error.message);
+      return;
     }
+    // Vincula al creador con su rol de perfil.
+    const { data: created } = await supabase
+      .from("patients")
+      .select("id")
+      .eq("first_name", fullName)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (created?.id) {
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", auth.user.id)
+        .maybeSingle();
+      await supabase.from("patient_access").upsert(
+        {
+          patient_id: created.id,
+          user_id: auth.user.id,
+          can_read: true,
+          can_write: true,
+          can_view_analytics: true,
+          role: (profile?.role as "FAMILY" | "THERAPIST" | "EDUCATOR") ?? "FAMILY",
+        },
+        { onConflict: "patient_id,user_id" },
+      );
+    }
+    setSaving(false);
+    toast.success("Perfil creado");
+    onCreated();
   };
 
   return (
