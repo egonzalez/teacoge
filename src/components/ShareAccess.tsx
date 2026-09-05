@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Copy, Loader2, Mail, Trash2, UserPlus, X } from "lucide-react";
@@ -18,6 +18,22 @@ export function ShareAccess({
   const [email, setEmail] = useState("");
   const [levels, setLevels] = useState<Record<string, Level>>({});
   const [busy, setBusy] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    panelRef.current?.focus();
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
+
 
   const queryClient = useQueryClient();
   const fetchInvites = useServerFn(listInvites);
@@ -59,10 +75,13 @@ export function ShareAccess({
 
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-end overflow-y-auto bg-ink/60 p-0 sm:place-items-center sm:p-4"
-      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Compartir acceso"
+      className="fixed inset-0 z-50 grid place-items-end overflow-y-auto bg-ink/70 p-0 backdrop-blur-sm sm:place-items-center sm:p-4"
     >
-      <div onClick={(e) => e.stopPropagation()} className="card-note w-full max-w-lg p-5">
+      <div ref={panelRef} tabIndex={-1} className="card-note w-full max-w-lg p-5 outline-none">
+
         <div className="flex items-center gap-2">
           <UserPlus className="size-5 shrink-0 text-coral" />
           <p className="min-w-0 flex-1 font-display text-xl">Compartir acceso</p>
