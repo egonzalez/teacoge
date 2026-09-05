@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Pencil, Plus, Search } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
