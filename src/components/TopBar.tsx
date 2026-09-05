@@ -3,8 +3,6 @@ import { Link } from "@tanstack/react-router";
 import { UserMenu } from "@/components/UserMenu";
 import type { Patient } from "@/hooks/usePatientData";
 
-import logoSrc from "/logo.png?url";
-
 export function TopBar({
   email,
   name,
@@ -25,7 +23,7 @@ export function TopBar({
       <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3">
         <Link to="/" className="flex min-w-0 shrink-0 items-center gap-2">
           <img
-            src={logoSrc}
+            src="/logo.png"
             alt="ContiGO"
             width={36}
             height={36}
