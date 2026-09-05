@@ -8,7 +8,7 @@ import { redeemInvite } from "@/lib/invites.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 
-type Search = { code?: string };
+type Search = { code?: string | undefined };
 
 export const Route = createFileRoute("/invitacion")({
   validateSearch: (search: Record<string, unknown>): Search => ({
