@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Copy, Loader2, Mail, Trash2, UserPlus } from "lucide-react";
+import { Copy, Loader2, Mail, Trash2, UserPlus, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { createInvite, listInvites, revokeInvite } from "@/lib/invites.functions";
