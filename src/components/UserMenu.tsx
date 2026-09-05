@@ -1,25 +1,13 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  FileDown,
-  FileText,
-  KeyRound,
-  LogOut,
-  Moon,
-  Sheet,
-  Sun,
-  User,
-  UserPlus,
-  X,
-} from "lucide-react";
-import { toast } from "sonner";
+import { FileDown, FileText, KeyRound, LogOut, Moon, Sun, User, UserPlus, X } from "lucide-react";
 
 import { ChangePasswordDialog } from "@/components/AccountMenu";
+import { ExportDialog } from "@/components/ExportDialog";
 import { ShareAccess } from "@/components/ShareAccess";
 import { useTheme } from "@/hooks/useTheme";
 import { supabase } from "@/integrations/supabase/client";
-import { exportExcel, exportPdf } from "@/lib/export";
 import { useExportTarget } from "@/lib/exportContext";
 
 export function UserMenu({
@@ -40,20 +28,7 @@ export function UserMenu({
   const queryClient = useQueryClient();
   const target = useExportTarget();
 
-  const runExport = async (kind: "excel" | "pdf") => {
-    if (!target) return;
-    setExporting(true);
-    try {
-      if (kind === "excel") await exportExcel(target.patientName, target.entries);
-      else await exportPdf(target.patientName, target.entries);
-      toast.success(kind === "excel" ? "Excel descargado" : "PDF descargado");
-      setOpen(false);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "No se pudo exportar");
-    } finally {
-      setExporting(false);
-    }
-  };
+
 
   const signOut = async () => {
     await queryClient.cancelQueries();
