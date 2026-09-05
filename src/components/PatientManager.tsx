@@ -3,6 +3,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
+import { ModalPortal } from "@/components/ModalPortal";
+
 import { supabase } from "@/integrations/supabase/client";
 import type { Patient } from "@/hooks/usePatientData";
 
@@ -137,7 +139,8 @@ function PatientForm({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-canvas/80 px-3 py-4 sm:items-center">
+    <ModalPortal>
+    <div className="fixed inset-0 z-[100] flex items-end justify-center overflow-y-auto bg-ink/70 px-3 py-4 backdrop-blur-sm sm:items-center">
       <form onSubmit={save} className="card-note w-full max-w-md p-4">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-xl">{patient ? "Editar persona" : "Nueva persona"}</h2>
@@ -218,5 +221,6 @@ function PatientForm({
         </div>
       </form>
     </div>
+    </ModalPortal>
   );
 }

@@ -4,6 +4,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { Copy, Loader2, Mail, Trash2, UserPlus, X } from "lucide-react";
 import { toast } from "sonner";
 
+import { ModalPortal } from "@/components/ModalPortal";
+
 import { createInvite, listInvites, revokeInvite } from "@/lib/invites.functions";
 
 type Level = "none" | "read" | "write";
@@ -74,11 +76,12 @@ export function ShareAccess({
   };
 
   return (
+    <ModalPortal>
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Compartir acceso"
-      className="fixed inset-0 z-50 grid place-items-end overflow-y-auto bg-ink/70 p-0 backdrop-blur-sm sm:place-items-center sm:p-4"
+      className="fixed inset-0 z-[100] grid place-items-end overflow-y-auto bg-ink/70 p-0 backdrop-blur-sm sm:place-items-center sm:p-4"
     >
       <div ref={panelRef} tabIndex={-1} className="card-note w-full max-w-lg p-5 outline-none">
 
@@ -227,5 +230,6 @@ export function ShareAccess({
         </div>
       </div>
     </div>
+    </ModalPortal>
   );
 }
