@@ -78,14 +78,6 @@ export function buildSheets(entries: TimelineEntry[]): Sheet[] {
         "Efectos secundarios": str(e.row["side_effects"]),
       })),
     },
-    {
-      kind: "WELLBEING",
-      rows: of("WELLBEING").map((e) => ({
-        "Fecha y hora": dateTime(e.at),
-        Ánimo: str(e.row["mood"]),
-        Apoyo: str(e.row["support_request"]),
-      })),
-    },
   ];
 
   return sheets.filter((s) => s.rows.length > 0);
