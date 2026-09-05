@@ -6,6 +6,7 @@ import { MicFab } from "@/components/MicFab";
 import { PatientManager } from "@/components/PatientManager";
 import { TopBar } from "@/components/TopBar";
 
+import { ExportProvider } from "@/lib/exportContext";
 import { useAuth } from "@/hooks/useAuth";
 import { usePatientLogs, usePatients, type Patient, type PatientLogs } from "@/hooks/usePatientData";
 import { supabase } from "@/integrations/supabase/client";
@@ -32,6 +33,11 @@ export function AppShell({
   const logs = usePatientLogs(patient?.id);
 
   return (
+    <ExportProvider
+      value={
+        patient ? { patientName: patient.first_name, entries: logs.data?.entries ?? [] } : null
+      }
+    >
     <div className={contrast ? "tea-contrast min-h-screen" : "min-h-screen"}>
       <TopBar
         email={user?.email ?? null}
@@ -64,6 +70,7 @@ export function AppShell({
 
       </main>
     </div>
+    </ExportProvider>
   );
 }
 

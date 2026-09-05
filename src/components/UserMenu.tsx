@@ -1,18 +1,38 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { FileText, KeyRound, LogOut, Moon, Sun, User, X } from "lucide-react";
+import { FileDown, FileText, KeyRound, LogOut, Moon, Sheet, Sun, User, X } from "lucide-react";
+import { toast } from "sonner";
 
 import { ChangePasswordDialog } from "@/components/AccountMenu";
 import { useTheme } from "@/hooks/useTheme";
 import { supabase } from "@/integrations/supabase/client";
+import { exportExcel, exportPdf } from "@/lib/export";
+import { useExportTarget } from "@/lib/exportContext";
 
 export function UserMenu({ email, name }: { email: string; name?: string | null }) {
   const [open, setOpen] = useState(false);
   const [pwd, setPwd] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const { theme, toggle } = useTheme();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const target = useExportTarget();
+
+  const runExport = async (kind: "excel" | "pdf") => {
+    if (!target) return;
+    setExporting(true);
+    try {
+      if (kind === "excel") await exportExcel(target.patientName, target.entries);
+      else await exportPdf(target.patientName, target.entries);
+      toast.success(kind === "excel" ? "Excel descargado" : "PDF descargado");
+      setOpen(false);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "No se pudo exportar");
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const signOut = async () => {
     await queryClient.cancelQueries();
@@ -85,6 +105,27 @@ export function UserMenu({ email, name }: { email: string; name?: string | null 
                 <KeyRound className="size-4 text-coral" />
                 Cambiar contraseña
               </button>
+
+              {target && (
+                <>
+                  <button
+                    onClick={() => runExport("excel")}
+                    disabled={exporting}
+                    className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-left text-[14px] font-bold disabled:opacity-60"
+                  >
+                    <Sheet className="size-4 text-mint" />
+                    Exportar registros a Excel
+                  </button>
+                  <button
+                    onClick={() => runExport("pdf")}
+                    disabled={exporting}
+                    className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-left text-[14px] font-bold disabled:opacity-60"
+                  >
+                    <FileDown className="size-4 text-berry" />
+                    Exportar registros a PDF
+                  </button>
+                </>
+              )}
 
               <Link
                 to="/eula"

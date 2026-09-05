@@ -1,12 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { FileDown, Pencil, Plus, Search, Sheet, X } from "lucide-react";
-import { toast } from "sonner";
+import { Pencil, Plus, Search } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
 import { LogEditor } from "@/components/LogEditor";
 import { ShareAccess } from "@/components/ShareAccess";
-import { exportExcel, exportPdf } from "@/lib/export";
 import {
   KIND_ACCENT,
   KIND_LABEL,
@@ -46,9 +44,7 @@ const FILTERS: { key: string; label: string; kinds?: LogKind[] }[] = [
 function LogsPage() {
   const [filter, setFilter] = useState("all");
   const [term, setTerm] = useState("");
-  const [picker, setPicker] = useState(false);
   const [editing, setEditing] = useState<{ kind: LogKind; entry?: TimelineEntry } | null>(null);
-  const [exporting, setExporting] = useState(false);
 
   return (
     <AppShell>
@@ -60,19 +56,6 @@ function LogsPage() {
           const text = `${e.title} ${e.subtitle} ${e.keywords}`.toLowerCase();
           return kindOk && (!term.trim() || text.includes(term.trim().toLowerCase()));
         });
-
-        const runExport = async (kind: "excel" | "pdf") => {
-          setExporting(true);
-          try {
-            if (kind === "excel") await exportExcel(patient.first_name, filtered);
-            else await exportPdf(patient.first_name, filtered);
-            toast.success(kind === "excel" ? "Excel descargado" : "PDF descargado");
-          } catch (err) {
-            toast.error(err instanceof Error ? err.message : "No se pudo exportar");
-          } finally {
-            setExporting(false);
-          }
-        };
 
         return (
           <>
@@ -97,38 +80,27 @@ function LogsPage() {
 
             <div className="mt-3 -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
               {FILTERS.map((f) => (
-                <button
-                  key={f.key}
-                  onClick={() => setFilter(f.key)}
-                  className={`shrink-0 ${filter === f.key ? "chip-filter-active" : "chip-filter"}`}
-                >
-                  {f.label}
-                </button>
+                <div key={f.key} className="flex shrink-0 items-center gap-1">
+                  <button
+                    onClick={() => setFilter(f.key)}
+                    className={filter === f.key ? "chip-filter-active" : "chip-filter"}
+                  >
+                    {f.label}
+                  </button>
+                  {f.kinds && (
+                    <button
+                      onClick={() => setEditing({ kind: f.kinds![0]! })}
+                      aria-label={`Añadir a mano un registro de ${f.label}`}
+                      title={`Añadir a mano un registro de ${f.label}`}
+                      className="grid size-9 place-items-center rounded-full bg-coral text-ink"
+                    >
+                      <Plus className="size-4" />
+                    </button>
+                  )}
+                </div>
               ))}
             </div>
 
-            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
-              <button
-                onClick={() => setPicker(true)}
-                className="flex items-center justify-center gap-2 rounded-2xl bg-coral py-3 text-[14px] font-bold text-ink"
-              >
-                <Plus className="size-4" /> Añadir a mano
-              </button>
-              <button
-                onClick={() => runExport("excel")}
-                disabled={exporting}
-                className="flex items-center justify-center gap-2 rounded-2xl border-2 border-ink/10 bg-cream py-3 text-[14px] font-bold disabled:opacity-60"
-              >
-                <Sheet className="size-4" /> Exportar Excel
-              </button>
-              <button
-                onClick={() => runExport("pdf")}
-                disabled={exporting}
-                className="flex items-center justify-center gap-2 rounded-2xl border-2 border-ink/10 bg-cream py-3 text-[14px] font-bold disabled:opacity-60"
-              >
-                <FileDown className="size-4" /> Exportar PDF
-              </button>
-            </div>
 
             <DaySummary entries={entries} />
 
@@ -209,37 +181,6 @@ function LogsPage() {
                 })}
               </div>
             </div>
-
-            {picker && (
-              <div className="fixed inset-0 z-50 flex items-end justify-center bg-canvas/80 px-3 pb-4 sm:items-center sm:pb-0">
-                <div className="card-note w-full max-w-md p-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <h2 className="text-xl">¿Qué quieres registrar?</h2>
-                    <button
-                      onClick={() => setPicker(false)}
-                      aria-label="Cerrar"
-                      className="grid size-9 place-items-center rounded-xl border-2 border-ink/10 bg-canvas"
-                    >
-                      <X className="size-4" />
-                    </button>
-                  </div>
-                  <div className="mt-4 grid grid-cols-2 gap-2">
-                    {KINDS.map((k) => (
-                      <button
-                        key={k}
-                        onClick={() => {
-                          setPicker(false);
-                          setEditing({ kind: k });
-                        }}
-                        className={`rounded-2xl border-2 border-ink/10 px-3 py-4 text-[15px] font-bold ${KIND_ACCENT[k].chip}`}
-                      >
-                        {KIND_LABEL[k]}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
 
             {editing && (
               <LogEditor
