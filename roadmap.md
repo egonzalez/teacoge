@@ -46,3 +46,8 @@
 - [x] Pantalla de historial con filtro por persona y periodo
 - [x] Pantalla de perfil (nombre y contraseña; contraseña en ventana modal)
 - [x] Voz real: grabar, transcribir con IA y guardar el registro
+
+## Nuevas peticiones (05/09, tarde 3)
+- [x] Logotipo de la app; al pulsarlo vuelve a la pantalla principal
+- [x] Perfiles de usuario con apellido (nombre + apellido)
+- [x] Al crear una persona, vincular al creador con su rol (Madre/Padre, Terapeuta, Docente) en patient_access
