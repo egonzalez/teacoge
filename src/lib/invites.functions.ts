@@ -93,14 +93,32 @@ export const createInvite = createServerFn({ method: "POST" })
         targets: z
           .array(z.object({ patientId: z.string().uuid(), canWrite: z.boolean() }))
           .min(1, "Selecciona al menos una persona"),
-        email: z.string().email().optional().or(z.literal("")),
+        email: z.string().email("Escribe un correo válido"),
         role: z.enum(ROLES).default("FAMILY"),
       })
       .parse(data),
   )
   .handler(async ({ data, context }) => {
     const code = makeCode();
-    const email = data.email ? data.email.trim().toLowerCase() : null;
+    const email = data.email.trim().toLowerCase();
+
+    const { data: isAdmin } = await context.supabase.rpc("has_platform_role", {
+      _user_id: context.userId,
+      _role: "ADMIN",
+    });
+    if (!isAdmin) {
+      const { data: owned, error: ownedError } = await context.supabase
+        .from("patients")
+        .select("id")
+        .in(
+          "id",
+          data.targets.map((t) => t.patientId),
+        )
+        .eq("created_by", context.userId);
+      if (ownedError) throw new Error(ownedError.message);
+      if ((owned?.length ?? 0) !== data.targets.length)
+        throw new Error("Solo puedes compartir el acceso de las personas que has creado.");
+    }
     const { error } = await context.supabase.from("patient_invites").insert(
       data.targets.map((t) => ({
         patient_id: t.patientId,
