@@ -24,8 +24,10 @@
 
 ## 4. Requisito previo: dominio de correo
 
+Para que la app envíe los correos por sí sola hace falta configurar un dominio propio de envío (por ejemplo `abalog.org`, que ya mencionaste). Hasta que esté verificado, la app crea la invitación pero avisa de que el envío está pendiente. Te mostraré el asistente de configuración de correo al empezar.
 
 ## 5. Pantalla de invitaciones
+
 
 - Nueva pantalla "Invitaciones" en el menú de tu cuenta, con la lista completa de invitaciones enviadas.
 - Desde ahí envías un enlace indicando el correo, el rol (Terapeuta o Docente) y las personas con su nivel (solo ver / puede editar).
