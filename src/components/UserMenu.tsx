@@ -125,6 +125,17 @@ export function UserMenu({
                 </button>
               )}
 
+              <button
+                onClick={() => {
+                  setOpen(false);
+                  setPeople(true);
+                }}
+                className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-left text-[14px] font-bold"
+              >
+                <Users className="size-4 text-coral" />
+                Personas a registrar
+              </button>
+
 
               {patients.length > 0 && (
                 <button
