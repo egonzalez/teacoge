@@ -9,8 +9,8 @@
 - [x] Añadir, editar y borrar cualquier registro a mano
 - [x] Exportar a Excel y PDF
 - [x] Compartir acceso por código de invitación
+- [x] Canjear código de invitación al entrar o crear cuenta
 - [x] Panel "Mi día" en lectura fácil con caritas, apoyos y pantalla de calma
 
 ## Pendiente
-- [ ] Canjear el código de invitación al crear cuenta
 - [ ] Despublicar la app: lo hace el usuario desde Ajustes del proyecto (no disponible por herramienta)
