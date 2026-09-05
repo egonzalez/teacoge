@@ -112,38 +112,7 @@ export function ExportDialog({
             {busy ? <Loader2 className="size-4 animate-spin" /> : <FileDown className="size-4" />}
             Descargar
           </button>
-          <button
-            disabled={busy}
-            onClick={() =>
-              run(
-                () => shareFile(format, patientName, entries, "email"),
-                "Listo para enviar por correo",
-              )
-            }
-            className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-left text-[14px] font-bold disabled:opacity-60"
-          >
-            <Mail className="size-4 text-sky" />
-            Compartir por correo
-          </button>
-          <button
-            disabled={busy}
-            onClick={() =>
-              run(
-                () => shareFile(format, patientName, entries, "whatsapp"),
-                "Listo para enviar por WhatsApp",
-              )
-            }
-            className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-left text-[14px] font-bold disabled:opacity-60"
-          >
-            <MessageCircle className="size-4 text-mint" />
-            Compartir por WhatsApp
-          </button>
         </div>
-
-        <p className="mt-3 text-[12px] leading-snug text-ink-soft">
-          En el móvil el archivo se adjunta solo al elegir la app en la ventana de compartir. En el
-          ordenador se descarga y hay que adjuntarlo al mensaje.
-        </p>
 
       </div>
     </div>
