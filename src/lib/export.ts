@@ -194,11 +194,21 @@ export async function shareFile(
     canShare?: (d: { files?: File[] }) => boolean;
     share?: (d: { files?: File[]; title?: string; text?: string }) => Promise<void>;
   };
-  if (nav.share && nav.canShare?.({ files: [file] })) {
-    await nav.share({ files: [file], title: text, text });
-    return "shared" as const;
+
+  // El único modo real de adjuntar el archivo es la hoja de compartir del sistema.
+  if (nav.share) {
+    try {
+      if (!nav.canShare || nav.canShare({ files: [file] })) {
+        await nav.share({ files: [file], title: text, text });
+        return "shared" as const;
+      }
+    } catch (err) {
+      if ((err as Error)?.name === "AbortError") throw err;
+    }
   }
 
+  // Sin hoja de compartir (normalmente en ordenador) no se puede adjuntar:
+  // descargamos el archivo y abrimos el mensaje para adjuntarlo a mano.
   download(blob, name);
   const body = `${text}. Adjunta el archivo descargado: ${name}`;
   const url =
@@ -208,6 +218,7 @@ export async function shareFile(
   window.open(url, "_blank");
   return "fallback" as const;
 }
+
 
 export async function exportExcel(patientName: string, entries: TimelineEntry[]) {
   await exportFile("excel", patientName, entries);
