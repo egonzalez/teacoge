@@ -102,3 +102,20 @@ export const redeemInvite = createServerFn({ method: "POST" })
 
     return { patientId: invite.patient_id };
   });
+
+export const peekInvite = createServerFn({ method: "POST" })
+  .inputValidator((data) => z.object({ code: z.string().min(4) }).parse(data))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: invite } = await supabaseAdmin
+      .from("patient_invites")
+      .select("can_write, accepted_at, expires_at")
+      .eq("code", data.code.trim().toUpperCase())
+      .maybeSingle();
+    if (!invite) return null;
+    return {
+      canWrite: invite.can_write,
+      used: Boolean(invite.accepted_at),
+      expired: new Date(invite.expires_at).getTime() < Date.now(),
+    };
+  });

@@ -4,7 +4,9 @@ import { useServerFn } from "@tanstack/react-start";
 import { Loader2, Mail } from "lucide-react";
 import { toast } from "sonner";
 
-import { redeemInvite } from "@/lib/invites.functions";
+import { useQuery } from "@tanstack/react-query";
+
+import { peekInvite, redeemInvite } from "@/lib/invites.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -43,6 +45,12 @@ function InvitePage() {
   const [sent, setSent] = useState(false);
   const [redeeming, setRedeeming] = useState(false);
   const redeem = useServerFn(redeemInvite);
+  const peek = useServerFn(peekInvite);
+  const details = useQuery({
+    queryKey: ["invite-peek", code],
+    enabled: Boolean(code),
+    queryFn: () => peek({ data: { code: code! } }),
+  });
 
   useEffect(() => {
     if (loading || !user || redeeming) return;
@@ -117,9 +125,22 @@ function InvitePage() {
               solo uso.
             </p>
             {code && (
-              <p className="mt-3 rounded-xl border-2 border-coral/40 bg-coral/10 px-3 py-2 font-display text-[15px] font-semibold tracking-wide text-coral">
-                Invitación {code}
-              </p>
+              <div className="mt-3 rounded-xl border-2 border-coral/40 bg-coral/10 px-3 py-2">
+                <p className="font-display text-[15px] font-semibold tracking-wide text-coral">
+                  Invitación {code}
+                </p>
+                {details.data && (
+                  <p className="mt-0.5 text-[13px] font-semibold text-ink-soft">
+                    {details.data.used
+                      ? "Esta invitación ya se ha utilizado."
+                      : details.data.expired
+                        ? "Esta invitación ha caducado; pide una nueva."
+                        : details.data.canWrite
+                          ? "Permisos: puedes añadir, modificar y borrar registros."
+                          : "Permisos: solo visualizar registros."}
+                  </p>
+                )}
+              </div>
             )}
             <form onSubmit={sendLink} className="mt-4 grid gap-3">
               <label className="grid gap-1.5">
