@@ -1,7 +1,20 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { FileDown, FileText, KeyRound, LogOut, Moon, Sun, User, UserPlus, Users, X } from "lucide-react";
+import {
+  FileDown,
+  FileText,
+  History as HistoryIcon,
+  KeyRound,
+  LogOut,
+  Moon,
+  Sun,
+  User,
+  UserPlus,
+  Users,
+  X,
+} from "lucide-react";
+
 
 import { ChangePasswordDialog } from "@/components/AccountMenu";
 import { ExportDialog } from "@/components/ExportDialog";
