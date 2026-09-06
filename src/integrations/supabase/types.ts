@@ -500,15 +500,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      can_read_patient: { Args: { _patient_id: string }; Returns: boolean }
-      can_write_patient: { Args: { _patient_id: string }; Returns: boolean }
-      has_platform_role: {
-        Args: {
-          _role: Database["public"]["Enums"]["platform_role"]
-          _user_id: string
-        }
-        Returns: boolean
-      }
+      [_ in never]: never
     }
     Enums: {
       app_role: "FAMILY" | "THERAPIST" | "EDUCATOR" | "PATIENT_TEA"
