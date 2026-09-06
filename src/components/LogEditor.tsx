@@ -190,7 +190,7 @@ export function LogEditor({
   return (
     <ModalPortal>
     <div className="fixed inset-0 z-[100] flex items-end justify-center overflow-y-auto bg-ink/70 px-3 py-4 backdrop-blur-sm sm:items-center">
-      <form onSubmit={submit} className="card-note w-full max-w-md p-4">
+      <form onSubmit={submit} className="card-note modal-panel w-full max-w-md p-4">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-xl">
             {entry ? "Editar" : "Nuevo"} · {KIND_LABEL[kind]}

@@ -67,7 +67,7 @@ export function ExportDialog({
       <div
         ref={panelRef}
         tabIndex={-1}
-        className="card-note w-full max-w-md p-5 outline-none"
+        className="card-note modal-panel w-full max-w-md p-5 outline-none"
       >
         <div className="flex items-center gap-2">
           <FileDown className="size-4 text-coral" />
