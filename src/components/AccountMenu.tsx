@@ -57,7 +57,7 @@ export function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
         ref={panelRef}
         tabIndex={-1}
         onSubmit={submit}
-        className="card-note max-h-[92vh] w-full max-w-md overflow-y-auto p-5 outline-none"
+        className="card-note modal-panel w-full max-w-md p-5 outline-none"
       >
 
         <div className="flex items-center gap-2">
@@ -125,7 +125,7 @@ export function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
         <button
           type="submit"
           disabled={!valid || busy}
-          className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-ink disabled:opacity-50"
+          className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink disabled:opacity-50"
         >
           {busy && <Loader2 className="size-4 animate-spin" />}
           Guardar nueva contraseña

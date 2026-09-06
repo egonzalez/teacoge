@@ -38,7 +38,7 @@ export function PatientsDialog({
           className="fixed inset-0 z-[100] flex items-end justify-center overflow-y-auto bg-ink/70 px-3 py-4 backdrop-blur-sm sm:items-center"
           onClick={onClose}
         >
-          <div onClick={(e) => e.stopPropagation()} className="card-note w-full max-w-md p-4">
+          <div onClick={(e) => e.stopPropagation()} className="card-note modal-panel w-full max-w-md p-4">
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-xl">Personas a registrar</h2>
               <button
@@ -91,7 +91,7 @@ export function PatientsDialog({
               <button
                 type="button"
                 onClick={() => setEditing("new")}
-                className="mt-1 flex items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-ink"
+                className="mt-1 flex items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink"
               >
                 <Plus className="size-5" strokeWidth={3} />
                 Añadir persona
@@ -212,7 +212,7 @@ export function PatientForm({
   return (
     <ModalPortal>
     <div className="fixed inset-0 z-[110] flex items-end justify-center overflow-y-auto bg-ink/70 px-3 py-4 backdrop-blur-sm sm:items-center">
-      <form onSubmit={save} className="card-note w-full max-w-md p-4">
+      <form onSubmit={save} className="card-note modal-panel w-full max-w-md p-4">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-xl">{patient ? "Editar persona" : "Nueva persona"}</h2>
           <button
@@ -292,7 +292,7 @@ export function PatientForm({
           <button
             type="submit"
             disabled={busy || !name.trim() || !surname.trim()}
-            className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-ink disabled:opacity-60"
+            className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink disabled:opacity-60"
           >
             {busy && <Loader2 className="size-4 animate-spin" />}
             {patient ? "Guardar cambios" : "Añadir persona"}

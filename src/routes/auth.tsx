@@ -138,7 +138,7 @@ function AuthPage() {
                   onClick={() => setMode(m)}
                   className={
                     mode === m
-                      ? "rounded-xl border-2 border-coral bg-coral py-2.5 text-[13px] font-bold text-ink"
+                      ? "rounded-xl border-2 border-coral bg-coral py-2.5 text-[13px] font-bold text-coral-ink"
                       : "rounded-xl border-2 border-ink/10 bg-canvas py-2.5 text-[13px] font-bold"
                   }
                 >
@@ -233,7 +233,7 @@ function AuthPage() {
               <button
                 type="submit"
                 disabled={busy}
-                className="flex items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-ink disabled:opacity-60"
+                className="flex items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink disabled:opacity-60"
               >
                 {busy && <Loader2 className="size-4 animate-spin" />}
                 {mode === "signin" ? "Entrar" : "Crear cuenta"}

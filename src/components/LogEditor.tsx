@@ -96,7 +96,22 @@ const FIELDS: Record<LogKind, Field[]> = {
         { value: "ACCIDENT", label: "Accidente" },
       ],
     },
-    { name: "bristol_scale", label: "Escala Bristol (1-7)", type: "number", min: 1, max: 7 },
+    {
+      name: "bristol_scale",
+      label: "Escala de heces (Bristol)",
+      type: "select",
+      options: [
+        { value: "", label: "Sin indicar" },
+        { value: "1", label: "1 · Bolitas duras y separadas" },
+        { value: "2", label: "2 · Forma alargada y grumosa" },
+        { value: "3", label: "3 · Alargada con grietas" },
+        { value: "4", label: "4 · Lisa y blanda (normal)" },
+        { value: "5", label: "5 · Trozos blandos con bordes claros" },
+        { value: "6", label: "6 · Trozos pastosos, deshechos" },
+        { value: "7", label: "7 · Líquida, sin trozos sólidos" },
+      ],
+    },
+
     { name: "notes", label: "Notas", type: "textarea" },
   ],
   MEDICATION: [
@@ -154,6 +169,7 @@ export function LogEditor({
         const value = values[field.name] ?? "";
         if (field.type === "datetime") payload[field.name] = fromInputValue(value);
         else if (field.type === "number") payload[field.name] = value === "" ? null : Number(value);
+        else if (field.name === "bristol_scale") payload[field.name] = value === "" ? null : Number(value);
         else if (field.type === "select") payload[field.name] = value || null;
         else payload[field.name] = value.trim() || null;
       }
@@ -190,7 +206,7 @@ export function LogEditor({
   return (
     <ModalPortal>
     <div className="fixed inset-0 z-[100] flex items-end justify-center overflow-y-auto bg-ink/70 px-3 py-4 backdrop-blur-sm sm:items-center">
-      <form onSubmit={submit} className="card-note w-full max-w-md p-4">
+      <form onSubmit={submit} className="card-note modal-panel w-full max-w-md p-4">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-xl">
             {entry ? "Editar" : "Nuevo"} · {KIND_LABEL[kind]}
@@ -256,7 +272,7 @@ export function LogEditor({
           <button
             type="submit"
             disabled={busy}
-            className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-ink disabled:opacity-60"
+            className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink disabled:opacity-60"
           >
             {busy && <Loader2 className="size-4 animate-spin" />}
             {entry ? "Guardar cambios" : "Añadir registro"}
