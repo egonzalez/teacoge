@@ -93,7 +93,7 @@ function InvitePage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-10">
       <div className="mb-5 flex items-center gap-3">
-        <span className="grid size-11 place-items-center rounded-2xl bg-coral font-display text-base font-semibold text-ink">
+        <span className="grid size-11 place-items-center rounded-2xl bg-coral font-display text-base font-semibold text-coral-ink">
           AB
         </span>
         <div>
@@ -166,7 +166,7 @@ function InvitePage() {
               <button
                 type="submit"
                 disabled={busy}
-                className="flex items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-ink disabled:opacity-60"
+                className="flex items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink disabled:opacity-60"
               >
                 {busy && <Loader2 className="size-4 animate-spin" />}
                 Enviarme el enlace de acceso

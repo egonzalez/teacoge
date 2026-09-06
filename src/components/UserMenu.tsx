@@ -67,7 +67,7 @@ export function UserMenu({
         onClick={() => setOpen(true)}
         className="flex min-w-0 shrink items-center gap-2 rounded-xl border-2 border-ink/10 bg-cream px-2 py-1.5 text-left"
       >
-        <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-coral font-display text-[13px] font-semibold text-ink">
+        <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-coral font-display text-[13px] font-semibold text-coral-ink">
           {initials}
         </span>
         <span className="hidden min-w-0 flex-col leading-tight sm:flex">

@@ -91,7 +91,7 @@ export function PatientsDialog({
               <button
                 type="button"
                 onClick={() => setEditing("new")}
-                className="mt-1 flex items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-ink"
+                className="mt-1 flex items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink"
               >
                 <Plus className="size-5" strokeWidth={3} />
                 Añadir persona
@@ -292,7 +292,7 @@ export function PatientForm({
           <button
             type="submit"
             disabled={busy || !name.trim() || !surname.trim()}
-            className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-ink disabled:opacity-60"
+            className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink disabled:opacity-60"
           >
             {busy && <Loader2 className="size-4 animate-spin" />}
             {patient ? "Guardar cambios" : "Añadir persona"}

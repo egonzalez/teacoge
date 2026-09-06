@@ -256,7 +256,7 @@ export function LogEditor({
           <button
             type="submit"
             disabled={busy}
-            className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-ink disabled:opacity-60"
+            className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink disabled:opacity-60"
           >
             {busy && <Loader2 className="size-4 animate-spin" />}
             {entry ? "Guardar cambios" : "Añadir registro"}

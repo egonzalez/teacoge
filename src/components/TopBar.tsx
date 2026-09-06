@@ -45,7 +45,7 @@ export function TopBar({
         ) : (
           <Link
             to="/auth"
-            className="shrink-0 rounded-xl bg-coral px-3 py-2 text-[12px] font-bold text-ink"
+            className="shrink-0 rounded-xl bg-coral px-3 py-2 text-[12px] font-bold text-coral-ink"
           >
             Entrar
           </Link>

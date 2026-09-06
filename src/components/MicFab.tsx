@@ -179,7 +179,7 @@ export function MicFab({
                 <button
                   onClick={save}
                   disabled={phase === "saving" || text.trim().length < 3}
-                  className="flex items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-ink disabled:opacity-60"
+                  className="flex items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink disabled:opacity-60"
                 >
                   {phase === "saving" ? (
                     <Loader2 className="size-5 animate-spin" />

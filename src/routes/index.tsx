@@ -96,7 +96,7 @@ function LogsPage() {
                 <button
                   onClick={() => setPicking(true)}
                   aria-label="Añadir un registro a mano"
-                  className="flex items-center gap-1.5 rounded-xl bg-coral px-3 py-2 text-[14px] font-bold text-ink"
+                  className="flex items-center gap-1.5 rounded-xl bg-coral px-3 py-2 text-[14px] font-bold text-coral-ink"
                 >
                   <Plus className="size-4" strokeWidth={3} />
                   Añadir

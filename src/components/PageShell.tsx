@@ -48,7 +48,7 @@ export function PageShell({
             </p>
             <Link
               to="/auth"
-              className="mt-4 inline-flex rounded-2xl bg-coral px-5 py-3 text-[15px] font-bold text-ink"
+              className="mt-4 inline-flex rounded-2xl bg-coral px-5 py-3 text-[15px] font-bold text-coral-ink"
             >
               Entrar
             </Link>

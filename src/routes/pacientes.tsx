@@ -45,7 +45,7 @@ function PatientsPage() {
               <h1 className="flex-1 text-2xl sm:text-3xl">Personas</h1>
               <button
                 onClick={() => setEditing("new")}
-                className="flex items-center gap-2 rounded-2xl bg-coral px-4 py-3 text-[15px] font-bold text-ink"
+                className="flex items-center gap-2 rounded-2xl bg-coral px-4 py-3 text-[15px] font-bold text-coral-ink"
               >
                 <Plus className="size-5" strokeWidth={3} />
                 Añadir
