@@ -102,10 +102,14 @@ export const createInvite = createServerFn({ method: "POST" })
     const code = makeCode();
     const email = data.email.trim().toLowerCase();
 
-    const { data: isAdmin } = await context.supabase.rpc("has_platform_role", {
-      _user_id: context.userId,
-      _role: "ADMIN",
-    });
+    const { data: adminRow } = await context.supabase
+      .from("user_roles")
+      .select("id")
+      .eq("user_id", context.userId)
+      .eq("role", "ADMIN")
+      .maybeSingle();
+    const isAdmin = Boolean(adminRow);
+
     if (!isAdmin) {
       const { data: owned, error: ownedError } = await context.supabase
         .from("patients")
