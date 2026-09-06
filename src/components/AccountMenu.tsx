@@ -57,7 +57,7 @@ export function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
         ref={panelRef}
         tabIndex={-1}
         onSubmit={submit}
-        className="card-note max-h-[92vh] w-full max-w-md overflow-y-auto p-5 outline-none"
+        className="card-note modal-panel w-full max-w-md p-5 outline-none"
       >
 
         <div className="flex items-center gap-2">

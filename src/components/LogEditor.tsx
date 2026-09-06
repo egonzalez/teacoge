@@ -169,6 +169,7 @@ export function LogEditor({
         const value = values[field.name] ?? "";
         if (field.type === "datetime") payload[field.name] = fromInputValue(value);
         else if (field.type === "number") payload[field.name] = value === "" ? null : Number(value);
+        else if (field.name === "bristol_scale") payload[field.name] = value === "" ? null : Number(value);
         else if (field.type === "select") payload[field.name] = value || null;
         else payload[field.name] = value.trim() || null;
       }
