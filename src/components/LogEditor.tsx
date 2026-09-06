@@ -96,7 +96,22 @@ const FIELDS: Record<LogKind, Field[]> = {
         { value: "ACCIDENT", label: "Accidente" },
       ],
     },
-    { name: "bristol_scale", label: "Escala Bristol (1-7)", type: "number", min: 1, max: 7 },
+    {
+      name: "bristol_scale",
+      label: "Escala de heces (Bristol)",
+      type: "select",
+      options: [
+        { value: "", label: "Sin indicar" },
+        { value: "1", label: "1 · Bolitas duras y separadas" },
+        { value: "2", label: "2 · Forma alargada y grumosa" },
+        { value: "3", label: "3 · Alargada con grietas" },
+        { value: "4", label: "4 · Lisa y blanda (normal)" },
+        { value: "5", label: "5 · Trozos blandos con bordes claros" },
+        { value: "6", label: "6 · Trozos pastosos, deshechos" },
+        { value: "7", label: "7 · Líquida, sin trozos sólidos" },
+      ],
+    },
+
     { name: "notes", label: "Notas", type: "textarea" },
   ],
   MEDICATION: [
