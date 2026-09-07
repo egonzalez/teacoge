@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { ModalPortal } from "@/components/ModalPortal";
 
 import { KIND_LABEL, KIND_TABLE, type LogKind, type TimelineEntry } from "@/lib/logs";
+import { useMedicationPlan } from "@/hooks/useMedicationPlan";
 import { deleteLog, fromInputValue, insertLog, toInputValue, updateLog } from "@/lib/logCrud";
 
 type Field = {
@@ -21,24 +22,6 @@ type Field = {
 const FIELDS: Record<LogKind, Field[]> = {
   ABC: [
     { name: "timestamp", label: "Fecha y hora", type: "datetime", required: true },
-    { name: "behavior", label: "Conducta observada", type: "textarea", required: true },
-    { name: "antecedent", label: "Antecedentes", type: "textarea" },
-    { name: "triggers", label: "Desencadenantes", type: "textarea" },
-    { name: "consequence", label: "Consecuencia", type: "textarea" },
-    { name: "regulation", label: "Regulación", type: "textarea" },
-    { name: "intensity", label: "Intensidad (1-5)", type: "number", min: 1, max: 5 },
-    {
-      name: "inferred_function",
-      label: "Función",
-      type: "select",
-      options: [
-        { value: "UNKNOWN", label: "Sin determinar" },
-        { value: "ESCAPE", label: "Escape" },
-        { value: "TANGIBLE", label: "Tangible" },
-        { value: "SENSORY", label: "Sensorial" },
-        { value: "ATTENTION", label: "Atención" },
-      ],
-    },
     {
       name: "environment",
       label: "Entorno",
@@ -49,6 +32,11 @@ const FIELDS: Record<LogKind, Field[]> = {
         { value: "OTHER", label: "Otro" },
       ],
     },
+    { name: "antecedent", label: "Antecedentes", type: "textarea" },
+    { name: "triggers", label: "Desencadenantes", type: "textarea" },
+    { name: "behavior", label: "Conducta observada", type: "textarea", required: true },
+    { name: "regulation", label: "Regulación", type: "textarea" },
+    { name: "intensity", label: "Intensidad (1-5)", type: "number", min: 1, max: 5 },
   ],
   SLEEP: [
     { name: "sleep_start", label: "Se acostó", type: "datetime", required: true },
@@ -155,7 +143,41 @@ export function LogEditor({
   const [values, setValues] = useState<Record<string, string>>(() => initialValues(kind, entry));
   const [busy, setBusy] = useState(false);
   const queryClient = useQueryClient();
-  const fields = FIELDS[kind];
+  const plan = useMedicationPlan(kind === "MEDICATION" ? patientId : undefined);
+  const planRows = plan.data ?? [];
+
+  const fields: Field[] = FIELDS[kind].map((field) => {
+    if (kind !== "MEDICATION" || planRows.length === 0) return field;
+    if (field.name === "medication_name") {
+      const names = [...new Set(planRows.map((r) => r.medication_name))];
+      return {
+        ...field,
+        type: "select",
+        options: [{ value: "", label: "Elige de la pauta" }, ...names.map((n) => ({ value: n, label: n }))],
+      };
+    }
+    if (field.name === "dose") {
+      const doses = [
+        ...new Set(
+          planRows
+            .filter(
+              (r) =>
+                !values["medication_name"] || r.medication_name === values["medication_name"],
+            )
+            .map((r) => r.dose)
+            .filter((d): d is string => Boolean(d)),
+        ),
+      ];
+      if (doses.length === 0) return field;
+      return {
+        ...field,
+        type: "select",
+        options: [{ value: "", label: "Sin indicar" }, ...doses.map((d) => ({ value: d, label: d }))],
+      };
+    }
+    return field;
+  });
+
   const table = KIND_TABLE[kind];
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["logs", patientId] });
