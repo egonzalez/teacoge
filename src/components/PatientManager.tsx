@@ -67,8 +67,8 @@ export function PatientsDialog({
                 return (
                   <div
                     key={p.id}
-                    className={`rounded-2xl border-2 p-2.5 ${
-                      on ? "border-coral bg-coral/10" : "border-ink/10 bg-canvas"
+                    className={`rounded-2xl p-2.5 ${
+                      on ? "bg-coral/10 ring-2 ring-coral" : "bg-canvas"
                     }`}
                   >
                     <div className="flex items-center gap-2">
