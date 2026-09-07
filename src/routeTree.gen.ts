@@ -15,8 +15,6 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as EulaRouteImport } from './routes/eula'
 import { Route as HistorialRouteImport } from './routes/historial'
 import { Route as InvitacionRouteImport } from './routes/invitacion'
-import { Route as InvitacionesRouteImport } from './routes/invitaciones'
-import { Route as PacientesRouteImport } from './routes/pacientes'
 import { Route as PerfilRouteImport } from './routes/perfil'
 
 const IndexRoute = IndexRouteImport.update({
@@ -49,16 +47,6 @@ const InvitacionRoute = InvitacionRouteImport.update({
   path: '/invitacion',
   getParentRoute: () => rootRouteImport,
 } as any)
-const InvitacionesRoute = InvitacionesRouteImport.update({
-  id: '/invitaciones',
-  path: '/invitaciones',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PacientesRoute = PacientesRouteImport.update({
-  id: '/pacientes',
-  path: '/pacientes',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const PerfilRoute = PerfilRouteImport.update({
   id: '/perfil',
   path: '/perfil',
@@ -72,8 +60,6 @@ export interface FileRoutesByFullPath {
   '/eula': typeof EulaRoute
   '/historial': typeof HistorialRoute
   '/invitacion': typeof InvitacionRoute
-  '/invitaciones': typeof InvitacionesRoute
-  '/pacientes': typeof PacientesRoute
   '/perfil': typeof PerfilRoute
 }
 export interface FileRoutesByTo {
@@ -83,8 +69,6 @@ export interface FileRoutesByTo {
   '/eula': typeof EulaRoute
   '/historial': typeof HistorialRoute
   '/invitacion': typeof InvitacionRoute
-  '/invitaciones': typeof InvitacionesRoute
-  '/pacientes': typeof PacientesRoute
   '/perfil': typeof PerfilRoute
 }
 export interface FileRoutesById {
@@ -95,8 +79,6 @@ export interface FileRoutesById {
   '/eula': typeof EulaRoute
   '/historial': typeof HistorialRoute
   '/invitacion': typeof InvitacionRoute
-  '/invitaciones': typeof InvitacionesRoute
-  '/pacientes': typeof PacientesRoute
   '/perfil': typeof PerfilRoute
 }
 export interface FileRouteTypes {
@@ -108,8 +90,6 @@ export interface FileRouteTypes {
     | '/eula'
     | '/historial'
     | '/invitacion'
-    | '/invitaciones'
-    | '/pacientes'
     | '/perfil'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -119,8 +99,6 @@ export interface FileRouteTypes {
     | '/eula'
     | '/historial'
     | '/invitacion'
-    | '/invitaciones'
-    | '/pacientes'
     | '/perfil'
   id:
     | '__root__'
@@ -130,8 +108,6 @@ export interface FileRouteTypes {
     | '/eula'
     | '/historial'
     | '/invitacion'
-    | '/invitaciones'
-    | '/pacientes'
     | '/perfil'
   fileRoutesById: FileRoutesById
 }
@@ -142,8 +118,6 @@ export interface RootRouteChildren {
   EulaRoute: typeof EulaRoute
   HistorialRoute: typeof HistorialRoute
   InvitacionRoute: typeof InvitacionRoute
-  InvitacionesRoute: typeof InvitacionesRoute
-  PacientesRoute: typeof PacientesRoute
   PerfilRoute: typeof PerfilRoute
 }
 
@@ -191,20 +165,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InvitacionRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/invitaciones': {
-      id: '/invitaciones'
-      path: '/invitaciones'
-      fullPath: '/invitaciones'
-      preLoaderRoute: typeof InvitacionesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pacientes': {
-      id: '/pacientes'
-      path: '/pacientes'
-      fullPath: '/pacientes'
-      preLoaderRoute: typeof PacientesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/perfil': {
       id: '/perfil'
       path: '/perfil'
@@ -222,8 +182,6 @@ const rootRouteChildren: RootRouteChildren = {
   EulaRoute: EulaRoute,
   HistorialRoute: HistorialRoute,
   InvitacionRoute: InvitacionRoute,
-  InvitacionesRoute: InvitacionesRoute,
-  PacientesRoute: PacientesRoute,
   PerfilRoute: PerfilRoute,
 }
 export const routeTree = rootRouteImport
