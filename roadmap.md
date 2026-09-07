@@ -55,3 +55,15 @@
 ## Nuevas peticiones (05/09, tarde 4)
 - [x] Pantalla de invitaciones (/invitaciones) con rol, nivel por persona y estado de aceptación
 - [x] Color azul en botones y logo azul oscuro; micrófono verde
+
+## Nuevas peticiones (07/09)
+- [ ] Inicio: registros agrupados por día como Historial, con número de registros en cada tarjeta
+- [ ] Gráfico de líneas de crisis: suma diaria de intensidad
+- [ ] Solo tarjeta Personas (editar, borrar, accesos); fuera Invitaciones y Compartir acceso
+- [ ] Ficha de persona con dificultades sensoriales
+- [ ] Accesos por persona: solo Ver/Edición, sin códigos, mostrando quién tiene acceso
+- [ ] Crisis: quitar Función y Consecuencia; orden Entorno, antecedentes, desencadenantes, conducta, regulación
+- [ ] Cuadrícula de medicación + desplegables en el registro de medicación
+- [ ] Solo padres/tutores crean personas y tienen permisos totales
+- [ ] Pantalla de administrador: todos los usuarios y personas, exportable a Excel
+- [ ] Tarjetas de la lista: quitar recuadros ant./desc./reg., dejar solo lo esencial

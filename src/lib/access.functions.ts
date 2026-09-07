@@ -1,0 +1,212 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+export type AccessEntry = {
+  userId: string;
+  name: string;
+  email: string | null;
+  canWrite: boolean;
+  isOwner: boolean;
+};
+
+export type PendingInvite = {
+  code: string;
+  email: string | null;
+  canWrite: boolean;
+  expiresAt: string;
+};
+
+type Ctx = { supabase: { from: (t: string) => any }; userId: string };
+
+async function isPlatformAdmin(context: Ctx) {
+  const { data } = await context.supabase
+    .from("user_roles")
+    .select("id")
+    .eq("user_id", context.userId)
+    .eq("role", "ADMIN")
+    .maybeSingle();
+  return Boolean(data);
+}
+
+async function assertCanManage(context: Ctx, patientId: string) {
+  const { data: patient, error } = await context.supabase
+    .from("patients")
+    .select("id, created_by")
+    .eq("id", patientId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!patient) throw new Error("No se encuentra esa persona.");
+  if (patient.created_by === context.userId) return patient;
+  if (await isPlatformAdmin(context)) return patient;
+  throw new Error("Solo quien creó a esta persona puede gestionar sus accesos.");
+}
+
+const displayName = (p: { full_name: string | null; surname: string | null; email: string | null }) =>
+  [p.full_name, p.surname].filter(Boolean).join(" ").trim() || p.email || "Sin nombre";
+
+export const listAccess = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => z.object({ patientId: z.string().uuid() }).parse(data))
+  .handler(async ({ data, context }) => {
+    const patient = await assertCanManage(context as unknown as Ctx, data.patientId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: rows, error } = await supabaseAdmin
+      .from("patient_access")
+      .select("user_id, can_write")
+      .eq("patient_id", data.patientId);
+    if (error) throw new Error(error.message);
+
+    const ids = [...new Set((rows ?? []).map((r) => r.user_id))];
+    const { data: people } = ids.length
+      ? await supabaseAdmin.from("profiles").select("id, full_name, surname, email").in("id", ids)
+      : { data: [] as { id: string; full_name: string | null; surname: string | null; email: string | null }[] };
+    const byId = new Map((people ?? []).map((p) => [p.id, p]));
+
+    const entries: AccessEntry[] = (rows ?? []).map((r) => {
+      const profile = byId.get(r.user_id);
+      return {
+        userId: r.user_id,
+        name: profile ? displayName(profile) : "Usuario",
+        email: profile?.email ?? null,
+        canWrite: r.can_write,
+        isOwner: r.user_id === patient.created_by,
+      };
+    });
+
+    const { data: invites } = await supabaseAdmin
+      .from("patient_invites")
+      .select("code, email, can_write, expires_at, accepted_at")
+      .eq("patient_id", data.patientId)
+      .is("accepted_at", null);
+
+    const pending: PendingInvite[] = (invites ?? [])
+      .filter((i) => new Date(i.expires_at).getTime() > Date.now())
+      .map((i) => ({
+        code: i.code,
+        email: i.email,
+        canWrite: i.can_write,
+        expiresAt: i.expires_at,
+      }));
+
+    return { entries, pending };
+  });
+
+export const shareAccess = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) =>
+    z
+      .object({
+        patientId: z.string().uuid(),
+        email: z.string().email("Escribe un correo válido"),
+        canWrite: z.boolean(),
+        role: z.enum(["FAMILY", "THERAPIST", "EDUCATOR"]).default("THERAPIST"),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    await assertCanManage(context as unknown as Ctx, data.patientId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const email = data.email.trim().toLowerCase();
+
+    const { data: profile } = await supabaseAdmin
+      .from("profiles")
+      .select("id")
+      .ilike("email", email)
+      .maybeSingle();
+
+    if (profile?.id) {
+      const { error } = await supabaseAdmin.from("patient_access").upsert(
+        {
+          patient_id: data.patientId,
+          user_id: profile.id,
+          can_read: true,
+          can_write: data.canWrite,
+          can_view_analytics: false,
+          role: data.role,
+        },
+        { onConflict: "patient_id,user_id" },
+      );
+      if (error) throw new Error(error.message);
+      return { granted: true as const, link: null };
+    }
+
+    const bytes = new Uint8Array(6);
+    crypto.getRandomValues(bytes);
+    let code = "";
+    for (const b of bytes) code += String(b % 10);
+
+    const { error } = await supabaseAdmin.from("patient_invites").insert({
+      patient_id: data.patientId,
+      code,
+      email,
+      role: data.role,
+      can_read: true,
+      can_write: data.canWrite,
+      can_view_analytics: false,
+      created_by: context.userId,
+    });
+    if (error) throw new Error(error.message);
+    return { granted: false as const, link: `/invitacion?code=${code}` };
+  });
+
+export const setAccessLevel = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) =>
+    z
+      .object({
+        patientId: z.string().uuid(),
+        userId: z.string().uuid(),
+        canWrite: z.boolean(),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    await assertCanManage(context as unknown as Ctx, data.patientId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("patient_access")
+      .update({ can_write: data.canWrite })
+      .eq("patient_id", data.patientId)
+      .eq("user_id", data.userId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const revokeAccess = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) =>
+    z.object({ patientId: z.string().uuid(), userId: z.string().uuid() }).parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    const patient = await assertCanManage(context as unknown as Ctx, data.patientId);
+    if (patient.created_by === data.userId)
+      throw new Error("No se puede quitar el acceso de quien creó a esta persona.");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("patient_access")
+      .delete()
+      .eq("patient_id", data.patientId)
+      .eq("user_id", data.userId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const cancelInvite = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) =>
+    z.object({ patientId: z.string().uuid(), code: z.string().min(4) }).parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    await assertCanManage(context as unknown as Ctx, data.patientId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("patient_invites")
+      .delete()
+      .eq("patient_id", data.patientId)
+      .eq("code", data.code);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });

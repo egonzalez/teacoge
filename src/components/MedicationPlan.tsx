@@ -1,0 +1,279 @@
+import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Loader2, Pencil, Pill, Plus, Trash2, X } from "lucide-react";
+import { toast } from "sonner";
+
+import { ModalPortal } from "@/components/ModalPortal";
+import { useMedicationPlan, type PlanRow } from "@/hooks/useMedicationPlan";
+import { supabase } from "@/integrations/supabase/client";
+
+const empty = {
+  medication_name: "",
+  dose: "",
+  schedule_time: "",
+  start_date: "",
+  end_date: "",
+  side_effects: "",
+  notes: "",
+};
+
+type Draft = typeof empty;
+
+const fmt = (d: string | null) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString("es-ES") : "—");
+
+export function MedicationPlanDialog({
+  patientId,
+  patientName,
+  onClose,
+}: {
+  patientId: string;
+  patientName: string;
+  onClose: () => void;
+}) {
+  const plan = useMedicationPlan(patientId);
+  const [editing, setEditing] = useState<PlanRow | "new" | null>(null);
+  const rows = plan.data ?? [];
+
+  return (
+    <>
+      <ModalPortal>
+        <div
+          className="fixed inset-0 z-[100] flex items-end justify-center overflow-y-auto bg-ink/70 px-3 py-4 backdrop-blur-sm sm:items-center"
+          onClick={onClose}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="card-note modal-panel w-full max-w-2xl p-4"
+          >
+            <div className="flex items-center gap-2">
+              <Pill className="size-5 shrink-0 text-coral" />
+              <div className="min-w-0 flex-1">
+                <h2 className="truncate text-xl">Medicación de {patientName}</h2>
+                <p className="text-[13px] text-ink-soft">
+                  Pauta habitual: medicamento, dosis, hora, alta y retirada.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Cerrar"
+                className="grid size-9 shrink-0 place-items-center rounded-xl border-2 border-ink/10 bg-canvas"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+
+            {plan.isLoading && <div className="mt-3 h-20 animate-pulse rounded-xl bg-cream" />}
+
+            {!plan.isLoading && rows.length === 0 && (
+              <p className="mt-3 rounded-xl border-2 border-ink/10 bg-cream p-3 text-[14px] text-ink-soft">
+                Todavía no hay medicación en la pauta. Pulsa “Añadir medicamento”.
+              </p>
+            )}
+
+            {rows.length > 0 && (
+              <div className="mt-3 overflow-x-auto">
+                <table className="w-full min-w-[620px] border-collapse text-left">
+                  <thead>
+                    <tr className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
+                      <th className="px-2 py-2">Medicamento</th>
+                      <th className="px-2 py-2">Dosis</th>
+                      <th className="px-2 py-2">Hora</th>
+                      <th className="px-2 py-2">Alta</th>
+                      <th className="px-2 py-2">Retirada</th>
+                      <th className="px-2 py-2">Efectos secundarios</th>
+                      <th className="px-2 py-2" />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((r) => (
+                      <tr key={r.id} className="border-t-2 border-ink/10 align-top text-[14px]">
+                        <td className="px-2 py-2 font-bold">{r.medication_name}</td>
+                        <td className="px-2 py-2">{r.dose || "—"}</td>
+                        <td className="px-2 py-2">{r.schedule_time || "—"}</td>
+                        <td className="px-2 py-2">{fmt(r.start_date)}</td>
+                        <td className="px-2 py-2">{fmt(r.end_date)}</td>
+                        <td className="px-2 py-2 text-ink-soft">{r.side_effects || "—"}</td>
+                        <td className="px-2 py-2">
+                          <button
+                            type="button"
+                            onClick={() => setEditing(r)}
+                            aria-label={`Editar ${r.medication_name}`}
+                            className="grid size-9 place-items-center rounded-xl border-2 border-ink/10 bg-cream"
+                          >
+                            <Pencil className="size-4" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setEditing("new")}
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink"
+            >
+              <Plus className="size-5" strokeWidth={3} />
+              Añadir medicamento
+            </button>
+          </div>
+        </div>
+      </ModalPortal>
+
+      {editing && (
+        <PlanForm
+          patientId={patientId}
+          row={editing === "new" ? null : editing}
+          onClose={() => setEditing(null)}
+        />
+      )}
+    </>
+  );
+}
+
+function PlanForm({
+  patientId,
+  row,
+  onClose,
+}: {
+  patientId: string;
+  row: PlanRow | null;
+  onClose: () => void;
+}) {
+  const [draft, setDraft] = useState<Draft>({
+    medication_name: row?.medication_name ?? "",
+    dose: row?.dose ?? "",
+    schedule_time: row?.schedule_time ?? "",
+    start_date: row?.start_date ?? "",
+    end_date: row?.end_date ?? "",
+    side_effects: row?.side_effects ?? "",
+    notes: row?.notes ?? "",
+  });
+  const [busy, setBusy] = useState(false);
+  const queryClient = useQueryClient();
+
+  const refresh = () =>
+    queryClient.invalidateQueries({ queryKey: ["medication-plan", patientId] });
+
+  const set = (key: keyof Draft, value: string) => setDraft((d) => ({ ...d, [key]: value }));
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!draft.medication_name.trim()) return;
+    setBusy(true);
+    const values = {
+      medication_name: draft.medication_name.trim(),
+      dose: draft.dose.trim() || null,
+      schedule_time: draft.schedule_time.trim() || null,
+      start_date: draft.start_date || null,
+      end_date: draft.end_date || null,
+      side_effects: draft.side_effects.trim() || null,
+      notes: draft.notes.trim() || null,
+    };
+    const res = row
+      ? await supabase.from("medication_plan").update(values).eq("id", row.id)
+      : await supabase.from("medication_plan").insert({ ...values, patient_id: patientId });
+    setBusy(false);
+    if (res.error) {
+      toast.error(res.error.message);
+      return;
+    }
+    await refresh();
+    toast.success(row ? "Medicamento actualizado" : "Medicamento añadido");
+    onClose();
+  };
+
+  const remove = async () => {
+    if (!row) return;
+    setBusy(true);
+    const { error } = await supabase.from("medication_plan").delete().eq("id", row.id);
+    setBusy(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    await refresh();
+    toast.success("Medicamento retirado de la pauta");
+    onClose();
+  };
+
+  const field = (
+    key: keyof Draft,
+    label: string,
+    type: "text" | "time" | "date" | "textarea" = "text",
+  ) => (
+    <label className="grid gap-1.5">
+      <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">{label}</span>
+      {type === "textarea" ? (
+        <textarea
+          rows={2}
+          value={draft[key]}
+          onChange={(e) => set(key, e.target.value)}
+          className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+        />
+      ) : (
+        <input
+          type={type}
+          value={draft[key]}
+          onChange={(e) => set(key, e.target.value)}
+          className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+        />
+      )}
+    </label>
+  );
+
+  return (
+    <ModalPortal>
+      <div className="fixed inset-0 z-[110] flex items-end justify-center overflow-y-auto bg-ink/70 px-3 py-4 backdrop-blur-sm sm:items-center">
+        <form onSubmit={save} className="card-note modal-panel w-full max-w-md p-4">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-xl">{row ? "Editar medicamento" : "Nuevo medicamento"}</h2>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Cerrar"
+              className="grid size-9 shrink-0 place-items-center rounded-xl border-2 border-ink/10 bg-canvas"
+            >
+              <X className="size-4" />
+            </button>
+          </div>
+
+          <div className="mt-3 grid gap-3">
+            {field("medication_name", "Medicamento")}
+            {field("dose", "Dosis")}
+            {field("schedule_time", "Hora de administración", "time")}
+            {field("start_date", "Fecha de inicio", "date")}
+            {field("end_date", "Fecha de retirada", "date")}
+            {field("side_effects", "Efectos secundarios observados", "textarea")}
+            {field("notes", "Notas", "textarea")}
+          </div>
+
+          <div className="mt-4 flex gap-2">
+            <button
+              type="submit"
+              disabled={busy || !draft.medication_name.trim()}
+              className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink disabled:opacity-60"
+            >
+              {busy && <Loader2 className="size-4 animate-spin" />}
+              {row ? "Guardar cambios" : "Añadir a la pauta"}
+            </button>
+            {row && (
+              <button
+                type="button"
+                onClick={remove}
+                disabled={busy}
+                aria-label="Eliminar de la pauta"
+                className="grid w-14 place-items-center rounded-2xl border-2 border-berry bg-berry/10 text-berry disabled:opacity-60"
+              >
+                <Trash2 className="size-5" />
+              </button>
+            )}
+          </div>
+        </form>
+      </div>
+    </ModalPortal>
+  );
+}

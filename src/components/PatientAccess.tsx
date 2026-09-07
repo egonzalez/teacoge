@@ -1,0 +1,263 @@
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { Loader2, Trash2, UserPlus, X } from "lucide-react";
+import { toast } from "sonner";
+
+import { ModalPortal } from "@/components/ModalPortal";
+import {
+  cancelInvite,
+  listAccess,
+  revokeAccess,
+  setAccessLevel,
+  shareAccess,
+} from "@/lib/access.functions";
+
+const ROLES = [
+  { v: "FAMILY", label: "Madre, Padre/Tutor/a legal" },
+  { v: "THERAPIST", label: "Terapeuta" },
+  { v: "EDUCATOR", label: "Docente" },
+] as const;
+
+export function PatientAccessDialog({
+  patientId,
+  patientName,
+  onClose,
+}: {
+  patientId: string;
+  patientName: string;
+  onClose: () => void;
+}) {
+  const queryClient = useQueryClient();
+  const load = useServerFn(listAccess);
+  const share = useServerFn(shareAccess);
+  const setLevel = useServerFn(setAccessLevel);
+  const revoke = useServerFn(revokeAccess);
+  const cancel = useServerFn(cancelInvite);
+
+  const [email, setEmail] = useState("");
+  const [canWrite, setCanWrite] = useState(false);
+  const [role, setRole] = useState<(typeof ROLES)[number]["v"]>("THERAPIST");
+  const [busy, setBusy] = useState(false);
+
+  const access = useQuery({
+    queryKey: ["access", patientId],
+    queryFn: () => load({ data: { patientId } }),
+  });
+
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ["access", patientId] });
+
+  const run = async (fn: () => Promise<unknown>, ok: string) => {
+    setBusy(true);
+    try {
+      await fn();
+      await refresh();
+      toast.success(ok);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "No se pudo completar");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim()) return;
+    setBusy(true);
+    try {
+      const res = await share({ data: { patientId, email: email.trim(), canWrite, role } });
+      setEmail("");
+      await refresh();
+      if (res.granted) {
+        toast.success("Acceso concedido");
+      } else if (res.link) {
+        const url = `${window.location.origin}${res.link}`;
+        await navigator.clipboard?.writeText(url).catch(() => undefined);
+        toast.success("Enlace de acceso copiado", {
+          description: "Esa persona aún no tiene cuenta: envíale el enlace copiado.",
+        });
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "No se pudo compartir el acceso");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <ModalPortal>
+      <div className="fixed inset-0 z-[110] flex items-end justify-center overflow-y-auto bg-ink/70 px-3 py-4 backdrop-blur-sm sm:items-center">
+        <div className="card-note modal-panel w-full max-w-md p-4">
+          <div className="flex items-center gap-2">
+            <UserPlus className="size-5 shrink-0 text-coral" />
+            <div className="min-w-0 flex-1">
+              <h2 className="truncate text-xl">Accesos de {patientName}</h2>
+              <p className="text-[13px] text-ink-soft">Quién puede ver o editar sus registros.</p>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Cerrar"
+              className="grid size-9 shrink-0 place-items-center rounded-xl border-2 border-ink/10 bg-canvas"
+            >
+              <X className="size-4" />
+            </button>
+          </div>
+
+          {access.isLoading && <div className="mt-3 h-20 animate-pulse rounded-xl bg-cream" />}
+          {access.error && (
+            <p className="mt-3 rounded-xl border-2 border-berry/40 bg-berry/10 p-3 text-[13px] font-bold text-berry">
+              {access.error instanceof Error ? access.error.message : "No se pudieron cargar los accesos"}
+            </p>
+          )}
+
+          <div className="mt-3 grid gap-2">
+            {(access.data?.entries ?? []).map((entry) => (
+              <div key={entry.userId} className="rounded-xl border-2 border-ink/10 bg-canvas p-2.5">
+                <div className="flex items-start gap-2">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[15px] font-bold">{entry.name}</p>
+                    <p className="truncate text-[12px] text-ink-soft">
+                      {entry.email ?? "sin correo"}
+                      {entry.isOwner ? " · creó esta persona" : ""}
+                    </p>
+                  </div>
+                  {!entry.isOwner && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() =>
+                        run(
+                          () => revoke({ data: { patientId, userId: entry.userId } }),
+                          "Acceso retirado",
+                        )
+                      }
+                      aria-label={`Quitar acceso de ${entry.name}`}
+                      className="grid size-9 shrink-0 place-items-center rounded-xl border-2 border-berry bg-berry/10 text-berry disabled:opacity-60"
+                    >
+                      <Trash2 className="size-4" />
+                    </button>
+                  )}
+                </div>
+                <div className="mt-2 grid grid-cols-2 gap-1.5">
+                  {[
+                    { w: false, label: "Ver" },
+                    { w: true, label: "Edición" },
+                  ].map((opt) => (
+                    <button
+                      key={opt.label}
+                      type="button"
+                      disabled={busy || entry.isOwner}
+                      onClick={() =>
+                        run(
+                          () =>
+                            setLevel({
+                              data: { patientId, userId: entry.userId, canWrite: opt.w },
+                            }),
+                          "Nivel de acceso actualizado",
+                        )
+                      }
+                      className={
+                        entry.canWrite === opt.w
+                          ? "rounded-lg border-2 border-coral bg-coral/15 px-2 py-2 text-[12px] font-bold"
+                          : "rounded-lg border-2 border-ink/10 bg-cream px-2 py-2 text-[12px] font-semibold text-ink-soft"
+                      }
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+
+            {(access.data?.pending ?? []).map((invite) => (
+              <div
+                key={invite.code}
+                className="flex items-start gap-2 rounded-xl border-2 border-dashed border-ink/20 bg-cream p-2.5"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[15px] font-bold">{invite.email ?? "Invitación"}</p>
+                  <p className="text-[12px] text-ink-soft">
+                    Pendiente de aceptar · {invite.canWrite ? "Edición" : "Ver"}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() =>
+                    run(() => cancel({ data: { patientId, code: invite.code } }), "Invitación anulada")
+                  }
+                  aria-label="Anular invitación"
+                  className="grid size-9 shrink-0 place-items-center rounded-xl border-2 border-berry bg-berry/10 text-berry disabled:opacity-60"
+                >
+                  <Trash2 className="size-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+
+          <form onSubmit={submit} className="mt-4 grid gap-3 border-t-2 border-ink/10 pt-4">
+            <label className="grid gap-1.5">
+              <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
+                Dar acceso a un correo
+              </span>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="terapeuta@centro.es"
+                className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+              />
+            </label>
+
+            <div className="grid gap-1.5">
+              <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
+                Perfil
+              </span>
+              <select
+                value={role}
+                onChange={(e) => setRole(e.target.value as typeof role)}
+                className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+              >
+                {ROLES.map((r) => (
+                  <option key={r.v} value={r.v}>
+                    {r.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="grid grid-cols-2 gap-1.5">
+              {[
+                { w: false, label: "Ver" },
+                { w: true, label: "Edición" },
+              ].map((opt) => (
+                <button
+                  key={opt.label}
+                  type="button"
+                  onClick={() => setCanWrite(opt.w)}
+                  className={
+                    canWrite === opt.w
+                      ? "rounded-lg border-2 border-coral bg-coral/15 px-2 py-2.5 text-[12px] font-bold"
+                      : "rounded-lg border-2 border-ink/10 bg-cream px-2 py-2.5 text-[12px] font-semibold text-ink-soft"
+                  }
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="submit"
+              disabled={busy || !email.trim()}
+              className="flex items-center justify-center gap-2 rounded-2xl bg-coral py-3 text-[15px] font-bold text-coral-ink disabled:opacity-60"
+            >
+              {busy && <Loader2 className="size-4 animate-spin" />}
+              Dar acceso
+            </button>
+          </form>
+        </div>
+      </div>
+    </ModalPortal>
+  );
+}

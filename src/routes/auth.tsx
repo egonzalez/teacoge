@@ -16,7 +16,7 @@ export const Route = createFileRoute("/auth")({
       {
         name: "description",
         content:
-          "Accede a ContiGO con email o código de invitación para registrar por voz descanso, alimentación, esfínteres y conductas ABC.",
+          "Accede a ContiGO con tu correo para registrar por voz descanso, alimentación, esfínteres y conductas ABC.",
       },
       { property: "og:title", content: "Entrar · ContiGO" },
       {
@@ -39,7 +39,6 @@ function AuthPage() {
   const [role, setRole] = useState<"FAMILY" | "THERAPIST" | "EDUCATOR">("FAMILY");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
-  const [invite, setInvite] = useState("");
   const redeem = useServerFn(redeemInvite);
 
   useEffect(() => {
@@ -76,7 +75,6 @@ function AuthPage() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
-    if (invite.trim()) window.sessionStorage.setItem("autoabc-invite", invite.trim());
     try {
       if (mode === "signup") {
         const { data, error } = await supabase.auth.signUp({
@@ -217,17 +215,6 @@ function AuthPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   autoComplete={mode === "signup" ? "new-password" : "current-password"}
                   className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-[15px] font-semibold outline-none"
-                />
-              </label>
-              <label className="grid gap-1.5">
-                <span className="text-[12px] font-bold tracking-wide text-ink-soft uppercase">
-                  Código de invitación (opcional)
-                </span>
-                <input
-                  value={invite}
-                  onChange={(e) => setInvite(e.target.value.toUpperCase())}
-                  placeholder="ABCD-EFGH"
-                  className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-[15px] font-semibold tracking-wide outline-none"
                 />
               </label>
               <button

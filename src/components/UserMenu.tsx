@@ -7,11 +7,10 @@ import {
   History as HistoryIcon,
   KeyRound,
   LogOut,
-  MailPlus,
   Moon,
+  ShieldCheck,
   Sun,
   User,
-  UserPlus,
   Users,
   X,
 } from "lucide-react";
@@ -19,7 +18,7 @@ import {
 
 import { ExportDialog } from "@/components/ExportDialog";
 import { PatientsDialog } from "@/components/PatientManager";
-import { ShareAccess } from "@/components/ShareAccess";
+import { useIsAdmin, useIsGuardian } from "@/hooks/useRole";
 import { useTheme } from "@/hooks/useTheme";
 import type { Patient } from "@/hooks/usePatientData";
 import { supabase } from "@/integrations/supabase/client";
@@ -41,8 +40,9 @@ export function UserMenu({
   onSelectPatient?: ((id: string) => void) | undefined;
 }) {
   const [open, setOpen] = useState(false);
-  const [share, setShare] = useState(false);
   const [people, setPeople] = useState(false);
+  const { isAdmin } = useIsAdmin(currentUserId ?? undefined);
+  const { isGuardian } = useIsGuardian(currentUserId ?? undefined);
   const [exporting, setExporting] = useState(false);
   const { theme, toggle } = useTheme();
   const navigate = useNavigate();
@@ -123,24 +123,6 @@ export function UserMenu({
               </Link>
 
               <Link
-                to="/pacientes"
-                onClick={() => setOpen(false)}
-                className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-[14px] font-bold"
-              >
-                <Users className="size-4 text-coral" />
-                Personas
-              </Link>
-
-              <Link
-                to="/invitaciones"
-                onClick={() => setOpen(false)}
-                className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-[14px] font-bold"
-              >
-                <MailPlus className="size-4 text-sky" />
-                Invitaciones
-              </Link>
-
-              <Link
                 to="/historial"
                 onClick={() => setOpen(false)}
                 className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-[14px] font-bold"
@@ -171,21 +153,19 @@ export function UserMenu({
                 className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-left text-[14px] font-bold"
               >
                 <Users className="size-4 text-coral" />
-                Personas a registrar
+                Personas
               </button>
 
 
-              {patients.length > 0 && (
-                <button
-                  onClick={() => {
-                    setOpen(false);
-                    setShare(true);
-                  }}
-                  className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-left text-[14px] font-bold"
+              {isAdmin && (
+                <Link
+                  to="/admin"
+                  onClick={() => setOpen(false)}
+                  className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-[14px] font-bold"
                 >
-                  <UserPlus className="size-4 text-sky" />
-                  Compartir acceso
-                </button>
+                  <ShieldCheck className="size-4 text-mint" />
+                  Panel de administración
+                </Link>
               )}
 
               <Link
@@ -209,12 +189,12 @@ export function UserMenu({
         </div>
       )}
 
-      {share && <ShareAccess patients={patients} onClose={() => setShare(false)} />}
       {people && (
         <PatientsDialog
           patients={patients}
           selectedId={selectedId}
           currentUserId={currentUserId}
+          canCreate={isGuardian || isAdmin}
           onSelect={(id) => onSelectPatient?.(id)}
           onClose={() => setPeople(false)}
         />

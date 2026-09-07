@@ -1,35 +1,43 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
+import { Check, Loader2, Pencil, Pill, Plus, Trash2, UserPlus, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { ModalPortal } from "@/components/ModalPortal";
+import { MedicationPlanDialog } from "@/components/MedicationPlan";
+import { PatientAccessDialog } from "@/components/PatientAccess";
 
 import { supabase } from "@/integrations/supabase/client";
 import type { Patient } from "@/hooks/usePatientData";
+import { SENSORY_AREAS, parseSensory, sensoryLabel } from "@/lib/sensory";
 
 export function PatientsDialog({
   patients,
   selectedId,
   currentUserId,
+  canCreate = true,
   onSelect,
   onClose,
 }: {
   patients: Patient[];
   selectedId: string | null;
   currentUserId: string | null;
+  canCreate?: boolean;
   onSelect: (id: string) => void;
   onClose: () => void;
 }) {
   const [editing, setEditing] = useState<Patient | null | "new">(null);
+  const [sharing, setSharing] = useState<Patient | null>(null);
+  const [meds, setMeds] = useState<Patient | null>(null);
+  const busyChild = Boolean(editing || sharing || meds);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !editing) onClose();
+      if (e.key === "Escape" && !busyChild) onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [editing, onClose]);
+  }, [busyChild, onClose]);
 
   return (
     <>
@@ -40,7 +48,7 @@ export function PatientsDialog({
         >
           <div onClick={(e) => e.stopPropagation()} className="card-note modal-panel w-full max-w-md p-4">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-xl">Personas a registrar</h2>
+              <h2 className="text-xl">Personas</h2>
               <button
                 type="button"
                 onClick={onClose}
@@ -54,48 +62,96 @@ export function PatientsDialog({
             <div className="mt-3 grid gap-2">
               {patients.map((p) => {
                 const on = p.id === selectedId;
+                const owner = p.created_by === currentUserId;
+                const areas = parseSensory(p.sensory_difficulties);
                 return (
                   <div
                     key={p.id}
-                    className={`flex items-center gap-2 rounded-xl border-2 px-2.5 py-2 ${
+                    className={`rounded-xl border-2 p-2.5 ${
                       on ? "border-coral bg-coral/10" : "border-ink/10 bg-canvas"
                     }`}
                   >
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onSelect(p.id);
-                        onClose();
-                      }}
-                      className="flex min-w-0 flex-1 items-center gap-2 py-1 text-left"
-                    >
-                      {on ? (
-                        <Check className="size-4 shrink-0 text-coral" strokeWidth={3} />
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onSelect(p.id);
+                          onClose();
+                        }}
+                        className="flex min-w-0 flex-1 items-center gap-2 py-1 text-left"
+                      >
+                        {on ? (
+                          <Check className="size-4 shrink-0 text-coral" strokeWidth={3} />
+                        ) : (
+                          <span className="size-4 shrink-0" />
+                        )}
+                        <span className="truncate text-[15px] font-bold">{p.first_name}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditing(p)}
+                        aria-label={`Editar ${p.first_name}`}
+                        className="grid size-9 shrink-0 place-items-center rounded-xl border-2 border-ink/10 bg-cream"
+                      >
+                        <Pencil className="size-4" />
+                      </button>
+                    </div>
+
+                    {areas.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {areas.map((a) => (
+                          <span
+                            key={a.area}
+                            className="rounded-full bg-cream px-2 py-0.5 text-[11px] font-bold text-ink-soft"
+                          >
+                            {sensoryLabel(a.area)}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="mt-2 grid grid-cols-2 gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setMeds(p)}
+                        className="flex items-center justify-center gap-1.5 rounded-lg border-2 border-ink/10 bg-cream px-2 py-2 text-[12px] font-bold"
+                      >
+                        <Pill className="size-3.5" />
+                        Medicación
+                      </button>
+                      {owner ? (
+                        <button
+                          type="button"
+                          onClick={() => setSharing(p)}
+                          className="flex items-center justify-center gap-1.5 rounded-lg border-2 border-ink/10 bg-cream px-2 py-2 text-[12px] font-bold"
+                        >
+                          <UserPlus className="size-3.5" />
+                          Accesos
+                        </button>
                       ) : (
-                        <span className="size-4 shrink-0" />
+                        <span className="grid place-items-center rounded-lg border-2 border-ink/10 bg-cream px-2 py-2 text-[12px] font-semibold text-ink-soft">
+                          Acceso compartido
+                        </span>
                       )}
-                      <span className="truncate text-[15px] font-bold">{p.first_name}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setEditing(p)}
-                      aria-label={`Editar ${p.first_name}`}
-                      className="grid size-9 shrink-0 place-items-center rounded-xl border-2 border-ink/10 bg-cream"
-                    >
-                      <Pencil className="size-4" />
-                    </button>
+                    </div>
                   </div>
                 );
               })}
 
-              <button
-                type="button"
-                onClick={() => setEditing("new")}
-                className="mt-1 flex items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink"
-              >
-                <Plus className="size-5" strokeWidth={3} />
-                Añadir persona
-              </button>
+              {canCreate ? (
+                <button
+                  type="button"
+                  onClick={() => setEditing("new")}
+                  className="mt-1 flex items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink"
+                >
+                  <Plus className="size-5" strokeWidth={3} />
+                  Añadir persona
+                </button>
+              ) : (
+                <p className="mt-1 rounded-xl border-2 border-ink/10 bg-cream p-3 text-[13px] font-bold text-ink-soft">
+                  Solo las madres, padres o tutores legales pueden crear personas nuevas.
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -107,6 +163,22 @@ export function PatientsDialog({
           canDelete={editing !== "new" && editing.created_by === currentUserId}
           onClose={() => setEditing(null)}
           onSelect={onSelect}
+        />
+      )}
+
+      {sharing && (
+        <PatientAccessDialog
+          patientId={sharing.id}
+          patientName={sharing.first_name}
+          onClose={() => setSharing(null)}
+        />
+      )}
+
+      {meds && (
+        <MedicationPlanDialog
+          patientId={meds.id}
+          patientName={meds.first_name}
+          onClose={() => setMeds(null)}
         />
       )}
     </>
@@ -129,11 +201,26 @@ export function PatientForm({
   const [surname, setSurname] = useState(parts.slice(1).join(" "));
   const [birth, setBirth] = useState(patient?.birth_date ?? "");
   const [notes, setNotes] = useState(patient?.sensory_notes ?? "");
+  const [areas, setAreas] = useState<Record<string, string>>(() => {
+    const out: Record<string, string> = {};
+    for (const item of parseSensory(patient?.sensory_difficulties)) out[item.area] = item.notes;
+    return out;
+  });
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const queryClient = useQueryClient();
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["patients"] });
+
+  const toggleArea = (key: string) =>
+    setAreas((prev) => {
+      if (key in prev) {
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      }
+      return { ...prev, [key]: "" };
+    });
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -143,6 +230,10 @@ export function PatientForm({
       first_name: `${name.trim()} ${surname.trim()}`,
       birth_date: birth || null,
       sensory_notes: notes.trim() || null,
+      sensory_difficulties: Object.entries(areas).map(([area, value]) => ({
+        area,
+        notes: value.trim(),
+      })),
     };
 
     const { data: auth } = await supabase.auth.getUser();
@@ -169,7 +260,6 @@ export function PatientForm({
         .limit(1)
         .maybeSingle();
       if (created?.id) {
-        // Vincula al creador con su rol de perfil (Madre/Padre, Terapeuta o Docente).
         const { data: profile } = await supabase
           .from("profiles")
           .select("role")
@@ -262,15 +352,53 @@ export function PatientForm({
               className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
             />
           </label>
+
+          <div className="grid gap-2">
+            <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
+              Dificultades sensoriales
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {SENSORY_AREAS.map((a) => {
+                const on = a.key in areas;
+                return (
+                  <button
+                    key={a.key}
+                    type="button"
+                    onClick={() => toggleArea(a.key)}
+                    aria-pressed={on}
+                    className={
+                      on
+                        ? "rounded-full border-2 border-coral bg-coral/15 px-3 py-1.5 text-[12px] font-bold"
+                        : "rounded-full border-2 border-ink/10 bg-cream px-3 py-1.5 text-[12px] font-semibold text-ink-soft"
+                    }
+                  >
+                    {a.label}
+                  </button>
+                );
+              })}
+            </div>
+            {SENSORY_AREAS.filter((a) => a.key in areas).map((a) => (
+              <label key={a.key} className="grid gap-1">
+                <span className="text-[11px] font-bold text-ink-soft">{a.label}</span>
+                <input
+                  value={areas[a.key] ?? ""}
+                  onChange={(e) => setAreas((prev) => ({ ...prev, [a.key]: e.target.value }))}
+                  placeholder="Qué le ocurre y qué le ayuda…"
+                  className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-2 text-[14px] font-semibold outline-none"
+                />
+              </label>
+            ))}
+          </div>
+
           <label className="grid gap-1.5">
             <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
-              Notas sensoriales y apoyos
+              Otras notas y apoyos
             </span>
             <textarea
               rows={3}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Le molesta el ruido fuerte, se calma con presión profunda…"
+              placeholder="Se calma con presión profunda, necesita anticipación…"
               className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
             />
           </label>

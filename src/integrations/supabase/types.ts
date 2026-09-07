@@ -167,6 +167,59 @@ export type Database = {
           },
         ]
       }
+      medication_plan: {
+        Row: {
+          created_at: string
+          created_by: string
+          dose: string | null
+          end_date: string | null
+          id: string
+          medication_name: string
+          notes: string | null
+          patient_id: string
+          schedule_time: string | null
+          side_effects: string | null
+          start_date: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          dose?: string | null
+          end_date?: string | null
+          id?: string
+          medication_name: string
+          notes?: string | null
+          patient_id: string
+          schedule_time?: string | null
+          side_effects?: string | null
+          start_date?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          dose?: string | null
+          end_date?: string | null
+          id?: string
+          medication_name?: string
+          notes?: string | null
+          patient_id?: string
+          schedule_time?: string | null
+          side_effects?: string | null
+          start_date?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "medication_plan_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       password_history: {
         Row: {
           created_at: string
@@ -292,6 +345,7 @@ export type Database = {
           created_by: string
           first_name: string
           id: string
+          sensory_difficulties: Json
           sensory_notes: string | null
         }
         Insert: {
@@ -300,6 +354,7 @@ export type Database = {
           created_by?: string
           first_name: string
           id?: string
+          sensory_difficulties?: Json
           sensory_notes?: string | null
         }
         Update: {
@@ -308,6 +363,7 @@ export type Database = {
           created_by?: string
           first_name?: string
           id?: string
+          sensory_difficulties?: Json
           sensory_notes?: string | null
         }
         Relationships: []
