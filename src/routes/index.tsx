@@ -198,7 +198,7 @@ function LogsPage() {
                   <div className="mt-2 space-y-2">
                     {list.map((e) => (
                       <div key={e.id} className="rounded-xl border-2 border-ink/10 bg-canvas p-2.5">
-                        <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2">
+                        <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
                           <span
                             className={`grid size-9 place-items-center rounded-xl font-display text-sm font-semibold ${KIND_ACCENT[e.kind].tile}`}
                           >
@@ -219,24 +219,6 @@ function LogsPage() {
                           </button>
                         </div>
 
-                        {e.abc && (e.abc.antecedent || e.abc.triggers || e.abc.regulation) && (
-                          <div className="mt-2 grid grid-cols-2 gap-1.5">
-                            {[
-                              ["Ant.", e.abc.antecedent],
-                              ["Desc.", e.abc.triggers],
-                              ["Reg.", e.abc.regulation],
-                            ]
-                              .filter(([, v]) => v && v !== "—")
-                              .map(([label, value]) => (
-                                <div key={label} className="rounded-lg bg-cream px-2 py-1">
-                                  <p className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
-                                    {label}
-                                  </p>
-                                  <p className="text-[13px] font-bold leading-tight">{value}</p>
-                                </div>
-                              ))}
-                          </div>
-                        )}
                       </div>
                     ))}
                   </div>

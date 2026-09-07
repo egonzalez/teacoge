@@ -66,3 +66,4 @@
 - [ ] Cuadrícula de medicación + desplegables en el registro de medicación
 - [ ] Solo padres/tutores crean personas y tienen permisos totales
 - [ ] Pantalla de administrador: todos los usuarios y personas, exportable a Excel
+- [ ] Tarjetas de la lista: quitar recuadros ant./desc./reg., dejar solo lo esencial
