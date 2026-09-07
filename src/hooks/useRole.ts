@@ -18,3 +18,21 @@ export function useIsAdmin(userId: string | undefined) {
 
   return { isAdmin: query.data === true, loading: query.isLoading };
 }
+
+export function useIsGuardian(userId: string | undefined) {
+  const query = useQuery({
+    queryKey: ["profile-role", userId],
+    enabled: Boolean(userId),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", userId!)
+        .maybeSingle();
+      if (error) throw new Error(error.message);
+      return data?.role ?? null;
+    },
+  });
+
+  return { isGuardian: query.data === "FAMILY", loading: query.isLoading };
+}
