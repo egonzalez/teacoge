@@ -67,7 +67,7 @@ export function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
             type="button"
             onClick={onClose}
             aria-label="Cerrar"
-            className="grid size-9 place-items-center rounded-xl border-2 border-ink/10 bg-cream"
+            className="grid size-9 place-items-center rounded-2xl bg-cream"
           >
             <X className="size-4" />
           </button>
@@ -91,7 +91,7 @@ export function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
                 value={f.value}
                 autoComplete={f.ac}
                 onChange={(e) => f.set(e.target.value)}
-                className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-[15px] font-semibold outline-none"
+                className="rounded-2xl bg-canvas px-3 py-3 text-[15px] font-semibold outline-none"
               />
             </label>
           ))}

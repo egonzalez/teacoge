@@ -53,7 +53,7 @@ export function PatientsDialog({
                 type="button"
                 onClick={onClose}
                 aria-label="Cerrar"
-                className="grid size-9 shrink-0 place-items-center rounded-xl border-2 border-ink/10 bg-canvas"
+                className="grid size-9 shrink-0 place-items-center rounded-2xl bg-canvas"
               >
                 <X className="size-4" />
               </button>
@@ -67,8 +67,8 @@ export function PatientsDialog({
                 return (
                   <div
                     key={p.id}
-                    className={`rounded-xl border-2 p-2.5 ${
-                      on ? "border-coral bg-coral/10" : "border-ink/10 bg-canvas"
+                    className={`rounded-2xl p-2.5 ${
+                      on ? "bg-coral/10 ring-2 ring-coral" : "bg-canvas"
                     }`}
                   >
                     <div className="flex items-center gap-2">
@@ -91,7 +91,7 @@ export function PatientsDialog({
                         type="button"
                         onClick={() => setEditing(p)}
                         aria-label={`Editar ${p.first_name}`}
-                        className="grid size-9 shrink-0 place-items-center rounded-xl border-2 border-ink/10 bg-cream"
+                        className="grid size-9 shrink-0 place-items-center rounded-2xl bg-cream"
                       >
                         <Pencil className="size-4" />
                       </button>
@@ -114,7 +114,7 @@ export function PatientsDialog({
                       <button
                         type="button"
                         onClick={() => setMeds(p)}
-                        className="flex items-center justify-center gap-1.5 rounded-lg border-2 border-ink/10 bg-cream px-2 py-2 text-[12px] font-bold"
+                        className="flex items-center justify-center gap-1.5 rounded-xl bg-cream px-2 py-2 text-[12px] font-bold"
                       >
                         <Pill className="size-3.5" />
                         Medicación
@@ -123,13 +123,13 @@ export function PatientsDialog({
                         <button
                           type="button"
                           onClick={() => setSharing(p)}
-                          className="flex items-center justify-center gap-1.5 rounded-lg border-2 border-ink/10 bg-cream px-2 py-2 text-[12px] font-bold"
+                          className="flex items-center justify-center gap-1.5 rounded-xl bg-cream px-2 py-2 text-[12px] font-bold"
                         >
                           <UserPlus className="size-3.5" />
                           Accesos
                         </button>
                       ) : (
-                        <span className="grid place-items-center rounded-lg border-2 border-ink/10 bg-cream px-2 py-2 text-[12px] font-semibold text-ink-soft">
+                        <span className="grid place-items-center rounded-xl bg-cream px-2 py-2 text-[12px] font-semibold text-ink-soft">
                           Acceso compartido
                         </span>
                       )}
@@ -148,7 +148,7 @@ export function PatientsDialog({
                   Añadir persona
                 </button>
               ) : (
-                <p className="mt-1 rounded-xl border-2 border-ink/10 bg-cream p-3 text-[13px] font-bold text-ink-soft">
+                <p className="mt-1 rounded-2xl bg-cream p-3 text-[13px] font-bold text-ink-soft">
                   Solo las madres, padres o tutores legales pueden crear personas nuevas.
                 </p>
               )}
@@ -309,7 +309,7 @@ export function PatientForm({
             type="button"
             onClick={onClose}
             aria-label="Cerrar"
-            className="grid size-9 shrink-0 place-items-center rounded-xl border-2 border-ink/10 bg-canvas"
+            className="grid size-9 shrink-0 place-items-center rounded-2xl bg-canvas"
           >
             <X className="size-4" />
           </button>
@@ -325,7 +325,7 @@ export function PatientForm({
               onChange={(e) => setName(e.target.value)}
               required
               placeholder="Mateo"
-              className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+              className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
             />
           </label>
           <label className="grid gap-1.5">
@@ -337,7 +337,7 @@ export function PatientForm({
               onChange={(e) => setSurname(e.target.value)}
               required
               placeholder="García"
-              className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+              className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
             />
           </label>
 
@@ -349,7 +349,7 @@ export function PatientForm({
               type="date"
               value={birth}
               onChange={(e) => setBirth(e.target.value)}
-              className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+              className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
             />
           </label>
 
@@ -369,7 +369,7 @@ export function PatientForm({
                     className={
                       on
                         ? "rounded-full border-2 border-coral bg-coral/15 px-3 py-1.5 text-[12px] font-bold"
-                        : "rounded-full border-2 border-ink/10 bg-cream px-3 py-1.5 text-[12px] font-semibold text-ink-soft"
+                        : "rounded-full bg-cream px-3 py-1.5 text-[12px] font-semibold text-ink-soft"
                     }
                   >
                     {a.label}
@@ -384,7 +384,7 @@ export function PatientForm({
                   value={areas[a.key] ?? ""}
                   onChange={(e) => setAreas((prev) => ({ ...prev, [a.key]: e.target.value }))}
                   placeholder="Qué le ocurre y qué le ayuda…"
-                  className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-2 text-[14px] font-semibold outline-none"
+                  className="rounded-2xl bg-canvas px-3 py-2 text-[14px] font-semibold outline-none"
                 />
               </label>
             ))}
@@ -399,19 +399,19 @@ export function PatientForm({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Se calma con presión profunda, necesita anticipación…"
-              className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+              className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
             />
           </label>
         </div>
 
         {patient && !canDelete && (
-          <p className="mt-3 rounded-xl border-2 border-ink/10 bg-cream p-3 text-[13px] font-bold text-ink-soft">
+          <p className="mt-3 rounded-2xl bg-cream p-3 text-[13px] font-bold text-ink-soft">
             Solo quien creó esta persona puede eliminarla.
           </p>
         )}
 
         {confirm && (
-          <p className="mt-3 rounded-xl border-2 border-berry/40 bg-berry/10 p-3 text-[13px] font-bold text-berry">
+          <p className="mt-3 rounded-2xl border-2 border-berry/40 bg-berry/10 p-3 text-[13px] font-bold text-berry">
             Se borrarán también todos sus registros. Pulsa otra vez la papelera para confirmar.
           </p>
         )}

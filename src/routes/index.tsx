@@ -155,7 +155,7 @@ function LogsPage() {
               })}
             </div>
 
-            <div className="mt-4 flex items-center gap-2 rounded-xl border-2 border-ink/10 bg-cream px-3 py-2.5">
+            <div className="mt-4 flex items-center gap-2 rounded-2xl bg-cream px-3 py-2.5">
               <Search className="size-4 shrink-0 text-ink-soft" />
               <input
                 value={term}
@@ -197,10 +197,10 @@ function LogsPage() {
 
                   <div className="mt-2 space-y-2">
                     {list.map((e) => (
-                      <div key={e.id} className="rounded-xl border-2 border-ink/10 bg-canvas p-2.5">
+                      <div key={e.id} className="rounded-2xl bg-canvas p-2.5">
                         <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
                           <span
-                            className={`grid size-9 place-items-center rounded-xl font-display text-sm font-semibold ${KIND_ACCENT[e.kind].tile}`}
+                            className={`grid size-9 place-items-center rounded-2xl font-display text-sm font-semibold ${KIND_ACCENT[e.kind].tile}`}
                           >
                             {KIND_LABEL[e.kind][0]}
                           </span>
@@ -213,7 +213,7 @@ function LogsPage() {
                           <button
                             onClick={() => setEditing({ kind: e.kind, entry: e })}
                             aria-label={`Editar registro de ${KIND_LABEL[e.kind]}`}
-                            className="grid size-8 shrink-0 place-items-center rounded-lg border-2 border-ink/10 bg-cream"
+                            className="grid size-8 shrink-0 place-items-center rounded-xl bg-cream"
                           >
                             <Pencil className="size-3.5" />
                           </button>
@@ -244,10 +244,10 @@ function LogsPage() {
                           setPicking(false);
                           setEditing({ kind: k });
                         }}
-                        className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-left text-[15px] font-bold"
+                        className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-left text-[15px] font-bold"
                       >
                         <span
-                          className={`grid size-8 place-items-center rounded-lg font-display text-sm ${KIND_ACCENT[k].tile}`}
+                          className={`grid size-8 place-items-center rounded-xl font-display text-sm ${KIND_ACCENT[k].tile}`}
                         >
                           {KIND_LABEL[k][0]}
                         </span>

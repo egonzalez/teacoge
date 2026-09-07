@@ -57,16 +57,16 @@ export function MedicationPlanDialog({
                 type="button"
                 onClick={onClose}
                 aria-label="Cerrar"
-                className="grid size-9 shrink-0 place-items-center rounded-xl border-2 border-ink/10 bg-canvas"
+                className="grid size-9 shrink-0 place-items-center rounded-2xl bg-canvas"
               >
                 <X className="size-4" />
               </button>
             </div>
 
-            {plan.isLoading && <div className="mt-3 h-20 animate-pulse rounded-xl bg-cream" />}
+            {plan.isLoading && <div className="mt-3 h-20 animate-pulse rounded-2xl bg-cream" />}
 
             {!plan.isLoading && rows.length === 0 && (
-              <p className="mt-3 rounded-xl border-2 border-ink/10 bg-cream p-3 text-[14px] text-ink-soft">
+              <p className="mt-3 rounded-2xl bg-cream p-3 text-[14px] text-ink-soft">
                 Todavía no hay medicación en la pauta. Pulsa “Añadir medicamento”.
               </p>
             )}
@@ -87,7 +87,7 @@ export function MedicationPlanDialog({
                   </thead>
                   <tbody>
                     {rows.map((r) => (
-                      <tr key={r.id} className="border-t-2 border-ink/10 align-top text-[14px]">
+                      <tr key={r.id} className="align-top text-[14px]">
                         <td className="px-2 py-2 font-bold">{r.medication_name}</td>
                         <td className="px-2 py-2">{r.dose || "—"}</td>
                         <td className="px-2 py-2">{r.schedule_time || "—"}</td>
@@ -99,7 +99,7 @@ export function MedicationPlanDialog({
                             type="button"
                             onClick={() => setEditing(r)}
                             aria-label={`Editar ${r.medication_name}`}
-                            className="grid size-9 place-items-center rounded-xl border-2 border-ink/10 bg-cream"
+                            className="grid size-9 place-items-center rounded-2xl bg-cream"
                           >
                             <Pencil className="size-4" />
                           </button>
@@ -212,14 +212,14 @@ function PlanForm({
           rows={2}
           value={draft[key]}
           onChange={(e) => set(key, e.target.value)}
-          className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+          className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
         />
       ) : (
         <input
           type={type}
           value={draft[key]}
           onChange={(e) => set(key, e.target.value)}
-          className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+          className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
         />
       )}
     </label>
@@ -235,7 +235,7 @@ function PlanForm({
               type="button"
               onClick={onClose}
               aria-label="Cerrar"
-              className="grid size-9 shrink-0 place-items-center rounded-xl border-2 border-ink/10 bg-canvas"
+              className="grid size-9 shrink-0 place-items-center rounded-2xl bg-canvas"
             >
               <X className="size-4" />
             </button>

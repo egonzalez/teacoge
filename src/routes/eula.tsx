@@ -66,7 +66,7 @@ function EulaPage() {
     <main className="mx-auto max-w-2xl px-4 py-8">
       <Link
         to="/"
-        className="inline-flex items-center gap-1.5 rounded-xl border-2 border-ink/10 bg-cream px-3 py-2 text-[13px] font-bold"
+        className="inline-flex items-center gap-1.5 rounded-2xl bg-cream px-3 py-2 text-[13px] font-bold"
       >
         <ArrowLeft className="size-4" />
         Volver

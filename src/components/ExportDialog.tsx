@@ -75,7 +75,7 @@ export function ExportDialog({
           <button
             onClick={onClose}
             aria-label="Cerrar"
-            className="grid size-9 place-items-center rounded-xl border-2 border-ink/10 bg-cream"
+            className="grid size-9 place-items-center rounded-2xl bg-cream"
           >
             <X className="size-4" />
           </button>
@@ -92,7 +92,7 @@ export function ExportDialog({
               className={
                 format === o.id
                   ? "flex items-center justify-center gap-2 rounded-2xl border-2 border-coral bg-coral/20 py-4 text-[15px] font-bold"
-                  : "flex items-center justify-center gap-2 rounded-2xl border-2 border-ink/10 bg-canvas py-4 text-[15px] font-bold"
+                  : "flex items-center justify-center gap-2 rounded-2xl bg-canvas py-4 text-[15px] font-bold"
               }
             >
               <o.icon className="size-4 text-coral" />

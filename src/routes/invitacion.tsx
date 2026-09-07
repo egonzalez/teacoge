@@ -125,7 +125,7 @@ function InvitePage() {
               solo uso.
             </p>
             {code && (
-              <div className="mt-3 rounded-xl border-2 border-coral/40 bg-coral/10 px-3 py-2">
+              <div className="mt-3 rounded-2xl border-2 border-coral/40 bg-coral/10 px-3 py-2">
                 <p className="font-display text-[15px] font-semibold tracking-wide text-coral">
                   Invitación {code}
                 </p>
@@ -160,7 +160,7 @@ function InvitePage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   autoComplete="email"
-                  className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-[15px] font-semibold outline-none"
+                  className="rounded-2xl bg-canvas px-3 py-3 text-[15px] font-semibold outline-none"
                 />
               </label>
               <button

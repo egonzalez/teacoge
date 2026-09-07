@@ -68,7 +68,7 @@ function ProfilePage() {
           <h1 className="text-2xl sm:text-3xl">Tu perfil</h1>
 
           {isAdmin && (
-            <p className="mt-3 flex items-center gap-2 rounded-xl border-2 border-mint/40 bg-mint/10 p-3 text-[13px] font-bold text-mint">
+            <p className="mt-3 flex items-center gap-2 rounded-2xl border-2 border-mint/40 bg-mint/10 p-3 text-[13px] font-bold text-mint">
               <ShieldCheck className="size-4 shrink-0" />
               Tienes permisos de administrador.
             </p>
@@ -84,7 +84,7 @@ function ProfilePage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Tu nombre"
-                  className="rounded-xl border-2 border-ink/10 bg-cream px-3 py-2.5 text-[15px] font-semibold outline-none"
+                  className="rounded-2xl bg-cream px-3 py-2.5 text-[15px] font-semibold outline-none"
                 />
               </label>
               <label className="grid gap-1.5">
@@ -95,7 +95,7 @@ function ProfilePage() {
                   value={surname}
                   onChange={(e) => setSurname(e.target.value)}
                   placeholder="Tu apellido"
-                  className="rounded-xl border-2 border-ink/10 bg-cream px-3 py-2.5 text-[15px] font-semibold outline-none"
+                  className="rounded-2xl bg-cream px-3 py-2.5 text-[15px] font-semibold outline-none"
                 />
               </label>
             </div>
@@ -107,7 +107,7 @@ function ProfilePage() {
               <input
                 value={user?.email ?? ""}
                 readOnly
-                className="rounded-xl border-2 border-ink/10 bg-cream px-3 py-2.5 text-[15px] font-semibold text-ink-soft outline-none"
+                className="rounded-2xl bg-cream px-3 py-2.5 text-[15px] font-semibold text-ink-soft outline-none"
               />
             </label>
 
@@ -122,7 +122,7 @@ function ProfilePage() {
 
             <button
               onClick={() => setPwd(true)}
-              className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-left text-[14px] font-bold"
+              className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-left text-[14px] font-bold"
             >
               <KeyRound className="size-4 text-coral" />
               Cambiar contraseña

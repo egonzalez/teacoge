@@ -136,8 +136,8 @@ function AuthPage() {
                   onClick={() => setMode(m)}
                   className={
                     mode === m
-                      ? "rounded-xl border-2 border-coral bg-coral py-2.5 text-[13px] font-bold text-coral-ink"
-                      : "rounded-xl border-2 border-ink/10 bg-canvas py-2.5 text-[13px] font-bold"
+                      ? "rounded-2xl border-2 border-coral bg-coral py-2.5 text-[13px] font-bold text-coral-ink"
+                      : "rounded-2xl bg-canvas py-2.5 text-[13px] font-bold"
                   }
                 >
                   {m === "signin" ? "Entrar" : "Crear cuenta"}
@@ -157,7 +157,7 @@ function AuthPage() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       autoComplete="given-name"
-                      className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-[15px] font-semibold outline-none"
+                      className="rounded-2xl bg-canvas px-3 py-3 text-[15px] font-semibold outline-none"
                     />
                   </label>
                   <label className="grid gap-1.5">
@@ -169,7 +169,7 @@ function AuthPage() {
                       value={surname}
                       onChange={(e) => setSurname(e.target.value)}
                       autoComplete="family-name"
-                      className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-[15px] font-semibold outline-none"
+                      className="rounded-2xl bg-canvas px-3 py-3 text-[15px] font-semibold outline-none"
                     />
                   </label>
                 </div>
@@ -182,7 +182,7 @@ function AuthPage() {
                   <select
                     value={role}
                     onChange={(e) => setRole(e.target.value as typeof role)}
-                    className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-[15px] font-semibold outline-none"
+                    className="rounded-2xl bg-canvas px-3 py-3 text-[15px] font-semibold outline-none"
                   >
                     <option value="FAMILY">Madre, Padre/Tutor/a legal</option>
                     <option value="THERAPIST">Terapeuta</option>
@@ -200,7 +200,7 @@ function AuthPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   autoComplete="email"
-                  className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-[15px] font-semibold outline-none"
+                  className="rounded-2xl bg-canvas px-3 py-3 text-[15px] font-semibold outline-none"
                 />
               </label>
               <label className="grid gap-1.5">
@@ -214,7 +214,7 @@ function AuthPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                  className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-[15px] font-semibold outline-none"
+                  className="rounded-2xl bg-canvas px-3 py-3 text-[15px] font-semibold outline-none"
                 />
               </label>
               <button
