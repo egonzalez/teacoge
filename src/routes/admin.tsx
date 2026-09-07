@@ -97,7 +97,7 @@ function AdminPage() {
             </button>
           </div>
 
-          <p className="mt-3 flex items-center gap-2 rounded-xl border-2 border-mint/40 bg-mint/10 p-3 text-[13px] font-bold text-mint">
+          <p className="mt-3 flex items-center gap-2 rounded-2xl border-2 border-mint/40 bg-mint/10 p-3 text-[13px] font-bold text-mint">
             <ShieldCheck className="size-4 shrink-0" />
             Ves todas las cuentas y todas las personas, aunque no te las hayan asignado.
           </p>
@@ -121,7 +121,7 @@ function AdminPage() {
                 </div>
                 <div className="mt-3 grid gap-2">
                   {all.data.users.map((u) => (
-                    <div key={u.id} className="rounded-xl border-2 border-ink/10 bg-canvas p-2.5">
+                    <div key={u.id} className="rounded-2xl bg-canvas p-2.5">
                       <p className="text-[15px] font-bold">{u.name}</p>
                       <p className="truncate text-[13px] text-ink-soft">
                         {u.email ?? "sin correo"} · {u.role}
@@ -143,7 +143,7 @@ function AdminPage() {
                 </div>
                 <div className="mt-3 grid gap-2">
                   {all.data.patients.map((p) => (
-                    <div key={p.id} className="rounded-xl border-2 border-ink/10 bg-canvas p-2.5">
+                    <div key={p.id} className="rounded-2xl bg-canvas p-2.5">
                       <p className="text-[15px] font-bold">{p.name}</p>
                       <p className="text-[13px] text-ink-soft">Creada por {p.ownerName}</p>
                       <p className="mt-1 text-[13px] text-ink-soft">

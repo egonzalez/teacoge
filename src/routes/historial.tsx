@@ -76,7 +76,7 @@ function HistoryPage() {
                 <select
                   value={person}
                   onChange={(e) => setPerson(e.target.value)}
-                  className="rounded-xl border-2 border-ink/10 bg-cream px-3 py-2.5 text-[15px] font-semibold outline-none"
+                  className="rounded-2xl bg-cream px-3 py-2.5 text-[15px] font-semibold outline-none"
                 >
                   <option value="all">Todas</option>
                   {patients.map((p) => (
@@ -93,7 +93,7 @@ function HistoryPage() {
                 <select
                   value={period}
                   onChange={(e) => setPeriod(e.target.value)}
-                  className="rounded-xl border-2 border-ink/10 bg-cream px-3 py-2.5 text-[15px] font-semibold outline-none"
+                  className="rounded-2xl bg-cream px-3 py-2.5 text-[15px] font-semibold outline-none"
                 >
                   {PERIODS.map((p) => (
                     <option key={p.key} value={p.key}>
@@ -136,10 +136,10 @@ function HistoryPage() {
                     {list.map((e) => (
                       <div
                         key={e.id}
-                        className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2 rounded-xl border-2 border-ink/10 bg-canvas p-2.5"
+                        className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2 rounded-2xl bg-canvas p-2.5"
                       >
                         <span
-                          className={`grid size-9 place-items-center rounded-xl font-display text-sm font-semibold ${KIND_ACCENT[e.kind].tile}`}
+                          className={`grid size-9 place-items-center rounded-2xl font-display text-sm font-semibold ${KIND_ACCENT[e.kind].tile}`}
                         >
                           {KIND_LABEL[e.kind][0]}
                         </span>

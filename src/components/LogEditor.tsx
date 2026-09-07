@@ -237,7 +237,7 @@ export function LogEditor({
             type="button"
             onClick={onClose}
             aria-label="Cerrar"
-            className="grid size-9 shrink-0 place-items-center rounded-xl border-2 border-ink/10 bg-canvas"
+            className="grid size-9 shrink-0 place-items-center rounded-2xl bg-canvas"
           >
             <X className="size-4" />
           </button>
@@ -255,13 +255,13 @@ export function LogEditor({
                   required={field.required}
                   value={values[field.name] ?? ""}
                   onChange={(e) => setValues((v) => ({ ...v, [field.name]: e.target.value }))}
-                  className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+                  className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
                 />
               ) : field.type === "select" ? (
                 <select
                   value={values[field.name] ?? ""}
                   onChange={(e) => setValues((v) => ({ ...v, [field.name]: e.target.value }))}
-                  className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+                  className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
                 >
                   {field.options?.map((o) => (
                     <option key={o.value} value={o.value}>
@@ -283,7 +283,7 @@ export function LogEditor({
                   required={field.required}
                   value={values[field.name] ?? ""}
                   onChange={(e) => setValues((v) => ({ ...v, [field.name]: e.target.value }))}
-                  className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+                  className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
                 />
               )}
             </label>

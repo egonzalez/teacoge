@@ -98,22 +98,22 @@ export function PatientAccessDialog({
               type="button"
               onClick={onClose}
               aria-label="Cerrar"
-              className="grid size-9 shrink-0 place-items-center rounded-xl border-2 border-ink/10 bg-canvas"
+              className="grid size-9 shrink-0 place-items-center rounded-2xl bg-canvas"
             >
               <X className="size-4" />
             </button>
           </div>
 
-          {access.isLoading && <div className="mt-3 h-20 animate-pulse rounded-xl bg-cream" />}
+          {access.isLoading && <div className="mt-3 h-20 animate-pulse rounded-2xl bg-cream" />}
           {access.error && (
-            <p className="mt-3 rounded-xl border-2 border-berry/40 bg-berry/10 p-3 text-[13px] font-bold text-berry">
+            <p className="mt-3 rounded-2xl border-2 border-berry/40 bg-berry/10 p-3 text-[13px] font-bold text-berry">
               {access.error instanceof Error ? access.error.message : "No se pudieron cargar los accesos"}
             </p>
           )}
 
           <div className="mt-3 grid gap-2">
             {(access.data?.entries ?? []).map((entry) => (
-              <div key={entry.userId} className="rounded-xl border-2 border-ink/10 bg-canvas p-2.5">
+              <div key={entry.userId} className="rounded-2xl bg-canvas p-2.5">
                 <div className="flex items-start gap-2">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[15px] font-bold">{entry.name}</p>
@@ -133,7 +133,7 @@ export function PatientAccessDialog({
                         )
                       }
                       aria-label={`Quitar acceso de ${entry.name}`}
-                      className="grid size-9 shrink-0 place-items-center rounded-xl border-2 border-berry bg-berry/10 text-berry disabled:opacity-60"
+                      className="grid size-9 shrink-0 place-items-center rounded-2xl border-2 border-berry bg-berry/10 text-berry disabled:opacity-60"
                     >
                       <Trash2 className="size-4" />
                     </button>
@@ -159,8 +159,8 @@ export function PatientAccessDialog({
                       }
                       className={
                         entry.canWrite === opt.w
-                          ? "rounded-lg border-2 border-coral bg-coral/15 px-2 py-2 text-[12px] font-bold"
-                          : "rounded-lg border-2 border-ink/10 bg-cream px-2 py-2 text-[12px] font-semibold text-ink-soft"
+                          ? "rounded-xl border-2 border-coral bg-coral/15 px-2 py-2 text-[12px] font-bold"
+                          : "rounded-xl bg-cream px-2 py-2 text-[12px] font-semibold text-ink-soft"
                       }
                     >
                       {opt.label}
@@ -173,7 +173,7 @@ export function PatientAccessDialog({
             {(access.data?.pending ?? []).map((invite) => (
               <div
                 key={invite.code}
-                className="flex items-start gap-2 rounded-xl border-2 border-dashed border-ink/20 bg-cream p-2.5"
+                className="flex items-start gap-2 rounded-2xl border-2 border-dashed border-ink/20 bg-cream p-2.5"
               >
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[15px] font-bold">{invite.email ?? "Invitación"}</p>
@@ -188,7 +188,7 @@ export function PatientAccessDialog({
                     run(() => cancel({ data: { patientId, code: invite.code } }), "Invitación anulada")
                   }
                   aria-label="Anular invitación"
-                  className="grid size-9 shrink-0 place-items-center rounded-xl border-2 border-berry bg-berry/10 text-berry disabled:opacity-60"
+                  className="grid size-9 shrink-0 place-items-center rounded-2xl border-2 border-berry bg-berry/10 text-berry disabled:opacity-60"
                 >
                   <Trash2 className="size-4" />
                 </button>
@@ -196,7 +196,7 @@ export function PatientAccessDialog({
             ))}
           </div>
 
-          <form onSubmit={submit} className="mt-4 grid gap-3 border-t-2 border-ink/10 pt-4">
+          <form onSubmit={submit} className="mt-4 grid gap-3 pt-4">
             <label className="grid gap-1.5">
               <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
                 Dar acceso a un correo
@@ -206,7 +206,7 @@ export function PatientAccessDialog({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="terapeuta@centro.es"
-                className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+                className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
               />
             </label>
 
@@ -217,7 +217,7 @@ export function PatientAccessDialog({
               <select
                 value={role}
                 onChange={(e) => setRole(e.target.value as typeof role)}
-                className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+                className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
               >
                 {ROLES.map((r) => (
                   <option key={r.v} value={r.v}>
@@ -238,8 +238,8 @@ export function PatientAccessDialog({
                   onClick={() => setCanWrite(opt.w)}
                   className={
                     canWrite === opt.w
-                      ? "rounded-lg border-2 border-coral bg-coral/15 px-2 py-2.5 text-[12px] font-bold"
-                      : "rounded-lg border-2 border-ink/10 bg-cream px-2 py-2.5 text-[12px] font-semibold text-ink-soft"
+                      ? "rounded-xl border-2 border-coral bg-coral/15 px-2 py-2.5 text-[12px] font-bold"
+                      : "rounded-xl bg-cream px-2 py-2.5 text-[12px] font-semibold text-ink-soft"
                   }
                 >
                   {opt.label}

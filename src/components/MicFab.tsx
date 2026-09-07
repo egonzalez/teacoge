@@ -118,7 +118,7 @@ export function MicFab({
                   setPhase("idle");
                 }}
                 aria-label="Cerrar"
-                className="grid size-9 place-items-center rounded-xl border-2 border-ink/10 bg-canvas"
+                className="grid size-9 place-items-center rounded-2xl bg-canvas"
               >
                 <X className="size-4" />
               </button>
@@ -159,7 +159,7 @@ export function MicFab({
                     <select
                       value={target}
                       onChange={(e) => setTarget(e.target.value)}
-                      className="rounded-xl border-2 border-ink/10 bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+                      className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
                     >
                       {patients.map((p) => (
                         <option key={p.id} value={p.id}>
@@ -174,7 +174,7 @@ export function MicFab({
                   onChange={(e) => setText(e.target.value)}
                   rows={5}
                   placeholder="Mateo hizo caca en el orinal a las 10 y tuvo una rabieta por el ruido…"
-                  className="rounded-xl border-2 border-ink/10 bg-canvas p-3 text-[15px] font-semibold outline-none"
+                  className="rounded-2xl bg-canvas p-3 text-[15px] font-semibold outline-none"
                 />
                 <button
                   onClick={save}

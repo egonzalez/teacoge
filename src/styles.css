@@ -211,15 +211,13 @@ html.theme-light {
 }
 
 @utility card-note {
-  border-radius: 1.25rem;
-  border: 2px solid color-mix(in oklch, var(--color-ink) 14%, transparent);
+  border-radius: 1.75rem;
   background-color: var(--color-cream);
-  box-shadow: 0 3px 0 0 color-mix(in oklch, var(--color-ink) 10%, transparent);
+  box-shadow: 0 2px 12px 0 color-mix(in oklch, var(--color-ink) 8%, transparent);
 }
 
 @utility chip-filter {
   border-radius: 999px;
-  border: 2px solid color-mix(in oklch, var(--color-ink) 12%, transparent);
   background-color: var(--color-cream);
   padding: 0.5rem 0.9rem;
   font-size: 0.8125rem;
@@ -235,7 +233,6 @@ html.theme-light {
 
 @utility chip-filter-active {
   border-radius: 999px;
-  border: 2px solid var(--color-coral);
   background-color: var(--color-coral);
   color: var(--color-coral-ink);
   padding: 0.5rem 0.9rem;

@@ -65,9 +65,9 @@ export function UserMenu({
     <>
       <button
         onClick={() => setOpen(true)}
-        className="flex min-w-0 shrink items-center gap-2 rounded-xl border-2 border-ink/10 bg-cream px-2 py-1.5 text-left"
+        className="flex min-w-0 shrink items-center gap-2 rounded-2xl bg-cream px-2 py-1.5 text-left"
       >
-        <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-coral font-display text-[13px] font-semibold text-coral-ink">
+        <span className="grid size-7 shrink-0 place-items-center rounded-xl bg-coral font-display text-[13px] font-semibold text-coral-ink">
           {initials}
         </span>
         <span className="hidden min-w-0 flex-col leading-tight sm:flex">
@@ -94,7 +94,7 @@ export function UserMenu({
               <button
                 onClick={() => setOpen(false)}
                 aria-label="Cerrar"
-                className="grid size-9 shrink-0 place-items-center rounded-xl border-2 border-ink/10 bg-cream"
+                className="grid size-9 shrink-0 place-items-center rounded-2xl bg-cream"
               >
                 <X className="size-4" />
               </button>
@@ -103,7 +103,7 @@ export function UserMenu({
             <div className="mt-4 grid gap-2">
               <button
                 onClick={toggle}
-                className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-left text-[14px] font-bold"
+                className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-left text-[14px] font-bold"
               >
                 {theme === "dark" ? (
                   <Sun className="size-4 text-butter" />
@@ -116,7 +116,7 @@ export function UserMenu({
               <Link
                 to="/perfil"
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-[14px] font-bold"
+                className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-[14px] font-bold"
               >
                 <KeyRound className="size-4 text-coral" />
                 Tu perfil y contraseña
@@ -125,7 +125,7 @@ export function UserMenu({
               <Link
                 to="/historial"
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-[14px] font-bold"
+                className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-[14px] font-bold"
               >
                 <HistoryIcon className="size-4 text-sky" />
                 Historial
@@ -138,7 +138,7 @@ export function UserMenu({
                     setOpen(false);
                     setExporting(true);
                   }}
-                  className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-left text-[14px] font-bold"
+                  className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-left text-[14px] font-bold"
                 >
                   <FileDown className="size-4 text-berry" />
                   Exportar
@@ -150,7 +150,7 @@ export function UserMenu({
                   setOpen(false);
                   setPeople(true);
                 }}
-                className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-left text-[14px] font-bold"
+                className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-left text-[14px] font-bold"
               >
                 <Users className="size-4 text-coral" />
                 Personas
@@ -161,7 +161,7 @@ export function UserMenu({
                 <Link
                   to="/admin"
                   onClick={() => setOpen(false)}
-                  className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-[14px] font-bold"
+                  className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-[14px] font-bold"
                 >
                   <ShieldCheck className="size-4 text-mint" />
                   Panel de administración
@@ -171,7 +171,7 @@ export function UserMenu({
               <Link
                 to="/eula"
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-2.5 rounded-xl border-2 border-ink/10 bg-canvas px-3 py-3 text-[14px] font-bold"
+                className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-[14px] font-bold"
               >
                 <FileText className="size-4 text-mint" />
                 Condiciones de uso (EULA)
@@ -179,7 +179,7 @@ export function UserMenu({
 
               <button
                 onClick={signOut}
-                className="flex items-center gap-2.5 rounded-xl border-2 border-berry/40 bg-berry/10 px-3 py-3 text-left text-[14px] font-bold text-berry"
+                className="flex items-center gap-2.5 rounded-2xl border-2 border-berry/40 bg-berry/10 px-3 py-3 text-left text-[14px] font-bold text-berry"
               >
                 <LogOut className="size-4" />
                 Cerrar sesión

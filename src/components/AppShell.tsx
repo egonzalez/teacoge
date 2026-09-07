@@ -176,7 +176,7 @@ function CreatePatient({ onCreated }: { onCreated: () => void }) {
             onChange={(e) => setName(e.target.value)}
             required
             placeholder="Mateo"
-            className="rounded-xl border-2 border-ink/10 bg-cream px-3 py-3 text-[15px] font-semibold outline-none"
+            className="rounded-2xl bg-cream px-3 py-3 text-[15px] font-semibold outline-none"
           />
         </label>
         <label className="grid gap-1.5">
@@ -188,7 +188,7 @@ function CreatePatient({ onCreated }: { onCreated: () => void }) {
             onChange={(e) => setSurname(e.target.value)}
             required
             placeholder="García"
-            className="rounded-xl border-2 border-ink/10 bg-cream px-3 py-3 text-[15px] font-semibold outline-none"
+            className="rounded-2xl bg-cream px-3 py-3 text-[15px] font-semibold outline-none"
           />
         </label>
         <label className="grid gap-1.5">
@@ -199,7 +199,7 @@ function CreatePatient({ onCreated }: { onCreated: () => void }) {
             type="date"
             value={birth}
             onChange={(e) => setBirth(e.target.value)}
-            className="rounded-xl border-2 border-ink/10 bg-cream px-3 py-3 text-[15px] font-semibold outline-none"
+            className="rounded-2xl bg-cream px-3 py-3 text-[15px] font-semibold outline-none"
           />
         </label>
         <button
