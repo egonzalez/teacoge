@@ -67,3 +67,4 @@
 - [ ] Solo padres/tutores crean personas y tienen permisos totales
 - [ ] Pantalla de administrador: todos los usuarios y personas, exportable a Excel
 - [ ] Tarjetas de la lista: quitar recuadros ant./desc./reg., dejar solo lo esencial
+- [ ] Unificar los tonos de verde en un solo verde (pendiente de confirmación)
