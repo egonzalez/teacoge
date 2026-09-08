@@ -9,6 +9,8 @@ export type AccessEntry = {
   email: string | null;
   canWrite: boolean;
   isOwner: boolean;
+  role: string | null;
+  level: "ADMIN" | "WRITE" | "READ";
 };
 
 export type PendingInvite = {
@@ -55,24 +57,35 @@ export const listAccess = createServerFn({ method: "GET" })
 
     const { data: rows, error } = await supabaseAdmin
       .from("patient_access")
-      .select("user_id, can_write")
+      .select("user_id, can_write, role")
       .eq("patient_id", data.patientId);
     if (error) throw new Error(error.message);
 
     const ids = [...new Set((rows ?? []).map((r) => r.user_id))];
     const { data: people } = ids.length
-      ? await supabaseAdmin.from("profiles").select("id, full_name, surname, email").in("id", ids)
-      : { data: [] as { id: string; full_name: string | null; surname: string | null; email: string | null }[] };
+      ? await supabaseAdmin.from("profiles").select("id, full_name, surname, email, role").in("id", ids)
+      : {
+          data: [] as {
+            id: string;
+            full_name: string | null;
+            surname: string | null;
+            email: string | null;
+            role: string | null;
+          }[],
+        };
     const byId = new Map((people ?? []).map((p) => [p.id, p]));
 
     const entries: AccessEntry[] = (rows ?? []).map((r) => {
       const profile = byId.get(r.user_id);
+      const isOwner = r.user_id === patient.created_by;
       return {
         userId: r.user_id,
         name: profile ? displayName(profile) : "Usuario",
         email: profile?.email ?? null,
         canWrite: r.can_write,
-        isOwner: r.user_id === patient.created_by,
+        isOwner,
+        role: (r as { role?: string | null }).role ?? profile?.role ?? null,
+        level: isOwner ? ("ADMIN" as const) : r.can_write ? ("WRITE" as const) : ("READ" as const),
       };
     });
 
