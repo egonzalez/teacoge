@@ -259,6 +259,10 @@ export function PatientForm({
         area,
         notes: value.trim(),
       })),
+      behaviors: Object.entries(behaviors).map(([area, value]) => ({
+        area,
+        notes: value.trim(),
+      })),
     };
 
     const { data: auth } = await supabase.auth.getUser();
