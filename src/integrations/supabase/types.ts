@@ -25,6 +25,8 @@ export type Database = {
           id: string
           inferred_function: Database["public"]["Enums"]["behavior_function"]
           intensity: number | null
+          latitude: number | null
+          longitude: number | null
           patient_id: string
           raw_audio_transcription: string | null
           regulation: string | null
@@ -41,6 +43,8 @@ export type Database = {
           id?: string
           inferred_function?: Database["public"]["Enums"]["behavior_function"]
           intensity?: number | null
+          latitude?: number | null
+          longitude?: number | null
           patient_id: string
           raw_audio_transcription?: string | null
           regulation?: string | null
@@ -57,6 +61,8 @@ export type Database = {
           id?: string
           inferred_function?: Database["public"]["Enums"]["behavior_function"]
           intensity?: number | null
+          latitude?: number | null
+          longitude?: number | null
           patient_id?: string
           raw_audio_transcription?: string | null
           regulation?: string | null
@@ -80,6 +86,8 @@ export type Database = {
           created_by: string
           food_description: string | null
           id: string
+          latitude: number | null
+          longitude: number | null
           meal_type: string | null
           patient_id: string
           raw_audio_transcription: string | null
@@ -92,6 +100,8 @@ export type Database = {
           created_by?: string
           food_description?: string | null
           id?: string
+          latitude?: number | null
+          longitude?: number | null
           meal_type?: string | null
           patient_id: string
           raw_audio_transcription?: string | null
@@ -104,6 +114,8 @@ export type Database = {
           created_by?: string
           food_description?: string | null
           id?: string
+          latitude?: number | null
+          longitude?: number | null
           meal_type?: string | null
           patient_id?: string
           raw_audio_transcription?: string | null
@@ -127,6 +139,8 @@ export type Database = {
           created_by: string
           dose: string | null
           id: string
+          latitude: number | null
+          longitude: number | null
           medication_name: string
           patient_id: string
           raw_audio_transcription: string | null
@@ -139,6 +153,8 @@ export type Database = {
           created_by?: string
           dose?: string | null
           id?: string
+          latitude?: number | null
+          longitude?: number | null
           medication_name: string
           patient_id: string
           raw_audio_transcription?: string | null
@@ -151,6 +167,8 @@ export type Database = {
           created_by?: string
           dose?: string | null
           id?: string
+          latitude?: number | null
+          longitude?: number | null
           medication_name?: string
           patient_id?: string
           raw_audio_transcription?: string | null
@@ -410,6 +428,8 @@ export type Database = {
           created_at: string
           created_by: string
           id: string
+          latitude: number | null
+          longitude: number | null
           notes: string | null
           patient_id: string
           quality: number | null
@@ -422,6 +442,8 @@ export type Database = {
           created_at?: string
           created_by?: string
           id?: string
+          latitude?: number | null
+          longitude?: number | null
           notes?: string | null
           patient_id: string
           quality?: number | null
@@ -434,6 +456,8 @@ export type Database = {
           created_at?: string
           created_by?: string
           id?: string
+          latitude?: number | null
+          longitude?: number | null
           notes?: string | null
           patient_id?: string
           quality?: number | null
@@ -458,7 +482,9 @@ export type Database = {
           created_by: string
           id: string
           initiative: Database["public"]["Enums"]["sphincter_initiative"]
+          latitude: number | null
           location: Database["public"]["Enums"]["sphincter_location"]
+          longitude: number | null
           notes: string | null
           patient_id: string
           raw_audio_transcription: string | null
@@ -471,7 +497,9 @@ export type Database = {
           created_by?: string
           id?: string
           initiative?: Database["public"]["Enums"]["sphincter_initiative"]
+          latitude?: number | null
           location?: Database["public"]["Enums"]["sphincter_location"]
+          longitude?: number | null
           notes?: string | null
           patient_id: string
           raw_audio_transcription?: string | null
@@ -484,7 +512,9 @@ export type Database = {
           created_by?: string
           id?: string
           initiative?: Database["public"]["Enums"]["sphincter_initiative"]
+          latitude?: number | null
           location?: Database["public"]["Enums"]["sphincter_location"]
+          longitude?: number | null
           notes?: string | null
           patient_id?: string
           raw_audio_transcription?: string | null
