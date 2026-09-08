@@ -105,7 +105,7 @@ export function PatientsDialog({
                       </button>
                     </div>
 
-                    {areas.length > 0 && (
+                    {(areas.length > 0 || behaviors.length > 0) && (
                       <div className="mt-2 flex flex-wrap gap-1.5">
                         {areas.map((a) => (
                           <span
@@ -113,6 +113,14 @@ export function PatientsDialog({
                             className="rounded-full bg-cream px-2 py-0.5 text-[11px] font-bold text-ink-soft"
                           >
                             {sensoryLabel(a.area)}
+                          </span>
+                        ))}
+                        {behaviors.map((b) => (
+                          <span
+                            key={`b-${b.area}`}
+                            className="rounded-full bg-coral/15 px-2 py-0.5 text-[11px] font-bold text-ink-soft"
+                          >
+                            {behaviorLabel(b.area)}
                           </span>
                         ))}
                       </div>
