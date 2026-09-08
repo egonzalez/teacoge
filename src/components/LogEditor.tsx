@@ -215,13 +215,13 @@ export function LogEditor({
       }
       if (kind === "SLEEP" && payload["awakenings"] === null) payload["awakenings"] = 0;
 
-      const hasCoords =
-        typeof entry?.row["latitude"] === "number" && typeof entry?.row["longitude"] === "number";
       if (!hasCoords) {
-        const coords = await currentPosition();
+        const coords = coordsRef.current ?? (await currentPosition());
         if (coords) {
           payload["latitude"] = coords.latitude;
           payload["longitude"] = coords.longitude;
+        } else {
+          toast.info("Guardado sin ubicación: revisa el permiso de ubicación del navegador.");
         }
       }
 
