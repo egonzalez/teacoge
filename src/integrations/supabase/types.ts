@@ -340,6 +340,7 @@ export type Database = {
       }
       patients: {
         Row: {
+          behaviors: Json
           birth_date: string | null
           created_at: string
           created_by: string
@@ -349,6 +350,7 @@ export type Database = {
           sensory_notes: string | null
         }
         Insert: {
+          behaviors?: Json
           birth_date?: string | null
           created_at?: string
           created_by?: string
@@ -358,6 +360,7 @@ export type Database = {
           sensory_notes?: string | null
         }
         Update: {
+          behaviors?: Json
           birth_date?: string | null
           created_at?: string
           created_by?: string
