@@ -4,6 +4,7 @@ import { Check, Loader2, Pencil, Pill, Plus, Trash2, UserPlus, X } from "lucide-
 import { toast } from "sonner";
 
 import { ModalPortal } from "@/components/ModalPortal";
+import { PHOTO_BUCKET, PatientAvatar } from "@/components/PatientAvatar";
 import { MedicationPlanDialog } from "@/components/MedicationPlan";
 import { PatientAccessDialog } from "@/components/PatientAccess";
 
@@ -93,6 +94,7 @@ export function PatientsDialog({
                         ) : (
                           <span className="size-4 shrink-0" />
                         )}
+                        <PatientAvatar path={p.photo_path} name={p.first_name} className="size-9" />
                         <span className="truncate text-[15px] font-bold">{p.first_name}</span>
                       </button>
                       <button
@@ -227,9 +229,30 @@ export function PatientForm({
     for (const item of parseBehaviors(patient?.behaviors)) out[item.area] = item.notes;
     return out;
   });
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const queryClient = useQueryClient();
+
+  const pickPhoto = (file: File | null) => {
+    setPhotoFile(file);
+    setPhotoPreview(file ? URL.createObjectURL(file) : null);
+  };
+
+  const uploadPhoto = async (patientId: string) => {
+    if (!photoFile) return;
+    const ext = photoFile.name.split(".").pop()?.toLowerCase() || "jpg";
+    const path = `${patientId}/foto-${Date.now()}.${ext}`;
+    const up = await supabase.storage
+      .from(PHOTO_BUCKET)
+      .upload(path, photoFile, { upsert: true, contentType: photoFile.type });
+    if (up.error) {
+      toast.error("No se pudo guardar la foto");
+      return;
+    }
+    await supabase.from("patients").update({ photo_path: path }).eq("id", patientId);
+  };
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["patients"] });
 
@@ -280,6 +303,7 @@ export function PatientForm({
       toast.error(res.error.message);
       return;
     }
+    if (patient) await uploadPhoto(patient.id);
     if (!patient) {
       const { data: created } = await supabase
         .from("patients")
@@ -305,6 +329,7 @@ export function PatientForm({
           },
           { onConflict: "patient_id,user_id" },
         );
+        await uploadPhoto(created.id);
         onSelect(created.id);
       }
     }
@@ -369,6 +394,33 @@ export function PatientForm({
               className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
             />
           </label>
+
+          <div className="flex items-center gap-3">
+            {photoPreview ? (
+              <img
+                src={photoPreview}
+                alt="Foto elegida"
+                className="size-16 shrink-0 rounded-md object-cover"
+              />
+            ) : (
+              <PatientAvatar
+                path={patient?.photo_path ?? null}
+                name={patient?.first_name ?? "la persona"}
+                className="size-16"
+              />
+            )}
+            <label className="grid flex-1 gap-1.5">
+              <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
+                Foto (opcional)
+              </span>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => pickPhoto(e.target.files?.[0] ?? null)}
+                className="text-[13px] font-semibold"
+              />
+            </label>
+          </div>
 
           <label className="grid gap-1.5">
             <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">

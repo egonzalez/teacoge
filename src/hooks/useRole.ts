@@ -19,20 +19,33 @@ export function useIsAdmin(userId: string | undefined) {
   return { isAdmin: query.data === true, loading: query.isLoading };
 }
 
-export function useIsGuardian(userId: string | undefined) {
-  const query = useQuery({
+function useProfile(userId: string | undefined) {
+  return useQuery({
     queryKey: ["profile-role", userId],
     enabled: Boolean(userId),
     queryFn: async () => {
       const { data, error } = await supabase
         .from("profiles")
-        .select("role")
+        .select("role, relation")
         .eq("id", userId!)
         .maybeSingle();
       if (error) throw new Error(error.message);
-      return data?.role ?? null;
+      return data ?? null;
     },
   });
+}
 
-  return { isGuardian: query.data === "FAMILY", loading: query.isLoading };
+export function useIsGuardian(userId: string | undefined) {
+  const query = useProfile(userId);
+  return { isGuardian: query.data?.role === "FAMILY", loading: query.isLoading };
+}
+
+/** Rol y vínculo (Madre, Padre, Tutor/a, Especialista, Educador/a). */
+export function useProfileIdentity(userId: string | undefined) {
+  const query = useProfile(userId);
+  return {
+    role: query.data?.role ?? null,
+    relation: (query.data as { relation?: string | null } | null)?.relation ?? null,
+    loading: query.isLoading,
+  };
 }

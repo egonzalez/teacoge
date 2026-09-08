@@ -17,6 +17,7 @@ type ShellRender = (args: {
   patients: Patient[];
   logs: PatientLogs | undefined;
   loading: boolean;
+  selectPatient: (id: string) => void;
 }) => ReactNode;
 
 export function AppShell({
@@ -74,7 +75,13 @@ export function AppShell({
 
         {!authLoading && user && patient && (
           <>
-            {children({ patient, patients: list, logs: logs.data, loading: logs.isLoading })}
+            {children({
+              patient,
+              patients: list,
+              logs: logs.data,
+              loading: logs.isLoading,
+              selectPatient: select,
+            })}
             <MicFab patientId={patient.id} />
           </>
         )}

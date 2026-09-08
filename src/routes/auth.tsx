@@ -8,6 +8,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { redeemInvite } from "@/lib/invites.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { PROFILE_CHOICES } from "@/lib/roles";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -36,7 +37,10 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [surname, setSurname] = useState("");
-  const [role, setRole] = useState<"FAMILY" | "THERAPIST" | "EDUCATOR">("FAMILY");
+  const [profileKind, setProfileKind] = useState("MOTHER");
+  const choice = PROFILE_CHOICES.find((c) => c.key === profileKind) ?? PROFILE_CHOICES[0]!;
+  const role = choice.role;
+  const relation = choice.relation;
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const redeem = useServerFn(redeemInvite);
@@ -47,6 +51,7 @@ function AuthPage() {
       full_name?: string;
       surname?: string;
       role?: string;
+      relation?: string;
     } | undefined;
     void supabase.from("profiles").upsert(
       {
@@ -55,6 +60,7 @@ function AuthPage() {
         full_name: meta?.full_name ?? null,
         surname: meta?.surname ?? null,
         role: (meta?.role as "FAMILY" | "THERAPIST" | "EDUCATOR") ?? "FAMILY",
+        relation: meta?.relation ?? null,
       },
       { onConflict: "id" },
     );
@@ -82,7 +88,7 @@ function AuthPage() {
           password,
           options: {
             emailRedirectTo: window.location.origin,
-            data: { full_name: name, surname, role },
+            data: { full_name: name, surname, role, relation },
           },
         });
         if (error) throw error;
@@ -180,13 +186,15 @@ function AuthPage() {
                     Perfil
                   </span>
                   <select
-                    value={role}
-                    onChange={(e) => setRole(e.target.value as typeof role)}
+                    value={profileKind}
+                    onChange={(e) => setProfileKind(e.target.value)}
                     className="rounded-2xl bg-canvas px-3 py-3 text-[15px] font-semibold outline-none"
                   >
-                    <option value="FAMILY">Madre, Padre/Tutor/a legal</option>
-                    <option value="THERAPIST">Terapeuta</option>
-                    <option value="EDUCATOR">Docente</option>
+                    {PROFILE_CHOICES.map((c) => (
+                      <option key={c.key} value={c.key}>
+                        {c.label}
+                      </option>
+                    ))}
                   </select>
                 </label>
               )}

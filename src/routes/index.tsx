@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Pencil, Plus, Search } from "lucide-react";
+import { Pencil, Plus, Repeat, Search } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
 import { LogEditor } from "@/components/LogEditor";
+import { PatientAvatar } from "@/components/PatientAvatar";
 import {
   KIND_ACCENT,
   KIND_LABEL,
@@ -41,10 +42,11 @@ function LogsPage() {
   const [term, setTerm] = useState("");
   const [editing, setEditing] = useState<{ kind: LogKind; entry?: TimelineEntry } | null>(null);
   const [activeKind, setActiveKind] = useState<LogKind | null>(null);
+  const [switching, setSwitching] = useState(false);
 
   return (
     <AppShell>
-      {({ patient, logs, loading }) => {
+      {({ patient, patients, logs, loading, selectPatient }) => {
         const entries = logs?.entries ?? [];
         const filtered = entries.filter((e) => {
           const text = `${e.title} ${e.subtitle} ${e.keywords}`.toLowerCase();
@@ -53,10 +55,48 @@ function LogsPage() {
 
         return (
           <>
-            <h1 className="text-2xl text-balance sm:text-3xl">{patient.first_name}</h1>
+            <div className="flex items-center gap-2">
+              <PatientAvatar
+                path={patient.photo_path}
+                name={patient.first_name}
+                className="size-12"
+              />
+              <h1 className="min-w-0 text-2xl text-balance sm:text-3xl">{patient.first_name}</h1>
+              <button
+                onClick={() => setSwitching((v) => !v)}
+                aria-label="Cambiar de persona"
+                aria-expanded={switching}
+                className="grid size-9 shrink-0 place-items-center rounded-md bg-cream"
+              >
+                <Repeat className="size-4" />
+              </button>
+            </div>
             <p className="mt-1 text-[15px] text-ink-soft">
               {filtered.length} registro{filtered.length === 1 ? "" : "s"}
             </p>
+
+            {switching && (
+              <label className="mt-3 grid gap-1.5">
+                <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
+                  Cambiar de persona
+                </span>
+                <select
+                  value={patient.id}
+                  onChange={(e) => {
+                    selectPatient(e.target.value);
+                    setSwitching(false);
+                    setActiveKind(null);
+                  }}
+                  className="rounded-md bg-cream px-3 py-2.5 text-[15px] font-semibold outline-none"
+                >
+                  {patients.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.first_name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
 
             <div className="mt-4 flex items-center gap-2 rounded-md bg-cream px-3 py-2.5">
               <Search className="size-4 shrink-0 text-ink-soft" />
