@@ -5,6 +5,7 @@ import { Mic, Square, X, Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
 
 import { processVoice, transcribeAudio } from "@/lib/voice.functions";
+import { currentPosition, type Coords } from "@/lib/geo";
 
 type Phase = "idle" | "recording" | "transcribing" | "review" | "saving";
 

@@ -125,6 +125,9 @@ export const processVoice = createServerFn({ method: "POST" })
           .array(z.object({ id: z.string().uuid(), name: z.string() }))
           .optional()
           .default([]),
+        coords: z
+          .object({ latitude: z.number(), longitude: z.number() })
+          .nullish(),
       })
       .parse(data),
   )
