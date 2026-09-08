@@ -70,16 +70,6 @@ function LogsPage() {
 
             {loading && <div className="card-note mt-4 h-32 animate-pulse" />}
 
-            {KINDS.map((kind) => {
-              const list = filtered
-                .filter((e) => e.kind === kind)
-                .sort((a, b) => (a.at < b.at ? 1 : -1));
-              return {
-                kind,
-                list,
-                count: list.length,
-              };
-            }).map(({ kind, list, count }) => null)}
 
             <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
               {KINDS.map((kind) => {
