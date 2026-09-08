@@ -222,21 +222,30 @@ export function PatientForm({
     for (const item of parseSensory(patient?.sensory_difficulties)) out[item.area] = item.notes;
     return out;
   });
+  const [behaviors, setBehaviors] = useState<Record<string, string>>(() => {
+    const out: Record<string, string> = {};
+    for (const item of parseBehaviors(patient?.behaviors)) out[item.area] = item.notes;
+    return out;
+  });
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const queryClient = useQueryClient();
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["patients"] });
 
-  const toggleArea = (key: string) =>
-    setAreas((prev) => {
-      if (key in prev) {
-        const next = { ...prev };
-        delete next[key];
-        return next;
-      }
-      return { ...prev, [key]: "" };
-    });
+  const toggle =
+    (setter: React.Dispatch<React.SetStateAction<Record<string, string>>>) => (key: string) =>
+      setter((prev) => {
+        if (key in prev) {
+          const next = { ...prev };
+          delete next[key];
+          return next;
+        }
+        return { ...prev, [key]: "" };
+      });
+
+  const toggleArea = toggle(setAreas);
+  const toggleBehavior = toggle(setBehaviors);
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
