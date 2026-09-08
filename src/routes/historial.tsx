@@ -36,6 +36,7 @@ const PERIODS: { key: string; label: string; days: number | null }[] = [
   { key: "30", label: "30 días", days: 30 },
   { key: "90", label: "3 meses", days: 90 },
   { key: "all", label: "Todo", days: null },
+  { key: "custom", label: "Otro (elegir fechas)", days: null },
 ];
 
 const KINDS: LogKind[] = ["ABC", "SLEEP", "MEAL", "SPHINCTER", "MEDICATION"];
@@ -48,6 +49,8 @@ function HistoryPage() {
   const [openKind, setOpenKind] = useState<LogKind | null>(null);
   const [view, setView] = useState<"list" | "chart">("list");
   const [day, setDay] = useState<string | null>(null);
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
 
   const open = (kind: LogKind, mode: "list" | "chart") => {
     setDay(null);
