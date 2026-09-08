@@ -36,6 +36,7 @@ const PERIODS: { key: string; label: string; days: number | null }[] = [
   { key: "30", label: "30 días", days: 30 },
   { key: "90", label: "3 meses", days: 90 },
   { key: "all", label: "Todo", days: null },
+  { key: "custom", label: "Otro (elegir fechas)", days: null },
 ];
 
 const KINDS: LogKind[] = ["ABC", "SLEEP", "MEAL", "SPHINCTER", "MEDICATION"];
@@ -48,6 +49,8 @@ function HistoryPage() {
   const [openKind, setOpenKind] = useState<LogKind | null>(null);
   const [view, setView] = useState<"list" | "chart">("list");
   const [day, setDay] = useState<string | null>(null);
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
 
   const open = (kind: LogKind, mode: "list" | "chart") => {
     setDay(null);
@@ -63,11 +66,18 @@ function HistoryPage() {
     <PageShell>
       {({ patients }) => {
         const names = new Map(patients.map((p) => [p.id, p.first_name]));
+        const custom = period === "custom";
         const days = PERIODS.find((p) => p.key === period)?.days ?? null;
         const since = days ? Date.now() - days * 86400000 : null;
 
         const rows = (logs.data ?? []).filter((e) => {
           if (person !== "all" && e.patientId !== person) return false;
+          if (custom) {
+            const d = e.at.slice(0, 10);
+            if (from && d < from) return false;
+            if (to && d > to) return false;
+            return true;
+          }
           if (since && new Date(e.at).getTime() < since) return false;
           return true;
         });
@@ -125,7 +135,40 @@ function HistoryPage() {
                   ))}
                 </select>
               </label>
+              {custom && (
+                <>
+                  <label className="grid gap-1.5">
+                    <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
+                      Desde
+                    </span>
+                    <input
+                      type="date"
+                      value={from}
+                      onChange={(e) => {
+                        setFrom(e.target.value);
+                        setDay(null);
+                      }}
+                      className="rounded-md bg-cream px-3 py-2.5 text-[15px] font-semibold outline-none"
+                    />
+                  </label>
+                  <label className="grid gap-1.5">
+                    <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
+                      Hasta
+                    </span>
+                    <input
+                      type="date"
+                      value={to}
+                      onChange={(e) => {
+                        setTo(e.target.value);
+                        setDay(null);
+                      }}
+                      className="rounded-md bg-cream px-3 py-2.5 text-[15px] font-semibold outline-none"
+                    />
+                  </label>
+                </>
+              )}
             </div>
+
 
             {logs.isLoading && <div className="card-note mt-4 h-32 animate-pulse" />}
 
