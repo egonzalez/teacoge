@@ -2,10 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { FileDown, ShieldCheck } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
 
+import { AdminUserDialog } from "@/components/AdminUserDialog";
 import { PageShell } from "@/components/PageShell";
+import { PatientAccessDialog } from "@/components/PatientAccess";
 import { listAllUsersAndPatients } from "@/lib/admin.functions";
+
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -31,6 +35,9 @@ export const Route = createFileRoute("/admin")({
 function AdminPage() {
   const load = useServerFn(listAllUsersAndPatients);
   const all = useQuery({ queryKey: ["admin-all"], queryFn: () => load({}) });
+  const [editUser, setEditUser] = useState<string | null>(null);
+  const [accessPatient, setAccessPatient] = useState<{ id: string; name: string } | null>(null);
+
 
   const exportExcel = async () => {
     if (!all.data) return;
@@ -121,7 +128,12 @@ function AdminPage() {
                 </div>
                 <div className="mt-3 grid gap-2">
                   {all.data.users.map((u) => (
-                    <div key={u.id} className="rounded-2xl bg-canvas p-2.5">
+                    <button
+                      key={u.id}
+                      type="button"
+                      onClick={() => setEditUser(u.id)}
+                      className="rounded-2xl bg-canvas p-2.5 text-left"
+                    >
                       <p className="text-[15px] font-bold">{u.name}</p>
                       <p className="truncate text-[13px] text-ink-soft">
                         {u.email ?? "sin correo"} · {u.role}
@@ -129,7 +141,7 @@ function AdminPage() {
                       <p className="mt-1 text-[13px] text-ink-soft">
                         {u.patients.length ? u.patients.join(" · ") : "Sin personas asignadas"}
                       </p>
-                    </div>
+                    </button>
                   ))}
                 </div>
               </section>
@@ -143,18 +155,33 @@ function AdminPage() {
                 </div>
                 <div className="mt-3 grid gap-2">
                   {all.data.patients.map((p) => (
-                    <div key={p.id} className="rounded-2xl bg-canvas p-2.5">
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => setAccessPatient({ id: p.id, name: p.name })}
+                      className="rounded-2xl bg-canvas p-2.5 text-left"
+                    >
                       <p className="text-[15px] font-bold">{p.name}</p>
                       <p className="text-[13px] text-ink-soft">Creada por {p.ownerName}</p>
                       <p className="mt-1 text-[13px] text-ink-soft">
                         {p.people.length ? p.people.join(" · ") : "Sin accesos"}
                       </p>
-                    </div>
+                    </button>
                   ))}
                 </div>
               </section>
             </>
           )}
+
+          {editUser && <AdminUserDialog userId={editUser} onClose={() => setEditUser(null)} />}
+          {accessPatient && (
+            <PatientAccessDialog
+              patientId={accessPatient.id}
+              patientName={accessPatient.name}
+              onClose={() => setAccessPatient(null)}
+            />
+          )}
+
         </>
       )}
     </PageShell>
