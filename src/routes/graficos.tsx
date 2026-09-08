@@ -113,23 +113,9 @@ function sphincterSeries(entries: TimelineEntry[]): SeriesPoint[] {
   for (const e of entries) {
     if (e.kind !== "SPHINCTER") continue;
     const day = e.at.slice(0, 10);
-    const init = e.row["initiative"];
-    // accidents count as "escape" — count accidents per day
-    if (typeof init === "string" && init === "ACCIDENT") {
-      byDay.set(day, (byDay.get(day) ?? 0) + 1);
-    } else {
-      // count successful toilet/potty as positive (use +0 weight but show count)
-    }
-    byDay.set(day, (byDay.get(day) ?? 0) + 0);
+    byDay.set(day, (byDay.get(day) ?? 0) + 1);
   }
-  // Count total registers per day instead, to show activity
-  const countByDay = new Map<string, number>();
-  for (const e of entries) {
-    if (e.kind !== "SPHINCTER") continue;
-    const day = e.at.slice(0, 10);
-    countByDay.set(day, (countByDay.get(day) ?? 0) + 1);
-  }
-  return [...countByDay.entries()]
+  return [...byDay.entries()]
     .sort((a, b) => (a[0] < b[0] ? -1 : 1))
     .slice(-30)
     .map(([day, total]) => ({ day, label: dayLabel(day), total }));
