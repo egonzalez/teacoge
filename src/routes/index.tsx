@@ -40,6 +40,7 @@ const KINDS: LogKind[] = ["ABC", "SLEEP", "MEAL", "SPHINCTER", "MEDICATION"];
 function LogsPage() {
   const [term, setTerm] = useState("");
   const [editing, setEditing] = useState<{ kind: LogKind; entry?: TimelineEntry } | null>(null);
+  const [activeKind, setActiveKind] = useState<LogKind | null>(null);
 
   return (
     <AppShell>
