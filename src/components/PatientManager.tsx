@@ -71,6 +71,7 @@ export function PatientsDialog({
                 const on = p.id === selectedId;
                 const owner = p.created_by === currentUserId;
                 const areas = parseSensory(p.sensory_difficulties);
+                const behaviors = parseBehaviors(p.behaviors);
                 return (
                   <div
                     key={p.id}
