@@ -6,6 +6,7 @@ import {
   FileText,
   History as HistoryIcon,
   KeyRound,
+  LineChart,
   LogOut,
   Moon,
   ShieldCheck,
@@ -130,6 +131,16 @@ export function UserMenu({
                 <HistoryIcon className="size-4 text-sky" />
                 Historial
               </Link>
+
+              <Link
+                to="/graficos"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-[14px] font-bold"
+              >
+                <LineChart className="size-4 text-berry" />
+                Gráficos de crisis
+              </Link>
+
 
 
               {target && (
