@@ -99,29 +99,29 @@ function LogsPage() {
               })}
             </div>
 
-            {open && (() => {
+            {activeKind && (() => {
               const list = filtered
-                .filter((e) => e.kind === open)
+                .filter((e) => e.kind === activeKind)
                 .sort((a, b) => (a.at < b.at ? 1 : -1));
               return (
                 <div className="card-note mt-3 p-3">
                   <div className="flex items-center gap-2.5">
                     <span
-                      className={`grid size-8 shrink-0 place-items-center rounded-md font-display text-sm font-semibold ${KIND_ACCENT[open].tile}`}
+                      className={`grid size-8 shrink-0 place-items-center rounded-md font-display text-sm font-semibold ${KIND_ACCENT[activeKind].tile}`}
                     >
-                      {KIND_LABEL[open][0]}
+                      {KIND_LABEL[activeKind][0]}
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="text-[15px] font-extrabold leading-tight">
-                        {KIND_LABEL[open]}
+                        {KIND_LABEL[activeKind]}
                       </p>
                       <p className="text-[12px] text-ink-soft">
                         {list.length} registro{list.length === 1 ? "" : "s"}
                       </p>
                     </div>
                     <button
-                      onClick={() => setEditing({ kind: open })}
-                      aria-label={`Añadir registro de ${KIND_LABEL[open]}`}
+                      onClick={() => setEditing({ kind: activeKind })}
+                      aria-label={`Añadir registro de ${KIND_LABEL[activeKind]}`}
                       className="grid size-8 shrink-0 place-items-center rounded-md bg-coral text-coral-ink"
                     >
                       <Plus className="size-4.5" strokeWidth={3} />
@@ -130,7 +130,7 @@ function LogsPage() {
 
                   {list.length === 0 ? (
                     <p className="mt-2 text-[13px] text-ink-soft">
-                      Aún no hay registros de {KIND_LABEL[open].toLowerCase()}.
+                      Aún no hay registros de {KIND_LABEL[activeKind].toLowerCase()}.
                     </p>
                   ) : (
                     <div className="mt-2 space-y-2">
