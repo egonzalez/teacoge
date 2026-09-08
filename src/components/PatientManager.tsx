@@ -9,7 +9,14 @@ import { PatientAccessDialog } from "@/components/PatientAccess";
 
 import { supabase } from "@/integrations/supabase/client";
 import type { Patient } from "@/hooks/usePatientData";
-import { SENSORY_AREAS, parseSensory, sensoryLabel } from "@/lib/sensory";
+import {
+  BEHAVIORS,
+  SENSORY_AREAS,
+  behaviorLabel,
+  parseBehaviors,
+  parseSensory,
+  sensoryLabel,
+} from "@/lib/sensory";
 
 export function PatientsDialog({
   patients,
@@ -64,6 +71,7 @@ export function PatientsDialog({
                 const on = p.id === selectedId;
                 const owner = p.created_by === currentUserId;
                 const areas = parseSensory(p.sensory_difficulties);
+                const behaviors = parseBehaviors(p.behaviors);
                 return (
                   <div
                     key={p.id}
@@ -97,7 +105,7 @@ export function PatientsDialog({
                       </button>
                     </div>
 
-                    {areas.length > 0 && (
+                    {(areas.length > 0 || behaviors.length > 0) && (
                       <div className="mt-2 flex flex-wrap gap-1.5">
                         {areas.map((a) => (
                           <span
@@ -105,6 +113,14 @@ export function PatientsDialog({
                             className="rounded-full bg-cream px-2 py-0.5 text-[11px] font-bold text-ink-soft"
                           >
                             {sensoryLabel(a.area)}
+                          </span>
+                        ))}
+                        {behaviors.map((b) => (
+                          <span
+                            key={`b-${b.area}`}
+                            className="rounded-full bg-coral/15 px-2 py-0.5 text-[11px] font-bold text-ink-soft"
+                          >
+                            {behaviorLabel(b.area)}
                           </span>
                         ))}
                       </div>
@@ -206,21 +222,30 @@ export function PatientForm({
     for (const item of parseSensory(patient?.sensory_difficulties)) out[item.area] = item.notes;
     return out;
   });
+  const [behaviors, setBehaviors] = useState<Record<string, string>>(() => {
+    const out: Record<string, string> = {};
+    for (const item of parseBehaviors(patient?.behaviors)) out[item.area] = item.notes;
+    return out;
+  });
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const queryClient = useQueryClient();
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["patients"] });
 
-  const toggleArea = (key: string) =>
-    setAreas((prev) => {
-      if (key in prev) {
-        const next = { ...prev };
-        delete next[key];
-        return next;
-      }
-      return { ...prev, [key]: "" };
-    });
+  const toggle =
+    (setter: React.Dispatch<React.SetStateAction<Record<string, string>>>) => (key: string) =>
+      setter((prev) => {
+        if (key in prev) {
+          const next = { ...prev };
+          delete next[key];
+          return next;
+        }
+        return { ...prev, [key]: "" };
+      });
+
+  const toggleArea = toggle(setAreas);
+  const toggleBehavior = toggle(setBehaviors);
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -231,6 +256,10 @@ export function PatientForm({
       birth_date: birth || null,
       sensory_notes: notes.trim() || null,
       sensory_difficulties: Object.entries(areas).map(([area, value]) => ({
+        area,
+        notes: value.trim(),
+      })),
+      behaviors: Object.entries(behaviors).map(([area, value]) => ({
         area,
         notes: value.trim(),
       })),
@@ -330,7 +359,7 @@ export function PatientForm({
           </label>
           <label className="grid gap-1.5">
             <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
-              Apellido
+              Apellidos
             </span>
             <input
               value={surname}
@@ -384,6 +413,47 @@ export function PatientForm({
                   value={areas[a.key] ?? ""}
                   onChange={(e) => setAreas((prev) => ({ ...prev, [a.key]: e.target.value }))}
                   placeholder="Qué le ocurre y qué le ayuda…"
+                  className="rounded-2xl bg-canvas px-3 py-2 text-[14px] font-semibold outline-none"
+                />
+              </label>
+            ))}
+          </div>
+
+          <div className="grid gap-2">
+            <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
+              Conductas
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {BEHAVIORS.map((b) => {
+                const on = b.key in behaviors;
+                return (
+                  <button
+                    key={b.key}
+                    type="button"
+                    onClick={() => toggleBehavior(b.key)}
+                    aria-pressed={on}
+                    title={b.hint}
+                    className={
+                      on
+                        ? "rounded-full border-2 border-coral bg-coral/15 px-3 py-1.5 text-[12px] font-bold"
+                        : "rounded-full bg-cream px-3 py-1.5 text-[12px] font-semibold text-ink-soft"
+                    }
+                  >
+                    {b.label}
+                  </button>
+                );
+              })}
+            </div>
+            {BEHAVIORS.filter((b) => b.key in behaviors).map((b) => (
+              <label key={b.key} className="grid gap-1">
+                <span className="text-[11px] font-bold text-ink-soft">{b.label}</span>
+                <span className="text-[11px] font-semibold text-ink-soft/80">{b.hint}</span>
+                <input
+                  value={behaviors[b.key] ?? ""}
+                  onChange={(e) =>
+                    setBehaviors((prev) => ({ ...prev, [b.key]: e.target.value }))
+                  }
+                  placeholder="Cuándo aparece, con qué frecuencia…"
                   className="rounded-2xl bg-canvas px-3 py-2 text-[14px] font-semibold outline-none"
                 />
               </label>
