@@ -74,11 +74,11 @@ function LogsPage() {
             <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
               {KINDS.map((kind) => {
                 const count = filtered.filter((e) => e.kind === kind).length;
-                const active = open === kind;
+                const active = activeKind === kind;
                 return (
                   <button
                     key={kind}
-                    onClick={() => setOpen(active ? null : kind)}
+                    onClick={() => setActiveKind(active ? null : kind)}
                     className={`card-note flex items-center gap-2 p-2 text-left transition ${active ? "ring-2 ring-coral" : ""}`}
                   >
                     <span
