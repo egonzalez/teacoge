@@ -185,13 +185,16 @@ function LogsPage() {
                               {formatDay(e.at)} · {formatTime(e.at)} · {e.subtitle}
                             </p>
                           </div>
-                          <button
-                            onClick={() => setEditing({ kind: e.kind, entry: e })}
-                            aria-label={`Editar registro de ${KIND_LABEL[e.kind]}`}
-                            className="grid size-8 shrink-0 place-items-center rounded-md bg-cream"
-                          >
-                            <Pencil className="size-3.5" />
-                          </button>
+                          <div className="flex shrink-0 items-center gap-1.5">
+                            <LocationButton row={e.row} />
+                            <button
+                              onClick={() => setEditing({ kind: e.kind, entry: e })}
+                              aria-label={`Editar registro de ${KIND_LABEL[e.kind]}`}
+                              className="grid size-8 shrink-0 place-items-center rounded-md bg-cream"
+                            >
+                              <Pencil className="size-3.5" />
+                            </button>
+                          </div>
                         </div>
                       ))}
                     </div>
