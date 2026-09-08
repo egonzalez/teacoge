@@ -1,12 +1,13 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, Mail } from "lucide-react";
+import { Eye, KeyRound, Loader2, Mail, Pencil } from "lucide-react";
 import { toast } from "sonner";
 
 import { useQuery } from "@tanstack/react-query";
 
 import { peekInvite, redeemInvite } from "@/lib/invites.functions";
+import { listMyAccess } from "@/lib/access.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -22,12 +23,12 @@ export const Route = createFileRoute("/invitacion")({
       {
         name: "description",
         content:
-          "Entra con tu correo usando el enlace de invitación de ContiGO: sin contraseñas ni cuentas nuevas, solo un enlace de un solo uso.",
+          "Acepta tu invitación de ContiGO: crea tu contraseña y consulta los permisos que te han dado sobre cada persona.",
       },
       { property: "og:title", content: "Invitación de acceso · ContiGO" },
       {
         property: "og:description",
-        content: "Acepta la invitación y empieza a registrar por voz en ContiGO.",
+        content: "Crea tu contraseña y empieza a registrar por voz en ContiGO.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -43,24 +44,34 @@ function InvitePage() {
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
-  const [redeeming, setRedeeming] = useState(false);
+  const [step, setStep] = useState<"idle" | "redeeming" | "ready">("idle");
+  const [password, setPassword] = useState("");
+  const [passwordDone, setPasswordDone] = useState(false);
   const redeem = useServerFn(redeemInvite);
   const peek = useServerFn(peekInvite);
+  const myAccess = useServerFn(listMyAccess);
+
   const details = useQuery({
     queryKey: ["invite-peek", code],
-    enabled: Boolean(code),
+    enabled: Boolean(code) && !user,
     queryFn: () => peek({ data: { code: code! } }),
   });
 
+  const access = useQuery({
+    queryKey: ["my-access"],
+    enabled: step === "ready",
+    queryFn: () => myAccess({}),
+  });
+
   useEffect(() => {
-    if (loading || !user || redeeming) return;
+    if (loading || !user || step !== "idle") return;
+    setStep("redeeming");
     const stored = code ?? window.sessionStorage.getItem("autoabc-invite");
-    setRedeeming(true);
     void supabase
       .from("profiles")
       .upsert({ id: user.id, email: user.email ?? null }, { onConflict: "id" });
     if (!stored) {
-      navigate({ to: "/", replace: true });
+      setStep("ready");
       return;
     }
     window.sessionStorage.removeItem("autoabc-invite");
@@ -69,8 +80,29 @@ function InvitePage() {
       .catch((err: unknown) =>
         toast.error(err instanceof Error ? err.message : "No se pudo usar la invitación"),
       )
-      .finally(() => navigate({ to: "/", replace: true }));
-  }, [loading, user, code, navigate, redeem, redeeming]);
+      .finally(() => setStep("ready"));
+  }, [loading, user, code, redeem, step]);
+
+  const alreadyHasPassword = Boolean(
+    (user?.user_metadata as { password_set?: boolean } | undefined)?.password_set,
+  );
+
+  const savePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    const { error } = await supabase.auth.updateUser({
+      password,
+      data: { password_set: true },
+    });
+    setBusy(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    setPassword("");
+    setPasswordDone(true);
+    toast.success("Contraseña creada: ya puedes entrar con tu correo y contraseña");
+  };
 
   const sendLink = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -93,9 +125,7 @@ function InvitePage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-10">
       <div className="mb-5 flex items-center gap-3">
-        <span className="grid size-11 place-items-center rounded-2xl bg-coral font-display text-base font-semibold text-coral-ink">
-          AB
-        </span>
+        <img src="/logo.png" alt="ContiGO" width={44} height={44} className="size-11 rounded-2xl" />
         <div>
           <h1 className="text-2xl leading-tight">ContiGO</h1>
           <p className="text-[13px] text-ink-soft">Te han invitado a registrar</p>
@@ -103,49 +133,110 @@ function InvitePage() {
       </div>
 
       <div className="card-note p-5">
-        {loading || (user && redeeming) ? (
+        {loading || (user && step !== "ready") ? (
           <div className="grid place-items-center gap-3 py-6 text-center">
             <Loader2 className="size-6 animate-spin text-coral" />
             <p className="text-[14px] text-ink-soft">Comprobando tu invitación…</p>
+          </div>
+        ) : user ? (
+          <div className="grid gap-4">
+            {!alreadyHasPassword && !passwordDone ? (
+              <form onSubmit={savePassword} className="grid gap-3">
+                <div className="flex items-center gap-2">
+                  <KeyRound className="size-5 text-coral" />
+                  <p className="font-display text-xl">Crea tu contraseña</p>
+                </div>
+                <p className="text-[14px] text-ink-soft">
+                  Elige una contraseña para entrar a partir de ahora con {user.email}.
+                </p>
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="new-password"
+                  placeholder="Mínimo 6 caracteres"
+                  className="rounded-2xl bg-canvas px-3 py-3 text-[15px] font-semibold outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={busy}
+                  className="flex items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink disabled:opacity-60"
+                >
+                  {busy && <Loader2 className="size-4 animate-spin" />}
+                  Guardar contraseña
+                </button>
+              </form>
+            ) : (
+              <div className="grid gap-1">
+                <p className="font-display text-xl">Ya tienes acceso</p>
+                <p className="text-[14px] text-ink-soft">Estos son tus permisos:</p>
+              </div>
+            )}
+
+            <div className="grid gap-2">
+              <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
+                Personas a las que tienes acceso
+              </span>
+              {access.isLoading && <div className="h-16 animate-pulse rounded-2xl bg-cream" />}
+              {access.data?.length === 0 && (
+                <p className="text-[14px] text-ink-soft">
+                  Todavía no tienes ninguna persona asignada. Pide a la familia que te dé acceso.
+                </p>
+              )}
+              {(access.data ?? []).map((a) => (
+                <div key={a.patientId} className="flex items-center gap-2 rounded-2xl bg-canvas p-2.5">
+                  {a.canWrite ? (
+                    <Pencil className="size-4 shrink-0 text-coral" />
+                  ) : (
+                    <Eye className="size-4 shrink-0 text-sky" />
+                  )}
+                  <p className="min-w-0 flex-1 truncate text-[15px] font-bold">{a.name}</p>
+                  <span className="shrink-0 text-[12px] font-bold text-ink-soft">
+                    {a.canWrite ? "Ver y editar" : "Solo ver"}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => navigate({ to: "/", replace: true })}
+              className="rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink"
+            >
+              Entrar a ContiGO
+            </button>
           </div>
         ) : sent ? (
           <div className="grid gap-3 text-center">
             <Mail className="mx-auto size-8 text-coral" />
             <p className="font-display text-xl">Mira tu correo</p>
             <p className="text-[14px] text-ink-soft">
-              Te enviamos un enlace a {email}. Ábrelo desde este móvil y entrarás directamente, sin
-              contraseñas.
+              Te enviamos un enlace a {email}. Ábrelo y podrás crear tu contraseña.
             </p>
           </div>
         ) : (
           <>
-            <p className="font-display text-xl">Entra con tu correo</p>
+            <p className="font-display text-xl">Activa tu acceso</p>
             <p className="mt-1 text-[14px] text-ink-soft">
-              No necesitas crear ninguna cuenta ni recordar contraseñas: te enviamos un enlace de un
-              solo uso.
+              Escribe tu correo y te enviamos un enlace; al abrirlo crearás tu contraseña y verás tus
+              permisos.
             </p>
-            {code && (
-              <div className="mt-3 rounded-2xl border-2 border-coral/40 bg-coral/10 px-3 py-2">
-                <p className="font-display text-[15px] font-semibold tracking-wide text-coral">
-                  Invitación {code}
-                </p>
-                {details.data && (
-                  <div className="mt-0.5 text-[13px] font-semibold text-ink-soft">
-                    {details.data.used ? (
-                      <p>Esta invitación ya se ha utilizado.</p>
-                    ) : details.data.expired ? (
-                      <p>Esta invitación ha caducado; pide una nueva.</p>
-                    ) : (
-                      <ul className="grid gap-0.5">
-                        {details.data.people.map((p) => (
-                          <li key={p.name}>
-                            {p.name} ·{" "}
-                            {p.canWrite ? "puedes añadir y editar registros" : "solo visualizar"}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
+            {code && details.data && (
+              <div className="mt-3 rounded-2xl bg-coral/10 px-3 py-2 text-[13px] font-semibold text-ink-soft">
+                {details.data.used ? (
+                  <p>Esta invitación ya se ha utilizado.</p>
+                ) : details.data.expired ? (
+                  <p>Esta invitación ha caducado; pide una nueva.</p>
+                ) : (
+                  <ul className="grid gap-0.5">
+                    {details.data.people.map((p) => (
+                      <li key={p.name}>
+                        {p.name} · {p.canWrite ? "ver y editar" : "solo ver"}
+                      </li>
+                    ))}
+                  </ul>
                 )}
               </div>
             )}
