@@ -359,7 +359,7 @@ export function PatientForm({
           </label>
           <label className="grid gap-1.5">
             <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
-              Apellido
+              Apellidos
             </span>
             <input
               value={surname}
@@ -413,6 +413,47 @@ export function PatientForm({
                   value={areas[a.key] ?? ""}
                   onChange={(e) => setAreas((prev) => ({ ...prev, [a.key]: e.target.value }))}
                   placeholder="Qué le ocurre y qué le ayuda…"
+                  className="rounded-2xl bg-canvas px-3 py-2 text-[14px] font-semibold outline-none"
+                />
+              </label>
+            ))}
+          </div>
+
+          <div className="grid gap-2">
+            <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
+              Conductas
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {BEHAVIORS.map((b) => {
+                const on = b.key in behaviors;
+                return (
+                  <button
+                    key={b.key}
+                    type="button"
+                    onClick={() => toggleBehavior(b.key)}
+                    aria-pressed={on}
+                    title={b.hint}
+                    className={
+                      on
+                        ? "rounded-full border-2 border-coral bg-coral/15 px-3 py-1.5 text-[12px] font-bold"
+                        : "rounded-full bg-cream px-3 py-1.5 text-[12px] font-semibold text-ink-soft"
+                    }
+                  >
+                    {b.label}
+                  </button>
+                );
+              })}
+            </div>
+            {BEHAVIORS.filter((b) => b.key in behaviors).map((b) => (
+              <label key={b.key} className="grid gap-1">
+                <span className="text-[11px] font-bold text-ink-soft">{b.label}</span>
+                <span className="text-[11px] font-semibold text-ink-soft/80">{b.hint}</span>
+                <input
+                  value={behaviors[b.key] ?? ""}
+                  onChange={(e) =>
+                    setBehaviors((prev) => ({ ...prev, [b.key]: e.target.value }))
+                  }
+                  placeholder="Cuándo aparece, con qué frecuencia…"
                   className="rounded-2xl bg-canvas px-3 py-2 text-[14px] font-semibold outline-none"
                 />
               </label>
