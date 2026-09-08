@@ -40,6 +40,7 @@ const KINDS: LogKind[] = ["ABC", "SLEEP", "MEAL", "SPHINCTER", "MEDICATION"];
 function LogsPage() {
   const [term, setTerm] = useState("");
   const [editing, setEditing] = useState<{ kind: LogKind; entry?: TimelineEntry } | null>(null);
+  const [activeKind, setActiveKind] = useState<LogKind | null>(null);
 
   return (
     <AppShell>
@@ -69,69 +70,95 @@ function LogsPage() {
 
             {loading && <div className="card-note mt-4 h-32 animate-pulse" />}
 
-            <div className="mt-4 grid gap-3">
+
+            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
               {KINDS.map((kind) => {
-                const list = filtered
-                  .filter((e) => e.kind === kind)
-                  .sort((a, b) => (a.at < b.at ? 1 : -1));
-
+                const count = filtered.filter((e) => e.kind === kind).length;
+                const active = activeKind === kind;
                 return (
-                  <div key={kind} className="card-note p-3.5">
-                    <div className="flex items-center gap-2.5">
-                      <span
-                        className={`grid size-9 shrink-0 place-items-center rounded-md font-display text-sm font-semibold ${KIND_ACCENT[kind].tile}`}
-                      >
-                        {KIND_LABEL[kind][0]}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-[16px] font-extrabold leading-tight">
-                          {KIND_LABEL[kind]}
-                        </p>
-                        <p className="text-[13px] text-ink-soft">
-                          {list.length} registro{list.length === 1 ? "" : "s"}
-                        </p>
-                      </div>
-                      <button
-                        onClick={() => setEditing({ kind })}
-                        aria-label={`Añadir registro de ${KIND_LABEL[kind]}`}
-                        className="grid size-9 shrink-0 place-items-center rounded-md bg-coral text-coral-ink"
-                      >
-                        <Plus className="size-5" strokeWidth={3} />
-                      </button>
-                    </div>
-
-                    {list.length === 0 ? (
-                      <p className="mt-2 text-[13px] text-ink-soft">
-                        Aún no hay registros de {KIND_LABEL[kind].toLowerCase()}.
+                  <button
+                    key={kind}
+                    onClick={() => setActiveKind(active ? null : kind)}
+                    className={`card-note flex items-center gap-2 p-2 text-left transition ${active ? "ring-2 ring-coral" : ""}`}
+                  >
+                    <span
+                      className={`grid size-8 shrink-0 place-items-center rounded-md font-display text-sm font-semibold ${KIND_ACCENT[kind].tile}`}
+                    >
+                      {KIND_LABEL[kind][0]}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[14px] font-extrabold leading-tight">
+                        {KIND_LABEL[kind]}
                       </p>
-                    ) : (
-                      <div className="mt-2 space-y-2">
-                        {list.map((e) => (
-                          <div
-                            key={e.id}
-                            className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-md bg-canvas p-2.5"
-                          >
-                            <div className="min-w-0">
-                              <p className="text-[16px] font-bold leading-tight">{e.title}</p>
-                              <p className="truncate text-[13px] text-ink-soft">
-                                {formatDay(e.at)} · {formatTime(e.at)} · {e.subtitle}
-                              </p>
-                            </div>
-                            <button
-                              onClick={() => setEditing({ kind: e.kind, entry: e })}
-                              aria-label={`Editar registro de ${KIND_LABEL[e.kind]}`}
-                              className="grid size-8 shrink-0 place-items-center rounded-md bg-cream"
-                            >
-                              <Pencil className="size-3.5" />
-                            </button>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                      <p className="text-[12px] text-ink-soft">
+                        {count} reg.
+                      </p>
+                    </div>
+                  </button>
                 );
               })}
             </div>
+
+            {activeKind && (() => {
+              const list = filtered
+                .filter((e) => e.kind === activeKind)
+                .sort((a, b) => (a.at < b.at ? 1 : -1));
+              return (
+                <div className="card-note mt-3 p-3">
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      className={`grid size-8 shrink-0 place-items-center rounded-md font-display text-sm font-semibold ${KIND_ACCENT[activeKind].tile}`}
+                    >
+                      {KIND_LABEL[activeKind][0]}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[15px] font-extrabold leading-tight">
+                        {KIND_LABEL[activeKind]}
+                      </p>
+                      <p className="text-[12px] text-ink-soft">
+                        {list.length} registro{list.length === 1 ? "" : "s"}
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => setEditing({ kind: activeKind })}
+                      aria-label={`Añadir registro de ${KIND_LABEL[activeKind]}`}
+                      className="grid size-8 shrink-0 place-items-center rounded-md bg-coral text-coral-ink"
+                    >
+                      <Plus className="size-4.5" strokeWidth={3} />
+                    </button>
+                  </div>
+
+                  {list.length === 0 ? (
+                    <p className="mt-2 text-[13px] text-ink-soft">
+                      Aún no hay registros de {KIND_LABEL[activeKind].toLowerCase()}.
+                    </p>
+                  ) : (
+                    <div className="mt-2 space-y-2">
+                      {list.map((e) => (
+                        <div
+                          key={e.id}
+                          className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-md bg-canvas p-2.5"
+                        >
+                          <div className="min-w-0">
+                            <p className="text-[16px] font-bold leading-tight">{e.title}</p>
+                            <p className="truncate text-[13px] text-ink-soft">
+                              {formatDay(e.at)} · {formatTime(e.at)} · {e.subtitle}
+                            </p>
+                          </div>
+                          <button
+                            onClick={() => setEditing({ kind: e.kind, entry: e })}
+                            aria-label={`Editar registro de ${KIND_LABEL[e.kind]}`}
+                            className="grid size-8 shrink-0 place-items-center rounded-md bg-cream"
+                          >
+                            <Pencil className="size-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
 
             {editing && (
               <LogEditor

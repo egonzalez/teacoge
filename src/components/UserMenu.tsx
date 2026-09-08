@@ -138,7 +138,7 @@ export function UserMenu({
                 className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-[14px] font-bold"
               >
                 <LineChart className="size-4 text-berry" />
-                Gráficos de crisis
+                Gráficos
               </Link>
 
 
