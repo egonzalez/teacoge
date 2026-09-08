@@ -11,6 +11,7 @@ export type Patient = {
   sensory_notes: string | null;
   sensory_difficulties: unknown;
   behaviors: unknown;
+  photo_path: string | null;
   created_by: string;
 };
 
@@ -31,7 +32,7 @@ export function usePatients(enabled: boolean) {
       const { data, error } = await supabase
         .from("patients")
         .select(
-          "id, first_name, birth_date, sensory_notes, sensory_difficulties, behaviors, created_by",
+          "id, first_name, birth_date, sensory_notes, sensory_difficulties, behaviors, photo_path, created_by",
         )
         .order("created_at", { ascending: true });
       if (error) throw new Error(error.message);

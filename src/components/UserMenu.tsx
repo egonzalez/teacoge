@@ -6,12 +6,10 @@ import {
   FileText,
   History as HistoryIcon,
   KeyRound,
-  LineChart,
   LogOut,
   Moon,
   ShieldCheck,
   Sun,
-  User,
   Users,
   X,
 } from "lucide-react";
@@ -19,7 +17,8 @@ import {
 
 import { ExportDialog } from "@/components/ExportDialog";
 import { PatientsDialog } from "@/components/PatientManager";
-import { useIsAdmin, useIsGuardian } from "@/hooks/useRole";
+import { useIsAdmin, useIsGuardian, useProfileIdentity } from "@/hooks/useRole";
+import { roleIdentity } from "@/lib/roles";
 import { useTheme } from "@/hooks/useTheme";
 import type { Patient } from "@/hooks/usePatientData";
 import { supabase } from "@/integrations/supabase/client";
@@ -60,7 +59,9 @@ export function UserMenu({
     navigate({ to: "/auth", replace: true });
   };
 
-  const initials = (name ?? email).trim().slice(0, 1).toUpperCase();
+  const { role, relation } = useProfileIdentity(currentUserId ?? undefined);
+  const identity = roleIdentity(role, relation);
+  const RoleIcon = identity.Icon;
 
   return (
     <>
@@ -68,12 +69,15 @@ export function UserMenu({
         onClick={() => setOpen(true)}
         className="flex min-w-0 shrink items-center gap-2 rounded-2xl bg-cream px-2 py-1.5 text-left"
       >
-        <span className="grid size-7 shrink-0 place-items-center rounded-xl bg-coral font-display text-[13px] font-semibold text-coral-ink">
-          {initials}
+        <span
+          className="grid size-7 shrink-0 place-items-center rounded-xl bg-coral text-coral-ink"
+          title={identity.label}
+        >
+          <RoleIcon className="size-4" />
         </span>
         <span className="hidden min-w-0 flex-col leading-tight sm:flex">
           <span className="truncate text-[12px] font-bold">{name ?? email}</span>
-          {name && <span className="truncate text-[11px] text-ink-soft">{email}</span>}
+          <span className="truncate text-[11px] text-ink-soft">{identity.label}</span>
         </span>
       </button>
 
@@ -87,9 +91,12 @@ export function UserMenu({
             className="card-note w-full max-w-md p-5"
           >
             <div className="flex items-start gap-2">
-              <User className="mt-1 size-4 text-coral" />
+              <RoleIcon className="mt-1 size-4 text-coral" />
               <div className="min-w-0 flex-1">
-                <p className="truncate font-display text-xl">{name ?? "Tu cuenta"}</p>
+                <p className="truncate font-display text-xl">
+                  {name ?? "Tu cuenta"}{" "}
+                  <span className="text-[13px] font-bold text-ink-soft">· {identity.label}</span>
+                </p>
                 <p className="truncate text-[13px] text-ink-soft">{email}</p>
               </div>
               <button
@@ -132,14 +139,6 @@ export function UserMenu({
                 Historial
               </Link>
 
-              <Link
-                to="/graficos"
-                onClick={() => setOpen(false)}
-                className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-[14px] font-bold"
-              >
-                <LineChart className="size-4 text-berry" />
-                Gráficos
-              </Link>
 
 
 

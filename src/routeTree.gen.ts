@@ -13,7 +13,6 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as EulaRouteImport } from './routes/eula'
-import { Route as GraficosRouteImport } from './routes/graficos'
 import { Route as HistorialRouteImport } from './routes/historial'
 import { Route as InvitacionRouteImport } from './routes/invitacion'
 import { Route as PerfilRouteImport } from './routes/perfil'
@@ -38,11 +37,6 @@ const EulaRoute = EulaRouteImport.update({
   path: '/eula',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GraficosRoute = GraficosRouteImport.update({
-  id: '/graficos',
-  path: '/graficos',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const HistorialRoute = HistorialRouteImport.update({
   id: '/historial',
   path: '/historial',
@@ -64,7 +58,6 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/eula': typeof EulaRoute
-  '/graficos': typeof GraficosRoute
   '/historial': typeof HistorialRoute
   '/invitacion': typeof InvitacionRoute
   '/perfil': typeof PerfilRoute
@@ -74,7 +67,6 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/eula': typeof EulaRoute
-  '/graficos': typeof GraficosRoute
   '/historial': typeof HistorialRoute
   '/invitacion': typeof InvitacionRoute
   '/perfil': typeof PerfilRoute
@@ -85,7 +77,6 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/eula': typeof EulaRoute
-  '/graficos': typeof GraficosRoute
   '/historial': typeof HistorialRoute
   '/invitacion': typeof InvitacionRoute
   '/perfil': typeof PerfilRoute
@@ -97,7 +88,6 @@ export interface FileRouteTypes {
     | '/admin'
     | '/auth'
     | '/eula'
-    | '/graficos'
     | '/historial'
     | '/invitacion'
     | '/perfil'
@@ -107,7 +97,6 @@ export interface FileRouteTypes {
     | '/admin'
     | '/auth'
     | '/eula'
-    | '/graficos'
     | '/historial'
     | '/invitacion'
     | '/perfil'
@@ -117,7 +106,6 @@ export interface FileRouteTypes {
     | '/admin'
     | '/auth'
     | '/eula'
-    | '/graficos'
     | '/historial'
     | '/invitacion'
     | '/perfil'
@@ -128,7 +116,6 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   AuthRoute: typeof AuthRoute
   EulaRoute: typeof EulaRoute
-  GraficosRoute: typeof GraficosRoute
   HistorialRoute: typeof HistorialRoute
   InvitacionRoute: typeof InvitacionRoute
   PerfilRoute: typeof PerfilRoute
@@ -164,13 +151,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EulaRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/graficos': {
-      id: '/graficos'
-      path: '/graficos'
-      fullPath: '/graficos'
-      preLoaderRoute: typeof GraficosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/historial': {
       id: '/historial'
       path: '/historial'
@@ -200,7 +180,6 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   AuthRoute: AuthRoute,
   EulaRoute: EulaRoute,
-  GraficosRoute: GraficosRoute,
   HistorialRoute: HistorialRoute,
   InvitacionRoute: InvitacionRoute,
   PerfilRoute: PerfilRoute,

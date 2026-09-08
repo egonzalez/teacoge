@@ -346,6 +346,7 @@ export type Database = {
           created_by: string
           first_name: string
           id: string
+          photo_path: string | null
           sensory_difficulties: Json
           sensory_notes: string | null
         }
@@ -356,6 +357,7 @@ export type Database = {
           created_by?: string
           first_name: string
           id?: string
+          photo_path?: string | null
           sensory_difficulties?: Json
           sensory_notes?: string | null
         }
@@ -366,6 +368,7 @@ export type Database = {
           created_by?: string
           first_name?: string
           id?: string
+          photo_path?: string | null
           sensory_difficulties?: Json
           sensory_notes?: string | null
         }
@@ -377,6 +380,7 @@ export type Database = {
           email: string | null
           full_name: string | null
           id: string
+          relation: string | null
           role: Database["public"]["Enums"]["app_role"]
           surname: string | null
         }
@@ -385,6 +389,7 @@ export type Database = {
           email?: string | null
           full_name?: string | null
           id: string
+          relation?: string | null
           role?: Database["public"]["Enums"]["app_role"]
           surname?: string | null
         }
@@ -393,6 +398,7 @@ export type Database = {
           email?: string | null
           full_name?: string | null
           id?: string
+          relation?: string | null
           role?: Database["public"]["Enums"]["app_role"]
           surname?: string | null
         }

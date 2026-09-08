@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { LineChart as ChartIcon, List } from "lucide-react";
 
+import { KindChart } from "@/components/KindChart";
 import { PageShell } from "@/components/PageShell";
 import { useAllLogs } from "@/hooks/useAllLogs";
 import { useAuth } from "@/hooks/useAuth";
@@ -9,16 +11,17 @@ import { KIND_ACCENT, KIND_LABEL, formatDay, formatTime, type LogKind } from "@/
 export const Route = createFileRoute("/historial")({
   head: () => ({
     meta: [
-      { title: "Historial de registros · ContiGO" },
+      { title: "Historial y gráficos · ContiGO" },
       {
         name: "description",
         content:
-          "Consulta el historial completo de registros con fecha, hora y categoría, filtrando por persona y por periodo de tiempo.",
+          "Consulta el historial completo de registros con fecha, hora y categoría, y abre el gráfico de cada tipo de registro filtrando por persona y periodo.",
       },
-      { property: "og:title", content: "Historial de registros · ContiGO" },
+      { property: "og:title", content: "Historial y gráficos · ContiGO" },
       {
         property: "og:description",
-        content: "Todos los registros de descanso, comida, esfínteres, medicación y crisis con fecha y hora.",
+        content:
+          "Registros y gráficos de descanso, comida, esfínteres, medicación y crisis con fecha y hora.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -34,12 +37,26 @@ const PERIODS: { key: string; label: string; days: number | null }[] = [
   { key: "all", label: "Todo", days: null },
 ];
 
+const KINDS: LogKind[] = ["ABC", "SLEEP", "MEAL", "SPHINCTER", "MEDICATION"];
+
 function HistoryPage() {
   const { user } = useAuth();
   const logs = useAllLogs(Boolean(user));
   const [person, setPerson] = useState("all");
   const [period, setPeriod] = useState("30");
-  const [kind, setKind] = useState<"all" | LogKind>("all");
+  const [openKind, setOpenKind] = useState<LogKind | null>(null);
+  const [view, setView] = useState<"list" | "chart">("list");
+  const [day, setDay] = useState<string | null>(null);
+
+  const open = (kind: LogKind, mode: "list" | "chart") => {
+    setDay(null);
+    if (openKind === kind && view === mode) {
+      setOpenKind(null);
+      return;
+    }
+    setOpenKind(kind);
+    setView(mode);
+  };
 
   return (
     <PageShell>
@@ -50,15 +67,17 @@ function HistoryPage() {
 
         const rows = (logs.data ?? []).filter((e) => {
           if (person !== "all" && e.patientId !== person) return false;
-          if (kind !== "all" && e.kind !== kind) return false;
           if (since && new Date(e.at).getTime() < since) return false;
           return true;
         });
 
+        const kindRows = openKind ? rows.filter((e) => e.kind === openKind) : [];
+        const listRows = day ? kindRows.filter((e) => e.at.slice(0, 10) === day) : kindRows;
+
         const groups = new Map<string, typeof rows>();
-        for (const e of rows) {
-          const day = e.at.slice(0, 10);
-          groups.set(day, [...(groups.get(day) ?? []), e]);
+        for (const e of listRows) {
+          const key = e.at.slice(0, 10);
+          groups.set(key, [...(groups.get(key) ?? []), e]);
         }
 
         return (
@@ -76,7 +95,7 @@ function HistoryPage() {
                 <select
                   value={person}
                   onChange={(e) => setPerson(e.target.value)}
-                  className="rounded-2xl bg-cream px-3 py-2.5 text-[15px] font-semibold outline-none"
+                  className="rounded-md bg-cream px-3 py-2.5 text-[15px] font-semibold outline-none"
                 >
                   <option value="all">Todas</option>
                   {patients.map((p) => (
@@ -92,8 +111,11 @@ function HistoryPage() {
                 </span>
                 <select
                   value={period}
-                  onChange={(e) => setPeriod(e.target.value)}
-                  className="rounded-2xl bg-cream px-3 py-2.5 text-[15px] font-semibold outline-none"
+                  onChange={(e) => {
+                    setPeriod(e.target.value);
+                    setDay(null);
+                  }}
+                  className="rounded-md bg-cream px-3 py-2.5 text-[15px] font-semibold outline-none"
                 >
                   {PERIODS.map((p) => (
                     <option key={p.key} value={p.key}>
@@ -104,58 +126,120 @@ function HistoryPage() {
               </label>
             </div>
 
-            <div className="mt-3 flex flex-wrap gap-2">
-              {(["all", "ABC", "SLEEP", "MEAL", "SPHINCTER", "MEDICATION"] as const).map((k) => {
-                const on = kind === k;
+            {logs.isLoading && <div className="card-note mt-4 h-32 animate-pulse" />}
+
+            <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {KINDS.map((kind) => {
+                const count = rows.filter((e) => e.kind === kind).length;
+                const active = openKind === kind;
                 return (
-                  <button
-                    key={k}
-                    onClick={() => setKind(k)}
-                    aria-pressed={on}
-                    className={on ? "chip-filter-active" : "chip-filter"}
+                  <div
+                    key={kind}
+                    className={`card-note flex items-center gap-2 p-2 ${active ? "ring-2 ring-coral" : ""}`}
                   >
-                    {k === "all" ? "Todo" : KIND_LABEL[k]}
-                  </button>
+                    <span
+                      className={`grid size-8 shrink-0 place-items-center rounded-md font-display text-sm font-semibold ${KIND_ACCENT[kind].tile}`}
+                    >
+                      {KIND_LABEL[kind][0]}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[14px] font-extrabold leading-tight">
+                        {KIND_LABEL[kind]}
+                      </p>
+                      <p className="text-[12px] text-ink-soft">{count} reg.</p>
+                    </div>
+                    <button
+                      onClick={() => open(kind, "list")}
+                      aria-label={`Ver registros de ${KIND_LABEL[kind]}`}
+                      className={`grid size-8 shrink-0 place-items-center rounded-md ${active && view === "list" ? "bg-coral text-coral-ink" : "bg-cream"}`}
+                    >
+                      <List className="size-4" />
+                    </button>
+                    <button
+                      onClick={() => open(kind, "chart")}
+                      aria-label={`Ver gráfico de ${KIND_LABEL[kind]}`}
+                      className={`grid size-8 shrink-0 place-items-center rounded-md ${active && view === "chart" ? "bg-coral text-coral-ink" : "bg-cream"}`}
+                    >
+                      <ChartIcon className="size-4" />
+                    </button>
+                  </div>
                 );
               })}
             </div>
 
-            {logs.isLoading && <div className="card-note mt-4 h-32 animate-pulse" />}
+            {openKind && (
+              <div className="card-note mt-3 p-3.5">
+                <p className="text-[15px] font-extrabold">
+                  {KIND_LABEL[openKind]} · {view === "chart" ? "gráfico" : "registros"}
+                </p>
 
-            {!logs.isLoading && rows.length === 0 && (
-              <p className="card-note mt-4 p-5 text-[15px] text-ink-soft">
-                No hay registros con estos filtros.
-              </p>
+                {view === "chart" && (
+                  <KindChart
+                    kind={openKind}
+                    entries={kindRows}
+                    onSelectDay={(d) => {
+                      setDay(d);
+                      setView("list");
+                    }}
+                  />
+                )}
+
+                {view === "list" && (
+                  <>
+                    {day && (
+                      <button
+                        onClick={() => setDay(null)}
+                        className="mt-1 text-[13px] font-bold text-coral underline"
+                      >
+                        Ver todos los días
+                      </button>
+                    )}
+                    {listRows.length === 0 ? (
+                      <p className="mt-2 text-[13px] text-ink-soft">
+                        No hay registros con estos filtros.
+                      </p>
+                    ) : (
+                      <div className="mt-2 grid gap-3">
+                        {[...groups.entries()].map(([d, list]) => (
+                          <div key={d}>
+                            <p className="text-[14px] font-extrabold">
+                              {formatDay(`${d}T12:00:00.000Z`)}
+                            </p>
+                            <div className="mt-1.5 space-y-2">
+                              {list.map((e) => (
+                                <div
+                                  key={e.id}
+                                  className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2 rounded-md bg-canvas p-2.5"
+                                >
+                                  <span
+                                    className={`grid size-9 place-items-center rounded-md font-display text-sm font-semibold ${KIND_ACCENT[e.kind].tile}`}
+                                  >
+                                    {KIND_LABEL[e.kind][0]}
+                                  </span>
+                                  <div className="min-w-0">
+                                    <p className="text-[16px] font-bold leading-tight">{e.title}</p>
+                                    <p className="truncate text-[13px] text-ink-soft">
+                                      {names.get(e.patientId) ?? "Sin nombre"} · {formatTime(e.at)} ·{" "}
+                                      {e.subtitle}
+                                    </p>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
             )}
 
-            <div className="mt-4 grid gap-3">
-              {[...groups.entries()].map(([day, list]) => (
-                <div key={day} className="card-note p-3.5">
-                  <p className="text-[15px] font-extrabold">{formatDay(`${day}T12:00:00.000Z`)}</p>
-                  <div className="mt-2 space-y-2">
-                    {list.map((e) => (
-                      <div
-                        key={e.id}
-                        className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2 rounded-2xl bg-canvas p-2.5"
-                      >
-                        <span
-                          className={`grid size-9 place-items-center rounded-2xl font-display text-sm font-semibold ${KIND_ACCENT[e.kind].tile}`}
-                        >
-                          {KIND_LABEL[e.kind][0]}
-                        </span>
-                        <div className="min-w-0">
-                          <p className="text-[16px] font-bold leading-tight">{e.title}</p>
-                          <p className="truncate text-[13px] text-ink-soft">
-                            {names.get(e.patientId) ?? "Sin nombre"} · {KIND_LABEL[e.kind]} ·{" "}
-                            {formatTime(e.at)} · {e.subtitle}
-                          </p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
+            {!openKind && !logs.isLoading && (
+              <p className="card-note mt-3 p-5 text-[15px] text-ink-soft">
+                Elige una tarjeta para ver sus registros ampliados o su gráfico.
+              </p>
+            )}
           </>
         );
       }}

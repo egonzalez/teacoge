@@ -17,3 +17,5 @@
 - Orden del menú: Personas, Gráficos, Exportar, Panel de administración, Cambiar de modo, Tu perfil y contraseña, EULA
 - Mostrar el rol junto al nombre de usuario
 - Icono junto a la persona activa para cambiar rápidamente de persona
+
+- [ ] Foto de la persona: subirla al crear/editar y mostrarla en pantalla principal
