@@ -19,6 +19,19 @@ const ROLES = [
   { v: "EDUCATOR", label: "Docente" },
 ] as const;
 
+const ROLE_LABEL: Record<string, string> = {
+  FAMILY: "Madre, Padre/Tutor/a legal",
+  THERAPIST: "Terapeuta",
+  EDUCATOR: "Docente",
+  PATIENT_TEA: "Persona TEA",
+};
+
+const LEVEL_LABEL: Record<"ADMIN" | "WRITE" | "READ", string> = {
+  ADMIN: "Administración",
+  WRITE: "Edición",
+  READ: "Solo ver",
+};
+
 export function PatientAccessDialog({
   patientId,
   patientName,
@@ -131,8 +144,11 @@ export function PatientAccessDialog({
                     <p className="truncate text-[15px] font-bold">{entry.name}</p>
                     <p className="truncate text-[12px] text-ink-soft">
                       {entry.email ?? "sin correo"}
-                      {entry.isOwner ? " · creó esta persona" : ""}
+                      {entry.role ? ` · ${ROLE_LABEL[entry.role] ?? entry.role}` : ""}
                     </p>
+                    <span className="mt-1 inline-block bg-coral/15 px-2 py-0.5 text-[11px] font-bold text-coral">
+                      {LEVEL_LABEL[entry.level]}
+                    </span>
                   </div>
                   {!entry.isOwner && (
                     <button
