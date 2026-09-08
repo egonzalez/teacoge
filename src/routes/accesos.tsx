@@ -1,0 +1,73 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { Eye, Pencil } from "lucide-react";
+
+import { PageShell } from "@/components/PageShell";
+import { listMyAccess } from "@/lib/access.functions";
+
+export const Route = createFileRoute("/accesos")({
+  head: () => ({
+    meta: [
+      { title: "Mis accesos · ContiGO" },
+      {
+        name: "description",
+        content:
+          "Consulta en ContiGO a qué personas tienes acceso y si puedes solo verlas o también registrar.",
+      },
+      { property: "og:title", content: "Mis accesos · ContiGO" },
+      {
+        property: "og:description",
+        content: "Personas asignadas y nivel de permiso de tu cuenta en ContiGO.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: AccessPage,
+});
+
+function AccessPage() {
+  const load = useServerFn(listMyAccess);
+  const access = useQuery({ queryKey: ["my-access"], queryFn: () => load({}) });
+
+  return (
+    <PageShell>
+      {() => (
+        <>
+          <h1 className="text-2xl sm:text-3xl">Mis accesos</h1>
+          <p className="mt-2 text-[14px] text-ink-soft">
+            Personas a las que tienes acceso y qué puedes hacer con cada una.
+          </p>
+
+          {access.isLoading && <div className="card-note mt-4 h-32 animate-pulse" />}
+          {access.error && (
+            <p className="card-note mt-4 p-5 text-[15px] font-bold text-berry">
+              No se pudieron cargar tus accesos.
+            </p>
+          )}
+          {access.data?.length === 0 && (
+            <p className="card-note mt-4 p-5 text-[15px] text-ink-soft">
+              Todavía no tienes personas asignadas.
+            </p>
+          )}
+          <div className="mt-4 grid gap-2">
+            {(access.data ?? []).map((a) => (
+              <div key={a.patientId} className="card-note flex items-center gap-2.5 p-3.5">
+                {a.canWrite ? (
+                  <Pencil className="size-4 shrink-0 text-coral" />
+                ) : (
+                  <Eye className="size-4 shrink-0 text-sky" />
+                )}
+                <p className="min-w-0 flex-1 truncate text-[15px] font-bold">{a.name}</p>
+                <span className="shrink-0 text-[12px] font-bold text-ink-soft">
+                  {a.isOwner ? "Tú la creaste" : a.canWrite ? "Ver y editar" : "Solo ver"}
+                </span>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+    </PageShell>
+  );
+}
