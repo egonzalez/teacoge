@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Pencil, Plus, Repeat, Search } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
+import { LocationButton } from "@/components/LocationButton";
 import { LogEditor } from "@/components/LogEditor";
 import { PatientAvatar } from "@/components/PatientAvatar";
 import {
