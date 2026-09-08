@@ -35,6 +35,9 @@ export const Route = createFileRoute("/admin")({
 function AdminPage() {
   const load = useServerFn(listAllUsersAndPatients);
   const all = useQuery({ queryKey: ["admin-all"], queryFn: () => load({}) });
+  const [editUser, setEditUser] = useState<string | null>(null);
+  const [accessPatient, setAccessPatient] = useState<{ id: string; name: string } | null>(null);
+
 
   const exportExcel = async () => {
     if (!all.data) return;
