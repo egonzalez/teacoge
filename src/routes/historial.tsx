@@ -135,7 +135,40 @@ function HistoryPage() {
                   ))}
                 </select>
               </label>
+              {custom && (
+                <>
+                  <label className="grid gap-1.5">
+                    <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
+                      Desde
+                    </span>
+                    <input
+                      type="date"
+                      value={from}
+                      onChange={(e) => {
+                        setFrom(e.target.value);
+                        setDay(null);
+                      }}
+                      className="rounded-md bg-cream px-3 py-2.5 text-[15px] font-semibold outline-none"
+                    />
+                  </label>
+                  <label className="grid gap-1.5">
+                    <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
+                      Hasta
+                    </span>
+                    <input
+                      type="date"
+                      value={to}
+                      onChange={(e) => {
+                        setTo(e.target.value);
+                        setDay(null);
+                      }}
+                      className="rounded-md bg-cream px-3 py-2.5 text-[15px] font-semibold outline-none"
+                    />
+                  </label>
+                </>
+              )}
             </div>
+
 
             {logs.isLoading && <div className="card-note mt-4 h-32 animate-pulse" />}
 
