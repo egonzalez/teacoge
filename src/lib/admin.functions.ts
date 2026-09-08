@@ -33,10 +33,11 @@ export const listAllUsersAndPatients = createServerFn({ method: "GET" })
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    const [profiles, patients, access] = await Promise.all([
+    const [profiles, patients, access, authUsers] = await Promise.all([
       supabaseAdmin.from("profiles").select("id, full_name, surname, email, role, created_at"),
       supabaseAdmin.from("patients").select("id, first_name, birth_date, created_by, created_at"),
       supabaseAdmin.from("patient_access").select("patient_id, user_id, can_write"),
+      supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 }),
     ]);
     for (const res of [profiles, patients, access]) if (res.error) throw new Error(res.error.message);
 
@@ -46,7 +47,34 @@ export const listAllUsersAndPatients = createServerFn({ method: "GET" })
     const profileById = new Map((profiles.data ?? []).map((p) => [p.id, p]));
     const patientById = new Map((patients.data ?? []).map((p) => [p.id, p]));
 
-    const users: AdminUser[] = (profiles.data ?? []).map((p) => ({
+    type Row = {
+      id: string;
+      full_name: string | null;
+      surname: string | null;
+      email: string | null;
+      role: string;
+      created_at: string;
+    };
+
+    const rows = new Map<string, Row>((profiles.data ?? []).map((p) => [p.id, p as Row]));
+    for (const u of authUsers.data?.users ?? []) {
+      const meta = (u.user_metadata ?? {}) as { full_name?: string; surname?: string; role?: string };
+      const existing = rows.get(u.id);
+      if (existing) {
+        if (!existing.email) existing.email = u.email ?? null;
+        continue;
+      }
+      rows.set(u.id, {
+        id: u.id,
+        full_name: meta.full_name ?? null,
+        surname: meta.surname ?? null,
+        email: u.email ?? null,
+        role: meta.role ?? (u.email_confirmed_at ? "FAMILY" : "Invitación pendiente"),
+        created_at: u.created_at,
+      });
+    }
+
+    const users: AdminUser[] = [...rows.values()].map((p) => ({
       id: p.id,
       name: name(p),
       email: p.email,

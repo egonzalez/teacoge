@@ -65,16 +65,28 @@ export function PatientAccessDialog({
     if (!email.trim()) return;
     setBusy(true);
     try {
-      const res = await share({ data: { patientId, email: email.trim(), canWrite, role } });
+      const res = await share({
+        data: {
+          patientId,
+          email: email.trim(),
+          canWrite,
+          role,
+          origin: window.location.origin,
+        },
+      });
       setEmail("");
       await refresh();
       if (res.granted) {
         toast.success("Acceso concedido");
+      } else if (res.emailed) {
+        toast.success("Invitación enviada por correo", {
+          description: "Recibirá un enlace para crear su contraseña y entrar.",
+        });
       } else if (res.link) {
         const url = `${window.location.origin}${res.link}`;
         await navigator.clipboard?.writeText(url).catch(() => undefined);
         toast.success("Enlace de acceso copiado", {
-          description: "Esa persona aún no tiene cuenta: envíale el enlace copiado.",
+          description: "No se pudo enviar el correo: envíale el enlace copiado.",
         });
       }
     } catch (err) {

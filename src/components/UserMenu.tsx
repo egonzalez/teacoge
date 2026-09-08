@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import {
+  Eye,
   FileDown,
   FileText,
   History as HistoryIcon,
@@ -128,6 +129,15 @@ export function UserMenu({
               >
                 <KeyRound className="size-4 text-coral" />
                 Tu perfil y contraseña
+              </Link>
+
+              <Link
+                to="/accesos"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-[14px] font-bold"
+              >
+                <Eye className="size-4 text-mint" />
+                Mis accesos
               </Link>
 
               <Link

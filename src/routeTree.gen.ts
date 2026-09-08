@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AccesosRouteImport } from './routes/accesos'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as EulaRouteImport } from './routes/eula'
@@ -20,6 +21,11 @@ import { Route as PerfilRouteImport } from './routes/perfil'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccesosRoute = AccesosRouteImport.update({
+  id: '/accesos',
+  path: '/accesos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -55,6 +61,7 @@ const PerfilRoute = PerfilRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/accesos': typeof AccesosRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/eula': typeof EulaRoute
@@ -64,6 +71,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/accesos': typeof AccesosRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/eula': typeof EulaRoute
@@ -74,6 +82,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/accesos': typeof AccesosRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/eula': typeof EulaRoute
@@ -85,6 +94,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/accesos'
     | '/admin'
     | '/auth'
     | '/eula'
@@ -94,6 +104,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/accesos'
     | '/admin'
     | '/auth'
     | '/eula'
@@ -103,6 +114,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/accesos'
     | '/admin'
     | '/auth'
     | '/eula'
@@ -113,6 +125,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AccesosRoute: typeof AccesosRoute
   AdminRoute: typeof AdminRoute
   AuthRoute: typeof AuthRoute
   EulaRoute: typeof EulaRoute
@@ -128,6 +141,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accesos': {
+      id: '/accesos'
+      path: '/accesos'
+      fullPath: '/accesos'
+      preLoaderRoute: typeof AccesosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -177,6 +197,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AccesosRoute: AccesosRoute,
   AdminRoute: AdminRoute,
   AuthRoute: AuthRoute,
   EulaRoute: EulaRoute,

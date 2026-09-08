@@ -103,6 +103,7 @@ export const shareAccess = createServerFn({ method: "POST" })
         email: z.string().email("Escribe un correo válido"),
         canWrite: z.boolean(),
         role: z.enum(["FAMILY", "THERAPIST", "EDUCATOR"]).default("THERAPIST"),
+        origin: z.string().url().optional(),
       })
       .parse(data),
   )
@@ -130,7 +131,7 @@ export const shareAccess = createServerFn({ method: "POST" })
         { onConflict: "patient_id,user_id" },
       );
       if (error) throw new Error(error.message);
-      return { granted: true as const, link: null };
+      return { granted: true as const, link: null, emailed: false as const };
     }
 
     const bytes = new Uint8Array(6);
@@ -149,7 +150,41 @@ export const shareAccess = createServerFn({ method: "POST" })
       created_by: context.userId,
     });
     if (error) throw new Error(error.message);
-    return { granted: false as const, link: `/invitacion?code=${code}` };
+
+    const link = `/invitacion?code=${code}`;
+    let emailed = false;
+    if (data.origin) {
+      const redirectTo = `${data.origin.replace(/\/$/, "")}${link}`;
+      const { error: inviteError } = await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
+        redirectTo,
+        data: { invite_code: code },
+      });
+      emailed = !inviteError;
+    }
+    return { granted: false as const, link, emailed };
+  });
+
+export type MyAccess = {
+  patientId: string;
+  name: string;
+  canWrite: boolean;
+  isOwner: boolean;
+};
+
+export const listMyAccess = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<MyAccess[]> => {
+    const { data: rows, error } = await context.supabase
+      .from("patient_access")
+      .select("patient_id, can_write, patients(first_name, created_by)")
+      .eq("user_id", context.userId);
+    if (error) throw new Error(error.message);
+    return (rows ?? []).map((r: any) => ({
+      patientId: r.patient_id,
+      name: r.patients?.first_name ?? "Persona",
+      canWrite: r.can_write,
+      isOwner: r.patients?.created_by === context.userId,
+    }));
   });
 
 export const setAccessLevel = createServerFn({ method: "POST" })
