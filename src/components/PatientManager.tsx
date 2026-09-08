@@ -9,7 +9,14 @@ import { PatientAccessDialog } from "@/components/PatientAccess";
 
 import { supabase } from "@/integrations/supabase/client";
 import type { Patient } from "@/hooks/usePatientData";
-import { SENSORY_AREAS, parseSensory, sensoryLabel } from "@/lib/sensory";
+import {
+  BEHAVIORS,
+  SENSORY_AREAS,
+  behaviorLabel,
+  parseBehaviors,
+  parseSensory,
+  sensoryLabel,
+} from "@/lib/sensory";
 
 export function PatientsDialog({
   patients,
