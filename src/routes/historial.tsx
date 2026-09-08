@@ -66,11 +66,18 @@ function HistoryPage() {
     <PageShell>
       {({ patients }) => {
         const names = new Map(patients.map((p) => [p.id, p.first_name]));
+        const custom = period === "custom";
         const days = PERIODS.find((p) => p.key === period)?.days ?? null;
         const since = days ? Date.now() - days * 86400000 : null;
 
         const rows = (logs.data ?? []).filter((e) => {
           if (person !== "all" && e.patientId !== person) return false;
+          if (custom) {
+            const d = e.at.slice(0, 10);
+            if (from && d < from) return false;
+            if (to && d > to) return false;
+            return true;
+          }
           if (since && new Date(e.at).getTime() < since) return false;
           return true;
         });
