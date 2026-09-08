@@ -1,15 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Pencil, Plus, Search } from "lucide-react";
-import {
-  CartesianGrid,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 
 import { AppShell } from "@/components/AppShell";
 import { LogEditor } from "@/components/LogEditor";
@@ -46,91 +37,18 @@ export const Route = createFileRoute("/")({
 
 const KINDS: LogKind[] = ["ABC", "SLEEP", "MEAL", "SPHINCTER", "MEDICATION"];
 
-const FILTERS: { key: string; label: string; kinds?: LogKind[] }[] = [
-  { key: "all", label: "Todo" },
-  ...KINDS.map((k) => ({ key: k, label: KIND_LABEL[k], kinds: [k] })),
-];
-
-function crisisSeries(entries: TimelineEntry[]) {
-  const byDay = new Map<string, number>();
-  for (const e of entries) {
-    if (e.kind !== "ABC") continue;
-    const day = e.at.slice(0, 10);
-    const raw = e.row["intensity"];
-    const intensity = typeof raw === "number" ? raw : 0;
-    byDay.set(day, (byDay.get(day) ?? 0) + intensity);
-  }
-  return [...byDay.entries()]
-    .sort((a, b) => (a[0] < b[0] ? -1 : 1))
-    .slice(-30)
-    .map(([day, total]) => ({
-      day,
-      label: new Date(`${day}T12:00:00`).toLocaleDateString("es-ES", {
-        day: "2-digit",
-        month: "2-digit",
-      }),
-      total,
-    }));
-}
-
-function CrisisChart({ entries }: { entries: TimelineEntry[] }) {
-  const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
-  const data = crisisSeries(entries);
-  if (data.length === 0) return null;
-
-  return (
-    <div className="card-note mt-4 p-3.5">
-      <p className="text-[17px] font-extrabold">Crisis por día</p>
-      <p className="text-[13px] text-ink-soft">Suma de la intensidad de las crisis de cada día.</p>
-      <div className="mt-3 h-56 w-full">
-        {ready && (
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={data} margin={{ top: 8, right: 12, bottom: 4, left: -18 }}>
-              <CartesianGrid strokeDasharray="4 4" stroke="currentColor" opacity={0.15} />
-              <XAxis dataKey="label" tick={{ fontSize: 11 }} />
-              <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-              <Tooltip
-                formatter={(value: number) => [`${value}`, "Intensidad total"]}
-                labelFormatter={(label: string) => `Día ${label}`}
-              />
-              <Line
-                type="monotone"
-                dataKey="total"
-                stroke="var(--color-berry, #b3306b)"
-                strokeWidth={3}
-                dot={{ r: 3 }}
-              />
-            </LineChart>
-          </ResponsiveContainer>
-        )}
-      </div>
-    </div>
-  );
-}
-
 function LogsPage() {
-  const [filter, setFilter] = useState("all");
   const [term, setTerm] = useState("");
   const [editing, setEditing] = useState<{ kind: LogKind; entry?: TimelineEntry } | null>(null);
-  const [picking, setPicking] = useState(false);
 
   return (
     <AppShell>
       {({ patient, logs, loading }) => {
         const entries = logs?.entries ?? [];
-        const active = FILTERS.find((f) => f.key === filter);
         const filtered = entries.filter((e) => {
-          const kindOk = !active?.kinds || active.kinds.includes(e.kind);
           const text = `${e.title} ${e.subtitle} ${e.keywords}`.toLowerCase();
-          return kindOk && (!term.trim() || text.includes(term.trim().toLowerCase()));
+          return !term.trim() || text.includes(term.trim().toLowerCase());
         });
-
-        const groups = new Map<string, TimelineEntry[]>();
-        for (const e of [...filtered].sort((a, b) => (a.at < b.at ? 1 : -1))) {
-          const day = e.at.slice(0, 10);
-          groups.set(day, [...(groups.get(day) ?? []), e]);
-        }
 
         return (
           <>
@@ -139,23 +57,7 @@ function LogsPage() {
               {filtered.length} registro{filtered.length === 1 ? "" : "s"}
             </p>
 
-            <div className="mt-3 flex flex-wrap gap-2">
-              {FILTERS.map((f) => {
-                const on = filter === f.key;
-                return (
-                  <button
-                    key={f.key}
-                    onClick={() => setFilter(f.key)}
-                    aria-pressed={on}
-                    className={on ? "chip-filter-active" : "chip-filter"}
-                  >
-                    {f.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="mt-4 flex items-center gap-2 rounded-2xl bg-cream px-3 py-2.5">
+            <div className="mt-4 flex items-center gap-2 rounded-md bg-cream px-3 py-2.5">
               <Search className="size-4 shrink-0 text-ink-soft" />
               <input
                 value={term}
@@ -165,99 +67,71 @@ function LogsPage() {
               />
             </div>
 
-            <CrisisChart entries={entries} />
-
-            <button
-              onClick={() => setPicking(true)}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink"
-            >
-              <Plus className="size-5" strokeWidth={3} />
-              Añadir registro
-            </button>
-
             {loading && <div className="card-note mt-4 h-32 animate-pulse" />}
 
-            {!loading && filtered.length === 0 && (
-              <p className="card-note mt-4 p-5 text-[15px] text-ink-soft">
-                No hay registros con estos filtros.
-              </p>
-            )}
-
             <div className="mt-4 grid gap-3">
-              {[...groups.entries()].map(([day, list]) => (
-                <div key={day} className="card-note p-3.5">
-                  <div className="flex items-center gap-2.5">
-                    <p className="min-w-0 flex-1 text-[15px] font-extrabold">
-                      {formatDay(`${day}T12:00:00.000Z`)}
-                    </p>
-                    <span className="rounded-full bg-coral/15 px-2.5 py-0.5 text-[13px] font-bold text-coral">
-                      {list.length} registro{list.length === 1 ? "" : "s"}
-                    </span>
-                  </div>
+              {KINDS.map((kind) => {
+                const list = filtered
+                  .filter((e) => e.kind === kind)
+                  .sort((a, b) => (a.at < b.at ? 1 : -1));
 
-                  <div className="mt-2 space-y-2">
-                    {list.map((e) => (
-                      <div key={e.id} className="rounded-2xl bg-canvas p-2.5">
-                        <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
-                          <span
-                            className={`grid size-9 place-items-center rounded-2xl font-display text-sm font-semibold ${KIND_ACCENT[e.kind].tile}`}
-                          >
-                            {KIND_LABEL[e.kind][0]}
-                          </span>
-                          <div className="min-w-0">
-                            <p className="text-[16px] font-bold leading-tight">{e.title}</p>
-                            <p className="truncate text-[13px] text-ink-soft">
-                              {KIND_LABEL[e.kind]} · {formatTime(e.at)} · {e.subtitle}
-                            </p>
-                          </div>
-                          <button
-                            onClick={() => setEditing({ kind: e.kind, entry: e })}
-                            aria-label={`Editar registro de ${KIND_LABEL[e.kind]}`}
-                            className="grid size-8 shrink-0 place-items-center rounded-xl bg-cream"
-                          >
-                            <Pencil className="size-3.5" />
-                          </button>
-                        </div>
-
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {picking && (
-              <div
-                role="dialog"
-                aria-modal="true"
-                aria-label="Elegir tipo de registro"
-                onClick={() => setPicking(false)}
-                className="fixed inset-0 z-50 grid place-items-end bg-ink/70 backdrop-blur-sm sm:place-items-center sm:p-4"
-              >
-                <div onClick={(ev) => ev.stopPropagation()} className="card-note w-full max-w-md p-5">
-                  <p className="font-display text-xl">Añadir registro</p>
-                  <div className="mt-4 grid gap-2">
-                    {KINDS.map((k) => (
-                      <button
-                        key={k}
-                        onClick={() => {
-                          setPicking(false);
-                          setEditing({ kind: k });
-                        }}
-                        className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-left text-[15px] font-bold"
+                return (
+                  <div key={kind} className="card-note p-3.5">
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        className={`grid size-9 shrink-0 place-items-center rounded-md font-display text-sm font-semibold ${KIND_ACCENT[kind].tile}`}
                       >
-                        <span
-                          className={`grid size-8 place-items-center rounded-xl font-display text-sm ${KIND_ACCENT[k].tile}`}
-                        >
-                          {KIND_LABEL[k][0]}
-                        </span>
-                        {KIND_LABEL[k]}
+                        {KIND_LABEL[kind][0]}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[16px] font-extrabold leading-tight">
+                          {KIND_LABEL[kind]}
+                        </p>
+                        <p className="text-[13px] text-ink-soft">
+                          {list.length} registro{list.length === 1 ? "" : "s"}
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => setEditing({ kind })}
+                        aria-label={`Añadir registro de ${KIND_LABEL[kind]}`}
+                        className="grid size-9 shrink-0 place-items-center rounded-md bg-coral text-coral-ink"
+                      >
+                        <Plus className="size-5" strokeWidth={3} />
                       </button>
-                    ))}
+                    </div>
+
+                    {list.length === 0 ? (
+                      <p className="mt-2 text-[13px] text-ink-soft">
+                        Aún no hay registros de {KIND_LABEL[kind].toLowerCase()}.
+                      </p>
+                    ) : (
+                      <div className="mt-2 space-y-2">
+                        {list.map((e) => (
+                          <div
+                            key={e.id}
+                            className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-md bg-canvas p-2.5"
+                          >
+                            <div className="min-w-0">
+                              <p className="text-[16px] font-bold leading-tight">{e.title}</p>
+                              <p className="truncate text-[13px] text-ink-soft">
+                                {formatDay(e.at)} · {formatTime(e.at)} · {e.subtitle}
+                              </p>
+                            </div>
+                            <button
+                              onClick={() => setEditing({ kind: e.kind, entry: e })}
+                              aria-label={`Editar registro de ${KIND_LABEL[e.kind]}`}
+                              className="grid size-8 shrink-0 place-items-center rounded-md bg-cream"
+                            >
+                              <Pencil className="size-3.5" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                </div>
-              </div>
-            )}
+                );
+              })}
+            </div>
 
             {editing && (
               <LogEditor
