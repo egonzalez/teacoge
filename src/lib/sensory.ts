@@ -60,6 +60,13 @@ export function parseSensory(value: unknown): SensoryDifficulty[] {
     .filter((v) => v.area);
 }
 
+export const parseBehaviors = parseSensory;
+
+export function behaviorLabel(key: string) {
+  return BEHAVIORS.find((b) => b.key === key)?.label ?? key;
+}
+
+
 export function sensoryLabel(area: string) {
   return SENSORY_AREAS.find((a) => a.key === area)?.label ?? area;
 }
