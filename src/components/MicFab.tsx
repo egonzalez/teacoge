@@ -5,6 +5,7 @@ import { Mic, Square, X, Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
 
 import { processVoice, transcribeAudio } from "@/lib/voice.functions";
+import { currentPosition, type Coords } from "@/lib/geo";
 
 type Phase = "idle" | "recording" | "transcribing" | "review" | "saving";
 
@@ -73,11 +74,13 @@ export function MicFab({
     if (text.trim().length < 3) return;
     setPhase("saving");
     try {
+      const coords: Coords | null = await currentPosition();
       const res = await process({
         data: {
           patientId: target,
           transcription: text.trim(),
           patients: patients.map((p) => ({ id: p.id, name: p.first_name })),
+          coords,
         },
       });
       if (res.patientId !== target) onPatientResolved?.(res.patientId);

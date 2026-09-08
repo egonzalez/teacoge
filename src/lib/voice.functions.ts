@@ -125,6 +125,9 @@ export const processVoice = createServerFn({ method: "POST" })
           .array(z.object({ id: z.string().uuid(), name: z.string() }))
           .optional()
           .default([]),
+        coords: z
+          .object({ latitude: z.number(), longitude: z.number() })
+          .nullish(),
       })
       .parse(data),
   )
@@ -164,9 +167,13 @@ export const processVoice = createServerFn({ method: "POST" })
     const patientName = matched?.name ?? null;
     const raw_audio_transcription = data.transcription;
     const created: string[] = [];
+    const geo = data.coords
+      ? { latitude: data.coords.latitude, longitude: data.coords.longitude }
+      : {};
 
     const abc = arr("abc_events").map((e) => ({
       patient_id,
+      ...geo,
       raw_audio_transcription,
       timestamp: timeToIso(e["timestamp"]),
       antecedent: text(e["antecedent"]),
@@ -194,6 +201,7 @@ export const processVoice = createServerFn({ method: "POST" })
       .filter((e) => ["URINE", "FECES"].includes(String(e["type"])))
       .map((e) => ({
         patient_id,
+        ...geo,
         raw_audio_transcription,
         timestamp: timeToIso(e["timestamp"]),
         type: String(e["type"]) as "URINE" | "FECES",
@@ -213,6 +221,7 @@ export const processVoice = createServerFn({ method: "POST" })
 
     const meals = arr("meal_logs").map((e) => ({
       patient_id,
+      ...geo,
       raw_audio_transcription,
       timestamp: timeToIso(e["timestamp"]),
       meal_type: text(e["meal_type"]),
@@ -228,6 +237,7 @@ export const processVoice = createServerFn({ method: "POST" })
 
     const sleep = arr("sleep_logs").map((e) => ({
       patient_id,
+      ...geo,
       raw_audio_transcription,
       sleep_start: timeToIso(e["sleep_start"]),
       sleep_end: e["sleep_end"] ? timeToIso(e["sleep_end"]) : null,
@@ -243,6 +253,7 @@ export const processVoice = createServerFn({ method: "POST" })
 
     const meds = arr("medication_logs").map((e) => ({
       patient_id,
+      ...geo,
       raw_audio_transcription,
       scheduled_time: e["scheduled_time"] ? timeToIso(e["scheduled_time"]) : null,
       administered_time: timeToIso(e["administered_time"] ?? e["scheduled_time"]),

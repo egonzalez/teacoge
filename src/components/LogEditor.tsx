@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
@@ -8,7 +8,7 @@ import { ModalPortal } from "@/components/ModalPortal";
 import { KIND_LABEL, KIND_TABLE, type LogKind, type TimelineEntry } from "@/lib/logs";
 import { useMedicationPlan } from "@/hooks/useMedicationPlan";
 import { deleteLog, fromInputValue, insertLog, toInputValue, updateLog } from "@/lib/logCrud";
-import { currentPosition } from "@/lib/geo";
+import { currentPosition, type Coords } from "@/lib/geo";
 
 type Field = {
   name: string;
@@ -146,6 +146,23 @@ export function LogEditor({
   const queryClient = useQueryClient();
   const plan = useMedicationPlan(kind === "MEDICATION" ? patientId : undefined);
   const planRows = plan.data ?? [];
+  const coordsRef = useRef<Coords | null>(null);
+
+  const hasCoords =
+    typeof entry?.row["latitude"] === "number" && typeof entry?.row["longitude"] === "number";
+
+  // Pide la ubicación nada más abrir el formulario (así el permiso se solicita pronto).
+  useEffect(() => {
+    if (hasCoords) return;
+    let cancelled = false;
+    void currentPosition().then((c) => {
+      if (!cancelled) coordsRef.current = c;
+    });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const fields: Field[] = FIELDS[kind].map((field) => {
     if (kind !== "MEDICATION" || planRows.length === 0) return field;
@@ -198,13 +215,13 @@ export function LogEditor({
       }
       if (kind === "SLEEP" && payload["awakenings"] === null) payload["awakenings"] = 0;
 
-      const hasCoords =
-        typeof entry?.row["latitude"] === "number" && typeof entry?.row["longitude"] === "number";
       if (!hasCoords) {
-        const coords = await currentPosition();
+        const coords = coordsRef.current ?? (await currentPosition());
         if (coords) {
           payload["latitude"] = coords.latitude;
           payload["longitude"] = coords.longitude;
+        } else {
+          toast.info("Guardado sin ubicación: revisa el permiso de ubicación del navegador.");
         }
       }
 
