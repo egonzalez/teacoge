@@ -8,6 +8,7 @@ import { ModalPortal } from "@/components/ModalPortal";
 import { KIND_LABEL, KIND_TABLE, type LogKind, type TimelineEntry } from "@/lib/logs";
 import { useMedicationPlan } from "@/hooks/useMedicationPlan";
 import { deleteLog, fromInputValue, insertLog, toInputValue, updateLog } from "@/lib/logCrud";
+import { currentPosition } from "@/lib/geo";
 
 type Field = {
   name: string;
@@ -196,6 +197,16 @@ export function LogEditor({
         else payload[field.name] = value.trim() || null;
       }
       if (kind === "SLEEP" && payload["awakenings"] === null) payload["awakenings"] = 0;
+
+      const hasCoords =
+        typeof entry?.row["latitude"] === "number" && typeof entry?.row["longitude"] === "number";
+      if (!hasCoords) {
+        const coords = await currentPosition();
+        if (coords) {
+          payload["latitude"] = coords.latitude;
+          payload["longitude"] = coords.longitude;
+        }
+      }
 
       if (entry) await updateLog(table, entry.rowId, payload);
       else await insertLog(table, { ...payload, patient_id: patientId });

@@ -7,6 +7,7 @@ import { PageShell } from "@/components/PageShell";
 import { useAllLogs } from "@/hooks/useAllLogs";
 import { useAuth } from "@/hooks/useAuth";
 import { KIND_ACCENT, KIND_LABEL, formatDay, formatTime, type LogKind } from "@/lib/logs";
+import { LocationButton } from "@/components/LocationButton";
 
 export const Route = createFileRoute("/historial")({
   head: () => ({
@@ -209,7 +210,7 @@ function HistoryPage() {
                               {list.map((e) => (
                                 <div
                                   key={e.id}
-                                  className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2 rounded-md bg-canvas p-2.5"
+                                  className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2 rounded-md bg-canvas p-2.5"
                                 >
                                   <span
                                     className={`grid size-9 place-items-center rounded-md font-display text-sm font-semibold ${KIND_ACCENT[e.kind].tile}`}
@@ -222,9 +223,10 @@ function HistoryPage() {
                                       {names.get(e.patientId) ?? "Sin nombre"} · {formatTime(e.at)} ·{" "}
                                       {e.subtitle}
                                     </p>
-                                  </div>
-                                </div>
-                              ))}
+                                   </div>
+                                   <LocationButton row={e.row} />
+                                 </div>
+                               ))}
                             </div>
                           </div>
                         ))}
