@@ -4,6 +4,7 @@ import { Pencil, Plus, Repeat, Search } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
 import { LogEditor } from "@/components/LogEditor";
+import { PatientAvatar } from "@/components/PatientAvatar";
 import {
   KIND_ACCENT,
   KIND_LABEL,
@@ -55,6 +56,11 @@ function LogsPage() {
         return (
           <>
             <div className="flex items-center gap-2">
+              <PatientAvatar
+                path={patient.photo_path}
+                name={patient.first_name}
+                className="size-12"
+              />
               <h1 className="min-w-0 text-2xl text-balance sm:text-3xl">{patient.first_name}</h1>
               <button
                 onClick={() => setSwitching((v) => !v)}
