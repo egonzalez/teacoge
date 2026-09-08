@@ -103,6 +103,7 @@ export const shareAccess = createServerFn({ method: "POST" })
         email: z.string().email("Escribe un correo válido"),
         canWrite: z.boolean(),
         role: z.enum(["FAMILY", "THERAPIST", "EDUCATOR"]).default("THERAPIST"),
+        origin: z.string().url().optional(),
       })
       .parse(data),
   )
