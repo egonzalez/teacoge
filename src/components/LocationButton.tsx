@@ -1,22 +1,98 @@
-import { MapPin } from "lucide-react";
+import { useState } from "react";
+import { MapPin, ExternalLink, Copy, Check } from "lucide-react";
 
-import { coordsOf, mapsUrl } from "@/lib/geo";
+import { coordsOf, mapsUrl, bingUrl, type Coords } from "@/lib/geo";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 
-/** Botón que abre Google Maps con la ubicación del registro (sin mostrar coordenadas). */
+/** Abre el enlace intentando ventana nueva y, si el navegador lo bloquea, navegando. */
+function openLink(url: string) {
+  const win = window.open(url, "_blank", "noopener,noreferrer");
+  if (win) return;
+  try {
+    // Dentro de una vista previa embebida, la ventana nueva puede estar bloqueada.
+    if (window.top && window.top !== window.self) {
+      window.top.location.href = url;
+      return;
+    }
+  } catch {
+    /* origen distinto: usamos la navegación normal */
+  }
+  window.location.href = url;
+}
+
+/** Botón que abre la ubicación del registro en un mapa (sin mostrar coordenadas). */
 export function LocationButton({ row }: { row: Record<string, unknown> }) {
   const coords = coordsOf(row);
+  const [open, setOpen] = useState(false);
   if (!coords) return null;
   return (
-    <a
-      href={mapsUrl(coords)}
-      target="_blank"
-      rel="noreferrer"
-      onClick={(e) => e.stopPropagation()}
-      aria-label="Ver ubicación en Google Maps"
-      title="Ver ubicación en Google Maps"
-      className="grid size-8 shrink-0 place-items-center rounded-md bg-mint/15 text-mint"
-    >
-      <MapPin className="size-4" />
-    </a>
+    <>
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpen(true);
+        }}
+        aria-label="Ver ubicación en el mapa"
+        title="Ver ubicación en el mapa"
+        className="grid size-8 shrink-0 place-items-center rounded-md bg-mint/15 text-mint"
+      >
+        <MapPin className="size-4" />
+      </button>
+      <MapDialog coords={coords} open={open} onOpenChange={setOpen} />
+    </>
+  );
+}
+
+function MapDialog({
+  coords,
+  open,
+  onOpenChange,
+}: {
+  coords: Coords;
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+}) {
+  const [copied, setCopied] = useState(false);
+  const text = `${coords.latitude}, ${coords.longitude}`;
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-sm" onClick={(e) => e.stopPropagation()}>
+        <DialogHeader>
+          <DialogTitle>Ubicación del registro</DialogTitle>
+          <DialogDescription>Elige dónde quieres abrir el mapa.</DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-2">
+          <Button onClick={() => openLink(mapsUrl(coords))}>
+            <ExternalLink className="size-4" /> Abrir en Google Maps
+          </Button>
+          <Button variant="secondary" onClick={() => openLink(bingUrl(coords))}>
+            <ExternalLink className="size-4" /> Abrir en Bing Maps
+          </Button>
+          <Button
+            variant="ghost"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(text);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1500);
+              } catch {
+                setCopied(false);
+              }
+            }}
+          >
+            {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+            {copied ? "Ubicación copiada" : "Copiar ubicación"}
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
