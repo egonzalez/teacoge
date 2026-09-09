@@ -9,6 +9,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useRole";
 import { supabase } from "@/integrations/supabase/client";
 import { USER_PHOTO_BUCKET, UserAvatar } from "@/components/UserAvatar";
+import { FileInput } from "@/components/FileInput";
 
 export const Route = createFileRoute("/perfil")({
   head: () => ({
