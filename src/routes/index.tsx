@@ -6,6 +6,8 @@ import { AppShell } from "@/components/AppShell";
 import { LocationButton } from "@/components/LocationButton";
 import { LogEditor } from "@/components/LogEditor";
 import { PatientAvatar } from "@/components/PatientAvatar";
+import { useAuth } from "@/hooks/useAuth";
+import { useIsAdmin, useIsGuardian } from "@/hooks/useRole";
 import {
   KIND_ACCENT,
   KIND_LABEL,
@@ -40,6 +42,10 @@ export const Route = createFileRoute("/")({
 const KINDS: LogKind[] = ["ABC", "SLEEP", "MEAL", "SPHINCTER", "MEDICATION"];
 
 function LogsPage() {
+  const { user } = useAuth();
+  const { isAdmin } = useIsAdmin(user?.id);
+  const { isGuardian } = useIsGuardian(user?.id);
+  const canEditExisting = isAdmin || isGuardian;
   const [term, setTerm] = useState("");
   const [editing, setEditing] = useState<{ kind: LogKind; entry?: TimelineEntry } | null>(null);
   const [activeKind, setActiveKind] = useState<LogKind | null>(null);
@@ -188,13 +194,13 @@ function LogsPage() {
                           </div>
                           <div className="flex shrink-0 items-center gap-1.5">
                             <LocationButton row={e.row} />
-                            <button
+                            {canEditExisting && <button
                               onClick={() => setEditing({ kind: e.kind, entry: e })}
                               aria-label={`Editar registro de ${KIND_LABEL[e.kind]}`}
                               className="grid size-8 shrink-0 place-items-center rounded-md bg-cream"
                             >
                               <Pencil className="size-3.5" />
-                            </button>
+                            </button>}
                           </div>
                         </div>
                       ))}

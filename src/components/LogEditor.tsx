@@ -9,6 +9,8 @@ import { KIND_LABEL, KIND_TABLE, type LogKind, type TimelineEntry } from "@/lib/
 import { useMedicationPlan } from "@/hooks/useMedicationPlan";
 import { deleteLog, fromInputValue, insertLog, toInputValue, updateLog } from "@/lib/logCrud";
 import { currentPosition, type Coords } from "@/lib/geo";
+import { useAuth } from "@/hooks/useAuth";
+import { useIsAdmin, useIsGuardian } from "@/hooks/useRole";
 
 type Field = {
   name: string;
@@ -142,6 +144,10 @@ export function LogEditor({
   onClose: () => void;
 }) {
   const [values, setValues] = useState<Record<string, string>>(() => initialValues(kind, entry));
+  const { user } = useAuth();
+  const { isAdmin } = useIsAdmin(user?.id);
+  const { isGuardian } = useIsGuardian(user?.id);
+  const canChangeExisting = isAdmin || isGuardian;
   const [busy, setBusy] = useState(false);
   const queryClient = useQueryClient();
   const plan = useMedicationPlan(kind === "MEDICATION" ? patientId : undefined);
@@ -225,6 +231,7 @@ export function LogEditor({
         }
       }
 
+      if (entry && !canChangeExisting) throw new Error("Tu perfil solo puede añadir registros nuevos.");
       if (entry) await updateLog(table, entry.rowId, payload);
       else await insertLog(table, { ...payload, patient_id: patientId });
 
@@ -240,6 +247,7 @@ export function LogEditor({
 
   const remove = async () => {
     if (!entry) return;
+    if (!canChangeExisting) return;
     setBusy(true);
     try {
       await deleteLog(table, entry.rowId);
@@ -327,7 +335,7 @@ export function LogEditor({
             {busy && <Loader2 className="size-4 animate-spin" />}
             {entry ? "Guardar cambios" : "Añadir registro"}
           </button>
-          {entry && (
+          {entry && canChangeExisting && (
             <button
               type="button"
               onClick={remove}

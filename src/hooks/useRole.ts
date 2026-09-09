@@ -26,7 +26,7 @@ function useProfile(userId: string | undefined) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("profiles")
-        .select("role, relation")
+        .select("role, relation, avatar_path")
         .eq("id", userId!)
         .maybeSingle();
       if (error) throw new Error(error.message);
@@ -46,6 +46,7 @@ export function useProfileIdentity(userId: string | undefined) {
   return {
     role: query.data?.role ?? null,
     relation: (query.data as { relation?: string | null } | null)?.relation ?? null,
+    avatarPath: (query.data as { avatar_path?: string | null } | null)?.avatar_path ?? null,
     loading: query.isLoading,
   };
 }

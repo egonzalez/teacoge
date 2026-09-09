@@ -13,8 +13,8 @@ import {
 } from "@/lib/admin.functions";
 
 const ROLES = [
-  { v: "FAMILY", label: "Madre, Padre/Tutor/a legal" },
-  { v: "THERAPIST", label: "Terapeuta" },
+  { v: "FAMILY", label: "Madre, Padre, Tutor/a legal" },
+  { v: "THERAPIST", label: "Especialista" },
   { v: "EDUCATOR", label: "Docente" },
 ] as const;
 

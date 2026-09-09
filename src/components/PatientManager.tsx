@@ -24,6 +24,7 @@ export function PatientsDialog({
   selectedId,
   currentUserId,
   canCreate = true,
+  canManage = true,
   onSelect,
   onClose,
 }: {
@@ -31,6 +32,7 @@ export function PatientsDialog({
   selectedId: string | null;
   currentUserId: string | null;
   canCreate?: boolean;
+  canManage?: boolean;
   onSelect: (id: string) => void;
   onClose: () => void;
 }) {
@@ -81,7 +83,7 @@ export function PatientsDialog({
                     }`}
                   >
                     <div className="flex items-center gap-2">
-                      <button
+                      {canManage && <button
                         type="button"
                         onClick={() => {
                           onSelect(p.id);
@@ -96,7 +98,7 @@ export function PatientsDialog({
                         )}
                         <PatientAvatar path={p.photo_path} name={p.first_name} className="size-9" />
                         <span className="truncate text-[15px] font-bold">{p.first_name}</span>
-                      </button>
+                      </button>}
                       <button
                         type="button"
                         onClick={() => setEditing(p)}
@@ -128,7 +130,7 @@ export function PatientsDialog({
                       </div>
                     )}
 
-                    <div className="mt-2 grid grid-cols-2 gap-1.5">
+                    {canManage && <div className="mt-2 grid grid-cols-2 gap-1.5">
                       <button
                         type="button"
                         onClick={() => setMeds(p)}
@@ -151,7 +153,7 @@ export function PatientsDialog({
                           Acceso compartido
                         </span>
                       )}
-                    </div>
+                    </div>}
                   </div>
                 );
               })}
@@ -178,7 +180,7 @@ export function PatientsDialog({
       {editing && (
         <PatientForm
           patient={editing === "new" ? null : editing}
-          canDelete={editing !== "new" && editing.created_by === currentUserId}
+          canDelete={editing !== "new" && (editing.created_by === currentUserId || canManage)}
           onClose={() => setEditing(null)}
           onSelect={onSelect}
         />

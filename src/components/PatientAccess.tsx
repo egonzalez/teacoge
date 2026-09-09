@@ -14,14 +14,14 @@ import {
 } from "@/lib/access.functions";
 
 const ROLES = [
-  { v: "FAMILY", label: "Madre, Padre/Tutor/a legal" },
-  { v: "THERAPIST", label: "Terapeuta" },
+  { v: "FAMILY", label: "Madre, Padre, Tutor/a legal" },
+  { v: "THERAPIST", label: "Especialista" },
   { v: "EDUCATOR", label: "Docente" },
 ] as const;
 
 const ROLE_LABEL: Record<string, string> = {
-  FAMILY: "Madre, Padre/Tutor/a legal",
-  THERAPIST: "Terapeuta",
+  FAMILY: "Madre, Padre, Tutor/a legal",
+  THERAPIST: "Especialista",
   EDUCATOR: "Docente",
   PATIENT_TEA: "Persona TEA",
 };

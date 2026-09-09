@@ -20,6 +20,7 @@ import { ExportDialog } from "@/components/ExportDialog";
 import { PatientsDialog } from "@/components/PatientManager";
 import { useIsAdmin, useIsGuardian, useProfileIdentity } from "@/hooks/useRole";
 import { roleIdentity } from "@/lib/roles";
+import { UserAvatar } from "@/components/UserAvatar";
 import { useTheme } from "@/hooks/useTheme";
 import type { Patient } from "@/hooks/usePatientData";
 import { supabase } from "@/integrations/supabase/client";
@@ -60,8 +61,8 @@ export function UserMenu({
     navigate({ to: "/auth", replace: true });
   };
 
-  const { role, relation } = useProfileIdentity(currentUserId ?? undefined);
-  const identity = roleIdentity(role, relation);
+  const { role, relation, avatarPath } = useProfileIdentity(currentUserId ?? undefined);
+  const identity = isAdmin ? roleIdentity("ADMIN", null) : roleIdentity(role, relation);
   const RoleIcon = identity.Icon;
 
   return (
@@ -70,12 +71,16 @@ export function UserMenu({
         onClick={() => setOpen(true)}
         className="flex min-w-0 shrink items-center gap-2 rounded-2xl bg-cream px-2 py-1.5 text-left"
       >
-        <span
-          className="grid size-7 shrink-0 place-items-center rounded-xl bg-coral text-coral-ink"
-          title={identity.label}
-        >
-          <RoleIcon className="size-4" />
-        </span>
+        <UserAvatar
+          path={avatarPath}
+          name={name ?? email}
+          className="size-7"
+          fallback={
+            <span className="grid size-7 shrink-0 place-items-center rounded-md bg-coral text-coral-ink" title={identity.label}>
+              <RoleIcon className="size-4" />
+            </span>
+          }
+        />
         <span className="hidden min-w-0 flex-col leading-tight sm:flex">
           <span className="truncate text-[12px] font-bold">{name ?? email}</span>
           <span className="truncate text-[11px] text-ink-soft">{identity.label}</span>
@@ -215,6 +220,7 @@ export function UserMenu({
           selectedId={selectedId}
           currentUserId={currentUserId}
           canCreate={isGuardian || isAdmin}
+          canManage={isGuardian || isAdmin}
           onSelect={(id) => onSelectPatient?.(id)}
           onClose={() => setPeople(false)}
         />
