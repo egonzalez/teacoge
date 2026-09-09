@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { PROFILE_CHOICES } from "@/lib/roles";
 import { USER_PHOTO_BUCKET } from "@/components/UserAvatar";
+import { FileInput } from "@/components/FileInput";
 
 async function compactPhoto(file: File) {
   const bitmap = await createImageBitmap(file);
@@ -226,15 +227,14 @@ function AuthPage() {
                         <Camera className="size-5 text-ink-soft" />
                       </span>
                     )}
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0] ?? null;
+                    <FileInput
+                      value={photo}
+                      onChange={(file) => {
                         setPhoto(file);
                         setPhotoPreview(file ? URL.createObjectURL(file) : null);
                       }}
-                      className="min-w-0 flex-1 text-[13px] font-semibold"
+                      label="Elegir foto"
+                      showFileName
                     />
                   </span>
                 </label>

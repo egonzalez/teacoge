@@ -19,6 +19,7 @@ import { MedicationPlanDialog } from "@/components/MedicationPlan";
 import { PatientAccessDialog } from "@/components/PatientAccess";
 import { PatientHistoryDialog } from "@/components/PatientHistory";
 import { SpanishDateInput } from "@/components/SpanishDateTimeInput";
+import { FileInput } from "@/components/FileInput";
 
 import { supabase } from "@/integrations/supabase/client";
 import type { Patient } from "@/hooks/usePatientData";
@@ -445,11 +446,11 @@ export function PatientForm({
               <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
                 Foto (opcional)
               </span>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={(e) => pickPhoto(e.target.files?.[0] ?? null)}
-                className="text-[13px] font-semibold"
+              <FileInput
+                value={photoFile}
+                onChange={pickPhoto}
+                label="Elegir foto"
+                showFileName
               />
             </label>
           </div>
