@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Loader2, Mail } from "lucide-react";
+import { Camera, Loader2, Mail } from "lucide-react";
 import { toast } from "sonner";
 
 import { useServerFn } from "@tanstack/react-start";
@@ -9,6 +9,32 @@ import { redeemInvite } from "@/lib/invites.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { PROFILE_CHOICES } from "@/lib/roles";
+import { USER_PHOTO_BUCKET } from "@/components/UserAvatar";
+
+async function compactPhoto(file: File) {
+  const bitmap = await createImageBitmap(file);
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 256;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("No se pudo preparar la foto");
+  const side = Math.min(bitmap.width, bitmap.height);
+  context.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, 256, 256);
+  return canvas.toDataURL("image/jpeg", 0.72);
+}
+
+async function savePendingAvatar(userId: string, dataUrl?: string) {
+  if (!dataUrl) return;
+  const blob = await (await fetch(dataUrl)).blob();
+  const path = `${userId}/perfil.jpg`;
+  const upload = await supabase.storage.from(USER_PHOTO_BUCKET).upload(path, blob, {
+    upsert: true,
+    contentType: "image/jpeg",
+  });
+  if (upload.error) throw upload.error;
+  await supabase.from("profiles").update({ avatar_path: path }).eq("id", userId);
+  await supabase.auth.updateUser({ data: { avatar_data: null } });
+}
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -38,6 +64,8 @@ function AuthPage() {
   const [name, setName] = useState("");
   const [surname, setSurname] = useState("");
   const [profileKind, setProfileKind] = useState("MOTHER");
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const choice = PROFILE_CHOICES.find((c) => c.key === profileKind) ?? PROFILE_CHOICES[0]!;
   const role = choice.role;
   const relation = choice.relation;
@@ -52,18 +80,22 @@ function AuthPage() {
       surname?: string;
       role?: string;
       relation?: string;
+      avatar_data?: string;
     } | undefined;
-    void supabase.from("profiles").upsert(
-      {
-        id: user.id,
-        email: user.email ?? null,
-        full_name: meta?.full_name ?? null,
-        surname: meta?.surname ?? null,
-        role: (meta?.role as "FAMILY" | "THERAPIST" | "EDUCATOR") ?? "FAMILY",
-        relation: meta?.relation ?? null,
-      },
-      { onConflict: "id" },
-    );
+    void (async () => {
+      await supabase.from("profiles").upsert(
+        {
+          id: user.id,
+          email: user.email ?? null,
+          full_name: meta?.full_name ?? null,
+          surname: meta?.surname ?? null,
+          role: (meta?.role as "FAMILY" | "THERAPIST" | "EDUCATOR") ?? "FAMILY",
+          relation: meta?.relation ?? null,
+        },
+        { onConflict: "id" },
+      );
+      await savePendingAvatar(user.id, meta?.avatar_data);
+    })().catch(() => toast.error("La cuenta está activa, pero no se pudo guardar la foto"));
     const code = window.sessionStorage.getItem("autoabc-invite");
     if (!code) {
       navigate({ to: "/", replace: true });
@@ -83,12 +115,13 @@ function AuthPage() {
     setBusy(true);
     try {
       if (mode === "signup") {
+        const avatarData = photo ? await compactPhoto(photo) : undefined;
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
             emailRedirectTo: window.location.origin,
-            data: { full_name: name, surname, role, relation },
+            data: { full_name: name.trim(), surname: surname.trim(), role, relation, avatar_data: avatarData },
           },
         });
         if (error) throw error;
@@ -168,7 +201,7 @@ function AuthPage() {
                   </label>
                   <label className="grid gap-1.5">
                     <span className="text-[12px] font-bold tracking-wide text-ink-soft uppercase">
-                      Apellido
+                       Apellidos
                     </span>
                     <input
                       required
@@ -179,6 +212,32 @@ function AuthPage() {
                     />
                   </label>
                 </div>
+              )}
+              {mode === "signup" && (
+                <label className="grid gap-1.5">
+                  <span className="text-[12px] font-bold tracking-wide text-ink-soft uppercase">
+                    Foto (opcional)
+                  </span>
+                  <span className="flex items-center gap-3 rounded-md bg-canvas p-2.5">
+                    {photoPreview ? (
+                      <img src={photoPreview} alt="Foto elegida" className="size-14 rounded-md object-cover" />
+                    ) : (
+                      <span className="grid size-14 place-items-center rounded-md bg-cream">
+                        <Camera className="size-5 text-ink-soft" />
+                      </span>
+                    )}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0] ?? null;
+                        setPhoto(file);
+                        setPhotoPreview(file ? URL.createObjectURL(file) : null);
+                      }}
+                      className="min-w-0 flex-1 text-[13px] font-semibold"
+                    />
+                  </span>
+                </label>
               )}
               {mode === "signup" && (
                 <label className="grid gap-1.5">

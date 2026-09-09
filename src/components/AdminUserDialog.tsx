@@ -13,8 +13,8 @@ import {
 } from "@/lib/admin.functions";
 
 const ROLES = [
-  { v: "FAMILY", label: "Madre, Padre/Tutor/a legal" },
-  { v: "THERAPIST", label: "Terapeuta" },
+  { v: "FAMILY", label: "Madre, Padre, Tutor/a legal" },
+  { v: "THERAPIST", label: "Especialista" },
   { v: "EDUCATOR", label: "Docente" },
 ] as const;
 
@@ -39,6 +39,7 @@ export function AdminUserDialog({ userId, onClose }: { userId: string; onClose: 
   const [fullName, setFullName] = useState("");
   const [surname, setSurname] = useState("");
   const [role, setRole] = useState<string>("FAMILY");
+  const [isAdmin, setIsAdmin] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -46,6 +47,7 @@ export function AdminUserDialog({ userId, onClose }: { userId: string; onClose: 
     setFullName(detail.data.fullName);
     setSurname(detail.data.surname);
     setRole(detail.data.role);
+    setIsAdmin(detail.data.isAdmin);
   }, [detail.data]);
 
   const refresh = async () => {
@@ -134,11 +136,15 @@ export function AdminUserDialog({ userId, onClose }: { userId: string; onClose: 
                     ))}
                   </select>
                 </label>
+                <label className="flex items-center gap-3 rounded-md bg-canvas p-3 text-[14px] font-bold">
+                  <input type="checkbox" checked={isAdmin} onChange={(e) => setIsAdmin(e.target.checked)} className="size-5" />
+                  Administrador
+                </label>
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() =>
-                    run(() => save({ data: { userId, fullName, surname, role } }), "Usuario guardado")
+                    run(() => save({ data: { userId, fullName, surname, role, isAdmin } }), "Usuario guardado")
                   }
                   className="flex items-center justify-center gap-2 rounded-2xl bg-coral py-3 text-[15px] font-bold text-coral-ink disabled:opacity-60"
                 >

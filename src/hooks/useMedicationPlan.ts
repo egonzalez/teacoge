@@ -22,7 +22,7 @@ export function useMedicationPlan(patientId: string | undefined) {
       const { data, error } = await supabase
         .from("medication_plan")
         .select("*")
-        .eq("patient_id", patientId!)
+        .eq("patient_id", patientId ?? "")
         .order("created_at", { ascending: true });
       if (error) throw new Error(error.message);
       return (data ?? []) as PlanRow[];

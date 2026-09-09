@@ -57,7 +57,7 @@ export function usePatientLogs(patientId: string | undefined) {
     enabled: Boolean(patientId),
     queryFn: async (): Promise<PatientLogs> => {
       const pick = (table: (typeof LOG_TABLES)[number]) =>
-        supabase.from(table).select("*").eq("patient_id", patientId!).limit(500);
+        supabase.from(table).select("*").eq("patient_id", patientId ?? "").limit(500);
 
       const [abc, sph, meals, sleep, meds] = await Promise.all([
         pick("abc_events"),

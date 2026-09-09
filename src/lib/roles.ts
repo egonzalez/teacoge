@@ -14,7 +14,7 @@ export const PROFILE_CHOICES: {
   { key: "FATHER", label: "Padre", role: "FAMILY", relation: "FATHER" },
   { key: "GUARDIAN", label: "Tutor/a legal", role: "FAMILY", relation: "GUARDIAN" },
   { key: "THERAPIST", label: "Especialista", role: "THERAPIST", relation: null },
-  { key: "EDUCATOR", label: "Educador/a", role: "EDUCATOR", relation: null },
+  { key: "EDUCATOR", label: "Docente", role: "EDUCATOR", relation: null },
 ];
 
 const ICONS: Record<string, { label: string; Icon: LucideIcon }> = {
@@ -22,7 +22,8 @@ const ICONS: Record<string, { label: string; Icon: LucideIcon }> = {
   FATHER: { label: "Padre", Icon: Shield },
   GUARDIAN: { label: "Tutor/a", Icon: ShieldCheck },
   THERAPIST: { label: "Especialista", Icon: Stethoscope },
-  EDUCATOR: { label: "Educador/a", Icon: GraduationCap },
+  EDUCATOR: { label: "Docente", Icon: GraduationCap },
+  ADMIN: { label: "Administrador", Icon: ShieldCheck },
   FAMILY: { label: "Familia", Icon: ShieldCheck },
 };
 

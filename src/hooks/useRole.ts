@@ -10,7 +10,7 @@ export function useIsAdmin(userId: string | undefined) {
       const { data, error } = await supabase
         .from("user_roles")
         .select("role")
-        .eq("user_id", userId!);
+        .eq("user_id", userId ?? "");
       if (error) throw new Error(error.message);
       return (data ?? []).some((r) => r.role === "ADMIN");
     },
@@ -26,8 +26,8 @@ function useProfile(userId: string | undefined) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("profiles")
-        .select("role, relation")
-        .eq("id", userId!)
+        .select("role, relation, avatar_path")
+        .eq("id", userId ?? "")
         .maybeSingle();
       if (error) throw new Error(error.message);
       return data ?? null;
@@ -46,6 +46,7 @@ export function useProfileIdentity(userId: string | undefined) {
   return {
     role: query.data?.role ?? null,
     relation: (query.data as { relation?: string | null } | null)?.relation ?? null,
+    avatarPath: (query.data as { avatar_path?: string | null } | null)?.avatar_path ?? null,
     loading: query.isLoading,
   };
 }

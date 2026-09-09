@@ -7,6 +7,7 @@ import { ModalPortal } from "@/components/ModalPortal";
 import { PHOTO_BUCKET, PatientAvatar } from "@/components/PatientAvatar";
 import { MedicationPlanDialog } from "@/components/MedicationPlan";
 import { PatientAccessDialog } from "@/components/PatientAccess";
+import { SpanishDateInput } from "@/components/SpanishDateTimeInput";
 
 import { supabase } from "@/integrations/supabase/client";
 import type { Patient } from "@/hooks/usePatientData";
@@ -24,6 +25,7 @@ export function PatientsDialog({
   selectedId,
   currentUserId,
   canCreate = true,
+  canManage = true,
   onSelect,
   onClose,
 }: {
@@ -31,6 +33,7 @@ export function PatientsDialog({
   selectedId: string | null;
   currentUserId: string | null;
   canCreate?: boolean;
+  canManage?: boolean;
   onSelect: (id: string) => void;
   onClose: () => void;
 }) {
@@ -81,7 +84,7 @@ export function PatientsDialog({
                     }`}
                   >
                     <div className="flex items-center gap-2">
-                      <button
+                      {canManage && <button
                         type="button"
                         onClick={() => {
                           onSelect(p.id);
@@ -96,7 +99,7 @@ export function PatientsDialog({
                         )}
                         <PatientAvatar path={p.photo_path} name={p.first_name} className="size-9" />
                         <span className="truncate text-[15px] font-bold">{p.first_name}</span>
-                      </button>
+                      </button>}
                       <button
                         type="button"
                         onClick={() => setEditing(p)}
@@ -128,7 +131,7 @@ export function PatientsDialog({
                       </div>
                     )}
 
-                    <div className="mt-2 grid grid-cols-2 gap-1.5">
+                    <div className={`mt-2 grid gap-1.5 ${canManage ? "grid-cols-2" : "grid-cols-1"}`}>
                       <button
                         type="button"
                         onClick={() => setMeds(p)}
@@ -137,7 +140,7 @@ export function PatientsDialog({
                         <Pill className="size-3.5" />
                         Medicación
                       </button>
-                      {owner ? (
+                      {canManage && owner ? (
                         <button
                           type="button"
                           onClick={() => setSharing(p)}
@@ -146,11 +149,11 @@ export function PatientsDialog({
                           <UserPlus className="size-3.5" />
                           Accesos
                         </button>
-                      ) : (
+                      ) : canManage ? (
                         <span className="grid place-items-center rounded-xl bg-cream px-2 py-2 text-[12px] font-semibold text-ink-soft">
                           Acceso compartido
                         </span>
-                      )}
+                      ) : null}
                     </div>
                   </div>
                 );
@@ -178,7 +181,7 @@ export function PatientsDialog({
       {editing && (
         <PatientForm
           patient={editing === "new" ? null : editing}
-          canDelete={editing !== "new" && editing.created_by === currentUserId}
+          canDelete={editing !== "new" && (editing.created_by === currentUserId || canManage)}
           onClose={() => setEditing(null)}
           onSelect={onSelect}
         />
@@ -196,6 +199,7 @@ export function PatientsDialog({
         <MedicationPlanDialog
           patientId={meds.id}
           patientName={meds.first_name}
+          canManage={canManage}
           onClose={() => setMeds(null)}
         />
       )}
@@ -426,10 +430,9 @@ export function PatientForm({
             <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
               Fecha de nacimiento (opcional)
             </span>
-            <input
-              type="date"
+            <SpanishDateInput
               value={birth}
-              onChange={(e) => setBirth(e.target.value)}
+              onChange={setBirth}
               className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
             />
           </label>

@@ -136,7 +136,7 @@ function AdminPage() {
                     >
                       <p className="text-[15px] font-bold">{u.name}</p>
                       <p className="truncate text-[13px] text-ink-soft">
-                        {u.email ?? "sin correo"} · {u.role}
+                         {u.email ?? "sin correo"} · {u.isAdmin ? "Administrador" : u.role}
                       </p>
                       <p className="mt-1 text-[13px] text-ink-soft">
                         {u.patients.length ? u.patients.join(" · ") : "Sin personas asignadas"}
