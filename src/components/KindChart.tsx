@@ -13,7 +13,7 @@ import {
 
 import { KIND_LABEL, type LogKind, type TimelineEntry } from "@/lib/logs";
 
-type SeriesPoint = { day: string; label: string; total: number };
+type SeriesPoint = { day: string; label: string; total: number; count?: number };
 
 function dayLabel(day: string) {
   return new Date(`${day}T12:00:00`).toLocaleDateString("es-ES", {
@@ -29,14 +29,23 @@ function toSeries(byDay: Map<string, number>, round?: (n: number) => number): Se
 }
 
 function crisisSeries(entries: TimelineEntry[]): SeriesPoint[] {
-  const byDay = new Map<string, number>();
+  const sumByDay = new Map<string, number>();
+  const countByDay = new Map<string, number>();
   for (const e of entries) {
     if (e.kind !== "ABC") continue;
     const day = e.at.slice(0, 10);
     const raw = e.row["intensity"];
-    byDay.set(day, (byDay.get(day) ?? 0) + (typeof raw === "number" ? raw : 0));
+    sumByDay.set(day, (sumByDay.get(day) ?? 0) + (typeof raw === "number" ? raw : 0));
+    countByDay.set(day, (countByDay.get(day) ?? 0) + 1);
   }
-  return toSeries(byDay);
+  return [...sumByDay.entries()]
+    .sort((a, b) => (a[0] < b[0] ? -1 : 1))
+    .map(([day, total]) => ({
+      day,
+      label: dayLabel(day),
+      total,
+      count: countByDay.get(day) ?? 0,
+    }));
 }
 
 function sleepSeries(entries: TimelineEntry[]): SeriesPoint[] {
@@ -149,6 +158,30 @@ export function KindChart({
     );
   }
 
+  const isCrisis = kind === "ABC";
+
+  const crisisTooltip = (props: {
+    active?: boolean | undefined;
+    payload?: { payload?: SeriesPoint }[] | undefined;
+  }): React.ReactNode => {
+    if (!props.active || !props.payload || !props.payload.length) return null;
+    const p = props.payload[0]?.payload;
+    if (!p) return null;
+    return (
+      <div className="rounded-lg border border-white/10 bg-slate-900/95 px-3 py-2 text-[12px] text-white shadow-lg">
+        <div className="font-semibold">{`Día ${p.label}`}</div>
+        <div className="mt-1 flex items-center gap-1.5">
+          <span className="inline-block h-2 w-2 rounded-full bg-[var(--color-coral,#e0584f)]" />
+          <span>{`Intensidad total: ${p.total}`}</span>
+        </div>
+        <div className="mt-0.5 flex items-center gap-1.5">
+          <span className="inline-block h-2 w-2 rounded-full bg-sky-400" />
+          <span>{`Crisis: ${p.count ?? 0}`}</span>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="mt-2">
       <p className="text-[13px] text-ink-soft">
@@ -166,10 +199,14 @@ export function KindChart({
                 <CartesianGrid strokeDasharray="4 4" stroke="currentColor" opacity={0.15} />
                 <XAxis dataKey="label" tick={{ fontSize: 11 }} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                <Tooltip
-                  formatter={(value: number) => [`${value}`, chart.unit]}
-                  labelFormatter={(label: string) => `Día ${label}`}
-                />
+                {isCrisis ? (
+                  <Tooltip content={crisisTooltip} />
+                ) : (
+                  <Tooltip
+                    formatter={(value: number) => [`${value}`, chart.unit]}
+                    labelFormatter={(label: string) => `Día ${label}`}
+                  />
+                )}
                 <Line
                   type="monotone"
                   dataKey="total"
@@ -188,10 +225,14 @@ export function KindChart({
                 <CartesianGrid strokeDasharray="4 4" stroke="currentColor" opacity={0.15} />
                 <XAxis dataKey="label" tick={{ fontSize: 11 }} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                <Tooltip
-                  formatter={(value: number) => [`${value}`, chart.unit]}
-                  labelFormatter={(label: string) => `Día ${label}`}
-                />
+                {isCrisis ? (
+                  <Tooltip content={crisisTooltip} />
+                ) : (
+                  <Tooltip
+                    formatter={(value: number) => [`${value}`, chart.unit]}
+                    labelFormatter={(label: string) => `Día ${label}`}
+                  />
+                )}
                 <Bar
                   dataKey="total"
                   fill="var(--color-coral, #e0584f)"
