@@ -131,7 +131,7 @@ export function PatientsDialog({
                       </div>
                     )}
 
-                    <div className={`mt-2 grid gap-1.5 ${canManage ? "grid-cols-2" : "grid-cols-1"}`}>
+                    <div className="mt-2 grid grid-cols-2 gap-1.5">
                       <button
                         type="button"
                         onClick={() => setMeds(p)}
@@ -139,6 +139,14 @@ export function PatientsDialog({
                       >
                         <Pill className="size-3.5" />
                         Medicación
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setHistory(p)}
+                        className="flex items-center justify-center gap-1.5 rounded-xl bg-cream px-2 py-2 text-[12px] font-bold"
+                      >
+                        <HistoryIcon className="size-3.5" />
+                        Historial
                       </button>
                       {canManage && owner ? (
                         <button
