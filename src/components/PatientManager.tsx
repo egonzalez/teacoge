@@ -1,6 +1,16 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, Loader2, Pencil, Pill, Plus, Trash2, UserPlus, X } from "lucide-react";
+import {
+  Check,
+  History as HistoryIcon,
+  Loader2,
+  Pencil,
+  Pill,
+  Plus,
+  Trash2,
+  UserPlus,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { ModalPortal } from "@/components/ModalPortal";
