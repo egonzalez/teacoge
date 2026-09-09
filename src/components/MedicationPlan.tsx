@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Loader2, Pencil, Pill, Plus, Trash2, X } from "lucide-react";
+import { Clock3, Loader2, Pencil, Pill, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { ModalPortal } from "@/components/ModalPortal";
@@ -24,15 +24,21 @@ const fmt = (d: string | null) => (d ? new Date(`${d}T12:00:00`).toLocaleDateStr
 export function MedicationPlanDialog({
   patientId,
   patientName,
+  canManage = true,
   onClose,
 }: {
   patientId: string;
   patientName: string;
+  canManage?: boolean;
   onClose: () => void;
 }) {
   const plan = useMedicationPlan(patientId);
   const [editing, setEditing] = useState<PlanRow | "new" | null>(null);
   const rows = plan.data ?? [];
+  const medicines = [...new Set(rows.map((row) => row.medication_name))];
+  const times = [...new Set(rows.map((row) => row.schedule_time).filter((time): time is string => Boolean(time)))].sort();
+  const now = new Date().toTimeString().slice(0, 5);
+  const nextTime = times.find((time) => time >= now) ?? times[0] ?? null;
 
   return (
     <>
@@ -50,7 +56,7 @@ export function MedicationPlanDialog({
               <div className="min-w-0 flex-1">
                 <h2 className="truncate text-xl">Medicación de {patientName}</h2>
                 <p className="text-[13px] text-ink-soft">
-                  Pauta habitual: medicamento, dosis, hora, alta y retirada.
+                  Medicamentos en columnas, horas en filas y cantidad en cada toma.
                 </p>
               </div>
               <button
@@ -73,37 +79,35 @@ export function MedicationPlanDialog({
 
             {rows.length > 0 && (
               <div className="mt-3 overflow-x-auto">
-                <table className="w-full min-w-[620px] border-collapse text-left">
+                <table className="w-full min-w-[420px] border-collapse text-center">
                   <thead>
-                    <tr className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
-                      <th className="px-2 py-2">Medicamento</th>
-                      <th className="px-2 py-2">Dosis</th>
-                      <th className="px-2 py-2">Hora</th>
-                      <th className="px-2 py-2">Alta</th>
-                      <th className="px-2 py-2">Retirada</th>
-                      <th className="px-2 py-2">Efectos secundarios</th>
-                      <th className="px-2 py-2" />
+                    <tr className="text-[11px] font-bold text-ink-soft uppercase">
+                      <th className="px-2 py-2 text-left">Hora</th>
+                      {medicines.map((medicine) => {
+                        const detail = rows.find((row) => row.medication_name === medicine);
+                        return (
+                          <th key={medicine} className="h-36 min-w-16 px-1 py-2 align-bottom">
+                            <button
+                              type="button"
+                              onClick={() => detail && setEditing(detail)}
+                              className="mx-auto block [writing-mode:vertical-rl] rotate-180 text-left font-extrabold text-ink"
+                              title={`Ver detalles de ${medicine}`}
+                            >
+                              {medicine}
+                            </button>
+                          </th>
+                        );
+                      })}
                     </tr>
                   </thead>
                   <tbody>
-                    {rows.map((r) => (
-                      <tr key={r.id} className="align-top text-[14px]">
-                        <td className="px-2 py-2 font-bold">{r.medication_name}</td>
-                        <td className="px-2 py-2">{r.dose || "—"}</td>
-                        <td className="px-2 py-2">{r.schedule_time || "—"}</td>
-                        <td className="px-2 py-2">{fmt(r.start_date)}</td>
-                        <td className="px-2 py-2">{fmt(r.end_date)}</td>
-                        <td className="px-2 py-2 text-ink-soft">{r.side_effects || "—"}</td>
-                        <td className="px-2 py-2">
-                          <button
-                            type="button"
-                            onClick={() => setEditing(r)}
-                            aria-label={`Editar ${r.medication_name}`}
-                            className="grid size-9 place-items-center rounded-2xl bg-cream"
-                          >
-                            <Pencil className="size-4" />
-                          </button>
-                        </td>
+                    {times.map((time) => (
+                      <tr key={time} className={nextTime === time ? "bg-coral/10 text-[14px]" : "text-[14px]"}>
+                        <th className="px-2 py-3 text-left font-extrabold">{time}</th>
+                        {medicines.map((medicine) => {
+                          const cell = rows.find((row) => row.medication_name === medicine && row.schedule_time === time);
+                          return <td key={medicine} className="px-2 py-3 font-bold">{cell?.dose || "—"}</td>;
+                        })}
                       </tr>
                     ))}
                   </tbody>
@@ -111,14 +115,21 @@ export function MedicationPlanDialog({
               </div>
             )}
 
-            <button
+            {nextTime && (
+              <p className="mt-3 flex items-center gap-2 rounded-md bg-coral/10 p-3 text-[13px] font-bold">
+                <Clock3 className="size-4 text-coral" />
+                Próxima administración: {nextTime}
+              </p>
+            )}
+
+            {canManage && <button
               type="button"
               onClick={() => setEditing("new")}
               className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink"
             >
               <Plus className="size-5" strokeWidth={3} />
               Añadir medicamento
-            </button>
+            </button>}
           </div>
         </div>
       </ModalPortal>
@@ -127,6 +138,7 @@ export function MedicationPlanDialog({
         <PlanForm
           patientId={patientId}
           row={editing === "new" ? null : editing}
+          readOnly={!canManage}
           onClose={() => setEditing(null)}
         />
       )}
@@ -137,10 +149,12 @@ export function MedicationPlanDialog({
 function PlanForm({
   patientId,
   row,
+  readOnly = false,
   onClose,
 }: {
   patientId: string;
   row: PlanRow | null;
+  readOnly?: boolean;
   onClose: () => void;
 }) {
   const [draft, setDraft] = useState<Draft>({
@@ -230,7 +244,7 @@ function PlanForm({
       <div className="fixed inset-0 z-[110] flex items-end justify-center overflow-y-auto bg-ink/70 px-3 py-4 backdrop-blur-sm sm:items-center">
         <form onSubmit={save} className="card-note modal-panel w-full max-w-md p-4">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-xl">{row ? "Editar medicamento" : "Nuevo medicamento"}</h2>
+            <h2 className="text-xl">{readOnly ? "Detalle del medicamento" : row ? "Editar medicamento" : "Nuevo medicamento"}</h2>
             <button
               type="button"
               onClick={onClose}
@@ -251,7 +265,7 @@ function PlanForm({
             {field("notes", "Notas", "textarea")}
           </div>
 
-          <div className="mt-4 flex gap-2">
+          {!readOnly && <div className="mt-4 flex gap-2">
             <button
               type="submit"
               disabled={busy || !draft.medication_name.trim()}
@@ -271,7 +285,15 @@ function PlanForm({
                 <Trash2 className="size-5" />
               </button>
             )}
-          </div>
+          </div>}
+          {readOnly && row && (
+            <div className="mt-4 grid gap-2 rounded-md bg-canvas p-3 text-[13px]">
+              <p><strong>Alta:</strong> {fmt(row.start_date)}</p>
+              <p><strong>Retirada:</strong> {fmt(row.end_date)}</p>
+              <p><strong>Efectos secundarios:</strong> {row.side_effects || "—"}</p>
+              <p><strong>Notas:</strong> {row.notes || "—"}</p>
+            </div>
+          )}
         </form>
       </div>
     </ModalPortal>

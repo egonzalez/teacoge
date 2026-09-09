@@ -198,6 +198,7 @@ export function PatientsDialog({
         <MedicationPlanDialog
           patientId={meds.id}
           patientName={meds.first_name}
+          canManage={canManage}
           onClose={() => setMeds(null)}
         />
       )}
