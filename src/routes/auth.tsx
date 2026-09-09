@@ -82,20 +82,20 @@ function AuthPage() {
       relation?: string;
       avatar_data?: string;
     } | undefined;
-    void supabase.from("profiles").upsert(
-      {
-        id: user.id,
-        email: user.email ?? null,
-        full_name: meta?.full_name ?? null,
-        surname: meta?.surname ?? null,
-        role: (meta?.role as "FAMILY" | "THERAPIST" | "EDUCATOR") ?? "FAMILY",
-        relation: meta?.relation ?? null,
-      },
-      { onConflict: "id" },
-    );
-    void savePendingAvatar(user.id, meta?.avatar_data).catch(() =>
-      toast.error("La cuenta está activa, pero no se pudo guardar la foto"),
-    );
+    void (async () => {
+      await supabase.from("profiles").upsert(
+        {
+          id: user.id,
+          email: user.email ?? null,
+          full_name: meta?.full_name ?? null,
+          surname: meta?.surname ?? null,
+          role: (meta?.role as "FAMILY" | "THERAPIST" | "EDUCATOR") ?? "FAMILY",
+          relation: meta?.relation ?? null,
+        },
+        { onConflict: "id" },
+      );
+      await savePendingAvatar(user.id, meta?.avatar_data);
+    })().catch(() => toast.error("La cuenta está activa, pero no se pudo guardar la foto"));
     const code = window.sessionStorage.getItem("autoabc-invite");
     if (!code) {
       navigate({ to: "/", replace: true });

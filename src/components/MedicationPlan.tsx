@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Clock3, Loader2, Pencil, Pill, Plus, Trash2, X } from "lucide-react";
+import { Clock3, Loader2, Pill, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { ModalPortal } from "@/components/ModalPortal";
@@ -223,6 +223,7 @@ function PlanForm({
       <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">{label}</span>
       {type === "textarea" ? (
         <textarea
+          disabled={readOnly}
           rows={2}
           value={draft[key]}
           onChange={(e) => set(key, e.target.value)}
@@ -230,6 +231,7 @@ function PlanForm({
         />
       ) : (
         <input
+          disabled={readOnly}
           type={type}
           value={draft[key]}
           onChange={(e) => set(key, e.target.value)}

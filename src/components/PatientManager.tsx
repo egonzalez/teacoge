@@ -130,7 +130,7 @@ export function PatientsDialog({
                       </div>
                     )}
 
-                    {canManage && <div className="mt-2 grid grid-cols-2 gap-1.5">
+                    <div className={`mt-2 grid gap-1.5 ${canManage ? "grid-cols-2" : "grid-cols-1"}`}>
                       <button
                         type="button"
                         onClick={() => setMeds(p)}
@@ -139,7 +139,7 @@ export function PatientsDialog({
                         <Pill className="size-3.5" />
                         Medicación
                       </button>
-                      {owner ? (
+                      {canManage && owner ? (
                         <button
                           type="button"
                           onClick={() => setSharing(p)}
@@ -148,12 +148,12 @@ export function PatientsDialog({
                           <UserPlus className="size-3.5" />
                           Accesos
                         </button>
-                      ) : (
+                      ) : canManage ? (
                         <span className="grid place-items-center rounded-xl bg-cream px-2 py-2 text-[12px] font-semibold text-ink-soft">
                           Acceso compartido
                         </span>
-                      )}
-                    </div>}
+                      ) : null}
+                    </div>
                   </div>
                 );
               })}

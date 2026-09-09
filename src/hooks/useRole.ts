@@ -10,7 +10,7 @@ export function useIsAdmin(userId: string | undefined) {
       const { data, error } = await supabase
         .from("user_roles")
         .select("role")
-        .eq("user_id", userId!);
+        .eq("user_id", userId ?? "");
       if (error) throw new Error(error.message);
       return (data ?? []).some((r) => r.role === "ADMIN");
     },
@@ -27,7 +27,7 @@ function useProfile(userId: string | undefined) {
       const { data, error } = await supabase
         .from("profiles")
         .select("role, relation, avatar_path")
-        .eq("id", userId!)
+        .eq("id", userId ?? "")
         .maybeSingle();
       if (error) throw new Error(error.message);
       return data ?? null;
