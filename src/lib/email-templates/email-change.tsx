@@ -53,7 +53,7 @@ export const EmailChangeEmail = ({
           Pulsa el botón siguiente para confirmar este cambio:
         </Text>
         <Button className="dm-btn" style={button} href={confirmationUrl}>
-          Confirm Email Change
+          Confirmar cambio de correo
         </Button>
         <Text style={footer}>
           Si no has solicitado este cambio, protege tu cuenta

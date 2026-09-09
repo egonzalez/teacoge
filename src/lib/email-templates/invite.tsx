@@ -40,7 +40,7 @@ export const InviteEmail = ({
           cuenta.
         </Text>
         <Button className="dm-btn" style={button} href={confirmationUrl}>
-          Accept Invitation
+          Aceptar invitación
         </Button>
         <Text style={footer}>
           Si no esperabas esta invitación, puedes ignorar este
