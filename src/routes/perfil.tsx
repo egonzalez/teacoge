@@ -154,19 +154,18 @@ function ProfilePage() {
                   fallback={<span className="grid size-16 place-items-center rounded-md bg-canvas"><Camera className="size-5 text-ink-soft" /></span>}
                 />
               )}
-              <label className="grid min-w-0 flex-1 gap-1.5">
+              <span className="grid min-w-0 flex-1 gap-1.5">
                 <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">Foto de usuario</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0] ?? null;
+                <FileInput
+                  value={photo}
+                  onChange={(file) => {
                     setPhoto(file);
                     setPreview(file ? URL.createObjectURL(file) : null);
                   }}
-                  className="text-[13px] font-semibold"
+                  label="Elegir foto"
+                  showFileName
                 />
-              </label>
+              </span>
             </div>
 
             <label className="grid gap-1.5">
