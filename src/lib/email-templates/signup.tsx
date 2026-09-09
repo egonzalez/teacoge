@@ -48,7 +48,7 @@ export const SignupEmail = ({
           ) pulsando el botón siguiente:
         </Text>
         <Button className="dm-btn" style={button} href={confirmationUrl}>
-          Verify Email
+          Confirmar correo
         </Button>
         <Text style={footer}>
           Si no has creado una cuenta, puedes ignorar este correo.

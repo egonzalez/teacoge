@@ -33,7 +33,7 @@ export const MagicLinkEmail = ({
           en poco tiempo.
         </Text>
         <Button className="dm-btn" style={button} href={confirmationUrl}>
-          Log In
+          Entrar
         </Button>
         <Text style={footer}>
           Si no has solicitado este enlace, puedes ignorar este correo.

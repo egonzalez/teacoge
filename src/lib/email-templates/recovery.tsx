@@ -33,7 +33,7 @@ export const RecoveryEmail = ({
           el botón siguiente para elegir una nueva contraseña.
         </Text>
         <Button className="dm-btn" style={button} href={confirmationUrl}>
-          Reset Password
+          Restablecer contraseña
         </Button>
         <Text style={footer}>
           Si no has solicitado restablecer la contraseña, puedes ignorar este
