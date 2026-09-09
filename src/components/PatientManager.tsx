@@ -223,6 +223,14 @@ export function PatientsDialog({
           onClose={() => setMeds(null)}
         />
       )}
+
+      {history && (
+        <PatientHistoryDialog
+          patientId={history.id}
+          patientName={history.first_name}
+          onClose={() => setHistory(null)}
+        />
+      )}
     </>
   );
 }
