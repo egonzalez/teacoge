@@ -7,6 +7,7 @@ import { ModalPortal } from "@/components/ModalPortal";
 import { PHOTO_BUCKET, PatientAvatar } from "@/components/PatientAvatar";
 import { MedicationPlanDialog } from "@/components/MedicationPlan";
 import { PatientAccessDialog } from "@/components/PatientAccess";
+import { SpanishDateInput } from "@/components/SpanishDateTimeInput";
 
 import { supabase } from "@/integrations/supabase/client";
 import type { Patient } from "@/hooks/usePatientData";
@@ -429,10 +430,9 @@ export function PatientForm({
             <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
               Fecha de nacimiento (opcional)
             </span>
-            <input
-              type="date"
+            <SpanishDateInput
               value={birth}
-              onChange={(e) => setBirth(e.target.value)}
+              onChange={setBirth}
               className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
             />
           </label>

@@ -8,6 +8,7 @@ import { useAllLogs } from "@/hooks/useAllLogs";
 import { useAuth } from "@/hooks/useAuth";
 import { KIND_ACCENT, KIND_LABEL, formatDay, formatTime, type LogKind } from "@/lib/logs";
 import { LocationButton } from "@/components/LocationButton";
+import { SpanishDateInput } from "@/components/SpanishDateTimeInput";
 
 export const Route = createFileRoute("/historial")({
   head: () => ({
@@ -141,11 +142,10 @@ function HistoryPage() {
                     <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
                       Desde
                     </span>
-                    <input
-                      type="date"
+                    <SpanishDateInput
                       value={from}
-                      onChange={(e) => {
-                        setFrom(e.target.value);
+                      onChange={(value) => {
+                        setFrom(value);
                         setDay(null);
                       }}
                       className="rounded-md bg-cream px-3 py-2.5 text-[15px] font-semibold outline-none"
@@ -155,11 +155,10 @@ function HistoryPage() {
                     <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
                       Hasta
                     </span>
-                    <input
-                      type="date"
+                    <SpanishDateInput
                       value={to}
-                      onChange={(e) => {
-                        setTo(e.target.value);
+                      onChange={(value) => {
+                        setTo(value);
                         setDay(null);
                       }}
                       className="rounded-md bg-cream px-3 py-2.5 text-[15px] font-semibold outline-none"

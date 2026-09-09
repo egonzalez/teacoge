@@ -4,6 +4,7 @@ import { Clock3, Loader2, Pill, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { ModalPortal } from "@/components/ModalPortal";
+import { SpanishDateInput, Time24Input } from "@/components/SpanishDateTimeInput";
 import { useMedicationPlan, type PlanRow } from "@/hooks/useMedicationPlan";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -221,7 +222,19 @@ function PlanForm({
   ) => (
     <label className="grid gap-1.5">
       <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">{label}</span>
-      {type === "textarea" ? (
+      {type === "date" ? (
+        <SpanishDateInput
+          value={draft[key]}
+          onChange={(value) => set(key, value)}
+          className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+        />
+      ) : type === "time" ? (
+        <Time24Input
+          value={draft[key]}
+          onChange={(value) => set(key, value)}
+          className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+        />
+      ) : type === "textarea" ? (
         <textarea
           disabled={readOnly}
           rows={2}

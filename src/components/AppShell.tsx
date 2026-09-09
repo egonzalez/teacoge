@@ -4,6 +4,7 @@ import { toast } from "sonner";
 
 import { MicFab } from "@/components/MicFab";
 import { TopBar } from "@/components/TopBar";
+import { SpanishDateInput } from "@/components/SpanishDateTimeInput";
 
 import { ExportProvider } from "@/lib/exportContext";
 import { useAuth } from "@/hooks/useAuth";
@@ -202,10 +203,9 @@ function CreatePatient({ onCreated }: { onCreated: () => void }) {
           <span className="text-[12px] font-bold tracking-wide text-ink-soft uppercase">
             Fecha de nacimiento (opcional)
           </span>
-          <input
-            type="date"
+          <SpanishDateInput
             value={birth}
-            onChange={(e) => setBirth(e.target.value)}
+            onChange={setBirth}
             className="rounded-2xl bg-cream px-3 py-3 text-[15px] font-semibold outline-none"
           />
         </label>
