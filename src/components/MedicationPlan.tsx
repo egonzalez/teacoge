@@ -41,6 +41,19 @@ export function MedicationPlanDialog({
   const times = [...new Set(rows.map((row) => row.schedule_time).filter((time): time is string => Boolean(time)))].sort();
   const now = new Date().toTimeString().slice(0, 5);
   const nextTime = times.find((time) => time >= now) ?? times[0] ?? null;
+  const [exporting, setExporting] = useState<ExportFormat | null>(null);
+
+  const doExport = async (format: ExportFormat) => {
+    setExporting(format);
+    try {
+      const name = await exportMedicationPlan(format, patientName, rows);
+      toast.success(`Descargado ${name}`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "No se pudo exportar");
+    }
+    setExporting(null);
+  };
+
 
   return (
     <>
