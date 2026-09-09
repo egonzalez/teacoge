@@ -17,6 +17,7 @@ import { ModalPortal } from "@/components/ModalPortal";
 import { PHOTO_BUCKET, PatientAvatar } from "@/components/PatientAvatar";
 import { MedicationPlanDialog } from "@/components/MedicationPlan";
 import { PatientAccessDialog } from "@/components/PatientAccess";
+import { PatientHistoryDialog } from "@/components/PatientHistory";
 import { SpanishDateInput } from "@/components/SpanishDateTimeInput";
 
 import { supabase } from "@/integrations/supabase/client";
