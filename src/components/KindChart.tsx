@@ -158,6 +158,29 @@ export function KindChart({
     );
   }
 
+  const isCrisis = kind === "ABC";
+
+  const crisisTooltip = (props: {
+    active?: boolean;
+    payload?: { payload: SeriesPoint }[];
+  }) => {
+    if (!props.active || !props.payload?.length) return null;
+    const p = props.payload[0].payload;
+    return (
+      <div className="rounded-lg border border-white/10 bg-slate-900/95 px-3 py-2 text-[12px] text-white shadow-lg">
+        <div className="font-semibold">{`Día ${p.label}`}</div>
+        <div className="mt-1 flex items-center gap-1.5">
+          <span className="inline-block h-2 w-2 rounded-full bg-[var(--color-coral,#e0584f)]" />
+          <span>{`Intensidad total: ${p.total}`}</span>
+        </div>
+        <div className="mt-0.5 flex items-center gap-1.5">
+          <span className="inline-block h-2 w-2 rounded-full bg-sky-400" />
+          <span>{`Crisis: ${p.count ?? 0}`}</span>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="mt-2">
       <p className="text-[13px] text-ink-soft">
@@ -175,10 +198,14 @@ export function KindChart({
                 <CartesianGrid strokeDasharray="4 4" stroke="currentColor" opacity={0.15} />
                 <XAxis dataKey="label" tick={{ fontSize: 11 }} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                <Tooltip
-                  formatter={(value: number) => [`${value}`, chart.unit]}
-                  labelFormatter={(label: string) => `Día ${label}`}
-                />
+                {isCrisis ? (
+                  <Tooltip content={crisisTooltip} />
+                ) : (
+                  <Tooltip
+                    formatter={(value: number) => [`${value}`, chart.unit]}
+                    labelFormatter={(label: string) => `Día ${label}`}
+                  />
+                )}
                 <Line
                   type="monotone"
                   dataKey="total"
@@ -197,10 +224,14 @@ export function KindChart({
                 <CartesianGrid strokeDasharray="4 4" stroke="currentColor" opacity={0.15} />
                 <XAxis dataKey="label" tick={{ fontSize: 11 }} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                <Tooltip
-                  formatter={(value: number) => [`${value}`, chart.unit]}
-                  labelFormatter={(label: string) => `Día ${label}`}
-                />
+                {isCrisis ? (
+                  <Tooltip content={crisisTooltip} />
+                ) : (
+                  <Tooltip
+                    formatter={(value: number) => [`${value}`, chart.unit]}
+                    labelFormatter={(label: string) => `Día ${label}`}
+                  />
+                )}
                 <Bar
                   dataKey="total"
                   fill="var(--color-coral, #e0584f)"
