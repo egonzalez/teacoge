@@ -107,7 +107,7 @@ function ProfilePage() {
   return (
     <PageShell>
       {() => (
-        <>
+        <div className="surface-white -mx-4 min-h-[80dvh] rounded-md px-4 py-4 sm:mx-0 sm:px-6">
           <h1 className="text-2xl sm:text-3xl">Tu perfil</h1>
 
           {isAdmin && (
@@ -199,7 +199,7 @@ function ProfilePage() {
           </div>
 
           {pwd && <ChangePasswordDialog onClose={() => setPwd(false)} />}
-        </>
+        </div>
       )}
     </PageShell>
   );

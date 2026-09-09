@@ -218,7 +218,7 @@ html.theme-light {
 
 .surface-white {
   --color-canvas: oklch(1 0 0);
-  --color-cream: oklch(1 0 0);
+  --color-cream: oklch(0.975 0 0);
   --color-ink: oklch(0.24 0.032 60);
   --color-ink-soft: oklch(0.47 0.03 65);
   background-color: var(--color-canvas);
