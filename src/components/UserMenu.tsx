@@ -5,7 +5,7 @@ import {
   Eye,
   FileDown,
   FileText,
-  History as HistoryIcon,
+  
   KeyRound,
   LogOut,
   Moon,
