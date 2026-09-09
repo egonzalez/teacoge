@@ -161,11 +161,11 @@ export function KindChart({
   const isCrisis = kind === "ABC";
 
   const crisisTooltip = (props: {
-    active?: boolean;
-    payload?: { payload: SeriesPoint }[];
-  }) => {
-    if (!props.active || !props.payload?.length) return null;
-    const p = props.payload[0].payload;
+    active?: boolean | undefined;
+    payload?: { payload: SeriesPoint }[] | undefined;
+  }): React.ReactNode => {
+    if (!props.active || !props.payload || !props.payload.length) return null;
+    const p = props.payload[0]!.payload;
     return (
       <div className="rounded-lg border border-white/10 bg-slate-900/95 px-3 py-2 text-[12px] text-white shadow-lg">
         <div className="font-semibold">{`Día ${p.label}`}</div>
