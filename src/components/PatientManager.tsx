@@ -447,7 +447,7 @@ export function PatientForm({
                 Foto (opcional)
               </span>
               <FileInput
-                value={photo}
+                value={photoFile}
                 onChange={pickPhoto}
                 label="Elegir foto"
                 showFileName
