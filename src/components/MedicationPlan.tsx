@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Clock3, Loader2, Pill, Plus, Trash2, X } from "lucide-react";
+import { Clock3, FileDown, FileSpreadsheet, Loader2, Pill, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { ModalPortal } from "@/components/ModalPortal";
 import { SpanishDateInput, Time24Input } from "@/components/SpanishDateTimeInput";
 import { useMedicationPlan, type PlanRow } from "@/hooks/useMedicationPlan";
 import { supabase } from "@/integrations/supabase/client";
+import { exportMedicationPlan, type ExportFormat } from "@/lib/export";
 
 const empty = {
   medication_name: "",
@@ -40,6 +41,19 @@ export function MedicationPlanDialog({
   const times = [...new Set(rows.map((row) => row.schedule_time).filter((time): time is string => Boolean(time)))].sort();
   const now = new Date().toTimeString().slice(0, 5);
   const nextTime = times.find((time) => time >= now) ?? times[0] ?? null;
+  const [exporting, setExporting] = useState<ExportFormat | null>(null);
+
+  const doExport = async (format: ExportFormat) => {
+    setExporting(format);
+    try {
+      const name = await exportMedicationPlan(format, patientName, rows);
+      toast.success(`Descargado ${name}`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "No se pudo exportar");
+    }
+    setExporting(null);
+  };
+
 
   return (
     <>
@@ -121,6 +135,29 @@ export function MedicationPlanDialog({
                 <Clock3 className="size-4 text-coral" />
                 Próxima administración: {nextTime}
               </p>
+            )}
+
+            {rows.length > 0 && (
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => doExport("excel")}
+                  disabled={exporting !== null}
+                  className="flex items-center justify-center gap-2 rounded-2xl bg-canvas py-3 text-[14px] font-bold disabled:opacity-60"
+                >
+                  {exporting === "excel" ? <Loader2 className="size-4 animate-spin" /> : <FileSpreadsheet className="size-4" />}
+                  Excel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => doExport("pdf")}
+                  disabled={exporting !== null}
+                  className="flex items-center justify-center gap-2 rounded-2xl bg-canvas py-3 text-[14px] font-bold disabled:opacity-60"
+                >
+                  {exporting === "pdf" ? <Loader2 className="size-4 animate-spin" /> : <FileDown className="size-4" />}
+                  PDF
+                </button>
+              </div>
             )}
 
             {canManage && <button

@@ -188,3 +188,120 @@ export async function exportPdf(patientName: string, entries: TimelineEntry[]) {
   await exportFile("pdf", patientName, entries);
 }
 
+
+/* ---------- Pauta de medicación ---------- */
+
+type MedPlanRow = {
+  medication_name: string;
+  dose: string | null;
+  schedule_time: string | null;
+  start_date: string | null;
+  end_date: string | null;
+  side_effects: string | null;
+  notes: string | null;
+};
+
+const planRows = (rows: MedPlanRow[]) =>
+  rows.map((r) => ({
+    Medicamento: r.medication_name,
+    Cantidad: r.dose ?? "",
+    Hora: r.schedule_time ?? "",
+    Alta: r.start_date ? new Date(`${r.start_date}T12:00:00`).toLocaleDateString("es-ES") : "",
+    Retirada: r.end_date ? new Date(`${r.end_date}T12:00:00`).toLocaleDateString("es-ES") : "",
+    "Efectos secundarios": r.side_effects ?? "",
+    Notas: r.notes ?? "",
+  }));
+
+function planGrid(rows: MedPlanRow[]) {
+  const medicines = [...new Set(rows.map((r) => r.medication_name))];
+  const times = [...new Set(rows.map((r) => r.schedule_time).filter((t): t is string => Boolean(t)))].sort();
+  const head = ["Hora", ...medicines];
+  const body = times.map((time) => [
+    time,
+    ...medicines.map(
+      (m) => rows.find((r) => r.medication_name === m && r.schedule_time === time)?.dose ?? "",
+    ),
+  ]);
+  return { head, body };
+}
+
+export async function exportMedicationPlan(
+  format: ExportFormat,
+  patientName: string,
+  rows: MedPlanRow[],
+) {
+  if (!rows.length) throw new Error("No hay medicación que exportar");
+  const base = `TEAcoge-medicacion-${patientName.replace(/\s+/g, "-")}-${new Date().toISOString().slice(0, 10)}`;
+  const { head, body } = planGrid(rows);
+
+  if (format === "excel") {
+    const XLSX = await import("xlsx");
+    const book = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet([head, ...body]), "Cuadrante");
+    XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(planRows(rows)), "Detalle");
+    const data = XLSX.write(book, { type: "array", bookType: "xlsx" }) as ArrayBuffer;
+    download(
+      new Blob([data], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      }),
+      `${base}.xlsx`,
+    );
+    return `${base}.xlsx`;
+  }
+
+  const { jsPDF } = await import("jspdf");
+  const doc = new jsPDF({ unit: "pt", format: "a4" });
+  const margin = 40;
+  const pageWidth = doc.internal.pageSize.getWidth();
+  let y = margin;
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(18);
+  doc.text(`Medicación · ${patientName}`, margin, y);
+  y += 20;
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(10);
+  doc.text(`Generado el ${new Date().toLocaleDateString("es-ES")}`, margin, y);
+  y += 24;
+
+  const colWidth = (pageWidth - margin * 2) / head.length;
+  const cell = (text: string, col: number, bold: boolean) => {
+    doc.setFont("helvetica", bold ? "bold" : "normal");
+    doc.setFontSize(9);
+    doc.text(doc.splitTextToSize(text, colWidth - 6) as string[], margin + col * colWidth + 2, y);
+  };
+
+  head.forEach((h, i) => cell(h, i, true));
+  y += 18;
+  for (const line of body) {
+    if (y > doc.internal.pageSize.getHeight() - margin) {
+      doc.addPage();
+      y = margin;
+    }
+    line.forEach((value, i) => cell(value || "—", i, i === 0));
+    y += 16;
+  }
+
+  y += 18;
+  for (const row of planRows(rows)) {
+    if (y > doc.internal.pageSize.getHeight() - margin - 30) {
+      doc.addPage();
+      y = margin;
+    }
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(11);
+    doc.text(row.Medicamento, margin, y);
+    y += 14;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    const detail = `Cantidad: ${row.Cantidad || "—"} · Hora: ${row.Hora || "—"} · Alta: ${row.Alta || "—"} · Retirada: ${row.Retirada || "—"} · Efectos: ${row["Efectos secundarios"] || "—"} · Notas: ${row.Notas || "—"}`;
+    for (const part of doc.splitTextToSize(detail, pageWidth - margin * 2) as string[]) {
+      doc.text(part, margin, y);
+      y += 12;
+    }
+    y += 6;
+  }
+
+  download(doc.output("blob") as Blob, `${base}.pdf`);
+  return `${base}.pdf`;
+}
