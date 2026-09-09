@@ -162,10 +162,11 @@ export function KindChart({
 
   const crisisTooltip = (props: {
     active?: boolean | undefined;
-    payload?: { payload: SeriesPoint }[] | undefined;
+    payload?: { payload?: SeriesPoint }[] | undefined;
   }): React.ReactNode => {
     if (!props.active || !props.payload || !props.payload.length) return null;
-    const p = props.payload[0]!.payload;
+    const p = props.payload[0]?.payload;
+    if (!p) return null;
     return (
       <div className="rounded-lg border border-white/10 bg-slate-900/95 px-3 py-2 text-[12px] text-white shadow-lg">
         <div className="font-semibold">{`Día ${p.label}`}</div>
