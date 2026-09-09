@@ -29,14 +29,23 @@ function toSeries(byDay: Map<string, number>, round?: (n: number) => number): Se
 }
 
 function crisisSeries(entries: TimelineEntry[]): SeriesPoint[] {
-  const byDay = new Map<string, number>();
+  const sumByDay = new Map<string, number>();
+  const countByDay = new Map<string, number>();
   for (const e of entries) {
     if (e.kind !== "ABC") continue;
     const day = e.at.slice(0, 10);
     const raw = e.row["intensity"];
-    byDay.set(day, (byDay.get(day) ?? 0) + (typeof raw === "number" ? raw : 0));
+    sumByDay.set(day, (sumByDay.get(day) ?? 0) + (typeof raw === "number" ? raw : 0));
+    countByDay.set(day, (countByDay.get(day) ?? 0) + 1);
   }
-  return toSeries(byDay);
+  return [...sumByDay.entries()]
+    .sort((a, b) => (a[0] < b[0] ? -1 : 1))
+    .map(([day, total]) => ({
+      day,
+      label: dayLabel(day),
+      total,
+      count: countByDay.get(day) ?? 0,
+    }));
 }
 
 function sleepSeries(entries: TimelineEntry[]): SeriesPoint[] {
