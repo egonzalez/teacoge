@@ -50,7 +50,8 @@ export function PatientsDialog({
   const [editing, setEditing] = useState<Patient | null | "new">(null);
   const [sharing, setSharing] = useState<Patient | null>(null);
   const [meds, setMeds] = useState<Patient | null>(null);
-  const busyChild = Boolean(editing || sharing || meds);
+  const [history, setHistory] = useState<Patient | null>(null);
+  const busyChild = Boolean(editing || sharing || meds || history);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
