@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Clock3, Loader2, Pill, Plus, Trash2, X } from "lucide-react";
+import { Clock3, FileDown, FileSpreadsheet, Loader2, Pill, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { ModalPortal } from "@/components/ModalPortal";
 import { SpanishDateInput, Time24Input } from "@/components/SpanishDateTimeInput";
 import { useMedicationPlan, type PlanRow } from "@/hooks/useMedicationPlan";
 import { supabase } from "@/integrations/supabase/client";
+import { exportMedicationPlan, type ExportFormat } from "@/lib/export";
 
 const empty = {
   medication_name: "",
