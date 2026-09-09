@@ -23,3 +23,7 @@ export function coordsOf(row: Record<string, unknown>): Coords | null {
 export function mapsUrl(c: Coords) {
   return `https://www.google.com/maps/search/?api=1&query=${c.latitude},${c.longitude}`;
 }
+
+export function bingUrl(c: Coords) {
+  return `https://www.bing.com/maps?cp=${c.latitude}~${c.longitude}&lvl=17&sp=point.${c.latitude}_${c.longitude}_Ubicación`;
+}
