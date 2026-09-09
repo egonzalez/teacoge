@@ -58,31 +58,50 @@ function ProfilePage() {
     const { error } = await supabase.auth.updateUser({
       data: { full_name: name.trim(), surname: surname.trim() },
     });
-    if (!error) {
-      await supabase
-        .from("profiles")
-        .update({ full_name: name.trim(), surname: surname.trim() || null })
-        .eq("id", user.id);
-      if (photo) {
-        const path = `${user.id}/perfil-${Date.now()}.${photo.name.split(".").pop()?.toLowerCase() || "jpg"}`;
-        const uploaded = await supabase.storage.from(USER_PHOTO_BUCKET).upload(path, photo, {
-          upsert: true,
-          contentType: photo.type,
-        });
-        if (uploaded.error) {
-          setSaving(false);
-          toast.error("No se pudo guardar la foto");
-          return;
-        }
-        await supabase.from("profiles").update({ avatar_path: path }).eq("id", user.id);
-        setAvatarPath(path);
-        setPhoto(null);
-        setPreview(null);
-      }
+    if (error) {
+      setSaving(false);
+      toast.error(error.message);
+      return;
     }
+
+    let newPath = avatarPath;
+    if (photo) {
+      const ext = photo.name.split(".").pop()?.toLowerCase() || "jpg";
+      const path = `${user.id}/perfil-${Date.now()}.${ext}`;
+      const uploaded = await supabase.storage.from(USER_PHOTO_BUCKET).upload(path, photo, {
+        upsert: true,
+        contentType: photo.type,
+      });
+      if (uploaded.error) {
+        setSaving(false);
+        toast.error("No se pudo guardar la foto");
+        return;
+      }
+      newPath = path;
+    }
+
+    const { error: profileError } = await supabase.from("profiles").upsert(
+      {
+        id: user.id,
+        email: user.email ?? null,
+        full_name: name.trim(),
+        surname: surname.trim() || null,
+        avatar_path: newPath,
+      },
+      { onConflict: "id" },
+    );
+
     setSaving(false);
-    if (error) toast.error(error.message);
-    else toast.success("Perfil actualizado");
+    if (profileError) {
+      toast.error("No se pudieron guardar los cambios");
+      return;
+    }
+    if (photo) {
+      setAvatarPath(newPath);
+      setPhoto(null);
+      setPreview(null);
+    }
+    toast.success("Perfil actualizado");
   };
 
   return (
