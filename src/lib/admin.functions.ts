@@ -9,6 +9,7 @@ export type AdminUser = {
   role: string;
   createdAt: string;
   patients: string[];
+  isAdmin: boolean;
 };
 
 export type AdminPatient = {
@@ -33,13 +34,14 @@ export const listAllUsersAndPatients = createServerFn({ method: "GET" })
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    const [profiles, patients, access, authUsers] = await Promise.all([
+    const [profiles, patients, access, authUsers, platformRoles] = await Promise.all([
       supabaseAdmin.from("profiles").select("id, full_name, surname, email, role, created_at"),
       supabaseAdmin.from("patients").select("id, first_name, birth_date, created_by, created_at"),
       supabaseAdmin.from("patient_access").select("patient_id, user_id, can_write"),
       supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 }),
+      supabaseAdmin.from("user_roles").select("user_id, role").eq("role", "ADMIN"),
     ]);
-    for (const res of [profiles, patients, access]) if (res.error) throw new Error(res.error.message);
+    for (const res of [profiles, patients, access, platformRoles]) if (res.error) throw new Error(res.error.message);
 
     const name = (p: { full_name: string | null; surname: string | null; email: string | null }) =>
       [p.full_name, p.surname].filter(Boolean).join(" ").trim() || p.email || "Sin nombre";
@@ -86,6 +88,7 @@ export const listAllUsersAndPatients = createServerFn({ method: "GET" })
           (a) =>
             `${patientById.get(a.patient_id)?.first_name ?? "Persona"} (${a.can_write ? "edición" : "ver"})`,
         ),
+      isAdmin: (platformRoles.data ?? []).some((r) => r.user_id === p.id),
     }));
 
     const list: AdminPatient[] = (patients.data ?? []).map((p) => {
@@ -139,6 +142,7 @@ export type AdminUserDetail = {
   email: string | null;
   role: string;
   patients: AdminUserPatient[];
+  isAdmin: boolean;
 };
 
 export const getAdminUserDetail = createServerFn({ method: "POST" })
@@ -152,7 +156,7 @@ export const getAdminUserDetail = createServerFn({ method: "POST" })
     await assertAdmin(context as unknown as Ctx);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    const [profile, profiles, patients, access, authUser] = await Promise.all([
+    const [profile, profiles, patients, access, authUser, platformRole] = await Promise.all([
       supabaseAdmin
         .from("profiles")
         .select("id, full_name, surname, email, role")
@@ -162,6 +166,7 @@ export const getAdminUserDetail = createServerFn({ method: "POST" })
       supabaseAdmin.from("patients").select("id, first_name, created_by"),
       supabaseAdmin.from("patient_access").select("patient_id, user_id, can_write"),
       supabaseAdmin.auth.admin.getUserById(data.userId),
+      supabaseAdmin.from("user_roles").select("id").eq("user_id", data.userId).eq("role", "ADMIN").maybeSingle(),
     ]);
 
     const byId = new Map((profiles.data ?? []).map((p) => [p.id, p]));
@@ -199,12 +204,13 @@ export const getAdminUserDetail = createServerFn({ method: "POST" })
       email: profile.data?.email ?? authUser.data?.user?.email ?? null,
       role: profile.data?.role ?? "FAMILY",
       patients: list,
+      isAdmin: Boolean(platformRole.data),
     };
   });
 
 export const adminUpdateUser = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data) => data as { userId: string; fullName: string; surname: string; role: string })
+  .inputValidator((data) => data as { userId: string; fullName: string; surname: string; role: string; isAdmin: boolean })
   .handler(async ({ data, context }) => {
     await assertAdmin(context as unknown as Ctx);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -217,6 +223,16 @@ export const adminUpdateUser = createServerFn({ method: "POST" })
       })
       .eq("id", data.userId);
     if (error) throw new Error(error.message);
+    if (data.isAdmin) {
+      const { error: roleError } = await supabaseAdmin.from("user_roles").upsert(
+        { user_id: data.userId, role: "ADMIN" },
+        { onConflict: "user_id,role" },
+      );
+      if (roleError) throw new Error(roleError.message);
+    } else if (data.userId !== context.userId) {
+      const { error: roleError } = await supabaseAdmin.from("user_roles").delete().eq("user_id", data.userId).eq("role", "ADMIN");
+      if (roleError) throw new Error(roleError.message);
+    }
     return { ok: true };
   });
 

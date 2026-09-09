@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { KeyRound, Loader2, ShieldCheck } from "lucide-react";
+import { Camera, KeyRound, Loader2, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 
 import { ChangePasswordDialog } from "@/components/AccountMenu";
@@ -8,6 +8,7 @@ import { PageShell } from "@/components/PageShell";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useRole";
 import { supabase } from "@/integrations/supabase/client";
+import { USER_PHOTO_BUCKET, UserAvatar } from "@/components/UserAvatar";
 
 export const Route = createFileRoute("/perfil")({
   head: () => ({
@@ -37,11 +38,18 @@ function ProfilePage() {
   const [surname, setSurname] = useState("");
   const [saving, setSaving] = useState(false);
   const [pwd, setPwd] = useState(false);
+  const [avatarPath, setAvatarPath] = useState<string | null>(null);
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
 
   useEffect(() => {
     const meta = user?.user_metadata as { full_name?: string; surname?: string } | undefined;
     if (meta?.full_name) setName(meta.full_name);
     if (meta?.surname) setSurname(meta.surname);
+    if (!user) return;
+    void supabase.from("profiles").select("avatar_path").eq("id", user.id).maybeSingle().then(({ data }) => {
+      setAvatarPath(data?.avatar_path ?? null);
+    });
   }, [user]);
 
   const save = async () => {
@@ -55,6 +63,22 @@ function ProfilePage() {
         .from("profiles")
         .update({ full_name: name.trim(), surname: surname.trim() || null })
         .eq("id", user.id);
+      if (photo) {
+        const path = `${user.id}/perfil-${Date.now()}.${photo.name.split(".").pop()?.toLowerCase() || "jpg"}`;
+        const uploaded = await supabase.storage.from(USER_PHOTO_BUCKET).upload(path, photo, {
+          upsert: true,
+          contentType: photo.type,
+        });
+        if (uploaded.error) {
+          setSaving(false);
+          toast.error("No se pudo guardar la foto");
+          return;
+        }
+        await supabase.from("profiles").update({ avatar_path: path }).eq("id", user.id);
+        setAvatarPath(path);
+        setPhoto(null);
+        setPreview(null);
+      }
     }
     setSaving(false);
     if (error) toast.error(error.message);
@@ -89,13 +113,39 @@ function ProfilePage() {
               </label>
               <label className="grid gap-1.5">
                 <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
-                  Apellido
+                   Apellidos
                 </span>
                 <input
                   value={surname}
                   onChange={(e) => setSurname(e.target.value)}
                   placeholder="Tu apellido"
                   className="rounded-2xl bg-cream px-3 py-2.5 text-[15px] font-semibold outline-none"
+                />
+              </label>
+            </div>
+
+            <div className="flex items-center gap-3 rounded-md bg-cream p-3">
+              {preview ? (
+                <img src={preview} alt="Foto elegida" className="size-16 rounded-md object-cover" />
+              ) : (
+                <UserAvatar
+                  path={avatarPath}
+                  name={name || "usuario"}
+                  className="size-16"
+                  fallback={<span className="grid size-16 place-items-center rounded-md bg-canvas"><Camera className="size-5 text-ink-soft" /></span>}
+                />
+              )}
+              <label className="grid min-w-0 flex-1 gap-1.5">
+                <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">Foto de usuario</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0] ?? null;
+                    setPhoto(file);
+                    setPreview(file ? URL.createObjectURL(file) : null);
+                  }}
+                  className="text-[13px] font-semibold"
                 />
               </label>
             </div>
