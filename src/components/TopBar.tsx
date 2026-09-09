@@ -24,13 +24,13 @@ export function TopBar({
         <Link to="/" className="flex min-w-0 shrink-0 items-center gap-2">
           <img
             src="/logo.png"
-            alt="ContiGO"
+            alt="TEAcoge"
             width={36}
             height={36}
             loading="eager"
             className="size-9 shrink-0 rounded-2xl"
           />
-          <span className="font-display text-base font-semibold">ContiGO</span>
+          <span className="font-display text-base font-semibold">TEAcoge</span>
         </Link>
         <span className="min-w-0 flex-1" />
         {email ? (

@@ -9,16 +9,16 @@ import { listMyAccess } from "@/lib/access.functions";
 export const Route = createFileRoute("/accesos")({
   head: () => ({
     meta: [
-      { title: "Mis accesos · ContiGO" },
+      { title: "Mis accesos · TEAcoge" },
       {
         name: "description",
         content:
-          "Consulta en ContiGO a qué personas tienes acceso y si puedes solo verlas o también registrar.",
+          "Consulta en TEAcoge a qué personas tienes acceso y si puedes solo verlas o también registrar.",
       },
-      { property: "og:title", content: "Mis accesos · ContiGO" },
+      { property: "og:title", content: "Mis accesos · TEAcoge" },
       {
         property: "og:description",
-        content: "Personas asignadas y nivel de permiso de tu cuenta en ContiGO.",
+        content: "Personas asignadas y nivel de permiso de tu cuenta en TEAcoge.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

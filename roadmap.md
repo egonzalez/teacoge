@@ -19,3 +19,4 @@
 - Icono junto a la persona activa para cambiar rápidamente de persona
 
 - [x] Foto de la persona: subirla al crear/editar y mostrarla en pantalla principal
+- [x] Identidad: cambio de nombre a TEAcoge y nuevo logotipo e iconos

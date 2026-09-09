@@ -44,7 +44,7 @@ export function PageShell({
           <div className="card-note p-5">
             <h1 className="text-2xl">Inicia sesión</h1>
             <p className="mt-2 text-[14px] text-ink-soft">
-              Necesitas entrar en ContiGO para ver esta pantalla.
+              Necesitas entrar en TEAcoge para ver esta pantalla.
             </p>
             <Link
               to="/auth"

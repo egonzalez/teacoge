@@ -14,16 +14,16 @@ import { listAllUsersAndPatients } from "@/lib/admin.functions";
 export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
-      { title: "Panel de administración · ContiGO" },
+      { title: "Panel de administración · TEAcoge" },
       {
         name: "description",
         content:
-          "Panel de administración de ContiGO: consulta todas las cuentas y todas las personas registradas y expórtalas a Excel.",
+          "Panel de administración de TEAcoge: consulta todas las cuentas y todas las personas registradas y expórtalas a Excel.",
       },
-      { property: "og:title", content: "Panel de administración · ContiGO" },
+      { property: "og:title", content: "Panel de administración · TEAcoge" },
       {
         property: "og:description",
-        content: "Todas las cuentas y personas de ContiGO en una sola pantalla, exportables a Excel.",
+        content: "Todas las cuentas y personas de TEAcoge en una sola pantalla, exportables a Excel.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -79,7 +79,7 @@ function AdminPage() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `ContiGO-admin-${new Date().toISOString().slice(0, 10)}.xlsx`;
+      a.download = `TEAcoge-admin-${new Date().toISOString().slice(0, 10)}.xlsx`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
       toast.success("Excel descargado");

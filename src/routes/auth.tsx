@@ -13,13 +13,13 @@ import { PROFILE_CHOICES } from "@/lib/roles";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Entrar · ContiGO" },
+      { title: "Entrar · TEAcoge" },
       {
         name: "description",
         content:
-          "Accede a ContiGO con tu correo para registrar por voz descanso, alimentación, esfínteres y conductas ABC.",
+          "Accede a TEAcoge con tu correo para registrar por voz descanso, alimentación, esfínteres y conductas ABC.",
       },
-      { property: "og:title", content: "Entrar · ContiGO" },
+      { property: "og:title", content: "Entrar · TEAcoge" },
       {
         property: "og:description",
         content: "Inicia sesión para acceder a las vistas Familia, Profesional y Mi día.",
@@ -113,13 +113,13 @@ function AuthPage() {
       <div className="mb-5 flex items-center gap-3">
         <img
           src="/logo.png"
-          alt="ContiGO"
+          alt="TEAcoge"
           width={44}
           height={44}
           className="size-11 rounded-2xl"
         />
         <div>
-          <h1 className="text-2xl leading-tight">ContiGO</h1>
+          <h1 className="text-2xl leading-tight">TEAcoge</h1>
           <p className="text-[13px] text-ink-soft">Bitácora bioconductual por voz</p>
         </div>
       </div>

@@ -12,13 +12,13 @@ import { LocationButton } from "@/components/LocationButton";
 export const Route = createFileRoute("/historial")({
   head: () => ({
     meta: [
-      { title: "Historial y gráficos · ContiGO" },
+      { title: "Historial y gráficos · TEAcoge" },
       {
         name: "description",
         content:
           "Consulta el historial completo de registros con fecha, hora y categoría, y abre el gráfico de cada tipo de registro filtrando por persona y periodo.",
       },
-      { property: "og:title", content: "Historial y gráficos · ContiGO" },
+      { property: "og:title", content: "Historial y gráficos · TEAcoge" },
       {
         property: "og:description",
         content:

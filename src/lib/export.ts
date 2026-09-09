@@ -85,7 +85,7 @@ export function buildSheets(entries: TimelineEntry[]): Sheet[] {
 
 export function fileBase(patientName: string) {
   const day = new Date().toISOString().slice(0, 10);
-  return `TEA-ABALog-${patientName.replace(/\s+/g, "-")}-${day}`;
+  return `TEAcoge-${patientName.replace(/\s+/g, "-")}-${day}`;
 }
 
 async function buildExcelBlob(entries: TimelineEntry[]) {
@@ -128,7 +128,7 @@ async function buildPdfBlob(patientName: string, entries: TimelineEntry[]) {
     }
   };
 
-  line(`ContiGO · ${patientName}`, 18, true);
+  line(`TEAcoge · ${patientName}`, 18, true);
   line(`Informe generado el ${new Date().toLocaleDateString("es-ES")}`, 10);
   y += 8;
 
