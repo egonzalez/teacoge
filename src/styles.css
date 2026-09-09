@@ -216,6 +216,15 @@ html.theme-light {
   box-shadow: 0 2px 12px 0 color-mix(in oklch, var(--color-ink) 8%, transparent);
 }
 
+.surface-white {
+  --color-canvas: oklch(1 0 0);
+  --color-cream: oklch(0.975 0 0);
+  --color-ink: oklch(0.24 0.032 60);
+  --color-ink-soft: oklch(0.47 0.03 65);
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+}
+
 @utility chip-filter {
   border-radius: 0.375rem;
   background-color: var(--color-cream);
