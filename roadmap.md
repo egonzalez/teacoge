@@ -20,3 +20,5 @@
 
 - [x] Foto de la persona: subirla al crear/editar y mostrarla en pantalla principal
 - [x] Identidad: cambio de nombre a TEAcoge y nuevo logotipo e iconos
+
+- [ ] Adaptar la pauta de medicación al Excel adjunto: medicamentos verticales en cabecera, horas por fila y cantidad/unidad por toma.
