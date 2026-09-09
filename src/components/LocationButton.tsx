@@ -11,14 +11,14 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 
-/** Abre el enlace en ventana nueva; si el navegador la bloquea, vuelve al inicio. */
+/** Abre el enlace en ventana nueva; si el navegador la bloquea, vuelve atrás. */
 function openLink(url: string) {
   const win = window.open(url, "_blank", "noopener,noreferrer");
   if (win) return;
   // Dentro de una vista previa embebida la ventana nueva puede estar bloqueada;
   // en lugar de navegar el iframe al mapa (que se rechaza y muestra un error),
-  // volvemos a la página de inicio de la aplicación.
-  window.location.assign("/");
+  // volvemos a la pantalla anterior de registros.
+  window.history.back();
 }
 
 /** Botón que abre la ubicación del registro en un mapa (sin mostrar coordenadas). */
