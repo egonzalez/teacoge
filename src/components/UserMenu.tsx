@@ -136,23 +136,6 @@ export function UserMenu({
                 Tu perfil y contraseña
               </Link>
 
-              <Link
-                to="/accesos"
-                onClick={() => setOpen(false)}
-                className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-[14px] font-bold"
-              >
-                <Eye className="size-4 text-mint" />
-                Mis accesos
-              </Link>
-
-              <Link
-                to="/historial"
-                onClick={() => setOpen(false)}
-                className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-[14px] font-bold"
-              >
-                <HistoryIcon className="size-4 text-sky" />
-                Historial
-              </Link>
 
 
 
