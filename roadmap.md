@@ -24,3 +24,5 @@
 - [x] Adaptar la pauta de medicación al Excel adjunto: medicamentos verticales en cabecera, horas por fila y cantidad/unidad por toma.
 
 - [x] Mostrar todas las fechas introducidas como dd/mm/aaaa y todas las horas en formato 24 h.
+
+- [x] Nuevo logotipo TEAcoge: tejado a dos aguas + infinito en azul oscuro, fondo transparente, favicon e iconos regenerados
