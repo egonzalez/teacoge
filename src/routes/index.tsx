@@ -18,13 +18,13 @@ import {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "ContiGO · Registros bioconductuales por voz para TEA" },
+      { title: "TEAcoge · Registros bioconductuales por voz para TEA" },
       {
         name: "description",
         content:
           "Registra por voz descanso, alimentación, esfínteres y crisis. Línea de tiempo editable y exportable a Excel y PDF para acompañar a personas con TEA.",
       },
-      { property: "og:title", content: "ContiGO · Registros bioconductuales por voz" },
+      { property: "og:title", content: "TEAcoge · Registros bioconductuales por voz" },
       {
         property: "og:description",
         content:

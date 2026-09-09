@@ -19,16 +19,16 @@ export const Route = createFileRoute("/invitacion")({
   }),
   head: () => ({
     meta: [
-      { title: "Invitación de acceso · ContiGO" },
+      { title: "Invitación de acceso · TEAcoge" },
       {
         name: "description",
         content:
-          "Acepta tu invitación de ContiGO: crea tu contraseña y consulta los permisos que te han dado sobre cada persona.",
+          "Acepta tu invitación de TEAcoge: crea tu contraseña y consulta los permisos que te han dado sobre cada persona.",
       },
-      { property: "og:title", content: "Invitación de acceso · ContiGO" },
+      { property: "og:title", content: "Invitación de acceso · TEAcoge" },
       {
         property: "og:description",
-        content: "Crea tu contraseña y empieza a registrar por voz en ContiGO.",
+        content: "Crea tu contraseña y empieza a registrar por voz en TEAcoge.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -125,9 +125,9 @@ function InvitePage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-10">
       <div className="mb-5 flex items-center gap-3">
-        <img src="/logo.png" alt="ContiGO" width={44} height={44} className="size-11 rounded-2xl" />
+        <img src="/logo.png" alt="TEAcoge" width={44} height={44} className="size-11 rounded-2xl" />
         <div>
-          <h1 className="text-2xl leading-tight">ContiGO</h1>
+          <h1 className="text-2xl leading-tight">TEAcoge</h1>
           <p className="text-[13px] text-ink-soft">Te han invitado a registrar</p>
         </div>
       </div>
@@ -205,7 +205,7 @@ function InvitePage() {
               onClick={() => navigate({ to: "/", replace: true })}
               className="rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink"
             >
-              Entrar a ContiGO
+              Entrar a TEAcoge
             </button>
           </div>
         ) : sent ? (

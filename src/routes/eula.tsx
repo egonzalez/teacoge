@@ -4,16 +4,16 @@ import { ArrowLeft } from "lucide-react";
 export const Route = createFileRoute("/eula")({
   head: () => ({
     meta: [
-      { title: "Condiciones de uso · ContiGO" },
+      { title: "Condiciones de uso · TEAcoge" },
       {
         name: "description",
         content:
-          "Condiciones de uso y licencia de ContiGO: uso permitido, protección de datos de salud, responsabilidad y acceso compartido por invitación.",
+          "Condiciones de uso y licencia de TEAcoge: uso permitido, protección de datos de salud, responsabilidad y acceso compartido por invitación.",
       },
-      { property: "og:title", content: "Condiciones de uso · ContiGO" },
+      { property: "og:title", content: "Condiciones de uso · TEAcoge" },
       {
         property: "og:description",
-        content: "Licencia de uso, privacidad de los datos y responsabilidades en ContiGO.",
+        content: "Licencia de uso, privacidad de los datos y responsabilidades en TEAcoge.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -25,7 +25,7 @@ export const Route = createFileRoute("/eula")({
 const sections = [
   {
     title: "1. Objeto",
-    body: "ContiGO es una herramienta de apoyo para registrar por voz observaciones de conducta, descanso, alimentación, esfínteres y medicación de personas con TEA. Al usar la aplicación aceptas estas condiciones.",
+    body: "TEAcoge es una herramienta de apoyo para registrar por voz observaciones de conducta, descanso, alimentación, esfínteres y medicación de personas con TEA. Al usar la aplicación aceptas estas condiciones.",
   },
   {
     title: "2. Licencia de uso",

@@ -12,16 +12,16 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/perfil")({
   head: () => ({
     meta: [
-      { title: "Tu perfil · ContiGO" },
+      { title: "Tu perfil · TEAcoge" },
       {
         name: "description",
         content:
-          "Cambia tu nombre y tu contraseña en ContiGO. La contraseña necesita 8 caracteres con mayúsculas, minúsculas y números.",
+          "Cambia tu nombre y tu contraseña en TEAcoge. La contraseña necesita 8 caracteres con mayúsculas, minúsculas y números.",
       },
-      { property: "og:title", content: "Tu perfil · ContiGO" },
+      { property: "og:title", content: "Tu perfil · TEAcoge" },
       {
         property: "og:description",
-        content: "Gestiona tu nombre, tu correo y tu contraseña de acceso a ContiGO.",
+        content: "Gestiona tu nombre, tu correo y tu contraseña de acceso a TEAcoge.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

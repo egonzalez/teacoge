@@ -1,6 +1,6 @@
 {
-  "name": "ContiGO",
-  "short_name": "ContiGO",
+  "name": "TEAcoge",
+  "short_name": "TEAcoge",
   "description": "Registros bioconductuales por voz",
   "start_url": "/",
   "display": "standalone",
