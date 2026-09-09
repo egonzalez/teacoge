@@ -30,16 +30,16 @@ export const EmailChangeEmail = ({
   newEmail,
   confirmationUrl,
 }: EmailChangeEmailProps) => (
-  <Html lang="en" dir="ltr">
+  <Html lang="es" dir="ltr">
     <Head>
       <style>{darkModeCss}</style>
     </Head>
-    <Preview>Confirm your email change for {siteName}</Preview>
+    <Preview>Confirma el cambio de correo de {siteName}</Preview>
     <Body style={main}>
       <Container style={container}>
-        <Heading style={h1}>Confirm your email change</Heading>
+        <Heading style={h1}>Confirma el cambio de correo</Heading>
         <Text style={text}>
-          You requested to change your email address for {siteName} from{' '}
+          Has solicitado cambiar tu correo de {siteName} de{' '}
           <Link href={`mailto:${oldEmail}`} style={link}>
             {oldEmail}
           </Link>{' '}
@@ -50,14 +50,14 @@ export const EmailChangeEmail = ({
           .
         </Text>
         <Text style={text}>
-          Click the button below to confirm this change:
+          Pulsa el botón siguiente para confirmar este cambio:
         </Text>
         <Button className="dm-btn" style={button} href={confirmationUrl}>
-          Confirm Email Change
+          Confirmar cambio de correo
         </Button>
         <Text style={footer}>
-          If you didn't request this change, please secure your account
-          immediately.
+          Si no has solicitado este cambio, protege tu cuenta
+          de inmediato.
         </Text>
       </Container>
     </Body>
@@ -71,7 +71,7 @@ const container = { padding: '20px 25px' }
 const h1 = {
   fontSize: '22px',
   fontWeight: 'bold' as const,
-  color: '#000000',
+  color: '#1e3a5f',
   margin: '0 0 20px',
 }
 const text = {
@@ -82,10 +82,10 @@ const text = {
 }
 const link = { color: 'inherit', textDecoration: 'underline' }
 const button = {
-  backgroundColor: '#000000',
+  backgroundColor: '#1e3a5f',
   color: '#ffffff',
   fontSize: '14px',
-  border: '1px solid #000000',
+  border: '1px solid #1e3a5f',
   borderRadius: '8px',
   padding: '12px 20px',
   textDecoration: 'none',
