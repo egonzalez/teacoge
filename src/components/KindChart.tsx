@@ -13,7 +13,7 @@ import {
 
 import { KIND_LABEL, type LogKind, type TimelineEntry } from "@/lib/logs";
 
-type SeriesPoint = { day: string; label: string; total: number };
+type SeriesPoint = { day: string; label: string; total: number; count?: number };
 
 function dayLabel(day: string) {
   return new Date(`${day}T12:00:00`).toLocaleDateString("es-ES", {
