@@ -9,7 +9,7 @@ import { EmailChangeEmail } from '@/lib/email-templates/email-change'
 import { ReauthenticationEmail } from '@/lib/email-templates/reauthentication'
 
 // Configuration
-const SITE_NAME = "ContiGO"
+const SITE_NAME = "TEAcoge"
 const SENDER_DOMAIN = "notify.teacoge.org"
 const ROOT_DOMAIN = "teacoge.org"
 const FROM_DOMAIN = "teacoge.org"

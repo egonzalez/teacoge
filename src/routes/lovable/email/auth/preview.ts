@@ -18,7 +18,7 @@ const EMAIL_TEMPLATES: Record<string, React.ComponentType<any>> = {
 }
 
 // Configuration
-const SITE_NAME = "ContiGO"
+const SITE_NAME = "TEAcoge"
 const ROOT_DOMAIN = "teacoge.org"
 
 // Sample data for preview mode ONLY (not used in actual email sending).
