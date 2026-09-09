@@ -1,7 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { FileDown, ShieldCheck } from "lucide-react";
+import { Eye, FileDown, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -94,6 +94,13 @@ function AdminPage() {
         <>
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="flex-1 text-2xl sm:text-3xl">Administración</h1>
+            <Link
+              to="/accesos"
+              className="flex items-center gap-2 rounded-2xl bg-cream px-4 py-3 text-[15px] font-bold"
+            >
+              <Eye className="size-5 text-mint" />
+              Mis accesos
+            </Link>
             <button
               onClick={exportExcel}
               disabled={!all.data}

@@ -1,12 +1,23 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, Loader2, Pencil, Pill, Plus, Trash2, UserPlus, X } from "lucide-react";
+import {
+  Check,
+  History as HistoryIcon,
+  Loader2,
+  Pencil,
+  Pill,
+  Plus,
+  Trash2,
+  UserPlus,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { ModalPortal } from "@/components/ModalPortal";
 import { PHOTO_BUCKET, PatientAvatar } from "@/components/PatientAvatar";
 import { MedicationPlanDialog } from "@/components/MedicationPlan";
 import { PatientAccessDialog } from "@/components/PatientAccess";
+import { PatientHistoryDialog } from "@/components/PatientHistory";
 import { SpanishDateInput } from "@/components/SpanishDateTimeInput";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -40,7 +51,8 @@ export function PatientsDialog({
   const [editing, setEditing] = useState<Patient | null | "new">(null);
   const [sharing, setSharing] = useState<Patient | null>(null);
   const [meds, setMeds] = useState<Patient | null>(null);
-  const busyChild = Boolean(editing || sharing || meds);
+  const [history, setHistory] = useState<Patient | null>(null);
+  const busyChild = Boolean(editing || sharing || meds || history);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -131,7 +143,7 @@ export function PatientsDialog({
                       </div>
                     )}
 
-                    <div className={`mt-2 grid gap-1.5 ${canManage ? "grid-cols-2" : "grid-cols-1"}`}>
+                    <div className="mt-2 grid grid-cols-2 gap-1.5">
                       <button
                         type="button"
                         onClick={() => setMeds(p)}
@@ -139,6 +151,14 @@ export function PatientsDialog({
                       >
                         <Pill className="size-3.5" />
                         Medicación
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setHistory(p)}
+                        className="flex items-center justify-center gap-1.5 rounded-xl bg-cream px-2 py-2 text-[12px] font-bold"
+                      >
+                        <HistoryIcon className="size-3.5" />
+                        Historial
                       </button>
                       {canManage && owner ? (
                         <button
@@ -201,6 +221,14 @@ export function PatientsDialog({
           patientName={meds.first_name}
           canManage={canManage}
           onClose={() => setMeds(null)}
+        />
+      )}
+
+      {history && (
+        <PatientHistoryDialog
+          patientId={history.id}
+          patientName={history.first_name}
+          onClose={() => setHistory(null)}
         />
       )}
     </>
