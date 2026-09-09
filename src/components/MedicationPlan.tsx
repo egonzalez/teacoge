@@ -137,6 +137,29 @@ export function MedicationPlanDialog({
               </p>
             )}
 
+            {rows.length > 0 && (
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => doExport("excel")}
+                  disabled={exporting !== null}
+                  className="flex items-center justify-center gap-2 rounded-2xl bg-canvas py-3 text-[14px] font-bold disabled:opacity-60"
+                >
+                  {exporting === "excel" ? <Loader2 className="size-4 animate-spin" /> : <FileSpreadsheet className="size-4" />}
+                  Excel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => doExport("pdf")}
+                  disabled={exporting !== null}
+                  className="flex items-center justify-center gap-2 rounded-2xl bg-canvas py-3 text-[14px] font-bold disabled:opacity-60"
+                >
+                  {exporting === "pdf" ? <Loader2 className="size-4 animate-spin" /> : <FileDown className="size-4" />}
+                  PDF
+                </button>
+              </div>
+            )}
+
             {canManage && <button
               type="button"
               onClick={() => setEditing("new")}
