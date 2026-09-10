@@ -69,7 +69,7 @@ export function MedicationPlanDialog({
             <div className="flex items-center gap-2">
               <Pill className="size-5 shrink-0 text-coral" />
               <div className="min-w-0 flex-1">
-                <h2 className="truncate text-xl">Medicación de {patientName}</h2>
+                <h2 className="text-xl leading-tight break-words">Medicación de {patientName}</h2>
                 <p className="text-[13px] text-ink-soft">
                   Medicamentos en columnas, horas en filas y cantidad en cada toma.
                 </p>
