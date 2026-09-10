@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Pencil, Plus, Repeat, Search } from "lucide-react";
+import { PatientForm } from "@/components/PatientManager";
 
 import { AppShell } from "@/components/AppShell";
 import { LocationButton } from "@/components/LocationButton";
@@ -50,6 +51,7 @@ function LogsPage() {
   const [editing, setEditing] = useState<{ kind: LogKind; entry?: TimelineEntry } | null>(null);
   const [activeKind, setActiveKind] = useState<LogKind | null>(null);
   const [switching, setSwitching] = useState(false);
+  const [editingPatient, setEditingPatient] = useState(false);
 
   return (
     <AppShell>
@@ -63,11 +65,18 @@ function LogsPage() {
         return (
           <>
             <div className="flex items-center gap-2">
-              <PatientAvatar
-                path={patient.photo_path}
-                name={patient.first_name}
-                className="size-12"
-              />
+              <button
+                type="button"
+                onClick={() => setEditingPatient(true)}
+                aria-label={`Editar ${patient.first_name}`}
+                className="shrink-0 rounded-md ring-0 transition hover:ring-2 hover:ring-coral"
+              >
+                <PatientAvatar
+                  path={patient.photo_path}
+                  name={patient.first_name}
+                  className="size-12"
+                />
+              </button>
               <h1 className="min-w-0 text-2xl text-balance sm:text-3xl">{patient.first_name}</h1>
               <button
                 onClick={() => setSwitching((v) => !v)}
@@ -216,6 +225,15 @@ function LogsPage() {
                 kind={editing.kind}
                 entry={editing.entry}
                 onClose={() => setEditing(null)}
+              />
+            )}
+
+            {editingPatient && (
+              <PatientForm
+                patient={patient}
+                canDelete={false}
+                onClose={() => setEditingPatient(false)}
+                onSelect={selectPatient}
               />
             )}
           </>
