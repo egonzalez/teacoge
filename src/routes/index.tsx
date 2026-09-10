@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Pencil, Plus, Repeat, Search } from "lucide-react";
-import { PatientForm } from "@/components/PatientManager";
+import { PatientQuickDialog } from "@/components/PatientQuickDialog";
 
 import { AppShell } from "@/components/AppShell";
 import { LocationButton } from "@/components/LocationButton";
@@ -229,11 +229,12 @@ function LogsPage() {
             )}
 
             {editingPatient && (
-              <PatientForm
+              <PatientQuickDialog
                 patient={patient}
-                canDelete={false}
-                onClose={() => setEditingPatient(false)}
+                currentUserId={user?.id ?? null}
+                canManage={canEditExisting}
                 onSelect={selectPatient}
+                onClose={() => setEditingPatient(false)}
               />
             )}
           </>
