@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Camera, Loader2, Mail } from "lucide-react";
+import { Loader2, Mail } from "lucide-react";
 import { toast } from "sonner";
 
 import { useServerFn } from "@tanstack/react-start";
@@ -10,19 +10,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { PROFILE_CHOICES } from "@/lib/roles";
 import { USER_PHOTO_BUCKET } from "@/components/UserAvatar";
-import { FileInput } from "@/components/FileInput";
 
-async function compactPhoto(file: File) {
-  const bitmap = await createImageBitmap(file);
-  const canvas = document.createElement("canvas");
-  canvas.width = 256;
-  canvas.height = 256;
-  const context = canvas.getContext("2d");
-  if (!context) throw new Error("No se pudo preparar la foto");
-  const side = Math.min(bitmap.width, bitmap.height);
-  context.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, 256, 256);
-  return canvas.toDataURL("image/jpeg", 0.72);
-}
+/** Al crear cuenta solo se ofrecen los perfiles de familia. */
+const SIGNUP_CHOICES = PROFILE_CHOICES.filter((c) => c.role === "FAMILY");
 
 async function savePendingAvatar(userId: string, dataUrl?: string) {
   if (!dataUrl) return;
@@ -76,9 +66,7 @@ function AuthPage() {
   const [name, setName] = useState("");
   const [surname, setSurname] = useState("");
   const [profileKind, setProfileKind] = useState("MOTHER");
-  const [photo, setPhoto] = useState<File | null>(null);
-  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
-  const choice = PROFILE_CHOICES.find((c) => c.key === profileKind) ?? PROFILE_CHOICES[0]!;
+  const choice = SIGNUP_CHOICES.find((c) => c.key === profileKind) ?? SIGNUP_CHOICES[0]!;
   const role = choice.role;
   const relation = choice.relation;
   const [busy, setBusy] = useState(false);
@@ -127,7 +115,7 @@ function AuthPage() {
     setBusy(true);
     try {
       if (mode === "signup") {
-        const avatarData = photo ? await compactPhoto(photo) : undefined;
+        const avatarData = undefined;
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
@@ -204,8 +192,8 @@ function AuthPage() {
 
             <form onSubmit={submit} className="mt-4 grid gap-3">
               {mode === "signup" && (
-                <div className="grid grid-cols-2 gap-2">
-                  <label className="grid gap-1.5">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-2">
+                  <label className="grid min-w-0 gap-1.5">
                     <span className="text-[12px] font-bold tracking-wide text-ink-soft uppercase">
                       Nombre
                     </span>
@@ -214,47 +202,22 @@ function AuthPage() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       autoComplete="given-name"
-                      className="rounded-2xl bg-canvas px-3 py-3 text-[15px] font-semibold outline-none"
+                      className="w-full rounded-2xl bg-canvas px-3 py-3 text-[15px] font-semibold outline-none"
                     />
                   </label>
-                  <label className="grid gap-1.5">
+                  <label className="grid min-w-0 gap-1.5">
                     <span className="text-[12px] font-bold tracking-wide text-ink-soft uppercase">
-                       Apellidos
+                      Apellidos
                     </span>
                     <input
                       required
                       value={surname}
                       onChange={(e) => setSurname(e.target.value)}
                       autoComplete="family-name"
-                      className="rounded-2xl bg-canvas px-3 py-3 text-[15px] font-semibold outline-none"
+                      className="w-full rounded-2xl bg-canvas px-3 py-3 text-[15px] font-semibold outline-none"
                     />
                   </label>
                 </div>
-              )}
-              {mode === "signup" && (
-                <label className="grid gap-1.5">
-                  <span className="text-[12px] font-bold tracking-wide text-ink-soft uppercase">
-                    Foto (opcional)
-                  </span>
-                  <span className="flex items-center gap-3 rounded-md bg-canvas p-2.5">
-                    {photoPreview ? (
-                      <img src={photoPreview} alt="Foto elegida" className="size-14 rounded-md object-cover" />
-                    ) : (
-                      <span className="grid size-14 place-items-center rounded-md bg-cream">
-                        <Camera className="size-5 text-ink-soft" />
-                      </span>
-                    )}
-                    <FileInput
-                      value={photo}
-                      onChange={(file) => {
-                        setPhoto(file);
-                        setPhotoPreview(file ? URL.createObjectURL(file) : null);
-                      }}
-                      label="Elegir foto"
-                      showFileName
-                    />
-                  </span>
-                </label>
               )}
               {mode === "signup" && (
                 <label className="grid gap-1.5">
@@ -266,7 +229,7 @@ function AuthPage() {
                     onChange={(e) => setProfileKind(e.target.value)}
                     className="rounded-2xl bg-canvas px-3 py-3 text-[15px] font-semibold outline-none"
                   >
-                    {PROFILE_CHOICES.map((c) => (
+                    {SIGNUP_CHOICES.map((c) => (
                       <option key={c.key} value={c.key}>
                         {c.label}
                       </option>
