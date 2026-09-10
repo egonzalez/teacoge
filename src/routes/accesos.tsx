@@ -5,8 +5,10 @@ import { Eye, Pencil } from "lucide-react";
 
 import { PageShell } from "@/components/PageShell";
 import { listMyAccess } from "@/lib/access.functions";
+import { useAuth } from "@/hooks/useAuth";
 
 export const Route = createFileRoute("/accesos")({
+  ssr: false,
   head: () => ({
     meta: [
       { title: "Mis accesos · TEAcoge" },
@@ -29,7 +31,12 @@ export const Route = createFileRoute("/accesos")({
 
 function AccessPage() {
   const load = useServerFn(listMyAccess);
-  const access = useQuery({ queryKey: ["my-access"], queryFn: () => load({}) });
+  const { user, loading } = useAuth();
+  const access = useQuery({
+    queryKey: ["my-access"],
+    enabled: Boolean(user),
+    queryFn: () => load({}),
+  });
 
   return (
     <PageShell>
@@ -40,7 +47,9 @@ function AccessPage() {
             Personas a las que tienes acceso y qué puedes hacer con cada una.
           </p>
 
-          {access.isLoading && <div className="card-note mt-4 h-32 animate-pulse" />}
+          {(loading || access.isLoading) && (
+            <div className="card-note mt-4 h-32 animate-pulse" />
+          )}
           {access.error && (
             <p className="card-note mt-4 p-5 text-[15px] font-bold text-berry">
               No se pudieron cargar tus accesos.
