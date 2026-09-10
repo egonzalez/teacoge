@@ -65,11 +65,18 @@ function LogsPage() {
         return (
           <>
             <div className="flex items-center gap-2">
-              <PatientAvatar
-                path={patient.photo_path}
-                name={patient.first_name}
-                className="size-12"
-              />
+              <button
+                type="button"
+                onClick={() => setEditingPatient(true)}
+                aria-label={`Editar ${patient.first_name}`}
+                className="shrink-0 rounded-md ring-0 transition hover:ring-2 hover:ring-coral"
+              >
+                <PatientAvatar
+                  path={patient.photo_path}
+                  name={patient.first_name}
+                  className="size-12"
+                />
+              </button>
               <h1 className="min-w-0 text-2xl text-balance sm:text-3xl">{patient.first_name}</h1>
               <button
                 onClick={() => setSwitching((v) => !v)}
