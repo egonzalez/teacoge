@@ -49,7 +49,8 @@ export const Route = createFileRoute("/auth")({
       { property: "og:title", content: "Entrar · TEAcoge" },
       {
         property: "og:description",
-        content: "Inicia sesión para acceder a las vistas Familia, Profesional y Mi día.",
+        content:
+          "Registro por voz de crisis, descanso, alimentación, esfínteres y medicación para personas con TEA.",
       },
     ],
   }),
@@ -59,6 +60,16 @@ export const Route = createFileRoute("/auth")({
 function AuthPage() {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add("theme-light");
+    root.style.colorScheme = "light";
+    return () => {
+      root.classList.remove("theme-light");
+      root.style.colorScheme = "dark";
+    };
+  }, []);
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -154,7 +165,13 @@ function AuthPage() {
         />
         <div>
           <h1 className="text-2xl leading-tight">TEAcoge</h1>
-          <p className="text-[13px] text-ink-soft">Bitácora bioconductual por voz</p>
+          <p className="text-[13px] text-ink-soft">
+            Registro por voz de crisis, descanso, alimentación, esfínteres y
+            medicación para personas con TEA.
+          </p>
+          <p className="mt-1 text-[12px] text-ink-soft">
+            Crea y comparte el acceso con familia, terapeutas y docentes.
+          </p>
         </div>
       </div>
 
