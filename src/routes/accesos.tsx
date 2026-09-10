@@ -5,6 +5,7 @@ import { Eye, Pencil } from "lucide-react";
 
 import { PageShell } from "@/components/PageShell";
 import { listMyAccess } from "@/lib/access.functions";
+import { useAuth } from "@/hooks/useAuth";
 
 export const Route = createFileRoute("/accesos")({
   ssr: false,
