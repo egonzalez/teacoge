@@ -227,6 +227,15 @@ function LogsPage() {
                 onClose={() => setEditing(null)}
               />
             )}
+
+            {editingPatient && (
+              <PatientForm
+                patient={patient}
+                canDelete={false}
+                onClose={() => setEditingPatient(false)}
+                onSelect={selectPatient}
+              />
+            )}
           </>
         );
       }}
