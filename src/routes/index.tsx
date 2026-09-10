@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Pencil, Plus, Repeat, Search } from "lucide-react";
+import { PatientForm } from "@/components/PatientManager";
 
 import { AppShell } from "@/components/AppShell";
 import { LocationButton } from "@/components/LocationButton";
@@ -50,6 +51,7 @@ function LogsPage() {
   const [editing, setEditing] = useState<{ kind: LogKind; entry?: TimelineEntry } | null>(null);
   const [activeKind, setActiveKind] = useState<LogKind | null>(null);
   const [switching, setSwitching] = useState(false);
+  const [editingPatient, setEditingPatient] = useState(false);
 
   return (
     <AppShell>
