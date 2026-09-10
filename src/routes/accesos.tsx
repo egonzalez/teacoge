@@ -47,7 +47,9 @@ function AccessPage() {
             Personas a las que tienes acceso y qué puedes hacer con cada una.
           </p>
 
-          {access.isLoading && <div className="card-note mt-4 h-32 animate-pulse" />}
+          {(loading || access.isLoading) && (
+            <div className="card-note mt-4 h-32 animate-pulse" />
+          )}
           {access.error && (
             <p className="card-note mt-4 p-5 text-[15px] font-bold text-berry">
               No se pudieron cargar tus accesos.
