@@ -77,7 +77,7 @@ function LogsPage() {
                   className="size-12"
                 />
               </button>
-              <h1 className="min-w-0 text-2xl text-balance sm:text-3xl">{patient.first_name}</h1>
+              <h1 className="text-2xl leading-tight break-words sm:text-3xl">{patient.first_name}</h1>
               <button
                 onClick={() => setSwitching((v) => !v)}
                 aria-label="Cambiar de persona"
