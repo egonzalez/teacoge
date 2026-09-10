@@ -7,6 +7,7 @@ import { PageShell } from "@/components/PageShell";
 import { listMyAccess } from "@/lib/access.functions";
 
 export const Route = createFileRoute("/accesos")({
+  ssr: false,
   head: () => ({
     meta: [
       { title: "Mis accesos · TEAcoge" },
