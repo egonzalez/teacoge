@@ -30,7 +30,12 @@ export const Route = createFileRoute("/accesos")({
 
 function AccessPage() {
   const load = useServerFn(listMyAccess);
-  const access = useQuery({ queryKey: ["my-access"], queryFn: () => load({}) });
+  const { user, loading } = useAuth();
+  const access = useQuery({
+    queryKey: ["my-access"],
+    enabled: Boolean(user),
+    queryFn: () => load({}),
+  });
 
   return (
     <PageShell>
