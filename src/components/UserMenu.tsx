@@ -43,7 +43,7 @@ export function UserMenu({
 }) {
   const [open, setOpen] = useState(false);
   const [people, setPeople] = useState(false);
-  const { isAdmin } = useIsAdmin(currentUserId ?? undefined);
+  const { isAdmin, canOpenAdminPanel } = useIsAdmin(currentUserId ?? undefined);
   const { isGuardian } = useIsGuardian(currentUserId ?? undefined);
   const [exporting, setExporting] = useState(false);
   const { theme, toggle } = useTheme();
