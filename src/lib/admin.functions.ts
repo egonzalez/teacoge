@@ -114,12 +114,13 @@ export const listAllUsersAndPatients = createServerFn({ method: "GET" })
           id: p.id,
           name: p.first_name,
           birthDate: p.birth_date,
-          ownerName: "",
+          ownerName: owner ? name(owner) : "Sin propietario",
           people: [],
           createdAt: p.created_at,
           restricted: true,
         };
       }
+
       return {
         id: p.id,
         name: p.first_name,
