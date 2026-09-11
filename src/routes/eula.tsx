@@ -26,7 +26,7 @@ export const Route = createFileRoute("/eula")({
 const sections = [
   {
     title: "1. Objeto",
-    body: "TEAcoge es una herramienta de apoyo para registrar, por voz o manualmente, observaciones de conducta (crisis), descanso, alimentación, esfínteres y medicación de personas con TEA. También permite gestionar la pauta de medicación, consultar gráficos, exportar registros y compartir el acceso con otras personas. Al usar la aplicación aceptas estas condiciones.",
+    body: "TEAcoge es una herramienta de apoyo para registrar, por voz o manualmente, observaciones de conducta, descanso, alimentación, esfínteres y medicación de personas con TEA. También permite gestionar la pauta de medicación, consultar gráficos, exportar registros y compartir el acceso con otras personas. Al usar la aplicación aceptas estas condiciones.",
   },
   {
     title: "2. Licencia de uso",

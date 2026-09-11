@@ -24,7 +24,7 @@ export const Route = createFileRoute("/historial")({
       {
         property: "og:description",
         content:
-          "Registros y gráficos de descanso, comida, esfínteres, medicación y crisis con fecha y hora.",
+          "Registros y gráficos de descanso, comida, esfínteres, medicación y conductas con fecha y hora.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

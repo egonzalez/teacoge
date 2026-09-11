@@ -174,7 +174,7 @@ export function AuthForm({ withCopyright = false }: { withCopyright?: boolean })
         <div>
           <h1 className="text-2xl leading-tight">Iniciar sesión en TEAcoge</h1>
           <p className="text-[13px] text-ink-soft">
-            Registro por voz de crisis, descanso, alimentación, esfínteres y
+            Registro por voz de conductas, descanso, alimentación, esfínteres y
             medicación para personas con TEA.
           </p>
           <p className="mt-1 text-[12px] text-ink-soft">

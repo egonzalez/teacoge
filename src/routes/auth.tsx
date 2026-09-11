@@ -16,7 +16,7 @@ export const Route = createFileRoute("/auth")({
       {
         property: "og:description",
         content:
-          "Registro por voz de crisis, descanso, alimentación, esfínteres y medicación para personas con TEA.",
+          "Registro por voz de conductas, descanso, alimentación, esfínteres y medicación para personas con TEA.",
       },
     ],
   }),

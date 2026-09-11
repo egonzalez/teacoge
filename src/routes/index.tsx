@@ -27,13 +27,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Registra por voz descanso, alimentación, esfínteres y crisis. Línea de tiempo editable y exportable a Excel y PDF para acompañar a personas con TEA.",
+          "Registra por voz descanso, alimentación, esfínteres y conductas. Línea de tiempo editable y exportable a Excel y PDF para acompañar a personas con TEA.",
       },
       { property: "og:title", content: "TEAcoge · Registros bioconductuales por voz" },
       {
         property: "og:description",
         content:
-          "Habla y la IA clasifica el registro: descanso, alimentación, esfínteres, medicación y crisis.",
+          "Habla y la IA clasifica el registro: descanso, alimentación, esfínteres, medicación y conductas.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
