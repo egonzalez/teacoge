@@ -19,18 +19,27 @@ export type AdminPatient = {
   ownerName: string;
   people: string[];
   createdAt: string;
+  /** true cuando solo se pueden ver el nombre y la fecha de nacimiento. */
+  restricted: boolean;
 };
+
+type Scope = "ADMIN" | "LIMITED";
+
+async function adminScope(context: { supabase: any; userId: string }): Promise<Scope> {
+  const { data } = await context.supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", context.userId);
+  const roles = (data ?? []).map((r: { role: string }) => r.role);
+  if (roles.includes("ADMIN")) return "ADMIN";
+  if (roles.includes("ADMIN_LIMITED")) return "LIMITED";
+  throw new Error("Solo los administradores pueden ver esta pantalla.");
+}
 
 export const listAllUsersAndPatients = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data: adminRow } = await context.supabase
-      .from("user_roles")
-      .select("id")
-      .eq("user_id", context.userId)
-      .eq("role", "ADMIN")
-      .maybeSingle();
-    if (!adminRow) throw new Error("Solo los administradores pueden ver esta pantalla.");
+    const scope = await adminScope(context as unknown as { supabase: any; userId: string });
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
@@ -42,6 +51,7 @@ export const listAllUsersAndPatients = createServerFn({ method: "GET" })
       supabaseAdmin.from("user_roles").select("user_id, role").eq("role", "ADMIN"),
     ]);
     for (const res of [profiles, patients, access, platformRoles]) if (res.error) throw new Error(res.error.message);
+
 
     const name = (p: { full_name: string | null; surname: string | null; email: string | null }) =>
       [p.full_name, p.surname].filter(Boolean).join(" ").trim() || p.email || "Sin nombre";
