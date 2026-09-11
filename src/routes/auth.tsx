@@ -1,31 +1,6 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { Loader2, Mail } from "lucide-react";
-import { toast } from "sonner";
+import { createFileRoute } from "@tanstack/react-router";
 
-import { useServerFn } from "@tanstack/react-start";
-
-import { redeemInvite } from "@/lib/invites.functions";
-import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/useAuth";
-import { PROFILE_CHOICES } from "@/lib/roles";
-import { USER_PHOTO_BUCKET } from "@/components/UserAvatar";
-
-/** Al crear cuenta solo se ofrecen los perfiles de familia. */
-const SIGNUP_CHOICES = PROFILE_CHOICES.filter((c) => c.role === "FAMILY");
-
-async function savePendingAvatar(userId: string, dataUrl?: string) {
-  if (!dataUrl) return;
-  const blob = await (await fetch(dataUrl)).blob();
-  const path = `${userId}/perfil.jpg`;
-  const upload = await supabase.storage.from(USER_PHOTO_BUCKET).upload(path, blob, {
-    upsert: true,
-    contentType: "image/jpeg",
-  });
-  if (upload.error) throw upload.error;
-  await supabase.from("profiles").update({ avatar_path: path }).eq("id", userId);
-  await supabase.auth.updateUser({ data: { avatar_data: null } });
-}
+import { AuthForm } from "@/components/AuthForm";
 
 export const Route = createFileRoute("/auth")({
   staticData: { sitemap: true },
@@ -47,6 +22,10 @@ export const Route = createFileRoute("/auth")({
   }),
   component: AuthPage,
 });
+
+function AuthPage() {
+  return <AuthForm withCopyright />;
+}
 
 function AuthPage() {
   const navigate = useNavigate();
