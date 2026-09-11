@@ -28,6 +28,7 @@ async function savePendingAvatar(userId: string, dataUrl?: string) {
 }
 
 export const Route = createFileRoute("/auth")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "Entrar · TEAcoge" },
@@ -189,7 +190,7 @@ function AuthPage() {
           className="size-11 rounded-2xl"
         />
         <div>
-          <h1 className="text-2xl leading-tight">TEAcoge</h1>
+          <h1 className="text-2xl leading-tight">Iniciar sesión en TEAcoge</h1>
           <p className="text-[13px] text-ink-soft">
             Registro por voz de crisis, descanso, alimentación, esfínteres y
             medicación para personas con TEA.

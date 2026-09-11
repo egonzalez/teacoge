@@ -14,6 +14,7 @@ import { useAuth } from "@/hooks/useAuth";
 type Search = { code?: string | undefined };
 
 export const Route = createFileRoute("/invitacion")({
+  staticData: { sitemap: false },
   validateSearch: (search: Record<string, unknown>): Search => ({
     code: typeof search["code"] === "string" ? search["code"] : undefined,
   }),
@@ -127,7 +128,7 @@ function InvitePage() {
       <div className="mb-5 flex items-center gap-3">
         <img src="/logo.png" alt="TEAcoge" width={44} height={44} className="size-11 rounded-2xl" />
         <div>
-          <h1 className="text-2xl leading-tight">TEAcoge</h1>
+          <h1 className="text-2xl leading-tight">Activa tu invitación de TEAcoge</h1>
           <p className="text-[13px] text-ink-soft">Te han invitado a registrar</p>
         </div>
       </div>

@@ -8,6 +8,7 @@ import { listMyAccess } from "@/lib/access.functions";
 import { useAuth } from "@/hooks/useAuth";
 
 export const Route = createFileRoute("/accesos")({
+  staticData: { sitemap: false },
   ssr: false,
   head: () => ({
     meta: [

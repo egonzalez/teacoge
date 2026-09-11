@@ -12,6 +12,7 @@ import { USER_PHOTO_BUCKET, UserAvatar } from "@/components/UserAvatar";
 import { FileInput } from "@/components/FileInput";
 
 export const Route = createFileRoute("/perfil")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Tu perfil · TEAcoge" },

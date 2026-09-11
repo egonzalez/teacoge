@@ -19,6 +19,7 @@ import {
 } from "@/lib/logs";
 
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "TEAcoge · Registros bioconductuales por voz para TEA" },
@@ -119,6 +120,7 @@ function LogsPage() {
               <input
                 value={term}
                 onChange={(e) => setTerm(e.target.value)}
+                aria-label="Buscar registros"
                 placeholder="Buscar registro…"
                 className="w-full min-w-0 bg-transparent text-[16px] font-semibold outline-none placeholder:font-normal placeholder:text-ink-soft"
               />
@@ -127,6 +129,7 @@ function LogsPage() {
             {loading && <div className="card-note mt-4 h-32 animate-pulse" />}
 
 
+            <h2 className="sr-only">Categorías de registro</h2>
             <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
               {KINDS.map((kind) => {
                 const count = filtered.filter((e) => e.kind === kind).length;
@@ -168,9 +171,9 @@ function LogsPage() {
                       {KIND_LABEL[activeKind][0]}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="text-[15px] font-extrabold leading-tight">
+                      <h2 className="text-[15px] font-extrabold leading-tight">
                         {KIND_LABEL[activeKind]}
-                      </p>
+                      </h2>
                       <p className="text-[12px] text-ink-soft">
                         {list.length} registro{list.length === 1 ? "" : "s"}
                       </p>

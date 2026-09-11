@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 
 export const Route = createFileRoute("/eula")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "Condiciones de uso · TEAcoge" },
