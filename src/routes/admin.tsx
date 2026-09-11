@@ -13,6 +13,7 @@ import { listAllUsersAndPatients } from "@/lib/admin.functions";
 
 
 export const Route = createFileRoute("/admin")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Panel de administración · TEAcoge" },

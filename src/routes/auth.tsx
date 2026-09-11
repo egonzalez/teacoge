@@ -28,6 +28,7 @@ async function savePendingAvatar(userId: string, dataUrl?: string) {
 }
 
 export const Route = createFileRoute("/auth")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "Entrar · TEAcoge" },

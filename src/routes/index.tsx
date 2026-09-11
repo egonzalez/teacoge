@@ -19,6 +19,7 @@ import {
 } from "@/lib/logs";
 
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "TEAcoge · Registros bioconductuales por voz para TEA" },

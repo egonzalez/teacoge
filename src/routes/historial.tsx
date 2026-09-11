@@ -11,6 +11,7 @@ import { LocationButton } from "@/components/LocationButton";
 import { SpanishDateInput } from "@/components/SpanishDateTimeInput";
 
 export const Route = createFileRoute("/historial")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Historial y gráficos · TEAcoge" },

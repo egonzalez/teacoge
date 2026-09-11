@@ -14,6 +14,7 @@ import { useAuth } from "@/hooks/useAuth";
 type Search = { code?: string | undefined };
 
 export const Route = createFileRoute("/invitacion")({
+  staticData: { sitemap: false },
   validateSearch: (search: Record<string, unknown>): Search => ({
     code: typeof search["code"] === "string" ? search["code"] : undefined,
   }),
