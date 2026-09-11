@@ -51,7 +51,7 @@ export function AdminPatientDialog({
   return (
     <ModalPortal>
       <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center">
-        <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-paper p-4">
+        <div className="card-note modal-panel w-full max-w-md p-4">
           <div className="flex items-center gap-2">
             <h2 className="min-w-0 flex-1 text-[18px] font-extrabold break-words">Datos de la persona</h2>
             <button type="button" onClick={onClose} aria-label="Cerrar" className="rounded-2xl bg-canvas p-2">
