@@ -296,8 +296,15 @@ export const adminSetUserAccess = createServerFn({ method: "POST" })
     (data) => data as { userId: string; patientId: string; level: "none" | "read" | "write" },
   )
   .handler(async ({ data, context }) => {
-    await assertAdmin(context as unknown as Ctx);
+    const scope = await adminScope(context as unknown as { supabase: any; userId: string });
+    if (scope === "LIMITED") {
+      const mine = await ownPatientIds(context.userId);
+      if (!mine.has(data.patientId))
+        throw new Error("Solo puedes cambiar los permisos de las personas que has creado.");
+    }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+
 
     if (data.level === "none") {
       const { data: patient } = await supabaseAdmin
