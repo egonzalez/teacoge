@@ -140,17 +140,8 @@ export const listAllUsersAndPatients = createServerFn({ method: "GET" })
   });
 
 
-type Ctx = { supabase: { from: (t: string) => any }; userId: string };
+type Ctx = { supabase: any; userId: string };
 
-async function assertAdmin(context: Ctx) {
-  const { data } = await context.supabase
-    .from("user_roles")
-    .select("id")
-    .eq("user_id", context.userId)
-    .eq("role", "ADMIN")
-    .maybeSingle();
-  if (!data) throw new Error("Solo los administradores pueden hacer esto.");
-}
 
 /** Personas creadas por el administrador limitado: lo único que puede gestionar. */
 async function ownPatientIds(userId: string) {
