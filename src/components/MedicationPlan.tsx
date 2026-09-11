@@ -105,7 +105,7 @@ export function MedicationPlanDialog({
                             <button
                               type="button"
                               onClick={() => detail && setEditing(detail)}
-                              className="mx-auto block [writing-mode:vertical-rl] rotate-180 text-left font-extrabold text-ink"
+                              className="mx-auto block max-h-24 overflow-hidden text-[11px] [writing-mode:vertical-rl] rotate-180 text-left font-extrabold text-ink sm:max-h-32 sm:text-[13px]"
                               title={`Ver detalles de ${medicine}`}
                             >
                               {medicine}
