@@ -201,12 +201,8 @@ export const getAdminUserDetail = createServerFn({ method: "POST" })
 
     const byId = new Map((profiles.data ?? []).map((p) => [p.id, p]));
     const rows = access.data ?? [];
-    const visiblePatients =
-      scope === "ADMIN"
-        ? (patients.data ?? [])
-        : (patients.data ?? []).filter((p) => p.created_by === context.userId);
+    const list: AdminUserPatient[] = (patients.data ?? []).map((p) => {
 
-    const list: AdminUserPatient[] = visiblePatients.map((p) => {
 
       const mine = rows.find((a) => a.patient_id === p.id && a.user_id === data.userId);
       return {
