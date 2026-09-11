@@ -59,7 +59,7 @@ export function MedicationPlanDialog({
     <>
       <ModalPortal>
         <div
-          className="fixed inset-0 z-[100] flex items-end justify-center overflow-y-auto bg-ink/70 px-3 py-4 backdrop-blur-sm sm:items-center"
+          className="fixed inset-0 z-[100] flex items-end justify-center overflow-y-auto bg-ink/70 backdrop-blur-sm sm:items-center sm:px-3 sm:py-4"
           onClick={onClose}
         >
           <div
