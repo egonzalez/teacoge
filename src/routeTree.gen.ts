@@ -16,6 +16,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as EulaRouteImport } from './routes/eula'
 import { Route as HistorialRouteImport } from './routes/historial'
 import { Route as InvitacionRouteImport } from './routes/invitacion'
+import { Route as NuevaContrasenaRouteImport } from './routes/nueva-contrasena'
 import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
@@ -56,6 +57,11 @@ const InvitacionRoute = InvitacionRouteImport.update({
   path: '/invitacion',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NuevaContrasenaRoute = NuevaContrasenaRouteImport.update({
+  id: '/nueva-contrasena',
+  path: '/nueva-contrasena',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PerfilRoute = PerfilRouteImport.update({
   id: '/perfil',
   path: '/perfil',
@@ -86,6 +92,7 @@ export interface FileRoutesByFullPath {
   '/eula': typeof EulaRoute
   '/historial': typeof HistorialRoute
   '/invitacion': typeof InvitacionRoute
+  '/nueva-contrasena': typeof NuevaContrasenaRoute
   '/perfil': typeof PerfilRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -99,6 +106,7 @@ export interface FileRoutesByTo {
   '/eula': typeof EulaRoute
   '/historial': typeof HistorialRoute
   '/invitacion': typeof InvitacionRoute
+  '/nueva-contrasena': typeof NuevaContrasenaRoute
   '/perfil': typeof PerfilRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -113,6 +121,7 @@ export interface FileRoutesById {
   '/eula': typeof EulaRoute
   '/historial': typeof HistorialRoute
   '/invitacion': typeof InvitacionRoute
+  '/nueva-contrasena': typeof NuevaContrasenaRoute
   '/perfil': typeof PerfilRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -128,6 +137,7 @@ export interface FileRouteTypes {
     | '/eula'
     | '/historial'
     | '/invitacion'
+    | '/nueva-contrasena'
     | '/perfil'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -141,6 +151,7 @@ export interface FileRouteTypes {
     | '/eula'
     | '/historial'
     | '/invitacion'
+    | '/nueva-contrasena'
     | '/perfil'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -154,6 +165,7 @@ export interface FileRouteTypes {
     | '/eula'
     | '/historial'
     | '/invitacion'
+    | '/nueva-contrasena'
     | '/perfil'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -168,6 +180,7 @@ export interface RootRouteChildren {
   EulaRoute: typeof EulaRoute
   HistorialRoute: typeof HistorialRoute
   InvitacionRoute: typeof InvitacionRoute
+  NuevaContrasenaRoute: typeof NuevaContrasenaRoute
   PerfilRoute: typeof PerfilRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
@@ -225,6 +238,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InvitacionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/nueva-contrasena': {
+      id: '/nueva-contrasena'
+      path: '/nueva-contrasena'
+      fullPath: '/nueva-contrasena'
+      preLoaderRoute: typeof NuevaContrasenaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/perfil': {
       id: '/perfil'
       path: '/perfil'
@@ -264,6 +284,7 @@ const rootRouteChildren: RootRouteChildren = {
   EulaRoute: EulaRoute,
   HistorialRoute: HistorialRoute,
   InvitacionRoute: InvitacionRoute,
+  NuevaContrasenaRoute: NuevaContrasenaRoute,
   PerfilRoute: PerfilRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,

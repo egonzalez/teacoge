@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import { AdminUserDialog } from "@/components/AdminUserDialog";
 import { PageShell } from "@/components/PageShell";
+import { AdminPatientDialog } from "@/components/AdminPatientDialog";
 import { PatientAccessDialog } from "@/components/PatientAccess";
 import { listAllUsersAndPatients } from "@/lib/admin.functions";
 
@@ -37,6 +38,12 @@ function AdminPage() {
   const all = useQuery({ queryKey: ["admin-all"], queryFn: () => load({}) });
   const [editUser, setEditUser] = useState<string | null>(null);
   const [accessPatient, setAccessPatient] = useState<{ id: string; name: string } | null>(null);
+  const [editPatient, setEditPatient] = useState<{
+    id: string;
+    name: string;
+    birthDate: string | null;
+    ownerName: string;
+  } | null>(null);
 
 
   const exportExcel = async () => {
@@ -65,7 +72,7 @@ function AdminPage() {
             "Fecha de nacimiento": p.birthDate
               ? new Date(`${p.birthDate}T12:00:00`).toLocaleDateString("es-ES")
               : "",
-            "Creada por": p.restricted ? "" : p.ownerName,
+            "Creada por": p.ownerName,
             Accesos: p.restricted ? "" : p.people.join(", "),
             Alta: p.restricted ? "" : new Date(p.createdAt).toLocaleDateString("es-ES"),
           })),
@@ -115,7 +122,7 @@ function AdminPage() {
           <p className="mt-3 flex items-center gap-2 rounded-2xl border-2 border-mint/40 bg-mint/10 p-3 text-[13px] font-bold text-mint">
             <ShieldCheck className="size-4 shrink-0" />
             {all.data?.scope === "LIMITED"
-              ? "De las personas que no has creado solo puedes ver el nombre y la fecha de nacimiento."
+              ? "De las personas que no has creado puedes ver y editar el nombre, los apellidos y la fecha de nacimiento."
               : "Ves todas las cuentas y todas las personas, aunque no te las hayan asignado."}
           </p>
 
@@ -167,14 +174,27 @@ function AdminPage() {
                 <div className="mt-3 grid gap-2">
                   {all.data.patients.map((p) =>
                     p.restricted ? (
-                      <div key={p.id} className="rounded-2xl bg-canvas p-2.5">
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() =>
+                          setEditPatient({
+                            id: p.id,
+                            name: p.name,
+                            birthDate: p.birthDate,
+                            ownerName: p.ownerName,
+                          })
+                        }
+                        className="rounded-2xl bg-canvas p-2.5 text-left"
+                      >
                         <p className="text-[15px] font-bold">{p.name}</p>
                         <p className="text-[13px] text-ink-soft">
                           {p.birthDate
                             ? `Nacimiento: ${new Date(`${p.birthDate}T12:00:00`).toLocaleDateString("es-ES")}`
                             : "Sin fecha de nacimiento"}
                         </p>
-                      </div>
+                        <p className="mt-1 text-[13px] text-ink-soft">Creada por {p.ownerName}</p>
+                      </button>
                     ) : (
                       <button
                         key={p.id}
@@ -190,6 +210,7 @@ function AdminPage() {
                       </button>
                     ),
                   )}
+
                 </div>
 
               </section>
@@ -197,6 +218,15 @@ function AdminPage() {
           )}
 
           {editUser && <AdminUserDialog userId={editUser} onClose={() => setEditUser(null)} />}
+          {editPatient && (
+            <AdminPatientDialog
+              patientId={editPatient.id}
+              fullName={editPatient.name}
+              birthDate={editPatient.birthDate}
+              ownerName={editPatient.ownerName}
+              onClose={() => setEditPatient(null)}
+            />
+          )}
           {accessPatient && (
             <PatientAccessDialog
               patientId={accessPatient.id}

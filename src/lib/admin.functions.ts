@@ -90,29 +90,21 @@ export const listAllUsersAndPatients = createServerFn({ method: "GET" })
       (patients.data ?? []).filter((p) => p.created_by === context.userId).map((p) => p.id),
     );
 
-    const visibleUsers =
-      scope === "ADMIN"
-        ? [...rows.values()]
-        : [...rows.values()].filter(
-            (p) =>
-              p.id === context.userId ||
-              (access.data ?? []).some((a) => a.user_id === p.id && myPatientIds.has(a.patient_id)),
-          );
-
-    const users: AdminUser[] = visibleUsers.map((p) => ({
+    const users: AdminUser[] = [...rows.values()].map((p) => ({
       id: p.id,
       name: name(p),
       email: p.email,
       role: p.role,
       createdAt: p.created_at,
       patients: (access.data ?? [])
-        .filter((a) => a.user_id === p.id && (scope === "ADMIN" || myPatientIds.has(a.patient_id)))
+        .filter((a) => a.user_id === p.id)
         .map(
           (a) =>
             `${patientById.get(a.patient_id)?.first_name ?? "Persona"} (${a.can_write ? "edición" : "ver"})`,
         ),
       isAdmin: (platformRoles.data ?? []).some((r) => r.user_id === p.id),
     }));
+
 
     const list: AdminPatient[] = (patients.data ?? []).map((p) => {
       const owner = profileById.get(p.created_by);
@@ -122,12 +114,13 @@ export const listAllUsersAndPatients = createServerFn({ method: "GET" })
           id: p.id,
           name: p.first_name,
           birthDate: p.birth_date,
-          ownerName: "",
+          ownerName: owner ? name(owner) : "Sin propietario",
           people: [],
           createdAt: p.created_at,
           restricted: true,
         };
       }
+
       return {
         id: p.id,
         name: p.first_name,
@@ -148,24 +141,9 @@ export const listAllUsersAndPatients = createServerFn({ method: "GET" })
   });
 
 
-type Ctx = { supabase: { from: (t: string) => any }; userId: string };
+type Ctx = { supabase: any; userId: string };
 
-async function assertAdmin(context: Ctx) {
-  const { data } = await context.supabase
-    .from("user_roles")
-    .select("id")
-    .eq("user_id", context.userId)
-    .eq("role", "ADMIN")
-    .maybeSingle();
-  if (!data) throw new Error("Solo los administradores pueden hacer esto.");
-}
 
-/** Personas creadas por el administrador limitado: lo único que puede gestionar. */
-async function ownPatientIds(userId: string) {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data } = await supabaseAdmin.from("patients").select("id").eq("created_by", userId);
-  return new Set((data ?? []).map((p) => p.id));
-}
 
 
 const fullName = (p: { full_name: string | null; surname: string | null; email: string | null }) =>
@@ -188,7 +166,7 @@ export type AdminUserDetail = {
   role: string;
   patients: AdminUserPatient[];
   isAdmin: boolean;
-  /** false para administradores limitados: no pueden editar ni eliminar cuentas. */
+  /** Los administradores pueden editar y eliminar cuentas. */
   canManageUser: boolean;
 };
 
@@ -200,7 +178,7 @@ export const getAdminUserDetail = createServerFn({ method: "POST" })
     return { userId: id };
   })
   .handler(async ({ data, context }): Promise<AdminUserDetail> => {
-    const scope = await adminScope(context as unknown as { supabase: any; userId: string });
+    await adminScope(context as unknown as { supabase: any; userId: string });
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const [profile, profiles, patients, access, authUser, platformRole] = await Promise.all([
@@ -218,12 +196,8 @@ export const getAdminUserDetail = createServerFn({ method: "POST" })
 
     const byId = new Map((profiles.data ?? []).map((p) => [p.id, p]));
     const rows = access.data ?? [];
-    const visiblePatients =
-      scope === "ADMIN"
-        ? (patients.data ?? [])
-        : (patients.data ?? []).filter((p) => p.created_by === context.userId);
+    const list: AdminUserPatient[] = (patients.data ?? []).map((p) => {
 
-    const list: AdminUserPatient[] = visiblePatients.map((p) => {
 
       const mine = rows.find((a) => a.patient_id === p.id && a.user_id === data.userId);
       return {
@@ -257,7 +231,7 @@ export const getAdminUserDetail = createServerFn({ method: "POST" })
       role: profile.data?.role ?? "FAMILY",
       patients: list,
       isAdmin: Boolean(platformRole.data),
-      canManageUser: scope === "ADMIN",
+      canManageUser: true,
 
     };
   });
@@ -266,7 +240,7 @@ export const adminUpdateUser = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => data as { userId: string; fullName: string; surname: string; role: string; isAdmin: boolean })
   .handler(async ({ data, context }) => {
-    await assertAdmin(context as unknown as Ctx);
+    await adminScope(context as unknown as Ctx);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin
       .from("profiles")
@@ -296,12 +270,7 @@ export const adminSetUserAccess = createServerFn({ method: "POST" })
     (data) => data as { userId: string; patientId: string; level: "none" | "read" | "write" },
   )
   .handler(async ({ data, context }) => {
-    const scope = await adminScope(context as unknown as { supabase: any; userId: string });
-    if (scope === "LIMITED") {
-      const mine = await ownPatientIds(context.userId);
-      if (!mine.has(data.patientId))
-        throw new Error("Solo puedes cambiar los permisos de las personas que has creado.");
-    }
+    await adminScope(context as unknown as Ctx);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
 
@@ -341,7 +310,7 @@ export const adminDeleteUser = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => data as { userId: string })
   .handler(async ({ data, context }) => {
-    await assertAdmin(context as unknown as Ctx);
+    await adminScope(context as unknown as Ctx);
     if (data.userId === context.userId) throw new Error("No puedes eliminar tu propia cuenta.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: owned } = await supabaseAdmin
@@ -352,6 +321,25 @@ export const adminDeleteUser = createServerFn({ method: "POST" })
       throw new Error("Esta cuenta creó personas: primero cámbialas o elimínalas.");
     await supabaseAdmin.from("patient_access").delete().eq("user_id", data.userId);
     const { error } = await supabaseAdmin.auth.admin.deleteUser(data.userId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+/** Datos de identidad de una persona editables desde el panel. */
+export const adminUpdatePatient = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(
+    (data) => data as { patientId: string; name: string; surname: string; birthDate: string | null },
+  )
+  .handler(async ({ data, context }) => {
+    await adminScope(context as unknown as Ctx);
+    const first = `${data.name.trim()} ${data.surname.trim()}`.trim();
+    if (!first) throw new Error("Indica el nombre y los apellidos.");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("patients")
+      .update({ first_name: first, birth_date: data.birthDate || null })
+      .eq("id", data.patientId);
     if (error) throw new Error(error.message);
     return { ok: true };
   });
