@@ -59,7 +59,7 @@ export function MedicationPlanDialog({
     <>
       <ModalPortal>
         <div
-          className="fixed inset-0 z-[100] flex items-end justify-center overflow-y-auto bg-ink/70 px-3 py-4 backdrop-blur-sm sm:items-center"
+          className="fixed inset-0 z-[100] flex items-end justify-center overflow-y-auto bg-ink/70 backdrop-blur-sm sm:items-center sm:px-3 sm:py-4"
           onClick={onClose}
         >
           <div
@@ -93,19 +93,19 @@ export function MedicationPlanDialog({
             )}
 
             {rows.length > 0 && (
-              <div className="mt-3 overflow-x-auto">
-                <table className="w-full min-w-[420px] border-collapse text-center">
+              <div className="-mx-4 mt-3 overflow-x-auto px-4">
+                <table className="w-full border-collapse text-center">
                   <thead>
                     <tr className="text-[11px] font-bold text-ink-soft uppercase">
-                      <th className="px-2 py-2 text-left">Hora</th>
+                      <th className="px-1 py-2 text-left">Hora</th>
                       {medicines.map((medicine) => {
                         const detail = rows.find((row) => row.medication_name === medicine);
                         return (
-                          <th key={medicine} className="h-36 min-w-16 px-1 py-2 align-bottom">
+                          <th key={medicine} className="h-28 min-w-12 px-1 py-2 align-bottom sm:h-36 sm:min-w-16">
                             <button
                               type="button"
                               onClick={() => detail && setEditing(detail)}
-                              className="mx-auto block [writing-mode:vertical-rl] rotate-180 text-left font-extrabold text-ink"
+                              className="mx-auto block max-h-24 overflow-hidden text-[11px] [writing-mode:vertical-rl] rotate-180 text-left font-extrabold text-ink sm:max-h-32 sm:text-[13px]"
                               title={`Ver detalles de ${medicine}`}
                             >
                               {medicine}
@@ -118,10 +118,10 @@ export function MedicationPlanDialog({
                   <tbody>
                     {times.map((time) => (
                       <tr key={time} className={nextTime === time ? "bg-coral/10 text-[14px]" : "text-[14px]"}>
-                        <th className="px-2 py-3 text-left font-extrabold">{time}</th>
+                        <th className="px-1 py-3 text-left font-extrabold whitespace-nowrap">{time}</th>
                         {medicines.map((medicine) => {
                           const cell = rows.find((row) => row.medication_name === medicine && row.schedule_time === time);
-                          return <td key={medicine} className="px-2 py-3 font-bold">{cell?.dose || "—"}</td>;
+                          return <td key={medicine} className="px-1 py-3 font-bold">{cell?.dose || "—"}</td>;
                         })}
                       </tr>
                     ))}
