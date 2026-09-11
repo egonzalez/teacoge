@@ -167,14 +167,27 @@ function AdminPage() {
                 <div className="mt-3 grid gap-2">
                   {all.data.patients.map((p) =>
                     p.restricted ? (
-                      <div key={p.id} className="rounded-2xl bg-canvas p-2.5">
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() =>
+                          setEditPatient({
+                            id: p.id,
+                            name: p.name,
+                            birthDate: p.birthDate,
+                            ownerName: p.ownerName,
+                          })
+                        }
+                        className="rounded-2xl bg-canvas p-2.5 text-left"
+                      >
                         <p className="text-[15px] font-bold">{p.name}</p>
                         <p className="text-[13px] text-ink-soft">
                           {p.birthDate
                             ? `Nacimiento: ${new Date(`${p.birthDate}T12:00:00`).toLocaleDateString("es-ES")}`
                             : "Sin fecha de nacimiento"}
                         </p>
-                      </div>
+                        <p className="mt-1 text-[13px] text-ink-soft">Creada por {p.ownerName}</p>
+                      </button>
                     ) : (
                       <button
                         key={p.id}
@@ -190,6 +203,7 @@ function AdminPage() {
                       </button>
                     ),
                   )}
+
                 </div>
 
               </section>
