@@ -178,7 +178,7 @@ export const getAdminUserDetail = createServerFn({ method: "POST" })
     return { userId: id };
   })
   .handler(async ({ data, context }): Promise<AdminUserDetail> => {
-    const scope = await adminScope(context as unknown as { supabase: any; userId: string });
+    await adminScope(context as unknown as { supabase: any; userId: string });
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const [profile, profiles, patients, access, authUser, platformRole] = await Promise.all([
