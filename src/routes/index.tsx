@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Pencil, Plus, Repeat, Search } from "lucide-react";
+import { Loader2, Pencil, Plus, Repeat, Search } from "lucide-react";
 import { PatientQuickDialog } from "@/components/PatientQuickDialog";
 
 import { AppShell } from "@/components/AppShell";
+import { AuthForm } from "@/components/AuthForm";
 import { LocationButton } from "@/components/LocationButton";
 import { LogEditor } from "@/components/LogEditor";
 import { PatientAvatar } from "@/components/PatientAvatar";
@@ -44,7 +45,7 @@ export const Route = createFileRoute("/")({
 const KINDS: LogKind[] = ["ABC", "SLEEP", "MEAL", "SPHINCTER", "MEDICATION"];
 
 function LogsPage() {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const { isAdmin } = useIsAdmin(user?.id);
   const { isGuardian } = useIsGuardian(user?.id);
   const canEditExisting = isAdmin || isGuardian;
@@ -53,6 +54,16 @@ function LogsPage() {
   const [activeKind, setActiveKind] = useState<LogKind | null>(null);
   const [switching, setSwitching] = useState(false);
   const [editingPatient, setEditingPatient] = useState(false);
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <Loader2 className="size-8 animate-spin text-ink-soft" />
+      </div>
+    );
+  }
+
+  if (!user) return <AuthForm withCopyright />;
 
   return (
     <AppShell>
