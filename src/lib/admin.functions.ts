@@ -188,6 +188,8 @@ export type AdminUserDetail = {
   role: string;
   patients: AdminUserPatient[];
   isAdmin: boolean;
+  /** false para administradores limitados: no pueden editar ni eliminar cuentas. */
+  canManageUser: boolean;
 };
 
 export const getAdminUserDetail = createServerFn({ method: "POST" })
@@ -198,7 +200,7 @@ export const getAdminUserDetail = createServerFn({ method: "POST" })
     return { userId: id };
   })
   .handler(async ({ data, context }): Promise<AdminUserDetail> => {
-    await assertAdmin(context as unknown as Ctx);
+    const scope = await adminScope(context as unknown as { supabase: any; userId: string });
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const [profile, profiles, patients, access, authUser, platformRole] = await Promise.all([
@@ -216,8 +218,13 @@ export const getAdminUserDetail = createServerFn({ method: "POST" })
 
     const byId = new Map((profiles.data ?? []).map((p) => [p.id, p]));
     const rows = access.data ?? [];
+    const visiblePatients =
+      scope === "ADMIN"
+        ? (patients.data ?? [])
+        : (patients.data ?? []).filter((p) => p.created_by === context.userId);
 
-    const list: AdminUserPatient[] = (patients.data ?? []).map((p) => {
+    const list: AdminUserPatient[] = visiblePatients.map((p) => {
+
       const mine = rows.find((a) => a.patient_id === p.id && a.user_id === data.userId);
       return {
         patientId: p.id,
