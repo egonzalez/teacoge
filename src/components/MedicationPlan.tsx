@@ -93,15 +93,15 @@ export function MedicationPlanDialog({
             )}
 
             {rows.length > 0 && (
-              <div className="mt-3 overflow-x-auto">
-                <table className="w-full min-w-[420px] border-collapse text-center">
+              <div className="-mx-4 mt-3 overflow-x-auto px-4">
+                <table className="w-full border-collapse text-center">
                   <thead>
                     <tr className="text-[11px] font-bold text-ink-soft uppercase">
-                      <th className="px-2 py-2 text-left">Hora</th>
+                      <th className="px-1 py-2 text-left">Hora</th>
                       {medicines.map((medicine) => {
                         const detail = rows.find((row) => row.medication_name === medicine);
                         return (
-                          <th key={medicine} className="h-36 min-w-16 px-1 py-2 align-bottom">
+                          <th key={medicine} className="h-28 min-w-12 px-1 py-2 align-bottom sm:h-36 sm:min-w-16">
                             <button
                               type="button"
                               onClick={() => detail && setEditing(detail)}
