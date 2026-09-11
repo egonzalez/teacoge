@@ -63,6 +63,7 @@ function AuthPage() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [password2, setPassword2] = useState("");
   const [name, setName] = useState("");
   const [surname, setSurname] = useState("");
   const [profileKind, setProfileKind] = useState("MOTHER");
@@ -138,6 +139,11 @@ function AuthPage() {
     setBusy(true);
     try {
       if (mode === "signup") {
+        if (password !== password2) {
+          toast.error("Las contraseñas no coinciden. Escríbelas de nuevo.");
+          setBusy(false);
+          return;
+        }
         const avatarData = undefined;
         const { data, error } = await supabase.auth.signUp({
           email,
@@ -147,7 +153,14 @@ function AuthPage() {
             data: { full_name: name.trim(), surname: surname.trim(), role, relation, avatar_data: avatarData },
           },
         });
-        if (error) throw error;
+        if (error) {
+          if (/already|registered|exists/i.test(error.message))
+            throw new Error("Ya existe una cuenta con este correo. Entra con tu contraseña o pide un enlace de recuperación.");
+          throw error;
+        }
+        // Con correo duplicado Supabase no da error: devuelve el usuario sin identidades.
+        if (data.user && (data.user.identities?.length ?? 1) === 0)
+          throw new Error("Ya existe una cuenta con este correo. Entra con tu contraseña o pide un enlace de recuperación.");
         if (!data.session) {
           setSentKind("signup");
           setSent(true);
@@ -299,6 +312,27 @@ function AuthPage() {
                   className="rounded-2xl bg-canvas px-3 py-3 text-[15px] font-semibold outline-none"
                 />
               </label>
+              {mode === "signup" && (
+                <label className="grid gap-1.5">
+                  <span className="text-[12px] font-bold tracking-wide text-ink-soft uppercase">
+                    Repite la contraseña
+                  </span>
+                  <input
+                    type="password"
+                    required
+                    minLength={6}
+                    value={password2}
+                    onChange={(e) => setPassword2(e.target.value)}
+                    autoComplete="new-password"
+                    className="rounded-2xl bg-canvas px-3 py-3 text-[15px] font-semibold outline-none"
+                  />
+                  {password2.length > 0 && password2 !== password && (
+                    <span className="text-[12px] font-bold text-coral">
+                      Las contraseñas no coinciden
+                    </span>
+                  )}
+                </label>
+              )}
               <button
                 type="submit"
                 disabled={busy}
