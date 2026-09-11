@@ -257,6 +257,8 @@ export const getAdminUserDetail = createServerFn({ method: "POST" })
       role: profile.data?.role ?? "FAMILY",
       patients: list,
       isAdmin: Boolean(platformRole.data),
+      canManageUser: scope === "ADMIN",
+
     };
   });
 
