@@ -160,6 +160,14 @@ async function assertAdmin(context: Ctx) {
   if (!data) throw new Error("Solo los administradores pueden hacer esto.");
 }
 
+/** Personas creadas por el administrador limitado: lo único que puede gestionar. */
+async function ownPatientIds(userId: string) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data } = await supabaseAdmin.from("patients").select("id").eq("created_by", userId);
+  return new Set((data ?? []).map((p) => p.id));
+}
+
+
 const fullName = (p: { full_name: string | null; surname: string | null; email: string | null }) =>
   [p.full_name, p.surname].filter(Boolean).join(" ").trim() || p.email || "Sin nombre";
 
