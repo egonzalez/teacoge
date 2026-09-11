@@ -120,7 +120,7 @@ function AuthPage() {
           email,
           password,
           options: {
-            emailRedirectTo: window.location.origin,
+            emailRedirectTo: "https://appteacoge.teacoge.org",
             data: { full_name: name.trim(), surname: surname.trim(), role, relation, avatar_data: avatarData },
           },
         });

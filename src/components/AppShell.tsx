@@ -127,6 +127,21 @@ function CreatePatient({ onCreated }: { onCreated: () => void }) {
       return;
     }
     const fullName = `${name.trim()} ${surname.trim()}`;
+    // Asegura que el perfil exista (si no, las reglas de acceso bloquean el alta).
+    const meta = auth.user.user_metadata as
+      | { full_name?: string; surname?: string; role?: string; relation?: string }
+      | undefined;
+    await supabase.from("profiles").upsert(
+      {
+        id: auth.user.id,
+        email: auth.user.email ?? null,
+        full_name: meta?.full_name ?? null,
+        surname: meta?.surname ?? null,
+        role: (meta?.role as "FAMILY" | "THERAPIST" | "EDUCATOR") ?? "FAMILY",
+        relation: meta?.relation ?? null,
+      },
+      { onConflict: "id" },
+    );
     const { error } = await supabase.from("patients").insert({
       first_name: fullName,
       birth_date: birth || null,
