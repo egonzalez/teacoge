@@ -170,9 +170,9 @@ function LogsPage() {
                       {KIND_LABEL[activeKind][0]}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="text-[15px] font-extrabold leading-tight">
+                      <h2 className="text-[15px] font-extrabold leading-tight">
                         {KIND_LABEL[activeKind]}
-                      </p>
+                      </h2>
                       <p className="text-[12px] text-ink-soft">
                         {list.length} registro{list.length === 1 ? "" : "s"}
                       </p>
