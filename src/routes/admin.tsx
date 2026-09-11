@@ -65,13 +65,14 @@ function AdminPage() {
             "Fecha de nacimiento": p.birthDate
               ? new Date(`${p.birthDate}T12:00:00`).toLocaleDateString("es-ES")
               : "",
-            "Creada por": p.ownerName,
-            Accesos: p.people.join(", "),
-            Alta: new Date(p.createdAt).toLocaleDateString("es-ES"),
+            "Creada por": p.restricted ? "" : p.ownerName,
+            Accesos: p.restricted ? "" : p.people.join(", "),
+            Alta: p.restricted ? "" : new Date(p.createdAt).toLocaleDateString("es-ES"),
           })),
         ),
         "Personas",
       );
+
       const data = XLSX.write(book, { type: "array", bookType: "xlsx" }) as ArrayBuffer;
       const blob = new Blob([data], {
         type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
