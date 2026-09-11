@@ -86,14 +86,27 @@ export const listAllUsersAndPatients = createServerFn({ method: "GET" })
       });
     }
 
-    const users: AdminUser[] = [...rows.values()].map((p) => ({
+    const myPatientIds = new Set(
+      (patients.data ?? []).filter((p) => p.created_by === context.userId).map((p) => p.id),
+    );
+
+    const visibleUsers =
+      scope === "ADMIN"
+        ? [...rows.values()]
+        : [...rows.values()].filter(
+            (p) =>
+              p.id === context.userId ||
+              (access.data ?? []).some((a) => a.user_id === p.id && myPatientIds.has(a.patient_id)),
+          );
+
+    const users: AdminUser[] = visibleUsers.map((p) => ({
       id: p.id,
       name: name(p),
       email: p.email,
       role: p.role,
       createdAt: p.created_at,
       patients: (access.data ?? [])
-        .filter((a) => a.user_id === p.id)
+        .filter((a) => a.user_id === p.id && (scope === "ADMIN" || myPatientIds.has(a.patient_id)))
         .map(
           (a) =>
             `${patientById.get(a.patient_id)?.first_name ?? "Persona"} (${a.can_write ? "edición" : "ver"})`,
@@ -103,6 +116,18 @@ export const listAllUsersAndPatients = createServerFn({ method: "GET" })
 
     const list: AdminPatient[] = (patients.data ?? []).map((p) => {
       const owner = profileById.get(p.created_by);
+      const restricted = scope === "LIMITED" && !myPatientIds.has(p.id);
+      if (restricted) {
+        return {
+          id: p.id,
+          name: p.first_name,
+          birthDate: p.birth_date,
+          ownerName: "",
+          people: [],
+          createdAt: p.created_at,
+          restricted: true,
+        };
+      }
       return {
         id: p.id,
         name: p.first_name,
@@ -115,11 +140,13 @@ export const listAllUsersAndPatients = createServerFn({ method: "GET" })
             return `${profile ? name(profile) : "Usuario"} (${a.can_write ? "edición" : "ver"})`;
           }),
         createdAt: p.created_at,
+        restricted: false,
       };
     });
 
-    return { users, patients: list };
+    return { users, patients: list, scope };
   });
+
 
 type Ctx = { supabase: { from: (t: string) => any }; userId: string };
 
