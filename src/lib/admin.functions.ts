@@ -143,12 +143,6 @@ export const listAllUsersAndPatients = createServerFn({ method: "GET" })
 type Ctx = { supabase: any; userId: string };
 
 
-/** Personas creadas por el administrador limitado: lo único que puede gestionar. */
-async function ownPatientIds(userId: string) {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data } = await supabaseAdmin.from("patients").select("id").eq("created_by", userId);
-  return new Set((data ?? []).map((p) => p.id));
-}
 
 
 const fullName = (p: { full_name: string | null; surname: string | null; email: string | null }) =>
@@ -171,7 +165,7 @@ export type AdminUserDetail = {
   role: string;
   patients: AdminUserPatient[];
   isAdmin: boolean;
-  /** false para administradores limitados: no pueden editar ni eliminar cuentas. */
+  /** Los administradores pueden editar y eliminar cuentas. */
   canManageUser: boolean;
 };
 
@@ -236,7 +230,7 @@ export const getAdminUserDetail = createServerFn({ method: "POST" })
       role: profile.data?.role ?? "FAMILY",
       patients: list,
       isAdmin: Boolean(platformRole.data),
-      canManageUser: scope === "ADMIN",
+      canManageUser: true,
 
     };
   });
@@ -245,7 +239,7 @@ export const adminUpdateUser = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => data as { userId: string; fullName: string; surname: string; role: string; isAdmin: boolean })
   .handler(async ({ data, context }) => {
-    await assertAdmin(context as unknown as Ctx);
+    await adminScope(context as unknown as Ctx);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin
       .from("profiles")
@@ -275,12 +269,7 @@ export const adminSetUserAccess = createServerFn({ method: "POST" })
     (data) => data as { userId: string; patientId: string; level: "none" | "read" | "write" },
   )
   .handler(async ({ data, context }) => {
-    const scope = await adminScope(context as unknown as { supabase: any; userId: string });
-    if (scope === "LIMITED") {
-      const mine = await ownPatientIds(context.userId);
-      if (!mine.has(data.patientId))
-        throw new Error("Solo puedes cambiar los permisos de las personas que has creado.");
-    }
+    await adminScope(context as unknown as Ctx);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
 
@@ -320,7 +309,7 @@ export const adminDeleteUser = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => data as { userId: string })
   .handler(async ({ data, context }) => {
-    await assertAdmin(context as unknown as Ctx);
+    await adminScope(context as unknown as Ctx);
     if (data.userId === context.userId) throw new Error("No puedes eliminar tu propia cuenta.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: owned } = await supabaseAdmin
@@ -331,6 +320,25 @@ export const adminDeleteUser = createServerFn({ method: "POST" })
       throw new Error("Esta cuenta creó personas: primero cámbialas o elimínalas.");
     await supabaseAdmin.from("patient_access").delete().eq("user_id", data.userId);
     const { error } = await supabaseAdmin.auth.admin.deleteUser(data.userId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+/** Datos de identidad de una persona editables desde el panel. */
+export const adminUpdatePatient = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(
+    (data) => data as { patientId: string; name: string; surname: string; birthDate: string | null },
+  )
+  .handler(async ({ data, context }) => {
+    await adminScope(context as unknown as Ctx);
+    const first = `${data.name.trim()} ${data.surname.trim()}`.trim();
+    if (!first) throw new Error("Indica el nombre y los apellidos.");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("patients")
+      .update({ first_name: first, birth_date: data.birthDate || null })
+      .eq("id", data.patientId);
     if (error) throw new Error(error.message);
     return { ok: true };
   });
