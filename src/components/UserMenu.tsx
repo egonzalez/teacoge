@@ -176,7 +176,7 @@ export function UserMenu({
                 </Link>
               )}
 
-              {isAdmin && (
+              {canOpenAdminPanel && (
                 <Link
                   to="/admin"
                   onClick={() => setOpen(false)}
