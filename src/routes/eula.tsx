@@ -88,6 +88,9 @@ function EulaPage() {
       <p className="mt-2 text-[14px] text-ink-soft">
         Última actualización: septiembre de 2026. Léelas antes de registrar datos de otras personas.
       </p>
+      <p className="mt-1 text-[13px] text-ink-soft">
+        TEAcoge · teacoge.org
+      </p>
 
       <div className="mt-5 grid gap-3">
         {sections.map((s) => (
