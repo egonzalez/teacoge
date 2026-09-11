@@ -90,29 +90,21 @@ export const listAllUsersAndPatients = createServerFn({ method: "GET" })
       (patients.data ?? []).filter((p) => p.created_by === context.userId).map((p) => p.id),
     );
 
-    const visibleUsers =
-      scope === "ADMIN"
-        ? [...rows.values()]
-        : [...rows.values()].filter(
-            (p) =>
-              p.id === context.userId ||
-              (access.data ?? []).some((a) => a.user_id === p.id && myPatientIds.has(a.patient_id)),
-          );
-
-    const users: AdminUser[] = visibleUsers.map((p) => ({
+    const users: AdminUser[] = [...rows.values()].map((p) => ({
       id: p.id,
       name: name(p),
       email: p.email,
       role: p.role,
       createdAt: p.created_at,
       patients: (access.data ?? [])
-        .filter((a) => a.user_id === p.id && (scope === "ADMIN" || myPatientIds.has(a.patient_id)))
+        .filter((a) => a.user_id === p.id)
         .map(
           (a) =>
             `${patientById.get(a.patient_id)?.first_name ?? "Persona"} (${a.can_write ? "edición" : "ver"})`,
         ),
       isAdmin: (platformRoles.data ?? []).some((r) => r.user_id === p.id),
     }));
+
 
     const list: AdminPatient[] = (patients.data ?? []).map((p) => {
       const owner = profileById.get(p.created_by);
