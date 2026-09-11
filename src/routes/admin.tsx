@@ -114,8 +114,11 @@ function AdminPage() {
 
           <p className="mt-3 flex items-center gap-2 rounded-2xl border-2 border-mint/40 bg-mint/10 p-3 text-[13px] font-bold text-mint">
             <ShieldCheck className="size-4 shrink-0" />
-            Ves todas las cuentas y todas las personas, aunque no te las hayan asignado.
+            {all.data?.scope === "LIMITED"
+              ? "De las personas que no has creado solo puedes ver el nombre y la fecha de nacimiento."
+              : "Ves todas las cuentas y todas las personas, aunque no te las hayan asignado."}
           </p>
+
 
           {all.isLoading && <div className="card-note mt-4 h-40 animate-pulse" />}
 
