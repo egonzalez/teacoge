@@ -12,12 +12,23 @@ export function useIsAdmin(userId: string | undefined) {
         .select("role")
         .eq("user_id", userId ?? "");
       if (error) throw new Error(error.message);
-      return (data ?? []).some((r) => r.role === "ADMIN");
+      return (data ?? []).map((r) => r.role as string);
     },
   });
 
-  return { isAdmin: query.data === true, loading: query.isLoading };
+  const roles = query.data ?? [];
+  const isAdmin = roles.includes("ADMIN");
+  const isLimitedAdmin = roles.includes("ADMIN_LIMITED");
+
+  return {
+    isAdmin,
+    isLimitedAdmin,
+    /** Puede abrir el panel de administración (completo o limitado). */
+    canOpenAdminPanel: isAdmin || isLimitedAdmin,
+    loading: query.isLoading,
+  };
 }
+
 
 function useProfile(userId: string | undefined) {
   return useQuery({

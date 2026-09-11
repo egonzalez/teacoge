@@ -609,7 +609,7 @@ export type Database = {
         | "ATTENTION"
         | "UNKNOWN"
       log_environment: "HOME" | "SCHOOL" | "OTHER"
-      platform_role: "ADMIN" | "MEMBER"
+      platform_role: "ADMIN" | "MEMBER" | "ADMIN_LIMITED"
       sphincter_initiative: "INDEPENDENT" | "PROMPTED" | "ACCIDENT"
       sphincter_location: "TOILET" | "POTTY" | "DIAPER" | "ACCIDENT"
       sphincter_type: "URINE" | "FECES"
@@ -749,7 +749,7 @@ export const Constants = {
         "UNKNOWN",
       ],
       log_environment: ["HOME", "SCHOOL", "OTHER"],
-      platform_role: ["ADMIN", "MEMBER"],
+      platform_role: ["ADMIN", "MEMBER", "ADMIN_LIMITED"],
       sphincter_initiative: ["INDEPENDENT", "PROMPTED", "ACCIDENT"],
       sphincter_location: ["TOILET", "POTTY", "DIAPER", "ACCIDENT"],
       sphincter_type: ["URINE", "FECES"],
