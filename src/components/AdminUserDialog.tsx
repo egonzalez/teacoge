@@ -99,59 +99,71 @@ export function AdminUserDialog({ userId, onClose }: { userId: string; onClose: 
 
           {detail.data && (
             <>
-              <div className="mt-3 grid gap-3">
-                <label className="grid gap-1.5">
-                  <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
-                    Nombre
-                  </span>
-                  <input
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
-                  />
-                </label>
-                <label className="grid gap-1.5">
-                  <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
-                    Apellidos
-                  </span>
-                  <input
-                    value={surname}
-                    onChange={(e) => setSurname(e.target.value)}
-                    className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
-                  />
-                </label>
-                <label className="grid gap-1.5">
-                  <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
-                    Perfil
-                  </span>
-                  <select
-                    value={role}
-                    onChange={(e) => setRole(e.target.value)}
-                    className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+              {detail.data.canManageUser ? (
+                <div className="mt-3 grid gap-3">
+                  <label className="grid gap-1.5">
+                    <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
+                      Nombre
+                    </span>
+                    <input
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+                    />
+                  </label>
+                  <label className="grid gap-1.5">
+                    <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
+                      Apellidos
+                    </span>
+                    <input
+                      value={surname}
+                      onChange={(e) => setSurname(e.target.value)}
+                      className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+                    />
+                  </label>
+                  <label className="grid gap-1.5">
+                    <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
+                      Perfil
+                    </span>
+                    <select
+                      value={role}
+                      onChange={(e) => setRole(e.target.value)}
+                      className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+                    >
+                      {ROLES.map((r) => (
+                        <option key={r.v} value={r.v}>
+                          {r.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="flex items-center gap-3 rounded-md bg-canvas p-3 text-[14px] font-bold">
+                    <input type="checkbox" checked={isAdmin} onChange={(e) => setIsAdmin(e.target.checked)} className="size-5" />
+                    Administrador
+                  </label>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() =>
+                      run(() => save({ data: { userId, fullName, surname, role, isAdmin } }), "Usuario guardado")
+                    }
+                    className="flex items-center justify-center gap-2 rounded-2xl bg-coral py-3 text-[15px] font-bold text-coral-ink disabled:opacity-60"
                   >
-                    {ROLES.map((r) => (
-                      <option key={r.v} value={r.v}>
-                        {r.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="flex items-center gap-3 rounded-md bg-canvas p-3 text-[14px] font-bold">
-                  <input type="checkbox" checked={isAdmin} onChange={(e) => setIsAdmin(e.target.checked)} className="size-5" />
-                  Administrador
-                </label>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() =>
-                    run(() => save({ data: { userId, fullName, surname, role, isAdmin } }), "Usuario guardado")
-                  }
-                  className="flex items-center justify-center gap-2 rounded-2xl bg-coral py-3 text-[15px] font-bold text-coral-ink disabled:opacity-60"
-                >
-                  {busy && <Loader2 className="size-4 animate-spin" />}
-                  Guardar cambios
-                </button>
-              </div>
+                    {busy && <Loader2 className="size-4 animate-spin" />}
+                    Guardar cambios
+                  </button>
+                </div>
+              ) : (
+                <div className="mt-3 rounded-2xl bg-canvas p-3">
+                  <p className="text-[15px] font-bold">
+                    {[fullName, surname].filter(Boolean).join(" ") || "Sin nombre"}
+                  </p>
+                  <p className="mt-1 text-[13px] text-ink-soft">
+                    Solo puedes gestionar los permisos de las personas que has creado.
+                  </p>
+                </div>
+              )}
+
 
               <h3 className="mt-5 text-[15px] font-extrabold">Personas y permisos</h3>
               <div className="mt-2 grid gap-2">
