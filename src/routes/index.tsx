@@ -128,6 +128,7 @@ function LogsPage() {
             {loading && <div className="card-note mt-4 h-32 animate-pulse" />}
 
 
+            <h2 className="sr-only">Categorías de registro</h2>
             <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
               {KINDS.map((kind) => {
                 const count = filtered.filter((e) => e.kind === kind).length;
