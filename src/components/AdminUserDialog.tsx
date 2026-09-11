@@ -212,18 +212,21 @@ export function AdminUserDialog({ userId, onClose }: { userId: string; onClose: 
                 ))}
               </div>
 
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => {
-                  if (!window.confirm("¿Eliminar esta cuenta? No se puede deshacer.")) return;
-                  void run(() => remove({ data: { userId } }), "Cuenta eliminada", true);
-                }}
-                className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-berry/10 py-3 text-[15px] font-bold text-berry disabled:opacity-60"
-              >
-                <Trash2 className="size-4" />
-                Eliminar cuenta
-              </button>
+              {detail.data.canManageUser && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    if (!window.confirm("¿Eliminar esta cuenta? No se puede deshacer.")) return;
+                    void run(() => remove({ data: { userId } }), "Cuenta eliminada", true);
+                  }}
+                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-berry/10 py-3 text-[15px] font-bold text-berry disabled:opacity-60"
+                >
+                  <Trash2 className="size-4" />
+                  Eliminar cuenta
+                </button>
+              )}
+
             </>
           )}
         </div>
