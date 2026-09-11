@@ -274,6 +274,18 @@ function AuthPage() {
               </button>
             </form>
 
+            {mode === "signin" && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void recover()}
+                className="mt-3 w-full rounded-2xl bg-canvas py-3 text-[14px] font-bold disabled:opacity-60"
+              >
+                He olvidado mi contraseña
+              </button>
+            )}
+
+
           </>
         )}
       </div>
