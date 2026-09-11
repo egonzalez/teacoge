@@ -71,6 +71,7 @@ function AuthPage() {
   const relation = choice.relation;
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
+  const [sentKind, setSentKind] = useState<"signup" | "recovery">("signup");
   const redeem = useServerFn(redeemInvite);
 
   useEffect(() => {
@@ -110,6 +111,28 @@ function AuthPage() {
       .finally(() => navigate({ to: "/", replace: true }));
   }, [loading, user, navigate, redeem]);
 
+  /** Envía el enlace para crear una contraseña nueva. */
+  const recover = async () => {
+    if (!email.trim()) {
+      toast.error("Escribe tu correo para enviarte el enlace");
+      return;
+    }
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${window.location.origin}/nueva-contrasena`,
+      });
+      if (error) throw error;
+      setSentKind("recovery");
+      setSent(true);
+      toast.success("Te enviamos un enlace para cambiar la contraseña");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "No se pudo enviar el enlace");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
@@ -126,6 +149,7 @@ function AuthPage() {
         });
         if (error) throw error;
         if (!data.session) {
+          setSentKind("signup");
           setSent(true);
           toast.success("Revisa tu correo para confirmar la cuenta");
         }
@@ -167,10 +191,21 @@ function AuthPage() {
         {sent ? (
           <div className="grid gap-3 text-center">
             <Mail className="mx-auto size-8 text-coral" />
-            <p className="font-display text-xl">Confirma tu correo</p>
-            <p className="text-[14px] text-ink-soft">
-              Te enviamos un enlace a {email}. Ábrelo para activar la cuenta y entrar.
+            <p className="font-display text-xl">
+              {sentKind === "recovery" ? "Revisa tu correo" : "Confirma tu correo"}
             </p>
+            <p className="text-[14px] text-ink-soft">
+              {sentKind === "recovery"
+                ? `Te enviamos un enlace a ${email}. Ábrelo para crear una contraseña nueva.`
+                : `Te enviamos un enlace a ${email}. Ábrelo para activar la cuenta y entrar.`}
+            </p>
+            <button
+              type="button"
+              onClick={() => setSent(false)}
+              className="mx-auto rounded-2xl bg-canvas px-4 py-2.5 text-[14px] font-bold"
+            >
+              Volver
+            </button>
           </div>
         ) : (
           <>
