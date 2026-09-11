@@ -119,6 +119,7 @@ function LogsPage() {
               <input
                 value={term}
                 onChange={(e) => setTerm(e.target.value)}
+                aria-label="Buscar registros"
                 placeholder="Buscar registro…"
                 className="w-full min-w-0 bg-transparent text-[16px] font-semibold outline-none placeholder:font-normal placeholder:text-ink-soft"
               />
