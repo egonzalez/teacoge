@@ -100,7 +100,7 @@ export const CHARTS: Record<
   ABC: {
     series: crisisSeries,
     unit: "Intensidad total",
-    desc: "Suma de la intensidad de las crisis de cada día.",
+    desc: "Suma de la intensidad de las conductas de cada día.",
     type: "line",
   },
   SLEEP: {
@@ -176,7 +176,7 @@ export function KindChart({
         </div>
         <div className="mt-0.5 flex items-center gap-1.5">
           <span className="inline-block h-2 w-2 rounded-full bg-sky-400" />
-          <span>{`Crisis: ${p.count ?? 0}`}</span>
+          <span>{`Conductas: ${p.count ?? 0}`}</span>
         </div>
       </div>
     );

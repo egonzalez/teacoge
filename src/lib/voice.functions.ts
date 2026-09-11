@@ -20,7 +20,7 @@ Devuelve SOLO JSON válido con esta forma:
  "medication_logs": [{"scheduled_time":"HH:MM","administered_time":"HH:MM","medication_name":"","dose":"","side_effects":""}]
 }
 Una misma frase puede generar varios registros a la vez (por ejemplo esfínteres + evento ABC). Omite arrays vacíos si no aplican. No inventes datos que no se dicen.
-En cada crisis o conducta (abc_events) separa bien y rellena siempre que la frase lo permita:
+En cada conducta (abc_events) separa bien y rellena siempre que la frase lo permita:
 - "antecedent": qué estaba pasando justo antes (situación, actividad, lugar, personas).
 - "triggers": el desencadenante concreto (ruido, cambio de rutina, negativa, luz, transición...).
 - "behavior": lo que hizo la persona.

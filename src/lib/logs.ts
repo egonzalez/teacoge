@@ -31,7 +31,7 @@ export const KIND_LABEL: Record<LogKind, string> = {
   SLEEP: "Descanso",
   MEAL: "Comida",
   SPHINCTER: "Esfínteres",
-  ABC: "Crisis",
+  ABC: "Conducta",
   MEDICATION: "Medicación",
 };
 
