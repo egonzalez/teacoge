@@ -135,7 +135,7 @@ function AdminPage() {
           </p>
 
 
-          {all.isLoading && <div className="card-note mt-4 h-40 animate-pulse" />}
+          {(authLoading || all.isLoading) && <div className="card-note mt-4 h-40 animate-pulse" />}
 
           {all.error && (
             <p className="card-note mt-4 p-5 text-[15px] font-bold text-berry">
