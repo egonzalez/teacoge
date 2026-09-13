@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, X } from "lucide-react";
+import { Loader2, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { ModalPortal } from "@/components/ModalPortal";
 import { SpanishDateInput } from "@/components/SpanishDateTimeInput";
-import { adminUpdatePatient } from "@/lib/admin.functions";
+import { adminDeletePatient, adminUpdatePatient } from "@/lib/admin.functions";
 
 /**
  * Solo identidad: nombre, apellidos, fecha de nacimiento y quién la creó.
@@ -27,6 +27,7 @@ export function AdminPatientDialog({
 }) {
   const queryClient = useQueryClient();
   const save = useServerFn(adminUpdatePatient);
+  const remove = useServerFn(adminDeletePatient);
 
   const parts = fullName.trim().split(/\s+/);
   const [name, setName] = useState(parts[0] ?? "");
@@ -99,6 +100,29 @@ export function AdminPatientDialog({
             >
               {busy && <Loader2 className="size-4 animate-spin" />}
               Guardar cambios
+            </button>
+
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                if (!window.confirm("¿Eliminar esta persona y todos sus registros? No se puede deshacer.")) return;
+                setBusy(true);
+                void remove({ data: { patientId } })
+                  .then(async () => {
+                    await queryClient.invalidateQueries({ queryKey: ["admin-all"] });
+                    toast.success("Persona eliminada");
+                    onClose();
+                  })
+                  .catch((err) =>
+                    toast.error(err instanceof Error ? err.message : "No se pudo eliminar"),
+                  )
+                  .finally(() => setBusy(false));
+              }}
+              className="flex items-center justify-center gap-2 rounded-2xl bg-berry/10 py-3 text-[15px] font-bold text-berry disabled:opacity-60"
+            >
+              <Trash2 className="size-4" />
+              Eliminar persona
             </button>
           </div>
         </div>

@@ -52,6 +52,21 @@ function AdminPage() {
     birthDate: string | null;
     ownerName: string;
   } | null>(null);
+  const [userQuery, setUserQuery] = useState("");
+  const [patientQuery, setPatientQuery] = useState("");
+  const [selectedUser, setSelectedUser] = useState("");
+  const [selectedPatient, setSelectedPatient] = useState("");
+
+  const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const filteredUsers = (all.data?.users ?? []).filter((u) =>
+    norm(`${u.name} ${u.email ?? ""}`).includes(norm(userQuery)),
+  );
+  const filteredPatients = (all.data?.patients ?? []).filter((p) =>
+    norm(p.name).includes(norm(patientQuery)),
+  );
+  const selectedUserData = (all.data?.users ?? []).find((u) => u.id === selectedUser) ?? null;
+  const selectedPatientData =
+    (all.data?.patients ?? []).find((p) => p.id === selectedPatient) ?? null;
 
 
   const exportExcel = async () => {
@@ -152,24 +167,48 @@ function AdminPage() {
                     {all.data.users.length}
                   </span>
                 </div>
-                <div className="mt-3 grid gap-2">
-                  {all.data.users.map((u) => (
-                    <button
-                      key={u.id}
-                      type="button"
-                      onClick={() => setEditUser(u.id)}
-                      className="rounded-2xl bg-canvas p-2.5 text-left"
-                    >
-                      <p className="text-[15px] font-bold">{u.name}</p>
-                      <p className="break-words text-[13px] text-ink-soft">
-                         {u.email ?? "sin correo"} · {u.isAdmin ? "Administrador" : u.role}
-                      </p>
-                      <p className="mt-1 text-[13px] text-ink-soft">
-                        {u.patients.length ? u.patients.join(" · ") : "Sin personas asignadas"}
-                      </p>
-                    </button>
-                  ))}
+                <input
+                  value={userQuery}
+                  onChange={(e) => {
+                    setUserQuery(e.target.value);
+                    setSelectedUser("");
+                  }}
+                  placeholder="Buscar usuario por nombre o correo"
+                  aria-label="Buscar usuario"
+                  className="mt-3 w-full rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+                />
+                <div className="mt-2 flex items-stretch gap-2">
+                  <select
+                    value={selectedUser}
+                    onChange={(e) => setSelectedUser(e.target.value)}
+                    aria-label="Elegir usuario"
+                    className="min-w-0 flex-1 rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+                  >
+                    <option value="">Elige un usuario…</option>
+                    {filteredUsers.map((u) => (
+                      <option key={u.id} value={u.id}>
+                        {u.name}
+                        {u.email ? ` · ${u.email}` : ""}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    disabled={!selectedUser}
+                    onClick={() => selectedUser && setEditUser(selectedUser)}
+                    className="shrink-0 rounded-2xl bg-coral px-4 py-2.5 text-[14px] font-bold text-coral-ink disabled:opacity-60"
+                  >
+                    Ver / editar
+                  </button>
                 </div>
+                {selectedUserData && (
+                  <p className="mt-2 rounded-2xl bg-canvas p-2.5 text-[13px] text-ink-soft">
+                    {selectedUserData.isAdmin ? "Administrador" : selectedUserData.role} ·{" "}
+                    {selectedUserData.patients.length
+                      ? selectedUserData.patients.join(" · ")
+                      : "Sin personas asignadas"}
+                  </p>
+                )}
               </section>
 
               <section className="card-note mt-4 p-3.5">
@@ -179,48 +218,63 @@ function AdminPage() {
                     {all.data.patients.length}
                   </span>
                 </div>
-                <div className="mt-3 grid gap-2">
-                  {all.data.patients.map((p) =>
-                    p.restricted ? (
-                      <button
-                        key={p.id}
-                        type="button"
-                        onClick={() =>
-                          setEditPatient({
-                            id: p.id,
-                            name: p.name,
-                            birthDate: p.birthDate,
-                            ownerName: p.ownerName,
-                          })
-                        }
-                        className="rounded-2xl bg-canvas p-2.5 text-left"
-                      >
-                        <p className="text-[15px] font-bold">{p.name}</p>
-                        <p className="text-[13px] text-ink-soft">
-                          {p.birthDate
-                            ? `Nacimiento: ${new Date(`${p.birthDate}T12:00:00`).toLocaleDateString("es-ES")}`
-                            : "Sin fecha de nacimiento"}
-                        </p>
-                        <p className="mt-1 text-[13px] text-ink-soft">Creada por {p.ownerName}</p>
-                      </button>
-                    ) : (
-                      <button
-                        key={p.id}
-                        type="button"
-                        onClick={() => setAccessPatient({ id: p.id, name: p.name })}
-                        className="rounded-2xl bg-canvas p-2.5 text-left"
-                      >
-                        <p className="text-[15px] font-bold">{p.name}</p>
-                        <p className="text-[13px] text-ink-soft">Creada por {p.ownerName}</p>
-                        <p className="mt-1 text-[13px] text-ink-soft">
-                          {p.people.length ? p.people.join(" · ") : "Sin accesos"}
-                        </p>
-                      </button>
-                    ),
-                  )}
-
+                <input
+                  value={patientQuery}
+                  onChange={(e) => {
+                    setPatientQuery(e.target.value);
+                    setSelectedPatient("");
+                  }}
+                  placeholder="Buscar persona por nombre y apellidos"
+                  aria-label="Buscar persona"
+                  className="mt-3 w-full rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+                />
+                <div className="mt-2 flex items-stretch gap-2">
+                  <select
+                    value={selectedPatient}
+                    onChange={(e) => setSelectedPatient(e.target.value)}
+                    aria-label="Elegir persona"
+                    className="min-w-0 flex-1 rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+                  >
+                    <option value="">Elige una persona…</option>
+                    {filteredPatients.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    disabled={!selectedPatientData}
+                    onClick={() => {
+                      if (!selectedPatientData) return;
+                      if (selectedPatientData.restricted) {
+                        setEditPatient({
+                          id: selectedPatientData.id,
+                          name: selectedPatientData.name,
+                          birthDate: selectedPatientData.birthDate,
+                          ownerName: selectedPatientData.ownerName,
+                        });
+                      } else {
+                        setAccessPatient({ id: selectedPatientData.id, name: selectedPatientData.name });
+                      }
+                    }}
+                    className="shrink-0 rounded-2xl bg-coral px-4 py-2.5 text-[14px] font-bold text-coral-ink disabled:opacity-60"
+                  >
+                    Ver / editar
+                  </button>
                 </div>
-
+                {selectedPatientData && (
+                  <p className="mt-2 rounded-2xl bg-canvas p-2.5 text-[13px] text-ink-soft">
+                    {selectedPatientData.birthDate
+                      ? `Nacimiento: ${new Date(`${selectedPatientData.birthDate}T12:00:00`).toLocaleDateString("es-ES")} · `
+                      : ""}
+                    Creada por {selectedPatientData.ownerName}
+                    {!selectedPatientData.restricted &&
+                      (selectedPatientData.people.length
+                        ? ` · ${selectedPatientData.people.join(" · ")}`
+                        : " · Sin accesos")}
+                  </p>
+                )}
               </section>
             </>
           )}
