@@ -14,7 +14,7 @@ import {
 
 const ROLES = [
   { v: "FAMILY", label: "Madre, Padre, Tutor/a legal" },
-  { v: "THERAPIST", label: "Especialista" },
+  { v: "THERAPIST", label: "Terapeuta" },
   { v: "EDUCATOR", label: "Docente" },
 ] as const;
 

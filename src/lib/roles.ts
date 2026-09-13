@@ -21,7 +21,7 @@ const ICONS: Record<string, { label: string; Icon: LucideIcon }> = {
   MOTHER: { label: "Madre", Icon: Heart },
   FATHER: { label: "Padre", Icon: Shield },
   GUARDIAN: { label: "Tutor/a", Icon: ShieldCheck },
-  THERAPIST: { label: "Especialista", Icon: Stethoscope },
+  THERAPIST: { label: "Terapeuta", Icon: Stethoscope },
   EDUCATOR: { label: "Docente", Icon: GraduationCap },
   ADMIN: { label: "Administrador", Icon: ShieldCheck },
   FAMILY: { label: "Familia", Icon: ShieldCheck },
