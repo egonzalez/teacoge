@@ -343,3 +343,35 @@ export const adminUpdatePatient = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+/** Elimina una persona y todos sus datos. Disponible para ADMIN y ADMIN_LIMITED. */
+export const adminDeletePatient = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => {
+    const id = (data as { patientId?: unknown }).patientId;
+    if (typeof id !== "string" || !id) throw new Error("Falta la persona");
+    return { patientId: id };
+  })
+  .handler(async ({ data, context }) => {
+    await adminScope(context as unknown as Ctx);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const tables = [
+      "patient_access",
+      "patient_invites",
+      "abc_events",
+      "sphincter_logs",
+      "meal_logs",
+      "sleep_logs",
+      "medication_logs",
+      "medication_plan",
+      "period_logs",
+      "wellbeing_logs",
+    ] as const;
+    for (const table of tables) {
+      const { error } = await supabaseAdmin.from(table).delete().eq("patient_id", data.patientId);
+      if (error) throw new Error(error.message);
+    }
+    const { error } = await supabaseAdmin.from("patients").delete().eq("id", data.patientId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
