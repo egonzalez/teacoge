@@ -22,6 +22,8 @@ import { SpanishDateInput } from "@/components/SpanishDateTimeInput";
 import { FileInput } from "@/components/FileInput";
 
 import { supabase } from "@/integrations/supabase/client";
+import { FamilySearch } from "@/components/FamilySearch";
+import { useIsAdmin, useProfileIdentity } from "@/hooks/useRole";
 import type { Patient } from "@/hooks/usePatientData";
 import {
   BEHAVIORS,
@@ -56,6 +58,17 @@ export function PatientsDialog({
   const [history, setHistory] = useState<Patient | null>(null);
   const busyChild = Boolean(editing || sharing || meds || history);
 
+  const { canOpenAdminPanel } = useIsAdmin(currentUserId ?? undefined);
+  const { role } = useProfileIdentity(currentUserId ?? undefined);
+  const showFamilyFilter =
+    canOpenAdminPanel || role === "THERAPIST" || role === "EDUCATOR";
+  const [familyFilter, setFamilyFilter] = useState("all");
+  const [familyPatients, setFamilyPatients] = useState<Set<string> | null>(null);
+  const visiblePatients =
+    familyFilter === "all" || !familyPatients
+      ? patients
+      : patients.filter((p) => familyPatients.has(p.id));
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !busyChild) onClose();
@@ -84,8 +97,22 @@ export function PatientsDialog({
               </button>
             </div>
 
+            {showFamilyFilter && (
+              <div className="mt-3">
+                <FamilySearch
+                  patients={patients}
+                  isAdmin={canOpenAdminPanel}
+                  value={familyFilter}
+                  onChange={(ownerId, patientIds) => {
+                    setFamilyFilter(ownerId);
+                    setFamilyPatients(patientIds);
+                  }}
+                />
+              </div>
+            )}
+
             <div className="mt-3 grid gap-2">
-              {patients.map((p) => {
+              {visiblePatients.map((p) => {
                 const on = p.id === selectedId;
                 const owner = p.created_by === currentUserId;
                 const areas = parseSensory(p.sensory_difficulties);
