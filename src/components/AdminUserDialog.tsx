@@ -18,6 +18,8 @@ const ROLES = [
   { v: "EDUCATOR", label: "Docente" },
 ] as const;
 
+const ADMIN_ROLE = { v: "ADMIN", label: "Administrador (sin perfil de familia, terapeuta o docente)" } as const;
+
 const LEVELS = [
   { v: "none", label: "Sin acceso" },
   { v: "read", label: "Ver" },
@@ -130,7 +132,7 @@ export function AdminUserDialog({ userId, onClose }: { userId: string; onClose: 
                       onChange={(e) => setRole(e.target.value)}
                       className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
                     >
-                      {ROLES.map((r) => (
+                      {(role === "ADMIN" ? [...ROLES, ADMIN_ROLE] : ROLES).map((r) => (
                         <option key={r.v} value={r.v}>
                           {r.label}
                         </option>

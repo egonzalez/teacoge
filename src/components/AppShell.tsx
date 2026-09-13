@@ -147,13 +147,21 @@ function CreatePatient({ onCreated }: { onCreated: () => void }) {
     const meta = auth.user.user_metadata as
       | { full_name?: string; surname?: string; role?: string; relation?: string }
       | undefined;
+    // Conserva el perfil existente (p. ej. Administrador); solo crea si falta.
+    const { data: existing } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", auth.user.id)
+      .maybeSingle();
     await supabase.from("profiles").upsert(
       {
         id: auth.user.id,
         email: auth.user.email ?? null,
         full_name: meta?.full_name ?? null,
         surname: meta?.surname ?? null,
-        role: (meta?.role as "FAMILY" | "THERAPIST" | "EDUCATOR") ?? "FAMILY",
+        role:
+          (existing?.role as "FAMILY" | "THERAPIST" | "EDUCATOR" | "ADMIN" | undefined) ??
+          ((meta?.role as "FAMILY" | "THERAPIST" | "EDUCATOR" | undefined) || "FAMILY"),
         relation: meta?.relation ?? null,
       },
       { onConflict: "id" },
