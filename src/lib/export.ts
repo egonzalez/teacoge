@@ -78,6 +78,16 @@ export function buildSheets(entries: TimelineEntry[]): Sheet[] {
         "Efectos secundarios": str(e.row["side_effects"]),
       })),
     },
+    {
+      kind: "PERIOD",
+      rows: of("PERIOD").map((e) => ({
+        Inicio: dateTime(str(e.row["period_start"])),
+        Fin: dateTime(str(e.row["period_end"])),
+        Sangrado: PERIOD_FLOW[str(e.row["flow"])] ?? "",
+        Dolor: val(e.row["pain"]),
+        Notas: str(e.row["notes"]),
+      })),
+    },
   ];
 
   return sheets.filter((s) => s.rows.length > 0);
