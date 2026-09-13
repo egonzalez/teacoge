@@ -97,8 +97,22 @@ export function PatientsDialog({
               </button>
             </div>
 
+            {showFamilyFilter && (
+              <div className="mt-3">
+                <FamilySearch
+                  patients={patients}
+                  isAdmin={canOpenAdminPanel}
+                  value={familyFilter}
+                  onChange={(ownerId, patientIds) => {
+                    setFamilyFilter(ownerId);
+                    setFamilyPatients(patientIds);
+                  }}
+                />
+              </div>
+            )}
+
             <div className="mt-3 grid gap-2">
-              {patients.map((p) => {
+              {visiblePatients.map((p) => {
                 const on = p.id === selectedId;
                 const owner = p.created_by === currentUserId;
                 const areas = parseSensory(p.sensory_difficulties);
