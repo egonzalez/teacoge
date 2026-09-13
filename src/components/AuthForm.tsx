@@ -12,7 +12,7 @@ import { PROFILE_CHOICES } from "@/lib/roles";
 import { USER_PHOTO_BUCKET } from "@/components/UserAvatar";
 
 /** Al crear cuenta solo se ofrecen los perfiles de familia. */
-const SIGNUP_CHOICES = PROFILE_CHOICES.filter((c) => c.role === "FAMILY");
+const SIGNUP_CHOICES = PROFILE_CHOICES;
 
 async function savePendingAvatar(userId: string, dataUrl?: string) {
   if (!dataUrl) return;
