@@ -71,7 +71,7 @@ export function AppShell({
         )}
 
         {!authLoading && user && !patients.isLoading && !patient && (
-          <CreatePatient onCreated={() => patients.refetch()} />
+          canCreate ? <CreatePatient onCreated={() => patients.refetch()} /> : <WaitForAccess />
         )}
 
         {!authLoading && user && patient && (
