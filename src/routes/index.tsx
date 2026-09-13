@@ -300,13 +300,15 @@ function FamilySelector({
       const { data, error } = await supabase
         .from("profiles")
         .select("id, full_name, surname, relation")
+        .eq("role", "FAMILY")
         .in("id", ownerIds);
       if (error) throw new Error(error.message);
       return new Map((data ?? []).map((p) => [p.id, p]));
     },
   });
 
-  if (ownerIds.length < 2) return null;
+  const familyOwnerIds = ownerIds.filter((id) => owners.data?.has(id));
+  if (familyOwnerIds.length < 2) return null;
 
   const label = (id: string) => {
     const p = owners.data?.get(id);
@@ -319,7 +321,7 @@ function FamilySelector({
   return (
     <label className="mb-3 flex items-center gap-2 rounded-md bg-cream px-3 py-2.5">
       <Users className="size-4 shrink-0 text-ink-soft" />
-      <span className="sr-only">Filtrar por familia</span>
+      <span className="shrink-0 text-[13px] font-bold text-ink-soft">Familia</span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -327,7 +329,7 @@ function FamilySelector({
         className="w-full min-w-0 bg-transparent text-[15px] font-semibold outline-none"
       >
         <option value="all">Todas las familias</option>
-        {ownerIds.map((id) => (
+        {familyOwnerIds.map((id) => (
           <option key={id} value={id}>
             {label(id)}
           </option>

@@ -1,7 +1,7 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Eye, FileDown, ShieldCheck } from "lucide-react";
+import { FileDown, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -125,13 +125,6 @@ function AdminPage() {
         <>
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="flex-1 whitespace-nowrap text-xl sm:text-2xl md:text-3xl">Administración</h1>
-            <Link
-              to="/accesos"
-              className="flex items-center gap-2 rounded-2xl bg-cream px-4 py-3 text-[15px] font-bold"
-            >
-              <Eye className="size-5 text-mint" />
-              Mis accesos
-            </Link>
             <button
               onClick={exportExcel}
               disabled={!all.data}
@@ -202,12 +195,16 @@ function AdminPage() {
                   </button>
                 </div>
                 {selectedUserData && (
-                  <p className="mt-2 rounded-2xl bg-canvas p-2.5 text-[13px] text-ink-soft">
-                    {selectedUserData.isAdmin ? "Administrador" : selectedUserData.role} ·{" "}
-                    {selectedUserData.patients.length
-                      ? selectedUserData.patients.join(" · ")
-                      : "Sin personas asignadas"}
-                  </p>
+                  <div className="mt-2 rounded-2xl bg-canvas p-2.5 text-[13px] text-ink-soft">
+                    <p className="font-bold text-ink">
+                      {selectedUserData.isAdmin ? "Administrador" : selectedUserData.role}
+                    </p>
+                    <p className="mt-1">
+                      {selectedUserData.patients.length
+                        ? `Personas: ${selectedUserData.patients.join(" · ")}`
+                        : "Sin personas asignadas"}
+                    </p>
+                  </div>
                 )}
               </section>
 
@@ -264,16 +261,21 @@ function AdminPage() {
                   </button>
                 </div>
                 {selectedPatientData && (
-                  <p className="mt-2 rounded-2xl bg-canvas p-2.5 text-[13px] text-ink-soft">
-                    {selectedPatientData.birthDate
-                      ? `Nacimiento: ${new Date(`${selectedPatientData.birthDate}T12:00:00`).toLocaleDateString("es-ES")} · `
-                      : ""}
-                    Creada por {selectedPatientData.ownerName}
-                    {!selectedPatientData.restricted &&
-                      (selectedPatientData.people.length
-                        ? ` · ${selectedPatientData.people.join(" · ")}`
-                        : " · Sin accesos")}
-                  </p>
+                  <div className="mt-2 rounded-2xl bg-canvas p-2.5 text-[13px] text-ink-soft">
+                    {selectedPatientData.birthDate && (
+                      <p>
+                        {`Nacimiento: ${new Date(`${selectedPatientData.birthDate}T12:00:00`).toLocaleDateString("es-ES")}`}
+                      </p>
+                    )}
+                    <p className="mt-1">Creada por {selectedPatientData.ownerName}</p>
+                    {!selectedPatientData.restricted && (
+                      <p className="mt-1">
+                        {selectedPatientData.people.length
+                          ? `Usuarios con acceso: ${selectedPatientData.people.join(" · ")}`
+                          : "Sin accesos"}
+                      </p>
+                    )}
+                  </div>
                 )}
               </section>
             </>
