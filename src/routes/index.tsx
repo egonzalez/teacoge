@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2, Pencil, Plus, Repeat, Search, Users } from "lucide-react";
 import { PatientQuickDialog } from "@/components/PatientQuickDialog";
@@ -141,7 +141,7 @@ function LogsPage() {
                   }}
                   className="rounded-md bg-cream px-3 py-2.5 text-[15px] font-semibold outline-none"
                 >
-                  {patients.map((p) => (
+                  {visiblePatients.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.first_name}
                     </option>
