@@ -5,23 +5,21 @@ const MAP: { test: RegExp; text: string }[] = [
   { test: /already registered|already exists|user already/i, text: "Ya existe una cuenta con este correo." },
   { test: /password should be at least/i, text: "La contraseña debe tener al menos 6 caracteres." },
   { test: /unable to validate email|invalid email/i, text: "El correo no es válido." },
-  { test: /email rate limit|too many requests|rate limit/i, text: "Demasiados intentos. Prueba de nuevo en unos minutos." },
-  { test: /token has expired|invalid or has expired|expired/i, text: "El enlace ha caducado. Pide uno nuevo." },
+  { test: /rate limit|too many requests/i, text: "Demasiados intentos. Prueba de nuevo en unos minutos." },
+  { test: /expired/i, text: "El enlace ha caducado. Pide uno nuevo." },
   { test: /same password/i, text: "La contraseña nueva debe ser distinta de la anterior." },
   { test: /user not found/i, text: "No hay ninguna cuenta con ese correo." },
-  { test: /network|fetch failed|failed to fetch/i, text: "No hay conexión. Revisa tu red e inténtalo otra vez." },
+  { test: /network|failed to fetch|fetch failed/i, text: "No hay conexión. Revisa tu red e inténtalo otra vez." },
   { test: /unsupported provider/i, text: "Esta forma de acceso no está disponible." },
 ];
 
+/** Palabras que indican que el mensaje ya está escrito en español. */
+const SPANISH = /[áéíóúñ¿¡]|\b(no|se|de|la|el|tu|con|para|correo|contraseña|cuenta|acceso|enlace|persona|usuario)\b/i;
+
 export function authErrorText(err: unknown, fallback: string) {
-  const raw = err instanceof Error ? err.message : "";
+  const raw = err instanceof Error ? err.message.trim() : "";
   if (!raw) return fallback;
   const hit = MAP.find((m) => m.test.test(raw));
   if (hit) return hit.text;
-  // Si el mensaje viene en inglés, mostramos el texto de respaldo en español.
-  return /[áéíóúñ¿¡]/i.test(raw) || /^[^a-z]*$/i.test(raw) ? raw : /\s/.test(raw) && !/[a-z]/i.test(raw) ? raw : looksSpanish(raw) ? raw : fallback;
-}
-
-function looksSpanish(text: string) {
-  return /\b(no|se|de|la|el|tu|con|para|correo|contraseña|cuenta|acceso|enlace)\b/i.test(text);
+  return SPANISH.test(raw) ? raw : fallback;
 }
