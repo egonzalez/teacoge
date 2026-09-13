@@ -11,6 +11,7 @@ const TABLES = [
   "meal_logs",
   "sleep_logs",
   "medication_logs",
+  "period_logs",
 ] as const;
 
 type Row = Record<string, unknown>;
@@ -25,9 +26,9 @@ export function useAllLogs(enabled: boolean) {
       );
       for (const res of results) if (res.error) throw new Error(res.error.message);
 
-      const [abc, sph, meals, sleep, meds] = results.map((r) => (r.data ?? []) as Row[]);
+      const [abc, sph, meals, sleep, meds, period] = results.map((r) => (r.data ?? []) as Row[]);
       const ids = new Set<string>();
-      for (const rows of [abc, sph, meals, sleep, meds])
+      for (const rows of [abc, sph, meals, sleep, meds, period])
         for (const row of rows ?? []) ids.add(String(row["patient_id"]));
 
       const out: HistoryEntry[] = [];
@@ -40,6 +41,7 @@ export function useAllLogs(enabled: boolean) {
           meals: of(meals),
           sleep: of(sleep),
           medication: of(meds),
+          period: of(period),
         });
         for (const e of entries) out.push({ ...e, patientId: id });
       }

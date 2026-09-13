@@ -13,6 +13,8 @@ export type Patient = {
   behaviors: unknown;
   photo_path: string | null;
   created_by: string;
+  sex: string | null;
+  enabled_kinds: string[] | null;
 };
 
 
@@ -22,6 +24,7 @@ const LOG_TABLES = [
   "meal_logs",
   "sleep_logs",
   "medication_logs",
+  "period_logs",
 ] as const;
 
 export function usePatients(enabled: boolean) {
@@ -32,7 +35,7 @@ export function usePatients(enabled: boolean) {
       const { data, error } = await supabase
         .from("patients")
         .select(
-          "id, first_name, birth_date, sensory_notes, sensory_difficulties, behaviors, photo_path, created_by",
+          "id, first_name, birth_date, sensory_notes, sensory_difficulties, behaviors, photo_path, created_by, sex, enabled_kinds",
         )
         .order("created_at", { ascending: true });
       if (error) throw new Error(error.message);
@@ -47,6 +50,7 @@ export type PatientLogs = {
   sleep: Record<string, unknown>[];
   meals: Record<string, unknown>[];
   sphincter: Record<string, unknown>[];
+  period: Record<string, unknown>[];
 };
 
 export function usePatientLogs(patientId: string | undefined) {
@@ -59,15 +63,16 @@ export function usePatientLogs(patientId: string | undefined) {
       const pick = (table: (typeof LOG_TABLES)[number]) =>
         supabase.from(table).select("*").eq("patient_id", patientId ?? "").limit(500);
 
-      const [abc, sph, meals, sleep, meds] = await Promise.all([
+      const [abc, sph, meals, sleep, meds, period] = await Promise.all([
         pick("abc_events"),
         pick("sphincter_logs"),
         pick("meal_logs"),
         pick("sleep_logs"),
         pick("medication_logs"),
+        pick("period_logs"),
       ]);
 
-      for (const res of [abc, sph, meals, sleep, meds]) {
+      for (const res of [abc, sph, meals, sleep, meds, period]) {
         if (res.error) throw new Error(res.error.message);
       }
 
@@ -80,11 +85,13 @@ export function usePatientLogs(patientId: string | undefined) {
           meals: rows(meals),
           sleep: rows(sleep),
           medication: rows(meds),
+          period: rows(period),
         }),
         abc: rows(abc),
         sleep: rows(sleep),
         meals: rows(meals),
         sphincter: rows(sph),
+        period: rows(period),
       };
     },
   });

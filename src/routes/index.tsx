@@ -63,7 +63,7 @@ function LogsPage() {
     );
   }
 
-  if (!user) return <AuthForm withCopyright />;
+  if (!user) return <AuthForm />;
 
   return (
     <AppShell>
