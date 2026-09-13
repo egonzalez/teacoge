@@ -308,7 +308,6 @@ function FamilySelector({
   });
 
   const familyOwnerIds = ownerIds.filter((id) => owners.data?.has(id));
-  if (familyOwnerIds.length < 2) return null;
 
   const label = (id: string) => {
     const p = owners.data?.get(id);
