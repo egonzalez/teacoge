@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2, Pencil, Plus, Repeat, Search, Users } from "lucide-react";
 import { PatientQuickDialog } from "@/components/PatientQuickDialog";
@@ -54,6 +54,7 @@ function LogsPage() {
   const showFamilyFilter = canOpenAdminPanel || role === "THERAPIST" || role === "EDUCATOR";
   const [term, setTerm] = useState("");
   const [familyFilter, setFamilyFilter] = useState("all");
+  const [familyPatients, setFamilyPatients] = useState<Set<string> | null>(null);
   const [editing, setEditing] = useState<{ kind: LogKind; entry?: TimelineEntry } | null>(null);
   const [activeKind, setActiveKind] = useState<LogKind | null>(null);
   const [switching, setSwitching] = useState(false);
