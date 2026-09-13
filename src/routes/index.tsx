@@ -13,6 +13,7 @@ import { useIsAdmin, useIsGuardian } from "@/hooks/useRole";
 import {
   KIND_ACCENT,
   KIND_LABEL,
+  patientKinds,
   formatDay,
   formatTime,
   type LogKind,
@@ -42,8 +43,6 @@ export const Route = createFileRoute("/")({
   component: LogsPage,
 });
 
-const KINDS: LogKind[] = ["ABC", "SLEEP", "MEAL", "SPHINCTER", "MEDICATION"];
-
 function LogsPage() {
   const { user, loading } = useAuth();
   const { isAdmin } = useIsAdmin(user?.id);
@@ -63,12 +62,13 @@ function LogsPage() {
     );
   }
 
-  if (!user) return <AuthForm withCopyright />;
+  if (!user) return <AuthForm />;
 
   return (
     <AppShell>
       {({ patient, patients, logs, loading, selectPatient }) => {
         const entries = logs?.entries ?? [];
+        const KINDS = patientKinds(patient);
         const filtered = entries.filter((e) => {
           const text = `${e.title} ${e.subtitle} ${e.keywords}`.toLowerCase();
           return !term.trim() || text.includes(term.trim().toLowerCase());

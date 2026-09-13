@@ -28,7 +28,7 @@ async function savePendingAvatar(userId: string, dataUrl?: string) {
 }
 
 /** Formulario de entrada / creación de cuenta compartido por `/` y `/auth`. */
-export function AuthForm({ withCopyright = false }: { withCopyright?: boolean }) {
+export function AuthForm() {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
 
@@ -340,11 +340,6 @@ export function AuthForm({ withCopyright = false }: { withCopyright?: boolean })
         )}
       </div>
 
-      {withCopyright && (
-        <footer className="mt-8 text-center text-[12px] text-ink-soft">
-          © {new Date().getFullYear()} Eulogio Gonzalez · TEAcoge
-        </footer>
-      )}
     </main>
   );
 }

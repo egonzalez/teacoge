@@ -6,7 +6,7 @@ import { KindChart } from "@/components/KindChart";
 import { PageShell } from "@/components/PageShell";
 import { useAllLogs } from "@/hooks/useAllLogs";
 import { useAuth } from "@/hooks/useAuth";
-import { KIND_ACCENT, KIND_LABEL, formatDay, formatTime, type LogKind } from "@/lib/logs";
+import { ALL_KINDS, KIND_ACCENT, KIND_LABEL, formatDay, formatTime, type LogKind } from "@/lib/logs";
 import { LocationButton } from "@/components/LocationButton";
 import { SpanishDateInput } from "@/components/SpanishDateTimeInput";
 
@@ -41,7 +41,7 @@ const PERIODS: { key: string; label: string; days: number | null }[] = [
   { key: "custom", label: "Otro (elegir fechas)", days: null },
 ];
 
-const KINDS: LogKind[] = ["ABC", "SLEEP", "MEAL", "SPHINCTER", "MEDICATION"];
+const KINDS: LogKind[] = ALL_KINDS;
 
 function HistoryPage() {
   const { user } = useAuth();

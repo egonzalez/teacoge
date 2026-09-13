@@ -7,7 +7,8 @@ import { LocationButton } from "@/components/LocationButton";
 import { ModalPortal } from "@/components/ModalPortal";
 import { SpanishDateInput } from "@/components/SpanishDateTimeInput";
 import { useAllLogs } from "@/hooks/useAllLogs";
-import { KIND_ACCENT, KIND_LABEL, formatDay, formatTime, type LogKind } from "@/lib/logs";
+import { usePatients } from "@/hooks/usePatientData";
+import { KIND_ACCENT, KIND_LABEL, formatDay, formatTime, patientKinds, type LogKind } from "@/lib/logs";
 
 const PERIODS: { key: string; label: string; days: number | null }[] = [
   { key: "7", label: "7 días", days: 7 },
@@ -16,8 +17,6 @@ const PERIODS: { key: string; label: string; days: number | null }[] = [
   { key: "all", label: "Todo", days: null },
   { key: "custom", label: "Otro (elegir fechas)", days: null },
 ];
-
-const KINDS: LogKind[] = ["ABC", "SLEEP", "MEAL", "SPHINCTER", "MEDICATION"];
 
 export function PatientHistoryDialog({
   patientId,
@@ -29,6 +28,8 @@ export function PatientHistoryDialog({
   onClose: () => void;
 }) {
   const logs = useAllLogs(true);
+  const patients = usePatients(true);
+  const KINDS = patientKinds((patients.data ?? []).find((p) => p.id === patientId));
   const [period, setPeriod] = useState("30");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
