@@ -22,6 +22,8 @@ import { SpanishDateInput } from "@/components/SpanishDateTimeInput";
 import { FileInput } from "@/components/FileInput";
 
 import { supabase } from "@/integrations/supabase/client";
+import { FamilySearch } from "@/components/FamilySearch";
+import { useIsAdmin, useProfileIdentity } from "@/hooks/useRole";
 import type { Patient } from "@/hooks/usePatientData";
 import {
   BEHAVIORS,
@@ -55,6 +57,17 @@ export function PatientsDialog({
   const [meds, setMeds] = useState<Patient | null>(null);
   const [history, setHistory] = useState<Patient | null>(null);
   const busyChild = Boolean(editing || sharing || meds || history);
+
+  const { canOpenAdminPanel } = useIsAdmin(currentUserId ?? undefined);
+  const { role } = useProfileIdentity(currentUserId ?? undefined);
+  const showFamilyFilter =
+    canOpenAdminPanel || role === "THERAPIST" || role === "EDUCATOR";
+  const [familyFilter, setFamilyFilter] = useState("all");
+  const [familyPatients, setFamilyPatients] = useState<Set<string> | null>(null);
+  const visiblePatients =
+    familyFilter === "all" || !familyPatients
+      ? patients
+      : patients.filter((p) => familyPatients.has(p.id));
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
