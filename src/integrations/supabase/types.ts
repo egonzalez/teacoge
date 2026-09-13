@@ -401,6 +401,59 @@ export type Database = {
         }
         Relationships: []
       }
+      period_logs: {
+        Row: {
+          created_at: string
+          created_by: string
+          flow: string | null
+          id: string
+          latitude: number | null
+          longitude: number | null
+          notes: string | null
+          pain: number | null
+          patient_id: string
+          period_end: string | null
+          period_start: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          flow?: string | null
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          notes?: string | null
+          pain?: number | null
+          patient_id: string
+          period_end?: string | null
+          period_start?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          flow?: string | null
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          notes?: string | null
+          pain?: number | null
+          patient_id?: string
+          period_end?: string | null
+          period_start?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "period_logs_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_path: string | null
