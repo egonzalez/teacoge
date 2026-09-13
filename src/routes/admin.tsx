@@ -52,6 +52,21 @@ function AdminPage() {
     birthDate: string | null;
     ownerName: string;
   } | null>(null);
+  const [userQuery, setUserQuery] = useState("");
+  const [patientQuery, setPatientQuery] = useState("");
+  const [selectedUser, setSelectedUser] = useState("");
+  const [selectedPatient, setSelectedPatient] = useState("");
+
+  const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const filteredUsers = (all.data?.users ?? []).filter((u) =>
+    norm(`${u.name} ${u.email ?? ""}`).includes(norm(userQuery)),
+  );
+  const filteredPatients = (all.data?.patients ?? []).filter((p) =>
+    norm(p.name).includes(norm(patientQuery)),
+  );
+  const selectedUserData = (all.data?.users ?? []).find((u) => u.id === selectedUser) ?? null;
+  const selectedPatientData =
+    (all.data?.patients ?? []).find((p) => p.id === selectedPatient) ?? null;
 
 
   const exportExcel = async () => {
