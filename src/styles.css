@@ -187,11 +187,18 @@ html.theme-light {
 }
 
 @layer base {
+  html,
+  body {
+    overflow-x: hidden;
+    max-width: 100vw;
+  }
+
   body {
     background-color: var(--color-canvas);
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-weight: 600;
+    overflow-wrap: break-word;
   }
 
   h1,
@@ -200,6 +207,34 @@ html.theme-light {
     font-family: var(--font-display);
     font-weight: 600;
     letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+  }
+
+  p,
+  span,
+  label,
+  button,
+  a,
+  td,
+  th {
+    overflow-wrap: anywhere;
+  }
+
+  /* Flex/grid children can shrink instead of forcing horizontal scroll */
+  * {
+    min-width: 0;
+  }
+
+  table {
+    min-width: auto;
+  }
+
+  img,
+  svg,
+  video,
+  canvas {
+    max-width: 100%;
+    height: auto;
   }
 }
 
