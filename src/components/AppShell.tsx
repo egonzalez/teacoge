@@ -8,6 +8,7 @@ import { SpanishDateInput } from "@/components/SpanishDateTimeInput";
 
 import { ExportProvider } from "@/lib/exportContext";
 import { useAuth } from "@/hooks/useAuth";
+import { useIsAdmin, useIsGuardian } from "@/hooks/useRole";
 import { usePatientLogs, usePatients, type Patient, type PatientLogs } from "@/hooks/usePatientData";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -29,6 +30,9 @@ export function AppShell({
   contrast?: boolean;
 }) {
   const { user, loading: authLoading } = useAuth();
+  const { isGuardian } = useIsGuardian(user?.id);
+  const { isAdmin } = useIsAdmin(user?.id);
+  const canCreate = isGuardian || isAdmin;
   const patients = usePatients(Boolean(user));
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const list = patients.data ?? [];
