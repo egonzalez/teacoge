@@ -1,0 +1,114 @@
+import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Search, Users } from "lucide-react";
+
+import { supabase } from "@/integrations/supabase/client";
+
+/** Buscador de madres, padres y tutores para terapeutas, docentes y administradores. */
+export function FamilySearch({
+  patients,
+  isAdmin,
+  value,
+  onChange,
+}: {
+  patients: { id: string; created_by: string }[];
+  isAdmin: boolean;
+  value: string;
+  onChange: (ownerId: string, patientIds: Set<string> | null) => void;
+}) {
+  const [term, setTerm] = useState("");
+  const patientIds = patients.map((p) => p.id);
+
+  const query = useQuery({
+    queryKey: ["family-access", patientIds.slice().sort().join(","), isAdmin],
+    enabled: patientIds.length > 0,
+    queryFn: async () => {
+      const accessByOwner = new Map<string, Set<string>>();
+      const add = (uid: string, pid: string) => {
+        if (!accessByOwner.has(uid)) accessByOwner.set(uid, new Set());
+        accessByOwner.get(uid)!.add(pid);
+      };
+      // Quien creó la persona tiene acceso implícito.
+      for (const p of patients) add(p.created_by, p.id);
+      const { data: access, error } = await supabase
+        .from("patient_access")
+        .select("patient_id, user_id")
+        .in("patient_id", patientIds);
+      if (error) throw new Error(error.message);
+      for (const row of access ?? []) add(row.user_id, row.patient_id);
+
+      let q = supabase
+        .from("profiles")
+        .select("id, full_name, surname, relation")
+        .eq("role", "FAMILY");
+      if (!isAdmin) q = q.in("id", [...accessByOwner.keys()]);
+      const { data: profs, error: pErr } = await q;
+      if (pErr) throw new Error(pErr.message);
+
+      const families = (profs ?? [])
+        .filter((p) => isAdmin || accessByOwner.has(p.id))
+        .map((p) => ({
+          id: p.id,
+          label:
+            [
+              p.relation,
+              [p.full_name, p.surname].filter(Boolean).join(" ").trim(),
+            ]
+              .filter(Boolean)
+              .join(" · ") || "Familia",
+        }))
+        .sort((a, b) => a.label.localeCompare(b.label, "es"));
+      return { families, accessByOwner };
+    },
+  });
+
+  const data = query.data;
+  const accessByOwner = data?.accessByOwner;
+
+  // Si cambian los datos, refresca el conjunto de personas de la familia elegida.
+  useEffect(() => {
+    if (value !== "all" && accessByOwner) {
+      onChange(value, accessByOwner.get(value) ?? new Set());
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [accessByOwner, value]);
+
+  const list = (data?.families ?? []).filter(
+    (f) => !term.trim() || f.label.toLowerCase().includes(term.trim().toLowerCase()),
+  );
+
+  return (
+    <div className="mb-3 grid gap-2">
+      <div className="flex items-center gap-2 rounded-md bg-cream px-3 py-2.5">
+        <Search className="size-4 shrink-0 text-ink-soft" />
+        <input
+          value={term}
+          onChange={(e) => setTerm(e.target.value)}
+          aria-label="Buscar madre, padre o tutor"
+          placeholder="Buscar madre, padre o tutor…"
+          className="w-full min-w-0 bg-transparent text-[15px] font-semibold outline-none placeholder:font-normal placeholder:text-ink-soft"
+        />
+      </div>
+      <label className="flex items-center gap-2 rounded-md bg-cream px-3 py-2.5">
+        <Users className="size-4 shrink-0 text-ink-soft" />
+        <span className="shrink-0 text-[13px] font-bold text-ink-soft">Familia</span>
+        <select
+          value={value}
+          onChange={(e) => {
+            const id = e.target.value;
+            onChange(id, id === "all" ? null : (accessByOwner?.get(id) ?? new Set()));
+          }}
+          aria-label="Elegir familia"
+          className="w-full min-w-0 bg-transparent text-[15px] font-semibold outline-none"
+        >
+          <option value="all">Todas las familias</option>
+          {list.map((f) => (
+            <option key={f.id} value={f.id}>
+              {f.label}
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
+  );
+}
