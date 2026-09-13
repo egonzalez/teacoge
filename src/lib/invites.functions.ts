@@ -16,7 +16,7 @@ function makeCode() {
 export type InviteGroup = {
   code: string;
   email: string | null;
-  role: (typeof ROLES)[number];
+  role: string;
   created_at: string;
   expires_at: string;
   accepted_at: string | null;
