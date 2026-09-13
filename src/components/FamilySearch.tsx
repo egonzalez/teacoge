@@ -3,6 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Search, Users } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
+import { roleIdentity } from "@/lib/roles";
+
 
 /** Buscador de madres, padres y tutores para terapeutas, docentes y administradores. */
 export function FamilySearch({
