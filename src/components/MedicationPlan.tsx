@@ -118,7 +118,7 @@ export function MedicationPlanDialog({
                   <tbody>
                     {times.map((time) => (
                       <tr key={time} className={nextTime === time ? "bg-coral/10 text-[14px]" : "text-[14px]"}>
-                        <th className="px-1 py-3 text-left font-extrabold whitespace-nowrap">{time}</th>
+                        <th className="px-1 py-3 text-left font-extrabold">{time}</th>
                         {medicines.map((medicine) => {
                           const cell = rows.find((row) => row.medication_name === medicine && row.schedule_time === time);
                           return <td key={medicine} className="px-1 py-3 font-bold">{cell?.dose || "—"}</td>;

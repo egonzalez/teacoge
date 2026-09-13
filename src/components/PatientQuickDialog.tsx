@@ -47,7 +47,7 @@ export function PatientQuickDialog({
                   name={patient.first_name}
                   className="size-12"
                 />
-                <h2 className="min-w-0 truncate text-xl">{patient.first_name}</h2>
+                <h2 className="min-w-0 break-words text-xl">{patient.first_name}</h2>
               </div>
               <button
                 type="button"

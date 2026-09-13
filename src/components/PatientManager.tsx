@@ -112,7 +112,7 @@ export function PatientsDialog({
                           <span className="size-4 shrink-0" />
                         )}
                         <PatientAvatar path={p.photo_path} name={p.first_name} className="size-9" />
-                        <span className="truncate text-[15px] font-bold">{p.first_name}</span>
+                        <span className="break-words text-[15px] font-bold">{p.first_name}</span>
                       </button>}
                       <button
                         type="button"

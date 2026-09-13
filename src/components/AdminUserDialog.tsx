@@ -75,8 +75,8 @@ export function AdminUserDialog({ userId, onClose }: { userId: string; onClose: 
         <div className="card-note modal-panel w-full max-w-md p-4">
           <div className="flex items-center gap-2">
             <div className="min-w-0 flex-1">
-              <h2 className="truncate text-xl">Editar usuario</h2>
-              <p className="truncate text-[13px] text-ink-soft">
+              <h2 className="break-words text-xl">Editar usuario</h2>
+              <p className="break-words text-[13px] text-ink-soft">
                 {detail.data?.email ?? "sin correo"}
               </p>
             </div>

@@ -88,7 +88,7 @@ export function PatientHistoryDialog({
           <div className="card-note modal-panel w-full max-w-lg p-4">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <h2 className="truncate text-xl">Historial</h2>
+                <h2 className="break-words text-xl">Historial</h2>
                 <p className="text-[13px] text-ink-soft">
                   {patientName} · {rows.length} registro{rows.length === 1 ? "" : "s"}
                 </p>
@@ -182,7 +182,7 @@ export function PatientHistoryDialog({
                       {KIND_LABEL[kind][0]}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[14px] font-extrabold leading-tight">
+                      <p className="break-words text-[14px] font-extrabold leading-tight">
                         {KIND_LABEL[kind]}
                       </p>
                       <p className="text-[12px] text-ink-soft">{count} reg.</p>
@@ -264,7 +264,7 @@ export function PatientHistoryDialog({
                                   </span>
                                   <div className="min-w-0">
                                     <p className="text-[16px] font-bold leading-tight">{e.title}</p>
-                                    <p className="truncate text-[13px] text-ink-soft">
+                                    <p className="break-words text-[13px] text-ink-soft">
                                       {formatTime(e.at)} · {e.subtitle}
                                     </p>
                                   </div>

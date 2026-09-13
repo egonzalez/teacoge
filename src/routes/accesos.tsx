@@ -69,7 +69,7 @@ function AccessPage() {
                 ) : (
                   <Eye className="size-4 shrink-0 text-sky" />
                 )}
-                <p className="min-w-0 flex-1 truncate text-[15px] font-bold">{a.name}</p>
+                <p className="min-w-0 flex-1 break-words text-[15px] font-bold">{a.name}</p>
                 <span className="shrink-0 text-[12px] font-bold text-ink-soft">
                   {a.isOwner ? "Tú la creaste" : a.canWrite ? "Ver y editar" : "Solo ver"}
                 </span>

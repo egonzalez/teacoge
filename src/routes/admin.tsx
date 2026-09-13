@@ -161,7 +161,7 @@ function AdminPage() {
                       className="rounded-2xl bg-canvas p-2.5 text-left"
                     >
                       <p className="text-[15px] font-bold">{u.name}</p>
-                      <p className="truncate text-[13px] text-ink-soft">
+                      <p className="break-words text-[13px] text-ink-soft">
                          {u.email ?? "sin correo"} · {u.isAdmin ? "Administrador" : u.role}
                       </p>
                       <p className="mt-1 text-[13px] text-ink-soft">

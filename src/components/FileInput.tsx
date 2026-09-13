@@ -47,7 +47,7 @@ export function FileInput({
         {label}
       </button>
       {showFileName && value ? (
-        <span className="truncate text-[12px] font-semibold text-ink-soft">
+        <span className="break-words text-[12px] font-semibold text-ink-soft">
           {value.name}
         </span>
       ) : null}
