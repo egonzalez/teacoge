@@ -101,6 +101,29 @@ export function AdminPatientDialog({
               {busy && <Loader2 className="size-4 animate-spin" />}
               Guardar cambios
             </button>
+
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                if (!window.confirm("¿Eliminar esta persona y todos sus registros? No se puede deshacer.")) return;
+                setBusy(true);
+                void remove({ data: { patientId } })
+                  .then(async () => {
+                    await queryClient.invalidateQueries({ queryKey: ["admin-all"] });
+                    toast.success("Persona eliminada");
+                    onClose();
+                  })
+                  .catch((err) =>
+                    toast.error(err instanceof Error ? err.message : "No se pudo eliminar"),
+                  )
+                  .finally(() => setBusy(false));
+              }}
+              className="flex items-center justify-center gap-2 rounded-2xl bg-berry/10 py-3 text-[15px] font-bold text-berry disabled:opacity-60"
+            >
+              <Trash2 className="size-4" />
+              Eliminar persona
+            </button>
           </div>
         </div>
       </div>
