@@ -98,6 +98,18 @@ export function AppShell({
 }
 
 
+function WaitForAccess() {
+  return (
+    <div className="card-note p-5">
+      <h1 className="text-2xl">Aún no tienes personas asignadas</h1>
+      <p className="mt-2 text-[14px] text-ink-soft">
+        Con perfil de Terapeuta o Docente no puedes crear personas. La madre, el padre o el tutor/a
+        legal debe darte acceso desde su pantalla de Personas usando tu correo.
+      </p>
+    </div>
+  );
+}
+
 function SignInPrompt() {
   return (
     <div className="card-note p-5">
