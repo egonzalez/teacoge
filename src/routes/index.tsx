@@ -281,3 +281,58 @@ function LogsPage() {
     </AppShell>
   );
 }
+
+/** Selector de familia para terapeutas, docentes y administradores. */
+function FamilySelector({
+  patients,
+  value,
+  onChange,
+}: {
+  patients: { id: string; created_by: string }[];
+  value: string;
+  onChange: (ownerId: string) => void;
+}) {
+  const ownerIds = [...new Set(patients.map((p) => p.created_by))];
+  const owners = useQuery({
+    queryKey: ["family-owners", ownerIds.slice().sort().join(",")],
+    enabled: ownerIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("id, full_name, surname, relation")
+        .in("id", ownerIds);
+      if (error) throw new Error(error.message);
+      return new Map((data ?? []).map((p) => [p.id, p]));
+    },
+  });
+
+  if (ownerIds.length < 2) return null;
+
+  const label = (id: string) => {
+    const p = owners.data?.get(id);
+    if (!p) return "Familia";
+    const name = [p.full_name, p.surname].filter(Boolean).join(" ").trim();
+    const rel = (p as { relation?: string | null }).relation;
+    return [rel, name].filter(Boolean).join(" · ") || "Familia";
+  };
+
+  return (
+    <label className="mb-3 flex items-center gap-2 rounded-md bg-cream px-3 py-2.5">
+      <Users className="size-4 shrink-0 text-ink-soft" />
+      <span className="sr-only">Filtrar por familia</span>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        aria-label="Filtrar por familia"
+        className="w-full min-w-0 bg-transparent text-[15px] font-semibold outline-none"
+      >
+        <option value="all">Todas las familias</option>
+        {ownerIds.map((id) => (
+          <option key={id} value={id}>
+            {label(id)}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
