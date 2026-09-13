@@ -42,7 +42,7 @@ export function FamilySearch({
       let q = supabase
         .from("profiles")
         .select("id, full_name, surname, relation, role")
-        .in("role", ["FAMILY", "THERAPIST", "EDUCATOR"]);
+        .eq("role", "FAMILY");
       if (!isAdmin) q = q.in("id", [...accessByOwner.keys()]);
       const { data: profs, error: pErr } = await q;
       if (pErr) throw new Error(pErr.message);
