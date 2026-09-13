@@ -317,9 +317,29 @@ export const adminDeleteUser = createServerFn({ method: "POST" })
       .from("patients")
       .select("id")
       .eq("created_by", data.userId);
-    if ((owned ?? []).length)
-      throw new Error("Esta cuenta creó personas: primero cámbialas o elimínalas.");
+    // Elimina primero las personas creadas por esta cuenta y todos sus datos.
+    for (const p of owned ?? []) {
+      const tables = [
+        "patient_access",
+        "patient_invites",
+        "abc_events",
+        "sphincter_logs",
+        "meal_logs",
+        "sleep_logs",
+        "medication_logs",
+        "medication_plan",
+        "period_logs",
+        "wellbeing_logs",
+      ] as const;
+      for (const table of tables) {
+        const { error } = await supabaseAdmin.from(table).delete().eq("patient_id", p.id);
+        if (error) throw new Error(error.message);
+      }
+      const { error } = await supabaseAdmin.from("patients").delete().eq("id", p.id);
+      if (error) throw new Error(error.message);
+    }
     await supabaseAdmin.from("patient_access").delete().eq("user_id", data.userId);
+    await supabaseAdmin.from("patient_invites").delete().eq("created_by", data.userId);
     const { error } = await supabaseAdmin.auth.admin.deleteUser(data.userId);
     if (error) throw new Error(error.message);
     return { ok: true };
