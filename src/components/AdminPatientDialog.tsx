@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, X } from "lucide-react";
+import { Loader2, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { ModalPortal } from "@/components/ModalPortal";
 import { SpanishDateInput } from "@/components/SpanishDateTimeInput";
-import { adminUpdatePatient } from "@/lib/admin.functions";
+import { adminDeletePatient, adminUpdatePatient } from "@/lib/admin.functions";
 
 /**
  * Solo identidad: nombre, apellidos, fecha de nacimiento y quién la creó.
@@ -27,6 +27,7 @@ export function AdminPatientDialog({
 }) {
   const queryClient = useQueryClient();
   const save = useServerFn(adminUpdatePatient);
+  const remove = useServerFn(adminDeletePatient);
 
   const parts = fullName.trim().split(/\s+/);
   const [name, setName] = useState(parts[0] ?? "");
