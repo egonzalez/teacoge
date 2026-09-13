@@ -27,6 +27,7 @@ export type Database = {
           intensity: number | null
           latitude: number | null
           longitude: number | null
+          menstruation: boolean | null
           patient_id: string
           raw_audio_transcription: string | null
           regulation: string | null
@@ -45,6 +46,7 @@ export type Database = {
           intensity?: number | null
           latitude?: number | null
           longitude?: number | null
+          menstruation?: boolean | null
           patient_id: string
           raw_audio_transcription?: string | null
           regulation?: string | null
@@ -63,6 +65,7 @@ export type Database = {
           intensity?: number | null
           latitude?: number | null
           longitude?: number | null
+          menstruation?: boolean | null
           patient_id?: string
           raw_audio_transcription?: string | null
           regulation?: string | null
@@ -362,33 +365,39 @@ export type Database = {
           birth_date: string | null
           created_at: string
           created_by: string
+          enabled_kinds: string[] | null
           first_name: string
           id: string
           photo_path: string | null
           sensory_difficulties: Json
           sensory_notes: string | null
+          sex: string | null
         }
         Insert: {
           behaviors?: Json
           birth_date?: string | null
           created_at?: string
           created_by?: string
+          enabled_kinds?: string[] | null
           first_name: string
           id?: string
           photo_path?: string | null
           sensory_difficulties?: Json
           sensory_notes?: string | null
+          sex?: string | null
         }
         Update: {
           behaviors?: Json
           birth_date?: string | null
           created_at?: string
           created_by?: string
+          enabled_kinds?: string[] | null
           first_name?: string
           id?: string
           photo_path?: string | null
           sensory_difficulties?: Json
           sensory_notes?: string | null
+          sex?: string | null
         }
         Relationships: []
       }
