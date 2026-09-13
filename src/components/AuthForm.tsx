@@ -7,6 +7,7 @@ import { useServerFn } from "@tanstack/react-start";
 
 import { redeemInvite } from "@/lib/invites.functions";
 import { supabase } from "@/integrations/supabase/client";
+import { authErrorText } from "@/lib/authErrors";
 import { useAuth } from "@/hooks/useAuth";
 import { PROFILE_CHOICES } from "@/lib/roles";
 import { USER_PHOTO_BUCKET } from "@/components/UserAvatar";
@@ -89,7 +90,7 @@ export function AuthForm() {
     redeem({ data: { code } })
       .then(() => toast.success("Invitación aceptada: ya tienes acceso"))
       .catch((err: unknown) =>
-        toast.error(err instanceof Error ? err.message : "No se pudo usar la invitación"),
+        toast.error(authErrorText(err, "No se pudo usar la invitación")),
       )
       .finally(() => navigate({ to: "/", replace: true }));
   }, [loading, user, navigate, redeem]);
@@ -110,7 +111,7 @@ export function AuthForm() {
       setSent(true);
       toast.success("Te enviamos un enlace para cambiar la contraseña");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "No se pudo enviar el enlace");
+      toast.error(authErrorText(err, "No se pudo enviar el enlace"));
     } finally {
       setBusy(false);
     }
@@ -155,7 +156,7 @@ export function AuthForm() {
         if (error) throw error;
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "No se pudo completar el acceso");
+      toast.error(authErrorText(err, "No se pudo completar el acceso"));
     } finally {
       setBusy(false);
     }

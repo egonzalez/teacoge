@@ -38,7 +38,7 @@ export function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
       toast.success("Contraseña actualizada");
       onClose();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "No se pudo cambiar la contraseña");
+      toast.error(authErrorText(err, "No se pudo cambiar la contraseña"));
     } finally {
       setBusy(false);
     }
