@@ -114,6 +114,8 @@ export const shareAccess = createServerFn({ method: "POST" })
       .object({
         patientId: z.string().uuid(),
         email: z.string().email("Escribe un correo válido"),
+        name: z.string().trim().min(1, "Escribe el nombre").max(100),
+        surname: z.string().trim().min(1, "Escribe los apellidos").max(150),
         canWrite: z.boolean(),
         role: z.enum(["FAMILY", "THERAPIST", "EDUCATOR"]).default("THERAPIST"),
         origin: z.string().url().optional(),
@@ -170,7 +172,12 @@ export const shareAccess = createServerFn({ method: "POST" })
       const redirectTo = `${data.origin.replace(/\/$/, "")}${link}`;
       const { error: inviteError } = await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
         redirectTo,
-        data: { invite_code: code },
+        data: {
+          invite_code: code,
+          full_name: data.name,
+          surname: data.surname,
+          role: data.role,
+        },
       });
       emailed = !inviteError;
     }

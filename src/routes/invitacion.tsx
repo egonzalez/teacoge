@@ -68,9 +68,21 @@ function InvitePage() {
     if (loading || !user || step !== "idle") return;
     setStep("redeeming");
     const stored = code ?? window.sessionStorage.getItem("autoabc-invite");
+    const metadata = user.user_metadata as
+      | { full_name?: string; surname?: string; role?: string }
+      | undefined;
     void supabase
       .from("profiles")
-      .upsert({ id: user.id, email: user.email ?? null }, { onConflict: "id" });
+      .upsert(
+        {
+          id: user.id,
+          email: user.email ?? null,
+          full_name: metadata?.full_name?.trim() || null,
+          surname: metadata?.surname?.trim() || null,
+          role: (metadata?.role as "FAMILY" | "THERAPIST" | "EDUCATOR") ?? "THERAPIST",
+        },
+        { onConflict: "id" },
+      );
     if (!stored) {
       setStep("ready");
       return;

@@ -216,7 +216,7 @@ export function AuthForm() {
                       : "rounded-2xl bg-canvas py-2.5 text-[13px] font-bold"
                   }
                 >
-                  {m === "signin" ? "Entrar" : "Crear cuenta"}
+                  {m === "signin" ? "Entrar" : "Registrarse"}
                 </button>
               ))}
             </div>
@@ -322,7 +322,7 @@ export function AuthForm() {
                 className="flex items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink disabled:opacity-60"
               >
                 {busy && <Loader2 className="size-4 animate-spin" />}
-                {mode === "signin" ? "Entrar" : "Crear cuenta"}
+                {mode === "signin" ? "Entrar" : "Registrarse"}
               </button>
             </form>
 
