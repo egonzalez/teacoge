@@ -49,8 +49,11 @@ function LogsPage() {
   const { user, loading } = useAuth();
   const { isAdmin } = useIsAdmin(user?.id);
   const { isGuardian } = useIsGuardian(user?.id);
+  const { role } = useProfileIdentity(user?.id);
   const canEditExisting = isAdmin || isGuardian;
+  const showFamilyFilter = isAdmin || role === "THERAPIST" || role === "EDUCATOR";
   const [term, setTerm] = useState("");
+  const [familyFilter, setFamilyFilter] = useState("all");
   const [editing, setEditing] = useState<{ kind: LogKind; entry?: TimelineEntry } | null>(null);
   const [activeKind, setActiveKind] = useState<LogKind | null>(null);
   const [switching, setSwitching] = useState(false);
