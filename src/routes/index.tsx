@@ -76,7 +76,9 @@ function LogsPage() {
         const entries = logs?.entries ?? [];
         const KINDS = patientKinds(patient);
         const visiblePatients =
-          familyFilter === "all" ? patients : patients.filter((p) => p.created_by === familyFilter);
+          familyFilter === "all" || !familyPatients
+            ? patients
+            : patients.filter((p) => familyPatients.has(p.id));
         const filtered = entries.filter((e) => {
           const text = `${e.title} ${e.subtitle} ${e.keywords}`.toLowerCase();
           return !term.trim() || text.includes(term.trim().toLowerCase());
@@ -85,15 +87,17 @@ function LogsPage() {
         return (
           <>
             {showFamilyFilter && (
-              <FamilySelector
+              <FamilySearch
                 patients={patients}
+                isAdmin={canOpenAdminPanel}
                 value={familyFilter}
-                onChange={(ownerId: string) => {
+                onChange={(ownerId: string, patientIds: Set<string> | null) => {
                   setFamilyFilter(ownerId);
+                  setFamilyPatients(patientIds);
                   const group =
-                    ownerId === "all"
+                    ownerId === "all" || !patientIds
                       ? patients
-                      : patients.filter((p) => p.created_by === ownerId);
+                      : patients.filter((p) => patientIds.has(p.id));
                   const first = group[0];
                   if (first && !group.some((p) => p.id === patient.id)) {
                     selectPatient(first.id);
