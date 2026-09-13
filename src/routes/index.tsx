@@ -74,6 +74,8 @@ function LogsPage() {
       {({ patient, patients, logs, loading, selectPatient }) => {
         const entries = logs?.entries ?? [];
         const KINDS = patientKinds(patient);
+        const visiblePatients =
+          familyFilter === "all" ? patients : patients.filter((p) => p.created_by === familyFilter);
         const filtered = entries.filter((e) => {
           const text = `${e.title} ${e.subtitle} ${e.keywords}`.toLowerCase();
           return !term.trim() || text.includes(term.trim().toLowerCase());
@@ -81,6 +83,22 @@ function LogsPage() {
 
         return (
           <>
+            {showFamilyFilter && (
+              <FamilySelector
+                patients={patients}
+                value={familyFilter}
+                onChange={(ownerId) => {
+                  setFamilyFilter(ownerId);
+                  const group =
+                    ownerId === "all"
+                      ? patients
+                      : patients.filter((p) => p.created_by === ownerId);
+                  if (group.length && !group.some((p) => p.id === patient.id)) {
+                    selectPatient(group[0].id);
+                  }
+                }}
+              />
+            )}
             <div className="flex items-center gap-2">
               <button
                 type="button"
