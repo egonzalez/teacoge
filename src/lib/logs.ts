@@ -1,11 +1,12 @@
-export type LogKind = "SLEEP" | "MEAL" | "SPHINCTER" | "ABC" | "MEDICATION";
+export type LogKind = "SLEEP" | "MEAL" | "SPHINCTER" | "ABC" | "MEDICATION" | "PERIOD";
 
 export type LogTable =
   | "sleep_logs"
   | "meal_logs"
   | "sphincter_logs"
   | "abc_events"
-  | "medication_logs";
+  | "medication_logs"
+  | "period_logs";
 
 export type TimelineEntry = {
   id: string;
@@ -33,6 +34,7 @@ export const KIND_LABEL: Record<LogKind, string> = {
   SPHINCTER: "Esfínteres",
   ABC: "Conducta",
   MEDICATION: "Medicación",
+  PERIOD: "Periodo",
 };
 
 export const KIND_TABLE: Record<LogKind, LogTable> = {
@@ -41,6 +43,7 @@ export const KIND_TABLE: Record<LogKind, LogTable> = {
   SPHINCTER: "sphincter_logs",
   ABC: "abc_events",
   MEDICATION: "medication_logs",
+  PERIOD: "period_logs",
 };
 
 export const KIND_ACCENT: Record<LogKind, { dot: string; tile: string; chip: string }> = {
@@ -53,6 +56,7 @@ export const KIND_ACCENT: Record<LogKind, { dot: string; tile: string; chip: str
   SPHINCTER: { dot: "bg-mint", tile: "bg-mint/15 text-mint", chip: "bg-mint/15 text-mint" },
   ABC: { dot: "bg-berry", tile: "bg-berry/15 text-berry", chip: "bg-berry/15 text-berry" },
   MEDICATION: { dot: "bg-coral", tile: "bg-coral/15 text-coral", chip: "bg-coral/15 text-coral" },
+  PERIOD: { dot: "bg-berry", tile: "bg-berry/25 text-berry", chip: "bg-berry/25 text-berry" },
 };
 
 export const FUNCTION_LABEL: Record<string, string> = {
@@ -66,8 +70,47 @@ export const FUNCTION_LABEL: Record<string, string> = {
 export const ENVIRONMENT_LABEL: Record<string, string> = {
   HOME: "Hogar",
   SCHOOL: "Escuela",
+  STREET: "Calle",
+  PARK: "Parque",
   OTHER: "Otro",
 };
+
+/** Conductas frecuentes que se pueden elegir al registrar. */
+export const BEHAVIOR_CHOICES = [
+  "Lanzarse contra algo",
+  "Darse en las articulaciones contra algo",
+  "Darle en las articulaciones contra sí misma/o",
+  "Apretarse fuerte y arañarse",
+  "Apretar a los demás (pellizco)",
+  "Risa descontrolada",
+  "Agitación",
+  "Ecolalia constante (cantar)",
+  "Escaparse",
+  "Darse a sí misma/o",
+  "Estimulación con la voz",
+] as const;
+
+export const PERIOD_FLOW: Record<string, string> = {
+  LIGHT: "Sangrado leve",
+  MEDIUM: "Sangrado moderado",
+  HEAVY: "Sangrado abundante",
+};
+
+/** Tarjetas de registro disponibles para una persona. */
+export const ALL_KINDS: LogKind[] = ["ABC", "SLEEP", "MEAL", "SPHINCTER", "MEDICATION", "PERIOD"];
+
+export function patientKinds(patient?: {
+  sex?: string | null;
+  enabled_kinds?: string[] | null;
+}): LogKind[] {
+  const female = patient?.sex === "FEMALE";
+  const chosen = patient?.enabled_kinds;
+  return ALL_KINDS.filter((kind) => {
+    if (kind === "PERIOD" && !female) return false;
+    if (chosen && chosen.length > 0) return chosen.includes(kind);
+    return true;
+  });
+}
 
 export const SPHINCTER_TYPE: Record<string, string> = { URINE: "Pipí", FECES: "Caca" };
 export const SPHINCTER_LOCATION: Record<string, string> = {
@@ -104,6 +147,7 @@ export function buildTimeline(data: {
   meals: Row[];
   sleep: Row[];
   medication: Row[];
+  period?: Row[];
 }): TimelineEntry[] {
   const entries: TimelineEntry[] = [];
 
@@ -204,6 +248,25 @@ export function buildTimeline(data: {
     });
   }
 
+
+  for (const r of data.period ?? []) {
+    const start = str(r["period_start"]);
+    const end = str(r["period_end"]);
+    entries.push({
+      id: `period-${str(r["id"])}`,
+      rowId: str(r["id"]),
+      table: "period_logs",
+      row: r,
+      kind: "PERIOD",
+      at: start,
+      title: end ? "Periodo (con fin registrado)" : "Periodo",
+      subtitle: `${PERIOD_FLOW[str(r["flow"])] ?? "Sin indicar"}${
+        num(r["pain"]) ? ` · dolor ${num(r["pain"])}/5` : ""
+      }`,
+      initial: "P",
+      keywords: `periodo menstruacion regla ${str(r["notes"])}`,
+    });
+  }
 
   return entries
     .filter((e) => e.at)
