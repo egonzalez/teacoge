@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { Loader2, Pencil, Plus, Repeat, Search } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Loader2, Pencil, Plus, Repeat, Search, Users } from "lucide-react";
 import { PatientQuickDialog } from "@/components/PatientQuickDialog";
 
 import { AppShell } from "@/components/AppShell";
@@ -9,7 +10,8 @@ import { LocationButton } from "@/components/LocationButton";
 import { LogEditor } from "@/components/LogEditor";
 import { PatientAvatar } from "@/components/PatientAvatar";
 import { useAuth } from "@/hooks/useAuth";
-import { useIsAdmin, useIsGuardian } from "@/hooks/useRole";
+import { useIsAdmin, useIsGuardian, useProfileIdentity } from "@/hooks/useRole";
+import { supabase } from "@/integrations/supabase/client";
 import {
   KIND_ACCENT,
   KIND_LABEL,
