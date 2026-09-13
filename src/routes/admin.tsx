@@ -9,10 +9,12 @@ import { AdminUserDialog } from "@/components/AdminUserDialog";
 import { PageShell } from "@/components/PageShell";
 import { AdminPatientDialog } from "@/components/AdminPatientDialog";
 import { PatientAccessDialog } from "@/components/PatientAccess";
+import { useAuth } from "@/hooks/useAuth";
 import { listAllUsersAndPatients } from "@/lib/admin.functions";
 
 
 export const Route = createFileRoute("/admin")({
+  ssr: false,
   staticData: { sitemap: false },
   head: () => ({
     meta: [
@@ -35,8 +37,13 @@ export const Route = createFileRoute("/admin")({
 });
 
 function AdminPage() {
+  const { user, loading: authLoading } = useAuth();
   const load = useServerFn(listAllUsersAndPatients);
-  const all = useQuery({ queryKey: ["admin-all"], queryFn: () => load({}) });
+  const all = useQuery({
+    queryKey: ["admin-all", user?.id ?? null],
+    queryFn: () => load({}),
+    enabled: Boolean(user),
+  });
   const [editUser, setEditUser] = useState<string | null>(null);
   const [accessPatient, setAccessPatient] = useState<{ id: string; name: string } | null>(null);
   const [editPatient, setEditPatient] = useState<{
@@ -128,7 +135,7 @@ function AdminPage() {
           </p>
 
 
-          {all.isLoading && <div className="card-note mt-4 h-40 animate-pulse" />}
+          {(authLoading || all.isLoading) && <div className="card-note mt-4 h-40 animate-pulse" />}
 
           {all.error && (
             <p className="card-note mt-4 p-5 text-[15px] font-bold text-berry">
