@@ -57,7 +57,7 @@ function AdminPage() {
   const [selectedUser, setSelectedUser] = useState("");
   const [selectedPatient, setSelectedPatient] = useState("");
 
-  const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const filteredUsers = (all.data?.users ?? []).filter((u) =>
     norm(`${u.name} ${u.email ?? ""}`).includes(norm(userQuery)),
   );
