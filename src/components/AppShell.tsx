@@ -8,6 +8,7 @@ import { SpanishDateInput } from "@/components/SpanishDateTimeInput";
 
 import { ExportProvider } from "@/lib/exportContext";
 import { useAuth } from "@/hooks/useAuth";
+import { useIsAdmin, useIsGuardian } from "@/hooks/useRole";
 import { usePatientLogs, usePatients, type Patient, type PatientLogs } from "@/hooks/usePatientData";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -29,6 +30,9 @@ export function AppShell({
   contrast?: boolean;
 }) {
   const { user, loading: authLoading } = useAuth();
+  const { isGuardian } = useIsGuardian(user?.id);
+  const { isAdmin } = useIsAdmin(user?.id);
+  const canCreate = isGuardian || isAdmin;
   const patients = usePatients(Boolean(user));
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const list = patients.data ?? [];
@@ -71,7 +75,7 @@ export function AppShell({
         )}
 
         {!authLoading && user && !patients.isLoading && !patient && (
-          <CreatePatient onCreated={() => patients.refetch()} />
+          canCreate ? <CreatePatient onCreated={() => patients.refetch()} /> : <WaitForAccess />
         )}
 
         {!authLoading && user && patient && (
@@ -93,6 +97,18 @@ export function AppShell({
   );
 }
 
+
+function WaitForAccess() {
+  return (
+    <div className="card-note p-5">
+      <h1 className="text-2xl">Aún no tienes personas asignadas</h1>
+      <p className="mt-2 text-[14px] text-ink-soft">
+        Con perfil de Terapeuta o Docente no puedes crear personas. La madre, el padre o el tutor/a
+        legal debe darte acceso desde su pantalla de Personas usando tu correo.
+      </p>
+    </div>
+  );
+}
 
 function SignInPrompt() {
   return (

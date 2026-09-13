@@ -13,7 +13,7 @@ export const PROFILE_CHOICES: {
   { key: "MOTHER", label: "Madre", role: "FAMILY", relation: "MOTHER" },
   { key: "FATHER", label: "Padre", role: "FAMILY", relation: "FATHER" },
   { key: "GUARDIAN", label: "Tutor/a legal", role: "FAMILY", relation: "GUARDIAN" },
-  { key: "THERAPIST", label: "Especialista", role: "THERAPIST", relation: null },
+  { key: "THERAPIST", label: "Terapeuta", role: "THERAPIST", relation: null },
   { key: "EDUCATOR", label: "Docente", role: "EDUCATOR", relation: null },
 ];
 
