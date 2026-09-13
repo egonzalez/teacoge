@@ -5,7 +5,7 @@ import { toast } from "sonner";
 
 import { ModalPortal } from "@/components/ModalPortal";
 
-import { KIND_LABEL, KIND_TABLE, type LogKind, type TimelineEntry } from "@/lib/logs";
+import { BEHAVIOR_CHOICES, KIND_LABEL, KIND_TABLE, type LogKind, type TimelineEntry } from "@/lib/logs";
 import { useMedicationPlan } from "@/hooks/useMedicationPlan";
 import { deleteLog, fromInputValue, insertLog, toInputValue, updateLog } from "@/lib/logCrud";
 import { currentPosition, type Coords } from "@/lib/geo";
@@ -32,12 +32,23 @@ const FIELDS: Record<LogKind, Field[]> = {
       options: [
         { value: "HOME", label: "Hogar" },
         { value: "SCHOOL", label: "Escuela" },
+        { value: "STREET", label: "Calle" },
+        { value: "PARK", label: "Parque" },
         { value: "OTHER", label: "Otro" },
       ],
     },
     { name: "antecedent", label: "Antecedentes", type: "textarea" },
     { name: "triggers", label: "Desencadenantes", type: "textarea" },
-    { name: "behavior", label: "Conducta observada", type: "textarea", required: true },
+    {
+      name: "behavior_pick",
+      label: "Conducta",
+      type: "select",
+      options: [
+        { value: "", label: "Elegir de la lista…" },
+        ...BEHAVIOR_CHOICES.map((b) => ({ value: b, label: b })),
+      ],
+    },
+    { name: "behavior", label: "Conducta observada (detalle)", type: "textarea" },
     { name: "regulation", label: "Regulación", type: "textarea" },
     { name: "intensity", label: "Intensidad (1-5)", type: "number", min: 1, max: 5 },
   ],
@@ -111,6 +122,23 @@ const FIELDS: Record<LogKind, Field[]> = {
     { name: "dose", label: "Dosis", type: "text" },
     { name: "side_effects", label: "Efectos secundarios", type: "textarea" },
   ],
+  PERIOD: [
+    { name: "period_start", label: "Inicio", type: "datetime", required: true },
+    { name: "period_end", label: "Fin (si ya ha terminado)", type: "datetime" },
+    {
+      name: "flow",
+      label: "Sangrado",
+      type: "select",
+      options: [
+        { value: "", label: "Sin indicar" },
+        { value: "LIGHT", label: "Leve" },
+        { value: "MEDIUM", label: "Moderado" },
+        { value: "HEAVY", label: "Abundante" },
+      ],
+    },
+    { name: "pain", label: "Dolor (0-5)", type: "number", min: 0, max: 5 },
+    { name: "notes", label: "Notas", type: "textarea" },
+  ],
 };
 
 function initialValues(kind: LogKind, entry?: TimelineEntry) {
@@ -120,13 +148,21 @@ function initialValues(kind: LogKind, entry?: TimelineEntry) {
     if (field.type === "datetime") {
       values[field.name] = entry
         ? toInputValue(raw)
-        : field.name === "sleep_end"
+        : field.name === "sleep_end" || field.name === "period_end"
           ? ""
           : toInputValue(new Date().toISOString());
     } else if (raw === null || raw === undefined) {
       values[field.name] = field.type === "select" ? (field.options?.[0]?.value ?? "") : "";
     } else {
       values[field.name] = String(raw);
+    }
+  }
+  if (kind === "ABC" && entry) {
+    const behavior = String(entry.row["behavior"] ?? "");
+    const match = BEHAVIOR_CHOICES.find((b) => behavior.startsWith(b));
+    if (match) {
+      values["behavior_pick"] = match;
+      values["behavior"] = behavior.slice(match.length).replace(/^\s*·\s*/, "");
     }
   }
   return values;
@@ -212,6 +248,7 @@ export function LogEditor({
     try {
       const payload: Record<string, unknown> = {};
       for (const field of fields) {
+        if (field.name === "behavior_pick") continue;
         const value = values[field.name] ?? "";
         if (field.type === "datetime") payload[field.name] = fromInputValue(value);
         else if (field.type === "number") payload[field.name] = value === "" ? null : Number(value);
@@ -220,6 +257,13 @@ export function LogEditor({
         else payload[field.name] = value.trim() || null;
       }
       if (kind === "SLEEP" && payload["awakenings"] === null) payload["awakenings"] = 0;
+      if (kind === "ABC") {
+        const pick = (values["behavior_pick"] ?? "").trim();
+        const detail = (values["behavior"] ?? "").trim();
+        const behavior = [pick, detail].filter(Boolean).join(" · ");
+        if (!behavior) throw new Error("Elige una conducta de la lista o escríbela.");
+        payload["behavior"] = behavior;
+      }
 
       if (!hasCoords) {
         const coords = coordsRef.current ?? (await currentPosition());
