@@ -5,6 +5,7 @@ import { Check, KeyRound, Loader2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { changePassword, passwordRules } from "@/lib/account.functions";
+import { authErrorText } from "@/lib/authErrors";
 
 export function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
   const [current, setCurrent] = useState("");
