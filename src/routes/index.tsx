@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Loader2, Pencil, Plus, Repeat, Search } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Loader2, Pencil, Plus, Repeat, Search, Users } from "lucide-react";
 import { PatientQuickDialog } from "@/components/PatientQuickDialog";
 
 import { AppShell } from "@/components/AppShell";
@@ -9,7 +10,8 @@ import { LocationButton } from "@/components/LocationButton";
 import { LogEditor } from "@/components/LogEditor";
 import { PatientAvatar } from "@/components/PatientAvatar";
 import { useAuth } from "@/hooks/useAuth";
-import { useIsAdmin, useIsGuardian } from "@/hooks/useRole";
+import { useIsAdmin, useIsGuardian, useProfileIdentity } from "@/hooks/useRole";
+import { supabase } from "@/integrations/supabase/client";
 import {
   KIND_ACCENT,
   KIND_LABEL,
@@ -47,8 +49,11 @@ function LogsPage() {
   const { user, loading } = useAuth();
   const { isAdmin } = useIsAdmin(user?.id);
   const { isGuardian } = useIsGuardian(user?.id);
+  const { role } = useProfileIdentity(user?.id);
   const canEditExisting = isAdmin || isGuardian;
+  const showFamilyFilter = isAdmin || role === "THERAPIST" || role === "EDUCATOR";
   const [term, setTerm] = useState("");
+  const [familyFilter, setFamilyFilter] = useState("all");
   const [editing, setEditing] = useState<{ kind: LogKind; entry?: TimelineEntry } | null>(null);
   const [activeKind, setActiveKind] = useState<LogKind | null>(null);
   const [switching, setSwitching] = useState(false);
@@ -69,6 +74,8 @@ function LogsPage() {
       {({ patient, patients, logs, loading, selectPatient }) => {
         const entries = logs?.entries ?? [];
         const KINDS = patientKinds(patient);
+        const visiblePatients =
+          familyFilter === "all" ? patients : patients.filter((p) => p.created_by === familyFilter);
         const filtered = entries.filter((e) => {
           const text = `${e.title} ${e.subtitle} ${e.keywords}`.toLowerCase();
           return !term.trim() || text.includes(term.trim().toLowerCase());
@@ -76,6 +83,23 @@ function LogsPage() {
 
         return (
           <>
+            {showFamilyFilter && (
+              <FamilySelector
+                patients={patients}
+                value={familyFilter}
+                onChange={(ownerId: string) => {
+                  setFamilyFilter(ownerId);
+                  const group =
+                    ownerId === "all"
+                      ? patients
+                      : patients.filter((p) => p.created_by === ownerId);
+                  const first = group[0];
+                  if (first && !group.some((p) => p.id === patient.id)) {
+                    selectPatient(first.id);
+                  }
+                }}
+              />
+            )}
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -117,7 +141,7 @@ function LogsPage() {
                   }}
                   className="rounded-md bg-cream px-3 py-2.5 text-[15px] font-semibold outline-none"
                 >
-                  {patients.map((p) => (
+                  {visiblePatients.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.first_name}
                     </option>
@@ -255,5 +279,60 @@ function LogsPage() {
         );
       }}
     </AppShell>
+  );
+}
+
+/** Selector de familia para terapeutas, docentes y administradores. */
+function FamilySelector({
+  patients,
+  value,
+  onChange,
+}: {
+  patients: { id: string; created_by: string }[];
+  value: string;
+  onChange: (ownerId: string) => void;
+}) {
+  const ownerIds = [...new Set(patients.map((p) => p.created_by))];
+  const owners = useQuery({
+    queryKey: ["family-owners", ownerIds.slice().sort().join(",")],
+    enabled: ownerIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("id, full_name, surname, relation")
+        .in("id", ownerIds);
+      if (error) throw new Error(error.message);
+      return new Map((data ?? []).map((p) => [p.id, p]));
+    },
+  });
+
+  if (ownerIds.length < 2) return null;
+
+  const label = (id: string) => {
+    const p = owners.data?.get(id);
+    if (!p) return "Familia";
+    const name = [p.full_name, p.surname].filter(Boolean).join(" ").trim();
+    const rel = (p as { relation?: string | null }).relation;
+    return [rel, name].filter(Boolean).join(" · ") || "Familia";
+  };
+
+  return (
+    <label className="mb-3 flex items-center gap-2 rounded-md bg-cream px-3 py-2.5">
+      <Users className="size-4 shrink-0 text-ink-soft" />
+      <span className="sr-only">Filtrar por familia</span>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        aria-label="Filtrar por familia"
+        className="w-full min-w-0 bg-transparent text-[15px] font-semibold outline-none"
+      >
+        <option value="all">Todas las familias</option>
+        {ownerIds.map((id) => (
+          <option key={id} value={id}>
+            {label(id)}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
