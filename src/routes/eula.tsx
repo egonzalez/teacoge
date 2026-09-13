@@ -42,7 +42,7 @@ const sections = [
   },
   {
     title: "5. Roles y acceso compartido",
-    body: "Al crear una cuenta eliges un rol: Madre, Padre, Tutor/a legal, Especialista o Docente. Las personas con rol familiar (Madre, Padre o Tutor/a legal) pueden crear personas y gestionar todos sus datos. Especialistas y Docentes pueden registrar observaciones, pero no crear personas, ni modificar accesos, medicación o conductas. Quien crea una persona puede invitar a otras mediante un enlace enviado por correo; el acceso puede ser de Administración, Edición o Solo lectura. Eres responsable de a quién envías invitaciones y de retirar los accesos que ya no sean necesarios.",
+    body: "Al crear una cuenta eliges un rol: Madre, Padre, Tutor/a legal, Terapeuta o Docente. Las personas con rol familiar (Madre, Padre o Tutor/a legal) pueden crear personas y gestionar todos sus datos. Terapeutas y Docentes pueden registrar observaciones, pero no crear personas, ni modificar accesos, medicación o conductas. Quien crea una persona puede invitar a otras mediante un enlace enviado por correo; el acceso puede ser de Administración, Edición o Solo lectura. Eres responsable de a quién envías invitaciones y de retirar los accesos que ya no sean necesarios.",
   },
   {
     title: "6. Administración",

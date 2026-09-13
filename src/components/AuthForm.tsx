@@ -12,7 +12,7 @@ import { PROFILE_CHOICES } from "@/lib/roles";
 import { USER_PHOTO_BUCKET } from "@/components/UserAvatar";
 
 /** Al crear cuenta solo se ofrecen los perfiles de familia. */
-const SIGNUP_CHOICES = PROFILE_CHOICES;
+const SIGNUP_CHOICES = PROFILE_CHOICES.filter((c) => c.role === "FAMILY");
 
 async function savePendingAvatar(userId: string, dataUrl?: string) {
   if (!dataUrl) return;
@@ -178,7 +178,8 @@ export function AuthForm() {
             medicación para personas con TEA.
           </p>
           <p className="mt-1 text-[12px] text-ink-soft">
-            Crea y comparte el acceso con familia, terapeutas y docentes.
+            Crea y comparte el acceso con familia, terapeutas y docentes. Si
+            eres docente o terapeuta, solicita el acceso a los padres/tutores.
           </p>
         </div>
       </div>
