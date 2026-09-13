@@ -49,6 +49,8 @@ export function PatientAccessDialog({
   const cancel = useServerFn(cancelInvite);
 
   const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
+  const [surname, setSurname] = useState("");
   const [canWrite, setCanWrite] = useState(false);
   const [role, setRole] = useState<(typeof ROLES)[number]["v"]>("THERAPIST");
   const [busy, setBusy] = useState(false);
@@ -75,19 +77,23 @@ export function PatientAccessDialog({
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim()) return;
+    if (!email.trim() || !name.trim() || !surname.trim()) return;
     setBusy(true);
     try {
       const res = await share({
         data: {
           patientId,
           email: email.trim(),
+          name: name.trim(),
+          surname: surname.trim(),
           canWrite,
           role,
           origin: window.location.origin,
         },
       });
       setEmail("");
+      setName("");
+      setSurname("");
       await refresh();
       if (res.granted) {
         toast.success("Acceso concedido");
@@ -225,6 +231,35 @@ export function PatientAccessDialog({
           </div>
 
           <form onSubmit={submit} className="mt-4 grid gap-3 pt-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-2">
+              <label className="grid min-w-0 gap-1.5">
+                <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
+                  Nombre
+                </span>
+                <input
+                  required
+                  maxLength={100}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  autoComplete="given-name"
+                  className="w-full rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+                />
+              </label>
+              <label className="grid min-w-0 gap-1.5">
+                <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
+                  Apellidos
+                </span>
+                <input
+                  required
+                  maxLength={150}
+                  value={surname}
+                  onChange={(e) => setSurname(e.target.value)}
+                  autoComplete="family-name"
+                  className="w-full rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+                />
+              </label>
+            </div>
+
             <label className="grid gap-1.5">
               <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
                 Dar acceso a un correo
@@ -277,7 +312,7 @@ export function PatientAccessDialog({
 
             <button
               type="submit"
-              disabled={busy || !email.trim()}
+              disabled={busy || !email.trim() || !name.trim() || !surname.trim()}
               className="flex items-center justify-center gap-2 rounded-2xl bg-coral py-3 text-[15px] font-bold text-coral-ink disabled:opacity-60"
             >
               {busy && <Loader2 className="size-4 animate-spin" />}

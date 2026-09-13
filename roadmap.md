@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Done
+- [x] Cambiar "Crear cuenta" por "Registrarse" y solicitar nombre y apellidos al dar acceso por correo
 - Home: tarjetas pequeñas agrupadas arriba; registros solo al pulsar la tarjeta
 - Gráficos: menú desplegable con todas las tarjetas (Crisis, Descanso, Comida, Esfínteres, Medicación)
 - Ficha de persona: "Apellidos", nuevas dificultades sensoriales (Esperas, Que le toquen, Presión fuerte) y apartado Conductas

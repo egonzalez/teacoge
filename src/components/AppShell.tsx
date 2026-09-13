@@ -105,7 +105,7 @@ function SignInPrompt() {
         to="/auth"
         className="mt-4 inline-flex rounded-2xl bg-coral px-5 py-3 text-[15px] font-bold text-coral-ink"
       >
-        Entrar o crear cuenta
+        Entrar o registrarse
       </Link>
     </div>
   );
