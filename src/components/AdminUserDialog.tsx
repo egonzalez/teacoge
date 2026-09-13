@@ -18,6 +18,8 @@ const ROLES = [
   { v: "EDUCATOR", label: "Docente" },
 ] as const;
 
+const ADMIN_ROLE = { v: "ADMIN", label: "Administrador (sin perfil de familia, terapeuta o docente)" } as const;
+
 const LEVELS = [
   { v: "none", label: "Sin acceso" },
   { v: "read", label: "Ver" },
