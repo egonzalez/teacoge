@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
+import { authErrorText } from "@/lib/authErrors";
 
 export const Route = createFileRoute("/nueva-contrasena")({
   staticData: { sitemap: false },
@@ -65,7 +66,7 @@ function NewPasswordPage() {
       toast.success("Contraseña actualizada");
       navigate({ to: "/", replace: true });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "No se pudo cambiar la contraseña");
+      toast.error(authErrorText(err, "No se pudo cambiar la contraseña"));
     } finally {
       setBusy(false);
     }

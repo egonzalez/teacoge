@@ -5,6 +5,7 @@ import { Check, KeyRound, Loader2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { changePassword, passwordRules } from "@/lib/account.functions";
+import { authErrorText } from "@/lib/authErrors";
 
 export function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
   const [current, setCurrent] = useState("");
@@ -38,7 +39,7 @@ export function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
       toast.success("Contraseña actualizada");
       onClose();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "No se pudo cambiar la contraseña");
+      toast.error(authErrorText(err, "No se pudo cambiar la contraseña"));
     } finally {
       setBusy(false);
     }

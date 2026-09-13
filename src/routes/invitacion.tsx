@@ -9,6 +9,7 @@ import { useQuery } from "@tanstack/react-query";
 import { peekInvite, redeemInvite } from "@/lib/invites.functions";
 import { listMyAccess } from "@/lib/access.functions";
 import { supabase } from "@/integrations/supabase/client";
+import { authErrorText } from "@/lib/authErrors";
 import { useAuth } from "@/hooks/useAuth";
 
 type Search = { code?: string | undefined };
@@ -91,7 +92,7 @@ function InvitePage() {
     redeem({ data: { code: stored } })
       .then(() => toast.success("Invitación aceptada: ya tienes acceso"))
       .catch((err: unknown) =>
-        toast.error(err instanceof Error ? err.message : "No se pudo usar la invitación"),
+        toast.error(authErrorText(err, "No se pudo usar la invitación")),
       )
       .finally(() => setStep("ready"));
   }, [loading, user, code, redeem, step]);
