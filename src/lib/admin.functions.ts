@@ -242,15 +242,28 @@ export const adminUpdateUser = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await adminScope(context as unknown as Ctx);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const authUser = await supabaseAdmin.auth.admin.getUserById(data.userId);
     const { error } = await supabaseAdmin
       .from("profiles")
-      .update({
-        full_name: data.fullName.trim() || null,
-        surname: data.surname.trim() || null,
-        role: data.role as "FAMILY" | "THERAPIST" | "EDUCATOR" | "PATIENT_TEA",
-      })
-      .eq("id", data.userId);
+      .upsert(
+        {
+          id: data.userId,
+          email: authUser.data?.user?.email ?? null,
+          full_name: data.fullName.trim() || null,
+          surname: data.surname.trim() || null,
+          role: data.role as "FAMILY" | "THERAPIST" | "EDUCATOR" | "PATIENT_TEA",
+        },
+        { onConflict: "id" },
+      );
     if (error) throw new Error(error.message);
+    await supabaseAdmin.auth.admin.updateUserById(data.userId, {
+      user_metadata: {
+        ...(authUser.data?.user?.user_metadata ?? {}),
+        full_name: data.fullName.trim(),
+        surname: data.surname.trim(),
+      },
+    });
+
     if (data.isAdmin) {
       const { error: roleError } = await supabaseAdmin.from("user_roles").upsert(
         { user_id: data.userId, role: "ADMIN" },
