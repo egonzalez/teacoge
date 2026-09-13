@@ -127,6 +127,12 @@ export const CHARTS: Record<
     desc: "Número de registros de medicación por día.",
     type: "line",
   },
+  PERIOD: {
+    series: (e) => countSeries(e, "PERIOD"),
+    unit: "Registros",
+    desc: "Número de registros de periodo por día.",
+    type: "bar",
+  },
 };
 
 export function KindChart({

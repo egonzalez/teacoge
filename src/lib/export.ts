@@ -2,6 +2,7 @@ import {
   ENVIRONMENT_LABEL,
   FUNCTION_LABEL,
   KIND_LABEL,
+  PERIOD_FLOW,
   SPHINCTER_INITIATIVE,
   SPHINCTER_LOCATION,
   SPHINCTER_TYPE,
@@ -76,6 +77,16 @@ export function buildSheets(entries: TimelineEntry[]): Sheet[] {
         Medicación: str(e.row["medication_name"]),
         Dosis: str(e.row["dose"]),
         "Efectos secundarios": str(e.row["side_effects"]),
+      })),
+    },
+    {
+      kind: "PERIOD",
+      rows: of("PERIOD").map((e) => ({
+        Inicio: dateTime(str(e.row["period_start"])),
+        Fin: dateTime(str(e.row["period_end"])),
+        Sangrado: PERIOD_FLOW[str(e.row["flow"])] ?? "",
+        Dolor: val(e.row["pain"]),
+        Notas: str(e.row["notes"]),
       })),
     },
   ];

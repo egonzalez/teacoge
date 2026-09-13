@@ -31,6 +31,7 @@ import {
   parseSensory,
   sensoryLabel,
 } from "@/lib/sensory";
+import { ALL_KINDS, KIND_LABEL, type LogKind } from "@/lib/logs";
 
 export function PatientsDialog({
   patients,
@@ -251,6 +252,12 @@ export function PatientForm({
   const [name, setName] = useState(parts[0] ?? "");
   const [surname, setSurname] = useState(parts.slice(1).join(" "));
   const [birth, setBirth] = useState(patient?.birth_date ?? "");
+  const [sex, setSex] = useState(patient?.sex ?? "");
+  const [kinds, setKinds] = useState<LogKind[]>(() => {
+    const saved = patient?.enabled_kinds;
+    if (saved && saved.length > 0) return ALL_KINDS.filter((k) => saved.includes(k));
+    return ALL_KINDS;
+  });
   const [notes, setNotes] = useState(patient?.sensory_notes ?? "");
   const [areas, setAreas] = useState<Record<string, string>>(() => {
     const out: Record<string, string> = {};
@@ -310,6 +317,10 @@ export function PatientForm({
     const values = {
       first_name: `${name.trim()} ${surname.trim()}`,
       birth_date: birth || null,
+      sex: sex || null,
+      enabled_kinds: ALL_KINDS.filter(
+        (k) => kinds.includes(k) && (k !== "PERIOD" || sex === "FEMALE"),
+      ),
       sensory_notes: notes.trim() || null,
       sensory_difficulties: Object.entries(areas).map(([area, value]) => ({
         area,
@@ -465,6 +476,51 @@ export function PatientForm({
               className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
             />
           </label>
+
+          <label className="grid gap-1.5">
+            <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
+              Sexo
+            </span>
+            <select
+              value={sex}
+              onChange={(e) => setSex(e.target.value)}
+              className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+            >
+              <option value="">Sin indicar</option>
+              <option value="FEMALE">Mujer</option>
+              <option value="MALE">Hombre</option>
+            </select>
+          </label>
+
+          <div className="grid gap-2">
+            <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
+              Qué se registra
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {ALL_KINDS.filter((k) => k !== "PERIOD" || sex === "FEMALE").map((k) => {
+                const on = kinds.includes(k);
+                return (
+                  <button
+                    key={k}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() =>
+                      setKinds((prev) =>
+                        prev.includes(k) ? prev.filter((x) => x !== k) : [...prev, k],
+                      )
+                    }
+                    className={
+                      on
+                        ? "rounded-full border-2 border-coral bg-coral/15 px-3 py-1.5 text-[12px] font-bold"
+                        : "rounded-full bg-cream px-3 py-1.5 text-[12px] font-semibold text-ink-soft"
+                    }
+                  >
+                    {KIND_LABEL[k]}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
           <div className="grid gap-2">
             <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
