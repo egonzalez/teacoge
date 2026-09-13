@@ -109,7 +109,7 @@ function AdminPage() {
       {() => (
         <>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="flex-1 text-2xl sm:text-3xl">Administración</h1>
+            <h1 className="flex-1 whitespace-nowrap text-xl sm:text-2xl md:text-3xl">Administración</h1>
             <Link
               to="/accesos"
               className="flex items-center gap-2 rounded-2xl bg-cream px-4 py-3 text-[15px] font-bold"
