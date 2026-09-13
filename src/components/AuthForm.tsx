@@ -341,6 +341,9 @@ export function AuthForm() {
         )}
       </div>
 
+      <footer className="pb-4 text-center text-[11px] text-ink-soft">
+        © {new Date().getFullYear()} TEAcoge
+      </footer>
     </main>
   );
 }
