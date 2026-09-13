@@ -39,8 +39,8 @@ export function FamilySearch({
 
       let q = supabase
         .from("profiles")
-        .select("id, full_name, surname, relation")
-        .eq("role", "FAMILY");
+        .select("id, full_name, surname, relation, role")
+        .in("role", ["FAMILY", "THERAPIST", "EDUCATOR"]);
       if (!isAdmin) q = q.in("id", [...accessByOwner.keys()]);
       const { data: profs, error: pErr } = await q;
       if (pErr) throw new Error(pErr.message);
@@ -51,13 +51,14 @@ export function FamilySearch({
           id: p.id,
           label:
             [
-              p.relation,
+              roleIdentity(p.role, p.relation).label,
               [p.full_name, p.surname].filter(Boolean).join(" ").trim(),
             ]
               .filter(Boolean)
               .join(" · ") || "Familia",
         }))
         .sort((a, b) => a.label.localeCompare(b.label, "es"));
+
       return { families, accessByOwner };
     },
   });
