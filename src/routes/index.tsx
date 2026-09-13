@@ -87,14 +87,15 @@ function LogsPage() {
               <FamilySelector
                 patients={patients}
                 value={familyFilter}
-                onChange={(ownerId) => {
+                onChange={(ownerId: string) => {
                   setFamilyFilter(ownerId);
                   const group =
                     ownerId === "all"
                       ? patients
                       : patients.filter((p) => p.created_by === ownerId);
-                  if (group.length && !group.some((p) => p.id === patient.id)) {
-                    selectPatient(group[0].id);
+                  const first = group[0];
+                  if (first && !group.some((p) => p.id === patient.id)) {
+                    selectPatient(first.id);
                   }
                 }}
               />
