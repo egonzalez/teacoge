@@ -82,8 +82,8 @@ export function UserMenu({
           }
         />
         <span className="hidden min-w-0 flex-col leading-tight sm:flex">
-          <span className="truncate text-[12px] font-bold">{name ?? email}</span>
-          <span className="truncate text-[11px] text-ink-soft">{identity.label}</span>
+          <span className="break-words text-[12px] font-bold">{name ?? email}</span>
+          <span className="break-words text-[11px] text-ink-soft">{identity.label}</span>
         </span>
       </button>
 
@@ -99,11 +99,11 @@ export function UserMenu({
             <div className="flex items-start gap-2">
               <RoleIcon className="mt-1 size-4 text-coral" />
               <div className="min-w-0 flex-1">
-                <p className="truncate font-display text-xl">
+                <p className="break-words font-display text-xl">
                   {name ?? "Tu cuenta"}{" "}
                   <span className="text-[13px] font-bold text-ink-soft">· {identity.label}</span>
                 </p>
-                <p className="truncate text-[13px] text-ink-soft">{email}</p>
+                <p className="break-words text-[13px] text-ink-soft">{email}</p>
               </div>
               <button
                 onClick={() => setOpen(false)}

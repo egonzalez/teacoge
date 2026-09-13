@@ -122,7 +122,7 @@ export function PatientAccessDialog({
           <div className="flex items-center gap-2">
             <UserPlus className="size-5 shrink-0 text-coral" />
             <div className="min-w-0 flex-1">
-              <h2 className="truncate text-xl">Accesos de {patientName}</h2>
+              <h2 className="break-words text-xl">Accesos de {patientName}</h2>
               <p className="text-[13px] text-ink-soft">Quién puede ver o editar sus registros.</p>
             </div>
             <button
@@ -147,8 +147,8 @@ export function PatientAccessDialog({
               <div key={entry.userId} className="rounded-2xl bg-canvas p-2.5">
                 <div className="flex items-start gap-2">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[15px] font-bold">{entry.name}</p>
-                    <p className="truncate text-[12px] text-ink-soft">
+                    <p className="break-words text-[15px] font-bold">{entry.name}</p>
+                    <p className="break-words text-[12px] text-ink-soft">
                       {entry.email ?? "sin correo"}
                       {entry.role ? ` · ${ROLE_LABEL[entry.role] ?? entry.role}` : ""}
                     </p>
@@ -210,7 +210,7 @@ export function PatientAccessDialog({
                 className="flex items-start gap-2 rounded-2xl border-2 border-dashed border-ink/20 bg-cream p-2.5"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[15px] font-bold">{invite.email ?? "Invitación"}</p>
+                  <p className="break-words text-[15px] font-bold">{invite.email ?? "Invitación"}</p>
                   <p className="text-[12px] text-ink-soft">
                     Pendiente de aceptar · {invite.canWrite ? "Edición" : "Ver"}
                   </p>

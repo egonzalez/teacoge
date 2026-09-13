@@ -187,7 +187,7 @@ function HistoryPage() {
                       {KIND_LABEL[kind][0]}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[14px] font-extrabold leading-tight">
+                      <p className="break-words text-[14px] font-extrabold leading-tight">
                         {KIND_LABEL[kind]}
                       </p>
                       <p className="text-[12px] text-ink-soft">{count} reg.</p>
@@ -262,7 +262,7 @@ function HistoryPage() {
                                   </span>
                                   <div className="min-w-0">
                                     <p className="text-[16px] font-bold leading-tight">{e.title}</p>
-                                    <p className="truncate text-[13px] text-ink-soft">
+                                    <p className="break-words text-[13px] text-ink-soft">
                                       {names.get(e.patientId) ?? "Sin nombre"} · {formatTime(e.at)} ·{" "}
                                       {e.subtitle}
                                     </p>
