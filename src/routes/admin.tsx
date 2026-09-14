@@ -160,15 +160,13 @@ function AdminPage() {
 
 
       const data = XLSX.write(book, { type: "array", bookType: "xlsx" }) as ArrayBuffer;
-      const blob = new Blob([data], {
-        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `TEAcoge-admin-${new Date().toISOString().slice(0, 10)}.xlsx`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      saveBlob(
+        new Blob([data], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        }),
+        `TEAcoge-admin-${new Date().toISOString().slice(0, 10)}.xlsx`,
+      );
+
       toast.success("Excel descargado");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "No se pudo exportar");
