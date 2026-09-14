@@ -165,12 +165,13 @@ export function AuthForm() {
         <div>
           <h1 className="text-2xl leading-tight">Iniciar sesión en TEAcoge</h1>
           <p className="text-[13px] text-ink-soft">
-            Registro por voz de conductas, descanso, alimentación, esfínteres y
-            medicación para personas con TEA.
+            Registro de conducta, descanso, alimentación, esfínteres,
+            menstruación y medicación para personas con TEA.
           </p>
           <p className="mt-1 text-[12px] text-ink-soft">
-            Crea y comparte el acceso con familia, terapeutas y docentes. Si
-            eres docente o terapeuta, solicita el acceso a los padres/tutores.
+            Si eres padre/tutor regístrate y concede acceso a
+            docentes/terapeutas. Si eres docente o terapeuta, solicita acceso a
+            padres/tutores.
           </p>
         </div>
       </div>
