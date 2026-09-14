@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 
+import { FamilySearch } from "@/components/FamilySearch";
 import { MicFab } from "@/components/MicFab";
 import { TopBar } from "@/components/TopBar";
 import { SpanishDateInput } from "@/components/SpanishDateTimeInput";
@@ -21,6 +22,9 @@ type ShellRender = (args: {
   loading: boolean;
   selectPatient: (id: string) => void;
   canWrite: boolean;
+  familyFilter: string;
+  familyPatients: Set<string> | null;
+  onFamilyChange: (ownerId: string, patientIds: Set<string> | null) => void;
 }) => ReactNode;
 
 export function AppShell({
@@ -43,6 +47,9 @@ export function AppShell({
   const logs = usePatientLogs(patient?.id);
   const { canWrite } = useCanWritePatient(patient?.id, user?.id, patient?.created_by);
 
+  const [familyFilter, setFamilyFilter] = useState("all");
+  const [familyPatients, setFamilyPatients] = useState<Set<string> | null>(null);
+
   useEffect(() => {
     if (typeof window === "undefined" || adminLoading) return;
     if (canOpenAdminPanel) {
@@ -57,6 +64,17 @@ export function AppShell({
     setSelectedId(id);
     if (typeof window !== "undefined" && !canOpenAdminPanel)
       window.localStorage.setItem(STORE_KEY, id);
+  };
+
+  const onFamilyChange = (ownerId: string, patientIds: Set<string> | null) => {
+    setFamilyFilter(ownerId);
+    setFamilyPatients(patientIds);
+    // Solo abre una persona cuando se elige una familia concreta.
+    if (ownerId !== "all" && patientIds && patientIds.size > 0) {
+      const group = list.filter((p) => patientIds.has(p.id));
+      const first = group[0];
+      if (first) select(first.id);
+    }
   };
 
   return (
@@ -85,7 +103,20 @@ export function AppShell({
 
         {!authLoading && user && !patients.isLoading && !patient && (
           canOpenAdminPanel ? (
-            <PickPatient />
+            <div className="grid gap-3">
+              <div className="card-note p-5">
+                <h1 className="text-2xl">Elige una familia</h1>
+                <p className="mt-2 text-[14px] text-ink-soft">
+                  Busca a la madre o el padre y selecciona la familia para ver sus personas.
+                </p>
+              </div>
+              <FamilySearch
+                patients={list}
+                isAdmin={canOpenAdminPanel}
+                value={familyFilter}
+                onChange={onFamilyChange}
+              />
+            </div>
           ) : canCreate ? (
             <CreatePatient onCreated={() => patients.refetch()} />
           ) : (
@@ -102,6 +133,9 @@ export function AppShell({
               loading: logs.isLoading,
               selectPatient: select,
               canWrite,
+              familyFilter,
+              familyPatients,
+              onFamilyChange,
             })}
             {canWrite && <MicFab patientId={patient.id} />}
           </>
@@ -110,19 +144,6 @@ export function AppShell({
       </main>
     </div>
     </ExportProvider>
-  );
-}
-
-
-function PickPatient() {
-  return (
-    <div className="card-note p-5">
-      <h1 className="text-2xl">Elige una persona</h1>
-      <p className="mt-2 text-[14px] text-ink-soft">
-        Con perfil de Administrador no se abre ninguna persona al entrar. Usa el selector de
-        personas de la barra superior o la pantalla Personas para elegir a quién quieres consultar.
-      </p>
-    </div>
   );
 }
 
@@ -288,4 +309,3 @@ function CreatePatient({ onCreated }: { onCreated: () => void }) {
     </div>
   );
 }
-
