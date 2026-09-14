@@ -198,23 +198,7 @@ export function AuthForm() {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-2">
-              {(["signin", "signup"] as const).map((m) => (
-                <button
-                  key={m}
-                  onClick={() => setMode(m)}
-                  className={
-                    mode === m
-                      ? "rounded-2xl border-2 border-coral bg-coral py-2.5 text-[13px] font-bold text-coral-ink"
-                      : "rounded-2xl bg-canvas py-2.5 text-[13px] font-bold"
-                  }
-                >
-                  {m === "signin" ? "Entrar" : "Registrarse"}
-                </button>
-              ))}
-            </div>
-
-            <form onSubmit={submit} className="mt-4 grid gap-3">
+            <form onSubmit={submit} className="grid gap-3">
               {mode === "signup" && (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-2">
                   <label className="grid min-w-0 gap-1.5">
