@@ -407,10 +407,11 @@ export function PatientForm({
     e.preventDefault();
     if (!name.trim() || !surname.trim()) return;
     setBusy(true);
+    const identity =
+      lockIdentity && patient ? {} : { first_name: `${name.trim()} ${surname.trim()}`, sex: sex || null };
     const values = {
-      first_name: `${name.trim()} ${surname.trim()}`,
+      ...identity,
       birth_date: birth || null,
-      sex: sex || null,
       enabled_kinds: ALL_KINDS.filter(
         (k) => kinds.includes(k) && (k !== "PERIOD" || sex === "FEMALE"),
       ),
