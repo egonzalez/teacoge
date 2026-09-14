@@ -221,6 +221,27 @@ export function PatientsDialog({
                         </span>
                       ) : null}
                     </div>
+
+                    {(pending.data ?? [])
+                      .filter((i) => i.patientId === p.id)
+                      .map((i) => (
+                        <div
+                          key={`${i.patientId}-${i.code}`}
+                          className="mt-2 rounded-2xl border-2 border-dashed border-ink/20 bg-cream p-2.5"
+                        >
+                          <p className="break-words text-[13px] font-bold">
+                            {i.name ?? i.email ?? "Invitación"}{" "}
+                            <span className="text-berry">· Inactivo</span>
+                          </p>
+                          <p className="break-words text-[12px] text-ink-soft">
+                            {i.email ?? "sin correo"}
+                            {i.role ? ` · ${INVITE_ROLE_LABEL[i.role] ?? i.role}` : ""}
+                          </p>
+                          <p className="text-[12px] text-ink-soft">
+                            Invitación pendiente · {i.canWrite ? "Edición" : "Ver"}
+                          </p>
+                        </div>
+                      ))}
                   </div>
                 );
               })}
