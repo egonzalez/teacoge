@@ -38,7 +38,7 @@ import {
 import { ALL_KINDS, KIND_LABEL, type LogKind } from "@/lib/logs";
 
 const INVITE_ROLE_LABEL: Record<string, string> = {
-  FAMILY: "Madre, Padre, Tutor/a legal",
+  FAMILY: "Madre o Padre",
   THERAPIST: "Terapeuta",
   EDUCATOR: "Docente",
   PATIENT_TEA: "Persona TEA",
@@ -257,7 +257,7 @@ export function PatientsDialog({
                 </button>
               ) : (
                 <p className="mt-1 rounded-2xl bg-cream p-3 text-[13px] font-bold text-ink-soft">
-                  Solo las madres, padres o tutores legales pueden crear personas nuevas.
+                  Solo las madres o los padres pueden crear personas nuevas.
                 </p>
               )}
             </div>

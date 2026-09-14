@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { roleIdentity } from "@/lib/roles";
 
 
-/** Buscador de madres, padres y tutores para terapeutas, docentes y administradores. */
+/** Buscador de madres y padres para terapeutas, docentes y administradores. */
 export function FamilySearch({
   patients,
   isAdmin,
@@ -87,8 +87,8 @@ export function FamilySearch({
         <input
           value={term}
           onChange={(e) => setTerm(e.target.value)}
-          aria-label="Buscar madre, padre o tutor"
-          placeholder="Buscar madre, padre o tutor…"
+          aria-label="Buscar madre o padre"
+          placeholder="Buscar madre o padre…"
           className="w-full min-w-0 bg-transparent text-[15px] font-semibold outline-none placeholder:font-normal placeholder:text-ink-soft"
         />
       </div>

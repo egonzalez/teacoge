@@ -51,7 +51,7 @@ const displayName = (p: { full_name: string | null; surname: string | null; emai
   [p.full_name, p.surname].filter(Boolean).join(" ").trim() || p.email || "Sin nombre";
 
 const ACCESS_ROLE_LABEL: Record<string, string> = {
-  FAMILY: "Madre, Padre, Tutor/a legal",
+  FAMILY: "Madre o Padre",
   THERAPIST: "Terapeuta",
   EDUCATOR: "Docente",
 };
