@@ -161,8 +161,9 @@ export const listAllUsersAndPatients = createServerFn({ method: "GET" })
         return {
           id: p.id,
           name: p.first_name,
+          displayName: patientDisplay(p.first_name),
           birthDate: p.birth_date,
-          ownerName: owner ? name(owner) : "Sin propietario",
+          ownerName: owner ? surnameFirst(owner) : "Sin propietario",
           people: [],
           createdAt: p.created_at,
           restricted: true,
@@ -172,13 +173,14 @@ export const listAllUsersAndPatients = createServerFn({ method: "GET" })
       return {
         id: p.id,
         name: p.first_name,
+        displayName: patientDisplay(p.first_name),
         birthDate: p.birth_date,
-        ownerName: owner ? name(owner) : "Sin propietario",
+        ownerName: owner ? surnameFirst(owner) : "Sin propietario",
         people: (access.data ?? [])
           .filter((a) => a.patient_id === p.id)
           .map((a) => {
             const profile = profileById.get(a.user_id);
-            return `${profile ? name(profile) : "Usuario"} (${a.can_write ? "edición" : "ver"})`;
+            return `${profile ? surnameFirst(profile) : "Usuario"} (${a.can_write ? "edición" : "ver"})`;
           }),
         createdAt: p.created_at,
         restricted: false,
