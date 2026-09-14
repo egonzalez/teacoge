@@ -18,6 +18,7 @@ export type AdminUser = {
 export type AdminPatient = {
   id: string;
   name: string;
+  displayName: string;
   birthDate: string | null;
   ownerName: string;
   people: string[];
