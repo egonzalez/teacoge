@@ -71,51 +71,102 @@ function AdminPage() {
     (all.data?.patients ?? []).find((p) => p.id === selectedPatient) ?? null;
 
 
+  const rows = () => {
+    if (!all.data) return { users: [], patients: [] };
+    return {
+      users: all.data.users.map((u) => ({
+        Nombre: u.name,
+        Correo: u.email ?? "",
+        Perfil: u.role,
+        Estado: u.isActive ? "Activo" : u.pendingInvite ? "Pendiente de activación" : "Inactivo",
+        "Personas asignadas": u.patients.join(", "),
+        Alta: new Date(u.createdAt).toLocaleDateString("es-ES"),
+      })),
+      patients: all.data.patients.map((p) => ({
+        Persona: p.name,
+        "Fecha de nacimiento": p.birthDate
+          ? new Date(`${p.birthDate}T12:00:00`).toLocaleDateString("es-ES")
+          : "",
+        "Creada por": p.ownerName,
+        Accesos: p.restricted ? "" : p.people.join(", "),
+        Alta: p.restricted ? "" : new Date(p.createdAt).toLocaleDateString("es-ES"),
+      })),
+    };
+  };
+
+  const saveBlob = (blob: Blob, name: string) => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  };
+
+  const exportPdf = async () => {
+    if (!all.data) return;
+    try {
+      const { users, patients } = rows();
+      const { jsPDF } = await import("jspdf");
+      const doc = new jsPDF({ unit: "pt", format: "a4" });
+      const margin = 40;
+      const width = doc.internal.pageSize.getWidth() - margin * 2;
+      let y = margin;
+      const line = (text: string, size: number, bold = false) => {
+        doc.setFont("helvetica", bold ? "bold" : "normal");
+        doc.setFontSize(size);
+        for (const part of doc.splitTextToSize(text, width) as string[]) {
+          if (y > doc.internal.pageSize.getHeight() - margin) {
+            doc.addPage();
+            y = margin;
+          }
+          doc.text(part, margin, y);
+          y += size + 4;
+        }
+      };
+      line("TEAcoge · Administración", 18, true);
+      line(`Informe generado el ${new Date().toLocaleDateString("es-ES")}`, 10);
+      y += 8;
+      for (const [title, list] of [
+        ["Usuarios", users],
+        ["Personas", patients],
+      ] as const) {
+        y += 6;
+        line(`${title} (${list.length})`, 14, true);
+        for (const row of list) {
+          const text = Object.entries(row)
+            .filter(([, v]) => v !== "")
+            .map(([k, v]) => `${k}: ${v}`)
+            .join(" · ");
+          line(`• ${text}`, 10);
+        }
+        y += 4;
+      }
+      saveBlob(doc.output("blob") as Blob, `TEAcoge-admin-${new Date().toISOString().slice(0, 10)}.pdf`);
+      toast.success("PDF descargado");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "No se pudo exportar");
+    }
+  };
+
   const exportExcel = async () => {
     if (!all.data) return;
     try {
+      const { users, patients } = rows();
       const XLSX = await import("xlsx");
       const book = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(
-        book,
-        XLSX.utils.json_to_sheet(
-          all.data.users.map((u) => ({
-            Nombre: u.name,
-            Correo: u.email ?? "",
-            Perfil: u.role,
-            Estado: u.isActive ? "Activo" : u.pendingInvite ? "Pendiente de activación" : "Inactivo",
-            "Personas asignadas": u.patients.join(", "),
-            Alta: new Date(u.createdAt).toLocaleDateString("es-ES"),
-          })),
-        ),
-        "Usuarios",
-      );
-      XLSX.utils.book_append_sheet(
-        book,
-        XLSX.utils.json_to_sheet(
-          all.data.patients.map((p) => ({
-            Persona: p.name,
-            "Fecha de nacimiento": p.birthDate
-              ? new Date(`${p.birthDate}T12:00:00`).toLocaleDateString("es-ES")
-              : "",
-            "Creada por": p.ownerName,
-            Accesos: p.restricted ? "" : p.people.join(", "),
-            Alta: p.restricted ? "" : new Date(p.createdAt).toLocaleDateString("es-ES"),
-          })),
-        ),
-        "Personas",
-      );
+      XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(users), "Usuarios");
+      XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(patients), "Personas");
+
 
       const data = XLSX.write(book, { type: "array", bookType: "xlsx" }) as ArrayBuffer;
-      const blob = new Blob([data], {
-        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `TEAcoge-admin-${new Date().toISOString().slice(0, 10)}.xlsx`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      saveBlob(
+        new Blob([data], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        }),
+        `TEAcoge-admin-${new Date().toISOString().slice(0, 10)}.xlsx`,
+      );
+
       toast.success("Excel descargado");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "No se pudo exportar");
@@ -126,24 +177,18 @@ function AdminPage() {
     <PageShell>
       {() => (
         <>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center justify-between gap-3">
             <h1 className="min-w-0 flex-1 text-xl sm:text-2xl md:text-3xl">Administración</h1>
             <button
-              onClick={exportExcel}
-              disabled={!all.data}
-              className="flex items-center gap-2 rounded-2xl bg-coral px-4 py-3 text-[15px] font-bold text-coral-ink disabled:opacity-60"
-            >
-              <FileDown className="size-5" />
-              Exportar Excel
-            </button>
-            <button
+              type="button"
               onClick={() => navigate({ to: "/" })}
               aria-label="Cerrar"
-              className="flex items-center justify-center rounded-2xl bg-coral px-3 py-3 text-coral-ink"
+              className="grid size-9 shrink-0 place-items-center rounded-2xl bg-canvas"
             >
-              <X className="size-5" />
+              <X className="size-4" />
             </button>
           </div>
+
 
           <p className="mt-3 flex items-center gap-2 rounded-2xl border-2 border-mint/40 bg-mint/10 p-3 text-[13px] font-bold text-mint">
             <ShieldCheck className="size-4 shrink-0" />
@@ -296,8 +341,28 @@ function AdminPage() {
                   </div>
                 )}
               </section>
+
+              <div className="mt-4 flex flex-wrap gap-2">
+                <button
+                  onClick={exportExcel}
+                  disabled={!all.data}
+                  className="flex items-center gap-2 rounded-2xl bg-coral px-4 py-3 text-[15px] font-bold text-coral-ink disabled:opacity-60"
+                >
+                  <FileDown className="size-5" />
+                  Exportar Excel
+                </button>
+                <button
+                  onClick={exportPdf}
+                  disabled={!all.data}
+                  className="flex items-center gap-2 rounded-2xl bg-coral px-4 py-3 text-[15px] font-bold text-coral-ink disabled:opacity-60"
+                >
+                  <FileDown className="size-5" />
+                  Exportar PDF
+                </button>
+              </div>
             </>
           )}
+
 
           {editUser && <AdminUserDialog userId={editUser} onClose={() => setEditUser(null)} />}
           {editPatient && (
