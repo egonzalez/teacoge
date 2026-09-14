@@ -344,48 +344,13 @@ function AdminPage() {
                 )}
               </section>
 
-              <div className="mt-4">
-                <button
-                  onClick={() => setExportOpen(true)}
-                  disabled={!all.data}
-                  className="flex items-center gap-2 rounded-2xl bg-coral px-4 py-3 text-[15px] font-bold text-coral-ink disabled:opacity-60"
-                >
-                  <FileDown className="size-5" />
-                  Exportar
-                </button>
-              </div>
-            </>
-          )}
-
-
-          {exportOpen && (
-            <div
-              className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-4 sm:items-center"
-              onClick={() => setExportOpen(false)}
-            >
-              <div
-                role="dialog"
-                aria-modal="true"
-                aria-label="Exportar registros"
-                className="w-full max-w-sm rounded-2xl bg-canvas p-5 shadow-xl"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <FileDown className="size-5 text-coral" />
-                    <h2 className="text-[17px] font-extrabold text-ink">Exportar registros</h2>
-                  </div>
-                  <button
-                    type="button"
-                    aria-label="Cerrar"
-                    onClick={() => setExportOpen(false)}
-                    className="flex size-9 items-center justify-center rounded-full bg-canvas-deep text-ink-soft"
-                  >
-                    <X className="size-4" />
-                  </button>
+              <section className="card-note mt-4 p-3.5">
+                <div className="flex items-center gap-2.5">
+                  <FileDown className="size-5 text-coral" />
+                  <h2 className="min-w-0 flex-1 text-[17px] font-extrabold text-ink">Exportar registros</h2>
                 </div>
                 <p className="mt-2 text-[13px] text-ink-soft">Usuarios y personas</p>
-                <div className="mt-4 grid grid-cols-2 gap-3">
+                <div className="mt-3 grid grid-cols-2 gap-3">
                   <button
                     type="button"
                     onClick={() => setExportFormat("excel")}
@@ -416,17 +381,16 @@ function AdminPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    setExportOpen(false);
                     if (exportFormat === "excel") exportExcel();
                     else exportPdf();
                   }}
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-coral px-4 py-3.5 text-[15px] font-bold text-coral-ink"
+                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-coral px-4 py-3.5 text-[15px] font-bold text-coral-ink"
                 >
                   <FileDown className="size-5" />
                   Descargar
                 </button>
-              </div>
-            </div>
+              </section>
+            </>
           )}
 
           {editUser && <AdminUserDialog userId={editUser} onClose={() => setEditUser(null)} />}
