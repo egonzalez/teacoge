@@ -71,7 +71,7 @@ function LogsPage() {
 
   return (
     <AppShell>
-      {({ patient, patients, logs, loading, selectPatient }) => {
+      {({ patient, patients, logs, loading, selectPatient, canWrite }) => {
         const entries = logs?.entries ?? [];
         const KINDS = patientKinds(patient);
         const visiblePatients =
