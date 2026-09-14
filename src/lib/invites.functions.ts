@@ -169,6 +169,15 @@ export const redeemInvite = createServerFn({ method: "POST" })
     if (new Date(first.expires_at).getTime() < Date.now())
       throw new Error("La invitación ha caducado. Pide una nueva.");
 
+    const { data: authUser, error: authUserError } = await supabaseAdmin.auth.admin.getUserById(
+      context.userId,
+    );
+    if (authUserError || !authUser.user) throw new Error("No se pudo comprobar la cuenta invitada.");
+    if ((authUser.user.email ?? "").toLowerCase() !== (first.email ?? "").toLowerCase())
+      throw new Error("Esta invitación pertenece a otro correo.");
+    if (authUser.user.user_metadata?.password_set !== true)
+      throw new Error("Primero debes crear y confirmar tu contraseña inicial.");
+
     const { error: accessError } = await supabaseAdmin.from("patient_access").upsert(
       invites.map((invite) => ({
         patient_id: invite.patient_id,
@@ -198,10 +207,18 @@ export const redeemInvite = createServerFn({ method: "POST" })
       if (levelError) throw new Error(levelError.message);
     }
 
-    await supabaseAdmin
+    const acceptedAt = new Date().toISOString();
+    const { error: acceptedError } = await supabaseAdmin
       .from("patient_invites")
-      .update({ accepted_at: new Date().toISOString(), accepted_by: context.userId })
+      .update({ accepted_at: acceptedAt, accepted_by: context.userId })
       .eq("code", code);
+    if (acceptedError) throw new Error(acceptedError.message);
+
+    const { error: activationError } = await supabaseAdmin
+      .from("profiles")
+      .update({ activated_at: acceptedAt })
+      .eq("id", context.userId);
+    if (activationError) throw new Error(activationError.message);
 
     return { patientId: first.patient_id, count: invites.length };
   });

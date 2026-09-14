@@ -113,20 +113,14 @@ function InvitePage() {
     }
     setBusy(true);
     try {
-      const { error } = await supabase.auth.updateUser({ password });
+      const { error } = await supabase.auth.updateUser({
+        password,
+        data: { password_set: true },
+      });
       if (error) throw error;
       if (!user || !activationCode) throw new Error("No se encuentra el código de la invitación.");
 
       await redeem({ data: { code: activationCode } });
-      const { error: profileError } = await supabase
-        .from("profiles")
-        .update({ activated_at: new Date().toISOString() })
-        .eq("id", user.id);
-      if (profileError) throw profileError;
-      const { error: metadataError } = await supabase.auth.updateUser({
-        data: { password_set: true },
-      });
-      if (metadataError) throw metadataError;
 
       window.sessionStorage.removeItem("autoabc-invite");
       setPassword("");
@@ -134,6 +128,7 @@ function InvitePage() {
       setPasswordDone(true);
       toast.success("Cuenta activada: ya puedes entrar con tu correo y contraseña");
     } catch (err) {
+      await supabase.auth.updateUser({ data: { password_set: false } }).catch(() => undefined);
       toast.error(authErrorText(err, "No se pudo activar la cuenta"));
     } finally {
       setBusy(false);
