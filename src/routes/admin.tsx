@@ -236,7 +236,7 @@ function AdminPage() {
                     <option value="">Elige un usuario…</option>
                     {filteredUsers.map((u) => (
                       <option key={u.id} value={u.id}>
-                        {u.name}
+                        {u.displayName}
                         {u.email ? ` · ${u.email}` : ""}
                         {!u.isActive ? (u.pendingInvite ? " · PENDIENTE" : " · INACTIVO") : ""}
                       </option>
