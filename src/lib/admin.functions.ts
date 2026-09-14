@@ -5,6 +5,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 export type AdminUser = {
   id: string;
   name: string;
+  displayName: string;
   email: string | null;
   role: string;
   createdAt: string;
