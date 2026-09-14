@@ -42,7 +42,7 @@ const sections = [
   },
   {
     title: "5. Roles y acceso compartido",
-    body: "Al crear una cuenta eliges un rol: Madre o Padre, Terapeuta o Docente. Las personas con rol familiar (Madre, Padre o Tutor/a legal) pueden crear personas y gestionar todos sus datos. Terapeutas y Docentes pueden registrar observaciones, pero no crear personas, ni modificar accesos, medicación o conductas. Quien crea una persona puede invitar a otras mediante un enlace enviado por correo; el acceso puede ser de Administración, Edición o Solo lectura. Eres responsable de a quién envías invitaciones y de retirar los accesos que ya no sean necesarios.",
+    body: "Al crear una cuenta eliges un rol: Madre, Padre, Terapeuta o Docente. Las personas con rol familiar (Madre o Padre) pueden crear personas y gestionar todos sus datos. Terapeutas y Docentes pueden registrar observaciones, pero no crear personas, ni modificar accesos, medicación o conductas. Quien crea una persona puede invitar a otras mediante un enlace enviado por correo; el acceso puede ser de Administración, Edición o Solo lectura. Eres responsable de a quién envías invitaciones y de retirar los accesos que ya no sean necesarios.",
   },
   {
     title: "6. Administración",
@@ -58,7 +58,7 @@ const sections = [
   },
   {
     title: "9. Fotografías e informes",
-    body: "Puedes añadir una foto de la persona y de tu propio perfil, así como subir informes médicos en PDF. Las fotos de las personas se almacenan en un espacio privado al que solo acceden quienes tienen permiso. Los informes en PDF solo pueden subirlos Madre, Padre o Tutor/a legal.",
+    body: "Puedes añadir una foto de la persona y de tu propio perfil, así como subir informes médicos en PDF. Las fotos de las personas se almacenan en un espacio privado al que solo acceden quienes tienen permiso. Los informes en PDF solo pueden subirlos la madre o el padre.",
   },
   {
     title: "10. Exportación de datos",
