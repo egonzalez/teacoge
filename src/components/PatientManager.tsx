@@ -690,9 +690,9 @@ export function PatientForm({
               className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
             />
           </label>
-        </div>
+        </fieldset>
 
-        {patient && !canDelete && (
+        {patient && !canDelete && !readOnly && (
           <p className="mt-3 rounded-2xl bg-cream p-3 text-[13px] font-bold text-ink-soft">
             Solo quien creó esta persona puede eliminarla.
           </p>
@@ -705,15 +705,25 @@ export function PatientForm({
         )}
 
         <div className="mt-4 flex gap-2">
-          <button
-            type="submit"
-            disabled={busy || !name.trim() || !surname.trim()}
-            className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink disabled:opacity-60"
-          >
-            {busy && <Loader2 className="size-4 animate-spin" />}
-            {patient ? "Guardar cambios" : "Añadir persona"}
-          </button>
-          {patient && canDelete && (
+          {readOnly ? (
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink"
+            >
+              Cerrar
+            </button>
+          ) : (
+            <button
+              type="submit"
+              disabled={busy || !name.trim() || !surname.trim()}
+              className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink disabled:opacity-60"
+            >
+              {busy && <Loader2 className="size-4 animate-spin" />}
+              {patient ? "Guardar cambios" : "Añadir persona"}
+            </button>
+          )}
+          {patient && canDelete && !readOnly && (
             <button
               type="button"
               onClick={() => (confirm ? remove() : setConfirm(true))}
