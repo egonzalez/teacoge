@@ -199,6 +199,19 @@ export const shareAccess = createServerFn({ method: "POST" })
       .ilike("email", email)
       .maybeSingle();
 
+    // Puede existir la cuenta de acceso aunque su ficha se haya borrado.
+    let authUserId: string | null = profile?.id ?? null;
+    if (!authUserId) {
+      for (let page = 1; page <= 10 && !authUserId; page++) {
+        const { data: list } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: 200 });
+        const users = list?.users ?? [];
+        const found = users.find((u) => (u.email ?? "").toLowerCase() === email);
+        if (found) authUserId = found.id;
+        if (users.length < 200) break;
+      }
+    }
+
+
     // Solo se concede el acceso al momento si la cuenta ya está activada.
     // Si aún no lo está, se crea una invitación que guarda el perfil y el
     // permiso elegidos, y que se aplican al aceptarla.
