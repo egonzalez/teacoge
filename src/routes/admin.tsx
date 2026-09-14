@@ -183,6 +183,7 @@ function AdminPage() {
                       <option key={u.id} value={u.id}>
                         {u.name}
                         {u.email ? ` · ${u.email}` : ""}
+                        {!u.isActive ? (u.pendingInvite ? " · PENDIENTE" : " · INACTIVO") : ""}
                       </option>
                     ))}
                   </select>

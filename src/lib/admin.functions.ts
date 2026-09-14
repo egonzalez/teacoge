@@ -183,6 +183,7 @@ export type AdminUserDetail = {
   isAdmin: boolean;
   /** Los administradores pueden editar y eliminar cuentas. */
   canManageUser: boolean;
+  isActive: boolean;
 };
 
 export const getAdminUserDetail = createServerFn({ method: "POST" })
@@ -199,7 +200,7 @@ export const getAdminUserDetail = createServerFn({ method: "POST" })
     const [profile, profiles, patients, access, authUser, platformRole] = await Promise.all([
       supabaseAdmin
         .from("profiles")
-        .select("id, full_name, surname, email, role")
+        .select("id, full_name, surname, email, role, activated_at")
         .eq("id", data.userId)
         .maybeSingle(),
       supabaseAdmin.from("profiles").select("id, full_name, surname, email"),
@@ -247,7 +248,7 @@ export const getAdminUserDetail = createServerFn({ method: "POST" })
       patients: list,
       isAdmin: Boolean(platformRole.data),
       canManageUser: true,
-
+      isActive: Boolean(profile.data?.activated_at),
     };
   });
 
