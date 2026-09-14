@@ -182,16 +182,41 @@ function InvitePage() {
                 <p className="text-[14px] text-ink-soft">
                   Elige una contraseña para entrar a partir de ahora con {user.email}.
                 </p>
+                <div className="flex items-center gap-2 rounded-2xl bg-canvas px-3">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    required
+                    minLength={6}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    autoComplete="new-password"
+                    placeholder="Mínimo 6 caracteres"
+                    className="min-w-0 flex-1 bg-transparent py-3 text-[15px] font-semibold outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? "Ocultar contraseñas" : "Ver contraseñas"}
+                    className="shrink-0 text-ink-soft"
+                  >
+                    {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+                  </button>
+                </div>
                 <input
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   required
                   minLength={6}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  value={password2}
+                  onChange={(e) => setPassword2(e.target.value)}
                   autoComplete="new-password"
-                  placeholder="Mínimo 6 caracteres"
+                  placeholder="Repite la contraseña"
                   className="rounded-2xl bg-canvas px-3 py-3 text-[15px] font-semibold outline-none"
                 />
+                {password2.length > 0 && password !== password2 && (
+                  <p className="text-[13px] font-semibold text-coral">
+                    Las contraseñas no coinciden
+                  </p>
+                )}
                 <button
                   type="submit"
                   disabled={busy}
