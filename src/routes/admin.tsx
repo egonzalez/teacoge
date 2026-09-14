@@ -342,22 +342,14 @@ function AdminPage() {
                 )}
               </section>
 
-              <div className="mt-4 flex flex-wrap gap-2">
+              <div className="mt-4">
                 <button
-                  onClick={exportExcel}
+                  onClick={() => setExportOpen(true)}
                   disabled={!all.data}
                   className="flex items-center gap-2 rounded-2xl bg-coral px-4 py-3 text-[15px] font-bold text-coral-ink disabled:opacity-60"
                 >
                   <FileDown className="size-5" />
-                  Exportar Excel
-                </button>
-                <button
-                  onClick={exportPdf}
-                  disabled={!all.data}
-                  className="flex items-center gap-2 rounded-2xl bg-coral px-4 py-3 text-[15px] font-bold text-coral-ink disabled:opacity-60"
-                >
-                  <FileDown className="size-5" />
-                  Exportar PDF
+                  Exportar
                 </button>
               </div>
             </>
