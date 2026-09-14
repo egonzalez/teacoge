@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { FileDown, ShieldCheck, X } from "lucide-react";
+import { FileDown, FileSpreadsheet, FileText, ShieldCheck, X } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -55,6 +55,8 @@ function AdminPage() {
     ownerName: string;
   } | null>(null);
   const [userQuery, setUserQuery] = useState("");
+  const [exportOpen, setExportOpen] = useState(false);
+  const [exportFormat, setExportFormat] = useState<"excel" | "pdf">("excel");
   const [patientQuery, setPatientQuery] = useState("");
   const [selectedUser, setSelectedUser] = useState("");
   const [selectedPatient, setSelectedPatient] = useState("");
