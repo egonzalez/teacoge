@@ -169,9 +169,9 @@ export function AuthForm() {
             menstruación y medicación para personas con TEA.
           </p>
           <p className="mt-1 text-[12px] text-ink-soft">
-            Si eres padre/tutor regístrate y concede acceso a
+            Si eres madre o padre regístrate y concede acceso a
             docentes/terapeutas. Si eres docente o terapeuta, solicita acceso a
-            padres/tutores.
+            madres y padres.
           </p>
         </div>
       </div>

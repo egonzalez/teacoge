@@ -50,7 +50,7 @@ function LogsPage() {
   const { isGuardian } = useIsGuardian(user?.id);
   const { role } = useProfileIdentity(user?.id);
   const canEditExisting = isAdmin || isGuardian;
-  const showFamilyFilter = canOpenAdminPanel || role === "THERAPIST" || role === "EDUCATOR";
+  const showFamilyFilter = canOpenAdminPanel;
   const [term, setTerm] = useState("");
   const [familyFilter, setFamilyFilter] = useState("all");
   const [familyPatients, setFamilyPatients] = useState<Set<string> | null>(null);

@@ -51,7 +51,7 @@ export function useIsGuardian(userId: string | undefined) {
   return { isGuardian: query.data?.role === "FAMILY", loading: query.isLoading };
 }
 
-/** Rol y vínculo (Madre, Padre, Tutor/a, Especialista, Educador/a). */
+/** Rol y vínculo (Madre, Padre, Especialista, Educador/a). */
 export function useProfileIdentity(userId: string | undefined) {
   const query = useProfile(userId);
   const row = query.data as
