@@ -120,6 +120,11 @@ export const listAllUsersAndPatients = createServerFn({ method: "GET" })
       pendingInvite: Boolean(p.email && pendingEmails.has(p.email.toLowerCase())),
     }));
 
+    users.sort((a, b) =>
+      (aSurname ?? "").localeCompare(bSurname ?? "", "es") ||
+      (aName ?? "").localeCompare(bName ?? "", "es"),
+    );
+
 
     const list: AdminPatient[] = (patients.data ?? []).map((p) => {
       const owner = profileById.get(p.created_by);
