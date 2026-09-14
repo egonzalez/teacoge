@@ -407,8 +407,9 @@ export function PatientForm({
     e.preventDefault();
     if (!name.trim() || !surname.trim()) return;
     setBusy(true);
+    const fullName = `${name.trim()} ${surname.trim()}`;
     const identity =
-      lockIdentity && patient ? {} : { first_name: `${name.trim()} ${surname.trim()}`, sex: sex || null };
+      lockIdentity && patient ? {} : { first_name: fullName, sex: sex || null };
     const values = {
       ...identity,
       birth_date: birth || null,
