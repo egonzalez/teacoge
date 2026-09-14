@@ -198,23 +198,7 @@ export function AuthForm() {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-2">
-              {(["signin", "signup"] as const).map((m) => (
-                <button
-                  key={m}
-                  onClick={() => setMode(m)}
-                  className={
-                    mode === m
-                      ? "rounded-2xl border-2 border-coral bg-coral py-2.5 text-[13px] font-bold text-coral-ink"
-                      : "rounded-2xl bg-canvas py-2.5 text-[13px] font-bold"
-                  }
-                >
-                  {m === "signin" ? "Entrar" : "Registrarse"}
-                </button>
-              ))}
-            </div>
-
-            <form onSubmit={submit} className="mt-4 grid gap-3">
+            <form onSubmit={submit} className="grid gap-3">
               {mode === "signup" && (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-2">
                   <label className="grid min-w-0 gap-1.5">
@@ -320,13 +304,34 @@ export function AuthForm() {
             </form>
 
             {mode === "signin" && (
+              <>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => setMode("signup")}
+                  className="mt-3 w-full rounded-2xl bg-canvas py-3.5 text-[15px] font-bold disabled:opacity-60"
+                >
+                  Registrarse
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void recover()}
+                  className="mt-2 w-full rounded-2xl bg-canvas py-3 text-[14px] font-bold disabled:opacity-60"
+                >
+                  He olvidado mi contraseña
+                </button>
+              </>
+            )}
+
+            {mode === "signup" && (
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => void recover()}
+                onClick={() => setMode("signin")}
                 className="mt-3 w-full rounded-2xl bg-canvas py-3 text-[14px] font-bold disabled:opacity-60"
               >
-                He olvidado mi contraseña
+                Volver a entrar
               </button>
             )}
           </>
