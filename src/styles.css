@@ -3,6 +3,10 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+/* Orientación y alturas de pantalla (móvil apaisado, tablet). */
+@custom-variant landscape (@media (orientation: landscape));
+@custom-variant portrait (@media (orientation: portrait));
+@custom-variant short (@media (max-height: 560px));
 
 /*
  * Design system definition.
