@@ -299,7 +299,7 @@ function AdminPage() {
                     <option value="">Elige una persona…</option>
                     {filteredPatients.map((p) => (
                       <option key={p.id} value={p.id}>
-                        {p.name}
+                        {p.displayName}
                       </option>
                     ))}
                   </select>
