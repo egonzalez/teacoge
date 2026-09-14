@@ -310,7 +310,7 @@ html.theme-light {
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  scroll-padding-bottom: env(safe-area-inset-bottom);
 }
 
 /* En móvil apaisado la ventana aprovecha casi todo el alto disponible. */
