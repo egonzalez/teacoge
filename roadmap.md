@@ -1,4 +1,6 @@
 # Tareas
 
-- [x] Buscador de familias (madres/padres/tutores) en pantalla principal con combo y filtrado de personas por acceso.
-- [x] Mismo filtro de familia en el panel Personas (componente compartido FamilySearch).
+- [x] Perfil "Apoyo" igual que Docente y Terapeuta.
+- [x] Medicación solo para madres/padres (y administradores); no familia no edita la ficha.
+- [ ] Permisos de ficha: solo ver = lectura; edición = todo menos nombre, apellidos y sexo; madres/padres = todo.
+- [ ] Administrador al entrar: no mostrar ninguna persona; Familia ordenada por apellidos y sin el propio administrador.

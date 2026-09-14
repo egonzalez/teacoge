@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
   Check,
+  Eye,
   History as HistoryIcon,
   Loader2,
   Pencil,
@@ -79,6 +80,23 @@ export function PatientsDialog({
       ? patients
       : patients.filter((p) => familyPatients.has(p.id));
 
+  const myAccess = useQuery({
+    queryKey: ["my-access", currentUserId],
+    enabled: Boolean(currentUserId),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("patient_access")
+        .select("patient_id, can_write")
+        .eq("user_id", currentUserId ?? "");
+      if (error) throw new Error(error.message);
+      return data ?? [];
+    },
+  });
+  const canWriteFor = (p: Patient) =>
+    canOpenAdminPanel ||
+    p.created_by === currentUserId ||
+    Boolean(myAccess.data?.find((a) => a.patient_id === p.id)?.can_write);
+
   const loadPending = useServerFn(listPendingInvites);
   const patientIds = patients.map((p) => p.id);
   const pending = useQuery({
@@ -133,6 +151,7 @@ export function PatientsDialog({
               {visiblePatients.map((p) => {
                 const on = p.id === selectedId;
                 const owner = p.created_by === currentUserId;
+                const canEdit = canWriteFor(p);
                 const areas = parseSensory(p.sensory_difficulties);
                 const behaviors = parseBehaviors(p.behaviors);
                 return (
@@ -162,10 +181,10 @@ export function PatientsDialog({
                       <button
                         type="button"
                         onClick={() => setEditing(p)}
-                        aria-label={`Editar ${p.first_name}`}
+                        aria-label={`${canEdit ? "Editar" : "Ver ficha de"} ${p.first_name}`}
                         className="grid size-9 shrink-0 place-items-center rounded-2xl bg-cream"
                       >
-                        <Pencil className="size-4" />
+                        {canEdit ? <Pencil className="size-4" /> : <Eye className="size-4" />}
                       </button>
                     </div>
 
@@ -192,14 +211,16 @@ export function PatientsDialog({
                     )}
 
                     <div className="mt-2 grid grid-cols-2 gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setMeds(p)}
-                        className="flex items-center justify-center gap-1.5 rounded-xl bg-cream px-2 py-2 text-[12px] font-bold"
-                      >
-                        <Pill className="size-3.5" />
-                        Medicación
-                      </button>
+                      {canManage && (
+                        <button
+                          type="button"
+                          onClick={() => setMeds(p)}
+                          className="flex items-center justify-center gap-1.5 rounded-xl bg-cream px-2 py-2 text-[12px] font-bold"
+                        >
+                          <Pill className="size-3.5" />
+                          Medicación
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => setHistory(p)}
@@ -271,6 +292,8 @@ export function PatientsDialog({
         <PatientForm
           patient={editing === "new" ? null : editing}
           canDelete={editing !== "new" && (editing.created_by === currentUserId || canManage)}
+          readOnly={editing !== "new" && !canWriteFor(editing)}
+          lockIdentity={editing !== "new" && !canManage}
           onClose={() => setEditing(null)}
           onSelect={onSelect}
         />
@@ -307,11 +330,15 @@ export function PatientsDialog({
 export function PatientForm({
   patient,
   canDelete,
+  readOnly = false,
+  lockIdentity = false,
   onClose,
   onSelect,
 }: {
   patient: Patient | null;
   canDelete: boolean;
+  readOnly?: boolean;
+  lockIdentity?: boolean;
   onClose: () => void;
   onSelect: (id: string) => void;
 }) {
@@ -381,10 +408,12 @@ export function PatientForm({
     e.preventDefault();
     if (!name.trim() || !surname.trim()) return;
     setBusy(true);
+    const fullName = `${name.trim()} ${surname.trim()}`;
+    const identity =
+      lockIdentity && patient ? {} : { first_name: fullName, sex: sex || null };
     const values = {
-      first_name: `${name.trim()} ${surname.trim()}`,
+      ...identity,
       birth_date: birth || null,
-      sex: sex || null,
       enabled_kinds: ALL_KINDS.filter(
         (k) => kinds.includes(k) && (k !== "PERIOD" || sex === "FEMALE"),
       ),
@@ -408,7 +437,9 @@ export function PatientForm({
     }
     const res = patient
       ? await supabase.from("patients").update(values).eq("id", patient.id)
-      : await supabase.from("patients").insert({ ...values, created_by: createdBy! });
+      : await supabase
+          .from("patients")
+          .insert({ ...values, first_name: fullName, created_by: createdBy! });
     if (res.error) {
       setBusy(false);
       toast.error(res.error.message);
@@ -419,7 +450,7 @@ export function PatientForm({
       const { data: created } = await supabase
         .from("patients")
         .select("id")
-        .eq("first_name", values.first_name)
+        .eq("first_name", fullName)
         .order("created_at", { ascending: false })
         .limit(1)
         .maybeSingle();
@@ -467,9 +498,11 @@ export function PatientForm({
   return (
     <ModalPortal>
     <div className="fixed inset-0 z-[110] flex items-end justify-center overflow-y-auto bg-ink/70 px-3 py-4 backdrop-blur-sm sm:items-center">
-      <form onSubmit={save} className="card-note modal-panel w-full max-w-md p-4">
+      <form onSubmit={readOnly ? (e) => e.preventDefault() : save} className="card-note modal-panel w-full max-w-md p-4">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-xl">{patient ? "Editar persona" : "Nueva persona"}</h2>
+          <h2 className="text-xl">
+            {patient ? (readOnly ? "Ficha de la persona" : "Editar persona") : "Nueva persona"}
+          </h2>
           <button
             type="button"
             onClick={onClose}
@@ -480,7 +513,16 @@ export function PatientForm({
           </button>
         </div>
 
-        <div className="mt-3 grid gap-3">
+        <fieldset disabled={readOnly} className="mt-3 grid gap-3">
+          {readOnly ? (
+            <p className="rounded-2xl bg-cream p-3 text-[13px] font-bold text-ink-soft">
+              Con permiso de solo ver no puedes modificar esta ficha.
+            </p>
+          ) : lockIdentity && patient ? (
+            <p className="rounded-2xl bg-cream p-3 text-[13px] font-bold text-ink-soft">
+              Solo las madres o los padres pueden cambiar el nombre, los apellidos y el sexo.
+            </p>
+          ) : null}
           <label className="grid gap-1.5">
             <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
               Nombre
@@ -489,8 +531,9 @@ export function PatientForm({
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
+              disabled={lockIdentity}
               placeholder="Mateo"
-              className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+              className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none disabled:opacity-70"
             />
           </label>
           <label className="grid gap-1.5">
@@ -501,8 +544,9 @@ export function PatientForm({
               value={surname}
               onChange={(e) => setSurname(e.target.value)}
               required
+              disabled={lockIdentity}
               placeholder="García"
-              className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+              className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none disabled:opacity-70"
             />
           </label>
 
@@ -520,17 +564,19 @@ export function PatientForm({
                 className="size-16"
               />
             )}
-            <label className="grid flex-1 gap-1.5">
-              <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
-                Foto (opcional)
-              </span>
-              <FileInput
-                value={photoFile}
-                onChange={pickPhoto}
-                label="Elegir foto"
-                showFileName
-              />
-            </label>
+            {!readOnly && (
+              <label className="grid flex-1 gap-1.5">
+                <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
+                  Foto (opcional)
+                </span>
+                <FileInput
+                  value={photoFile}
+                  onChange={pickPhoto}
+                  label="Elegir foto"
+                  showFileName
+                />
+              </label>
+            )}
           </div>
 
           <label className="grid gap-1.5">
@@ -551,7 +597,8 @@ export function PatientForm({
             <select
               value={sex}
               onChange={(e) => setSex(e.target.value)}
-              className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+              disabled={lockIdentity}
+              className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none disabled:opacity-70"
             >
               <option value="">Sin indicar</option>
               <option value="FEMALE">Mujer</option>
@@ -679,9 +726,9 @@ export function PatientForm({
               className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
             />
           </label>
-        </div>
+        </fieldset>
 
-        {patient && !canDelete && (
+        {patient && !canDelete && !readOnly && (
           <p className="mt-3 rounded-2xl bg-cream p-3 text-[13px] font-bold text-ink-soft">
             Solo quien creó esta persona puede eliminarla.
           </p>
@@ -694,15 +741,25 @@ export function PatientForm({
         )}
 
         <div className="mt-4 flex gap-2">
-          <button
-            type="submit"
-            disabled={busy || !name.trim() || !surname.trim()}
-            className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink disabled:opacity-60"
-          >
-            {busy && <Loader2 className="size-4 animate-spin" />}
-            {patient ? "Guardar cambios" : "Añadir persona"}
-          </button>
-          {patient && canDelete && (
+          {readOnly ? (
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink"
+            >
+              Cerrar
+            </button>
+          ) : (
+            <button
+              type="submit"
+              disabled={busy || !name.trim() || !surname.trim()}
+              className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink disabled:opacity-60"
+            >
+              {busy && <Loader2 className="size-4 animate-spin" />}
+              {patient ? "Guardar cambios" : "Añadir persona"}
+            </button>
+          )}
+          {patient && canDelete && !readOnly && (
             <button
               type="button"
               onClick={() => (confirm ? remove() : setConfirm(true))}

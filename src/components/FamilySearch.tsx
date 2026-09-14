@@ -47,19 +47,23 @@ export function FamilySearch({
       const { data: profs, error: pErr } = await q;
       if (pErr) throw new Error(pErr.message);
 
+      const { data: me } = await supabase.auth.getUser();
+      const myId = me.user?.id ?? null;
+
       const families = (profs ?? [])
-        .filter((p) => isAdmin || accessByOwner.has(p.id))
+        .filter((p) => (isAdmin || accessByOwner.has(p.id)) && p.id !== myId)
         .map((p) => ({
           id: p.id,
+          sortKey: [p.surname, p.full_name].filter(Boolean).join(" ").trim().toLowerCase(),
           label:
             [
               roleIdentity(p.role, p.relation).label,
-              [p.full_name, p.surname].filter(Boolean).join(" ").trim(),
+              [p.surname, p.full_name].filter(Boolean).join(", ").trim(),
             ]
               .filter(Boolean)
               .join(" · ") || "Familia",
         }))
-        .sort((a, b) => a.label.localeCompare(b.label, "es"));
+        .sort((a, b) => a.sortKey.localeCompare(b.sortKey, "es"));
 
       return { families, accessByOwner };
     },
