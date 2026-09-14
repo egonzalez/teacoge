@@ -38,6 +38,7 @@ export const Route = createFileRoute("/admin")({
 });
 
 function AdminPage() {
+  const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
   const load = useServerFn(listAllUsersAndPatients);
   const all = useQuery({
