@@ -112,6 +112,10 @@ function InvitePage() {
 
   const savePassword = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (password !== password2) {
+      toast.error("Las contraseñas no coinciden");
+      return;
+    }
     setBusy(true);
     const { error } = await supabase.auth.updateUser({
       password,
