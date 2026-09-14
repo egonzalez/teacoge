@@ -65,3 +65,31 @@ export function useProfileIdentity(userId: string | undefined) {
     loading: query.isLoading,
   };
 }
+
+/** Permiso de edición sobre una persona concreta (creador, administrador o acceso de Edición). */
+export function useCanWritePatient(
+  patientId: string | undefined,
+  userId: string | undefined,
+  createdBy?: string | null,
+) {
+  const { isAdmin } = useIsAdmin(userId);
+  const query = useQuery({
+    queryKey: ["can-write", patientId, userId],
+    enabled: Boolean(patientId && userId),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("patient_access")
+        .select("can_write")
+        .eq("patient_id", patientId ?? "")
+        .eq("user_id", userId ?? "")
+        .maybeSingle();
+      if (error) throw new Error(error.message);
+      return Boolean(data?.can_write);
+    },
+  });
+  const isOwner = Boolean(createdBy && userId && createdBy === userId);
+  return {
+    canWrite: isAdmin || isOwner || Boolean(query.data),
+    loading: query.isLoading,
+  };
+}
