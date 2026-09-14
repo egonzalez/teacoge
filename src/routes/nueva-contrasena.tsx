@@ -75,7 +75,7 @@ function NewPasswordPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4 py-10">
       <div className="mb-5 flex items-center gap-3">
-        <img src="/logo.png" alt="TEAcoge" width={44} height={44} className="size-11 rounded-2xl" />
+        <img src="/logo.png" alt="TEAcoge" width={48} height={48} className="size-12 shrink-0 rounded-2xl object-contain" />
         <div>
           <h1 className="text-2xl leading-tight">Nueva contraseña</h1>
           <p className="text-[13px] text-ink-soft">Escribe la contraseña con la que quieres entrar.</p>

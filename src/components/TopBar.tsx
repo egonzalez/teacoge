@@ -28,7 +28,7 @@ export function TopBar({
             width={36}
             height={36}
             loading="eager"
-            className="size-9 shrink-0 rounded-2xl"
+            className="size-9 shrink-0 rounded-2xl object-contain"
           />
           <span className="font-display text-base font-semibold">TEAcoge</span>
         </Link>
