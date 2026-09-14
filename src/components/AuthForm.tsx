@@ -3,9 +3,6 @@ import { useNavigate } from "@tanstack/react-router";
 import { Loader2, Mail } from "lucide-react";
 import { toast } from "sonner";
 
-import { useServerFn } from "@tanstack/react-start";
-
-import { redeemInvite } from "@/lib/invites.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { authErrorText } from "@/lib/authErrors";
 import { useAuth } from "@/hooks/useAuth";
@@ -56,7 +53,6 @@ export function AuthForm() {
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [sentKind, setSentKind] = useState<"signup" | "recovery">("signup");
-  const redeem = useServerFn(redeemInvite);
 
   useEffect(() => {
     if (loading || !user) return;
@@ -86,14 +82,8 @@ export function AuthForm() {
       navigate({ to: "/", replace: true });
       return;
     }
-    window.sessionStorage.removeItem("autoabc-invite");
-    redeem({ data: { code } })
-      .then(() => toast.success("Invitación aceptada: ya tienes acceso"))
-      .catch((err: unknown) =>
-        toast.error(authErrorText(err, "No se pudo usar la invitación")),
-      )
-      .finally(() => navigate({ to: "/", replace: true }));
-  }, [loading, user, navigate, redeem]);
+    navigate({ to: "/invitacion", search: { code }, replace: true });
+  }, [loading, user, navigate]);
 
   /** Envía el enlace para crear una contraseña nueva. */
   const recover = async () => {

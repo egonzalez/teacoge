@@ -51,6 +51,7 @@ function InvitePage() {
   const [password2, setPassword2] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [passwordDone, setPasswordDone] = useState(false);
+  const [activationCode, setActivationCode] = useState<string | null>(null);
   const redeem = useServerFn(redeemInvite);
   const peek = useServerFn(peekInvite);
   const myAccess = useServerFn(listMyAccess);
@@ -71,6 +72,7 @@ function InvitePage() {
     if (loading || !user || step !== "idle") return;
     setStep("redeeming");
     const stored = code ?? window.sessionStorage.getItem("autoabc-invite");
+    setActivationCode(stored);
     const metadata = user.user_metadata as
       | { full_name?: string; surname?: string; role?: string }
       | undefined;
@@ -92,18 +94,11 @@ function InvitePage() {
         },
         { onConflict: "id" },
       );
-    })();
-    if (!stored) {
       setStep("ready");
-      return;
-    }
-    window.sessionStorage.removeItem("autoabc-invite");
-    redeem({ data: { code: stored } })
-      .then(() => toast.success("Invitación aceptada: ya tienes acceso"))
-      .catch((err: unknown) =>
-        toast.error(authErrorText(err, "No se pudo usar la invitación")),
-      )
-      .finally(() => setStep("ready"));
+    })().catch((err: unknown) => {
+      toast.error(authErrorText(err, "No se pudo preparar la activación"));
+      setStep("ready");
+    });
   }, [loading, user, code, redeem, step]);
 
   const alreadyHasPassword = Boolean(
@@ -117,24 +112,32 @@ function InvitePage() {
       return;
     }
     setBusy(true);
-    const { error } = await supabase.auth.updateUser({
-      password,
-      data: { password_set: true },
-    });
-    setBusy(false);
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-    if (user) {
-      await supabase
+    try {
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) throw error;
+      if (!user || !activationCode) throw new Error("No se encuentra el código de la invitación.");
+
+      await redeem({ data: { code: activationCode } });
+      const { error: profileError } = await supabase
         .from("profiles")
         .update({ activated_at: new Date().toISOString() })
         .eq("id", user.id);
+      if (profileError) throw profileError;
+      const { error: metadataError } = await supabase.auth.updateUser({
+        data: { password_set: true },
+      });
+      if (metadataError) throw metadataError;
+
+      window.sessionStorage.removeItem("autoabc-invite");
+      setPassword("");
+      setPassword2("");
+      setPasswordDone(true);
+      toast.success("Cuenta activada: ya puedes entrar con tu correo y contraseña");
+    } catch (err) {
+      toast.error(authErrorText(err, "No se pudo activar la cuenta"));
+    } finally {
+      setBusy(false);
     }
-    setPassword("");
-    setPasswordDone(true);
-    toast.success("Cuenta activada: ya puedes entrar con tu correo y contraseña");
   };
 
   const sendLink = async (e: React.FormEvent) => {
