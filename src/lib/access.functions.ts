@@ -199,6 +199,19 @@ export const shareAccess = createServerFn({ method: "POST" })
       .ilike("email", email)
       .maybeSingle();
 
+    // Puede existir la cuenta de acceso aunque su ficha se haya borrado.
+    let authUserId: string | null = profile?.id ?? null;
+    if (!authUserId) {
+      for (let page = 1; page <= 10 && !authUserId; page++) {
+        const { data: list } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: 200 });
+        const users = list?.users ?? [];
+        const found = users.find((u) => (u.email ?? "").toLowerCase() === email);
+        if (found) authUserId = found.id;
+        if (users.length < 200) break;
+      }
+    }
+
+
     // Solo se concede el acceso al momento si la cuenta ya está activada.
     // Si aún no lo está, se crea una invitación que guarda el perfil y el
     // permiso elegidos, y que se aplican al aceptarla.
@@ -222,6 +235,14 @@ export const shareAccess = createServerFn({ method: "POST" })
     crypto.getRandomValues(bytes);
     let code = "";
     for (const b of bytes) code += String(b % 10);
+
+    // Se retiran invitaciones anteriores del mismo correo para esta persona,
+    // de forma que reenviar siempre deje una sola invitación válida.
+    await supabaseAdmin
+      .from("patient_invites")
+      .delete()
+      .eq("patient_id", data.patientId)
+      .ilike("email", email);
 
     // La invitación guarda el perfil otorgado y los permisos sobre la persona,
     // y solo es válida durante 24 horas.
@@ -255,12 +276,33 @@ export const shareAccess = createServerFn({ method: "POST" })
         },
       );
       emailed = !inviteError;
-      // La cuenta queda creada con nombre, apellidos, correo y perfil,
-      // pero sin activar hasta que la persona acepte y cree su contraseña.
-      if (invited?.user?.id) {
+      if (invited?.user?.id) authUserId = invited.user.id;
+
+      // Si la cuenta de acceso ya existía (aunque su ficha se hubiese
+      // borrado), se reenvía un enlace de entrada a la misma pantalla.
+      if (inviteError) {
+        const { error: otpError } = await supabaseAdmin.auth.signInWithOtp({
+          email,
+          options: {
+            emailRedirectTo: redirectTo,
+            shouldCreateUser: !authUserId,
+            data: {
+              invite_code: code,
+              full_name: data.name,
+              surname: data.surname,
+              role: data.role,
+            },
+          },
+        });
+        emailed = !otpError;
+      }
+
+      // La ficha queda creada con nombre, apellidos, correo y perfil,
+      // pero sin activar hasta que la persona cree su contraseña.
+      if (authUserId) {
         await supabaseAdmin.from("profiles").upsert(
           {
-            id: invited.user.id,
+            id: authUserId,
             email,
             full_name: data.name,
             surname: data.surname,
@@ -269,15 +311,6 @@ export const shareAccess = createServerFn({ method: "POST" })
           },
           { onConflict: "id" },
         );
-      }
-      // Si la cuenta ya existía sin activar, se le manda un enlace de entrada
-      // que lleva a la misma pantalla de aceptación de la invitación.
-      if (inviteError && profile?.id) {
-        const { error: otpError } = await supabaseAdmin.auth.signInWithOtp({
-          email,
-          options: { emailRedirectTo: redirectTo, shouldCreateUser: false },
-        });
-        emailed = !otpError;
       }
     }
     return { granted: false as const, link, emailed };
