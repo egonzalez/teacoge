@@ -137,7 +137,7 @@ function AdminPage() {
               Exportar Excel
             </button>
             <button
-              onClick={() => navigate("/")}
+              onClick={() => navigate({ to: "/" })}
               aria-label="Cerrar"
               className="flex items-center justify-center rounded-2xl bg-coral px-3 py-3 text-coral-ink"
             >
