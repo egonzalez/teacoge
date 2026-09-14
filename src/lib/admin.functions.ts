@@ -124,6 +124,7 @@ export const listAllUsersAndPatients = createServerFn({ method: "GET" })
     const users: AdminUser[] = userRows.map((p) => ({
       id: p.id,
       name: name(p),
+      displayName: surnameFirst(p),
       email: p.email,
       role: p.role,
       createdAt: p.created_at,
@@ -131,7 +132,7 @@ export const listAllUsersAndPatients = createServerFn({ method: "GET" })
         .filter((a) => a.user_id === p.id)
         .map(
           (a) =>
-            `${patientById.get(a.patient_id)?.first_name ?? "Persona"} (${a.can_write ? "edición" : "ver"})`,
+            `${patientDisplay(patientById.get(a.patient_id)?.first_name ?? "Persona")} (${a.can_write ? "edición" : "ver"})`,
         ),
       isAdmin: (platformRoles.data ?? []).some((r) => r.user_id === p.id),
       isActive: Boolean(p.activated_at),
