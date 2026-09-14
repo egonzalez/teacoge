@@ -55,7 +55,6 @@ function AdminPage() {
     ownerName: string;
   } | null>(null);
   const [userQuery, setUserQuery] = useState("");
-  const [exportOpen, setExportOpen] = useState(false);
   const [exportFormat, setExportFormat] = useState<"excel" | "pdf">("excel");
   const [patientQuery, setPatientQuery] = useState("");
   const [selectedUser, setSelectedUser] = useState("");
