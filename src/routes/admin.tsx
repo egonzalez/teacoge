@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { FileDown, ShieldCheck } from "lucide-react";
+import { FileDown, ShieldCheck, X } from "lucide-react";
 import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 
 import { AdminUserDialog } from "@/components/AdminUserDialog";
@@ -37,6 +38,7 @@ export const Route = createFileRoute("/admin")({
 });
 
 function AdminPage() {
+  const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
   const load = useServerFn(listAllUsersAndPatients);
   const all = useQuery({
@@ -125,7 +127,7 @@ function AdminPage() {
       {() => (
         <>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="flex-1 whitespace-nowrap text-xl sm:text-2xl md:text-3xl">Administración</h1>
+            <h1 className="min-w-0 flex-1 text-xl sm:text-2xl md:text-3xl">Administración</h1>
             <button
               onClick={exportExcel}
               disabled={!all.data}
@@ -133,6 +135,13 @@ function AdminPage() {
             >
               <FileDown className="size-5" />
               Exportar Excel
+            </button>
+            <button
+              onClick={() => navigate({ to: "/" })}
+              aria-label="Cerrar"
+              className="flex items-center justify-center rounded-2xl bg-coral px-3 py-3 text-coral-ink"
+            >
+              <X className="size-5" />
             </button>
           </div>
 
