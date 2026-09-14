@@ -1,7 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Eye, Pencil } from "lucide-react";
+import { Eye, Pencil, X } from "lucide-react";
 
 import { PageShell } from "@/components/PageShell";
 import { listMyAccess } from "@/lib/access.functions";
@@ -43,7 +43,16 @@ function AccessPage() {
     <PageShell>
       {() => (
         <>
-          <h1 className="text-2xl sm:text-3xl">Mis accesos</h1>
+          <div className="flex items-start gap-2">
+            <h1 className="min-w-0 flex-1 text-2xl sm:text-3xl">Mis accesos</h1>
+            <Link
+              to="/"
+              aria-label="Cerrar"
+              className="grid size-9 shrink-0 place-items-center rounded-2xl bg-canvas"
+            >
+              <X className="size-4" />
+            </Link>
+          </div>
           <p className="mt-2 text-[14px] text-ink-soft">
             Personas a las que tienes acceso y qué puedes hacer con cada una.
           </p>
