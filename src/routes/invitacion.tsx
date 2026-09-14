@@ -120,9 +120,15 @@ function InvitePage() {
       toast.error(error.message);
       return;
     }
+    if (user) {
+      await supabase
+        .from("profiles")
+        .update({ activated_at: new Date().toISOString() })
+        .eq("id", user.id);
+    }
     setPassword("");
     setPasswordDone(true);
-    toast.success("Contraseña creada: ya puedes entrar con tu correo y contraseña");
+    toast.success("Cuenta activada: ya puedes entrar con tu correo y contraseña");
   };
 
   const sendLink = async (e: React.FormEvent) => {
