@@ -69,8 +69,8 @@ export function PatientsDialog({
 
   const { canOpenAdminPanel } = useIsAdmin(currentUserId ?? undefined);
   const { role } = useProfileIdentity(currentUserId ?? undefined);
-  const showFamilyFilter =
-    canOpenAdminPanel || role === "THERAPIST" || role === "EDUCATOR";
+  const showFamilyFilter = canOpenAdminPanel;
+
   const [familyFilter, setFamilyFilter] = useState("all");
   const [familyPatients, setFamilyPatients] = useState<Set<string> | null>(null);
   const visiblePatients =
@@ -142,7 +142,7 @@ export function PatientsDialog({
                     }`}
                   >
                     <div className="flex items-center gap-2">
-                      {canManage && <button
+                      <button
                         type="button"
                         onClick={() => {
                           onSelect(p.id);
@@ -157,7 +157,7 @@ export function PatientsDialog({
                         )}
                         <PatientAvatar path={p.photo_path} name={p.first_name} className="size-9" />
                         <span className="break-words text-[15px] font-bold">{p.first_name}</span>
-                      </button>}
+                      </button>
                       <button
                         type="button"
                         onClick={() => setEditing(p)}
@@ -167,6 +167,7 @@ export function PatientsDialog({
                         <Pencil className="size-4" />
                       </button>
                     </div>
+
 
                     {(areas.length > 0 || behaviors.length > 0) && (
                       <div className="mt-2 flex flex-wrap gap-1.5">
