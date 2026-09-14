@@ -126,9 +126,20 @@ export const listAllUsersAndPatients = createServerFn({ method: "GET" })
     }));
 
 
+    const patientSortKey = (full: string) => {
+      const trimmed = (full ?? "").trim();
+      const idx = trimmed.indexOf(" ");
+      const surname = idx >= 0 ? trimmed.slice(idx + 1) : "";
+      const given = idx >= 0 ? trimmed.slice(0, idx) : trimmed;
+      return { surname, given };
+    };
     const patientRows = (patients.data ?? [])
       .slice()
-      .sort((a, b) => (a.first_name ?? "").localeCompare(b.first_name ?? "", "es"));
+      .sort((a, b) => {
+        const ka = patientSortKey(a.first_name);
+        const kb = patientSortKey(b.first_name);
+        return ka.surname.localeCompare(kb.surname, "es") || ka.given.localeCompare(kb.given, "es");
+      });
     const list: AdminPatient[] = patientRows.map((p) => {
       const owner = profileById.get(p.created_by);
       const restricted = scope === "LIMITED" && !myPatientIds.has(p.id);
