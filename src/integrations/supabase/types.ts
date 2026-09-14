@@ -666,7 +666,13 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      app_role: "FAMILY" | "THERAPIST" | "EDUCATOR" | "PATIENT_TEA" | "ADMIN"
+      app_role:
+        | "FAMILY"
+        | "THERAPIST"
+        | "EDUCATOR"
+        | "PATIENT_TEA"
+        | "ADMIN"
+        | "SUPPORT"
       behavior_function:
         | "ESCAPE"
         | "TANGIBLE"
@@ -805,7 +811,14 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["FAMILY", "THERAPIST", "EDUCATOR", "PATIENT_TEA", "ADMIN"],
+      app_role: [
+        "FAMILY",
+        "THERAPIST",
+        "EDUCATOR",
+        "PATIENT_TEA",
+        "ADMIN",
+        "SUPPORT",
+      ],
       behavior_function: [
         "ESCAPE",
         "TANGIBLE",
