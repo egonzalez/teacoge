@@ -182,6 +182,22 @@ export const redeemInvite = createServerFn({ method: "POST" })
     );
     if (accessError) throw new Error(accessError.message);
 
+    // Garantiza que el nivel guardado en la invitación sea el que queda,
+    // incluso si ya existía una fila de acceso previa.
+    for (const invite of invites) {
+      const { error: levelError } = await supabaseAdmin
+        .from("patient_access")
+        .update({
+          can_read: invite.can_read,
+          can_write: invite.can_write,
+          can_view_analytics: invite.can_view_analytics,
+          role: invite.role,
+        })
+        .eq("patient_id", invite.patient_id)
+        .eq("user_id", context.userId);
+      if (levelError) throw new Error(levelError.message);
+    }
+
     await supabaseAdmin
       .from("patient_invites")
       .update({ accepted_at: new Date().toISOString(), accepted_by: context.userId })
