@@ -17,12 +17,14 @@ const ROLES = [
   { v: "FAMILY", label: "Madre o Padre" },
   { v: "THERAPIST", label: "Terapeuta" },
   { v: "EDUCATOR", label: "Docente" },
+  { v: "SUPPORT", label: "Apoyo" },
 ] as const;
 
 const ROLE_LABEL: Record<string, string> = {
   FAMILY: "Madre o Padre",
   THERAPIST: "Terapeuta",
   EDUCATOR: "Docente",
+  SUPPORT: "Apoyo",
   PATIENT_TEA: "Persona TEA",
 };
 

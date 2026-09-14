@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-const ROLES = ["FAMILY", "THERAPIST", "EDUCATOR", "PATIENT_TEA"] as const;
+const ROLES = ["FAMILY", "THERAPIST", "EDUCATOR", "SUPPORT", "PATIENT_TEA"] as const;
 
 function makeCode() {
   let out = "";

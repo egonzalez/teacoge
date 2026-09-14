@@ -163,8 +163,8 @@ function CreatePatient({ onCreated }: { onCreated: () => void }) {
         full_name: meta?.full_name ?? null,
         surname: meta?.surname ?? null,
         role:
-          (existing?.role as "FAMILY" | "THERAPIST" | "EDUCATOR" | "ADMIN" | undefined) ??
-          ((meta?.role as "FAMILY" | "THERAPIST" | "EDUCATOR" | undefined) || "FAMILY"),
+          (existing?.role as "FAMILY" | "THERAPIST" | "EDUCATOR" | "SUPPORT" | "ADMIN" | undefined) ??
+          ((meta?.role as "FAMILY" | "THERAPIST" | "EDUCATOR" | "SUPPORT" | undefined) || "FAMILY"),
         relation: meta?.relation ?? null,
       },
       { onConflict: "id" },
@@ -200,7 +200,7 @@ function CreatePatient({ onCreated }: { onCreated: () => void }) {
           can_read: true,
           can_write: true,
           can_view_analytics: true,
-          role: (profile?.role as "FAMILY" | "THERAPIST" | "EDUCATOR") ?? "FAMILY",
+          role: (profile?.role as "FAMILY" | "THERAPIST" | "EDUCATOR" | "SUPPORT") ?? "FAMILY",
         },
         { onConflict: "patient_id,user_id" },
       );

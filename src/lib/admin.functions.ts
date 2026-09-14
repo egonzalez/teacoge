@@ -267,7 +267,7 @@ export const adminUpdateUser = createServerFn({ method: "POST" })
           email: authUser.data?.user?.email ?? null,
           full_name: data.fullName.trim() || null,
           surname: data.surname.trim() || null,
-          role: data.role as "FAMILY" | "THERAPIST" | "EDUCATOR" | "PATIENT_TEA" | "ADMIN",
+          role: data.role as "FAMILY" | "THERAPIST" | "EDUCATOR" | "SUPPORT" | "PATIENT_TEA" | "ADMIN",
         },
         { onConflict: "id" },
       );

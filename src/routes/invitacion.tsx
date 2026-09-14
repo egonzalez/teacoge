@@ -90,7 +90,7 @@ function InvitePage() {
           surname: existing?.surname || metadata?.surname?.trim() || null,
           role:
             existing?.role ??
-            ((metadata?.role as "FAMILY" | "THERAPIST" | "EDUCATOR") ?? "THERAPIST"),
+            ((metadata?.role as "FAMILY" | "THERAPIST" | "EDUCATOR" | "SUPPORT") ?? "THERAPIST"),
         },
         { onConflict: "id" },
       );

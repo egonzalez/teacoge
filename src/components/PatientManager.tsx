@@ -41,6 +41,7 @@ const INVITE_ROLE_LABEL: Record<string, string> = {
   FAMILY: "Madre o Padre",
   THERAPIST: "Terapeuta",
   EDUCATOR: "Docente",
+  SUPPORT: "Apoyo",
   PATIENT_TEA: "Persona TEA",
 };
 
@@ -435,7 +436,7 @@ export function PatientForm({
             can_read: true,
             can_write: true,
             can_view_analytics: true,
-            role: (profile?.role as "FAMILY" | "THERAPIST" | "EDUCATOR") ?? "FAMILY",
+            role: (profile?.role as "FAMILY" | "THERAPIST" | "EDUCATOR" | "SUPPORT") ?? "FAMILY",
           },
           { onConflict: "patient_id,user_id" },
         );

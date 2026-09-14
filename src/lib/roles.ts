@@ -1,7 +1,7 @@
-import { GraduationCap, Heart, Shield, ShieldCheck, Stethoscope } from "lucide-react";
+import { GraduationCap, HandHeart, Heart, Shield, ShieldCheck, Stethoscope } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
-export type AppRole = "FAMILY" | "THERAPIST" | "EDUCATOR";
+export type AppRole = "FAMILY" | "THERAPIST" | "EDUCATOR" | "SUPPORT";
 
 /** Opciones que la persona elige al crear su cuenta. */
 export const PROFILE_CHOICES: {
@@ -14,6 +14,7 @@ export const PROFILE_CHOICES: {
   { key: "FATHER", label: "Padre", role: "FAMILY", relation: "FATHER" },
   { key: "THERAPIST", label: "Terapeuta", role: "THERAPIST", relation: null },
   { key: "EDUCATOR", label: "Docente", role: "EDUCATOR", relation: null },
+  { key: "SUPPORT", label: "Apoyo", role: "SUPPORT", relation: null },
 ];
 
 const ICONS: Record<string, { label: string; Icon: LucideIcon }> = {
@@ -21,6 +22,7 @@ const ICONS: Record<string, { label: string; Icon: LucideIcon }> = {
   FATHER: { label: "Padre", Icon: Shield },
   THERAPIST: { label: "Terapeuta", Icon: Stethoscope },
   EDUCATOR: { label: "Docente", Icon: GraduationCap },
+  SUPPORT: { label: "Apoyo", Icon: HandHeart },
   ADMIN: { label: "Administrador", Icon: ShieldCheck },
   FAMILY: { label: "Familia", Icon: ShieldCheck },
 };
