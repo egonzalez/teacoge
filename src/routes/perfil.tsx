@@ -1,5 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Camera, KeyRound, Loader2, ShieldCheck, X } from "lucide-react";
 import { toast } from "sonner";
 
@@ -10,7 +10,6 @@ import { useIsAdmin, useProfileIdentity } from "@/hooks/useRole";
 import { roleIdentity } from "@/lib/roles";
 import { supabase } from "@/integrations/supabase/client";
 import { USER_PHOTO_BUCKET, UserAvatar } from "@/components/UserAvatar";
-import { FileInput } from "@/components/FileInput";
 
 export const Route = createFileRoute("/perfil")({
   staticData: { sitemap: false },
