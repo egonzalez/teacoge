@@ -20,6 +20,7 @@ type ShellRender = (args: {
   logs: PatientLogs | undefined;
   loading: boolean;
   selectPatient: (id: string) => void;
+  canWrite: boolean;
 }) => ReactNode;
 
 export function AppShell({
