@@ -1,12 +1,13 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Camera, KeyRound, Loader2, ShieldCheck } from "lucide-react";
+import { Camera, KeyRound, Loader2, ShieldCheck, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { ChangePasswordDialog } from "@/components/AccountMenu";
 import { PageShell } from "@/components/PageShell";
 import { useAuth } from "@/hooks/useAuth";
-import { useIsAdmin } from "@/hooks/useRole";
+import { useIsAdmin, useProfileIdentity } from "@/hooks/useRole";
+import { roleIdentity } from "@/lib/roles";
 import { supabase } from "@/integrations/supabase/client";
 import { USER_PHOTO_BUCKET, UserAvatar } from "@/components/UserAvatar";
 import { FileInput } from "@/components/FileInput";
@@ -36,6 +37,9 @@ export const Route = createFileRoute("/perfil")({
 function ProfilePage() {
   const { user } = useAuth();
   const { isAdmin } = useIsAdmin(user?.id);
+  const identity = useProfileIdentity(user?.id);
+  const profile = roleIdentity(identity.role, identity.relation);
+  const ProfileIcon = profile.Icon;
   const [name, setName] = useState("");
   const [surname, setSurname] = useState("");
   const [saving, setSaving] = useState(false);
@@ -55,15 +59,18 @@ function ProfilePage() {
   }, [user]);
 
   const save = async () => {
-    if (!name.trim() || !user) return;
+    if (!user) return;
+    if (isAdmin && !name.trim()) return;
     setSaving(true);
-    const { error } = await supabase.auth.updateUser({
-      data: { full_name: name.trim(), surname: surname.trim() },
-    });
-    if (error) {
-      setSaving(false);
-      toast.error(error.message);
-      return;
+    if (isAdmin) {
+      const { error } = await supabase.auth.updateUser({
+        data: { full_name: name.trim(), surname: surname.trim() },
+      });
+      if (error) {
+        setSaving(false);
+        toast.error(error.message);
+        return;
+      }
     }
 
     let newPath = avatarPath;
@@ -83,13 +90,15 @@ function ProfilePage() {
     }
 
     const { error: profileError } = await supabase.from("profiles").upsert(
-      {
-        id: user.id,
-        email: user.email ?? null,
-        full_name: name.trim(),
-        surname: surname.trim() || null,
-        avatar_path: newPath,
-      },
+      isAdmin
+        ? {
+            id: user.id,
+            email: user.email ?? null,
+            full_name: name.trim(),
+            surname: surname.trim() || null,
+            avatar_path: newPath,
+          }
+        : { id: user.id, email: user.email ?? null, avatar_path: newPath },
       { onConflict: "id" },
     );
 
@@ -110,7 +119,21 @@ function ProfilePage() {
     <PageShell>
       {() => (
         <div className="surface-white -mx-4 min-h-[80dvh] rounded-md px-4 py-4 sm:mx-0 sm:px-6">
-          <h1 className="text-2xl sm:text-3xl">Tu perfil</h1>
+          <div className="flex items-start gap-2">
+            <h1 className="min-w-0 flex-1 text-2xl sm:text-3xl">Tu perfil</h1>
+            <Link
+              to="/"
+              aria-label="Cerrar"
+              className="grid size-9 shrink-0 place-items-center rounded-2xl bg-canvas"
+            >
+              <X className="size-4" />
+            </Link>
+          </div>
+
+          <p className="mt-3 flex items-center gap-2 rounded-2xl bg-cream p-3 text-[14px] font-bold">
+            <ProfileIcon className="size-4 shrink-0 text-coral" />
+            {profile.label}
+          </p>
 
           {isAdmin && (
             <p className="mt-3 flex items-center gap-2 rounded-2xl border-2 border-mint/40 bg-mint/10 p-3 text-[13px] font-bold text-mint">
@@ -120,6 +143,7 @@ function ProfilePage() {
           )}
 
           <div className="card-note mt-4 grid gap-3 p-4">
+            {isAdmin ? (
             <div className="grid grid-cols-2 gap-2">
               <label className="grid gap-1.5">
                 <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
@@ -144,6 +168,20 @@ function ProfilePage() {
                 />
               </label>
             </div>
+            ) : (
+              <div className="grid gap-1.5">
+                <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
+                  Nombre y apellidos
+                </span>
+                <p className="rounded-2xl bg-cream px-3 py-2.5 text-[15px] font-semibold text-ink-soft">
+                  {[name, surname].filter(Boolean).join(" ") || "Sin nombre"}
+                </p>
+                <span className="text-[12px] text-ink-soft">
+                  Solo puedes cambiar tu foto y tu contraseña. Pide a un administrador que corrija tu
+                  nombre o tus apellidos.
+                </span>
+              </div>
+            )}
 
             <div className="flex items-center gap-3 rounded-md bg-cream p-3">
               {preview ? (
@@ -183,11 +221,11 @@ function ProfilePage() {
 
             <button
               onClick={save}
-              disabled={saving || !name.trim()}
+              disabled={saving || (isAdmin && !name.trim()) || (!isAdmin && !photo)}
               className="flex items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink disabled:opacity-60"
             >
               {saving && <Loader2 className="size-4 animate-spin" />}
-              Guardar cambios
+              {isAdmin ? "Guardar cambios" : "Guardar foto"}
             </button>
 
             <button
