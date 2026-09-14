@@ -36,15 +36,19 @@ export const InviteEmail = ({
           <Link href={siteUrl} style={link}>
             <strong>{siteName}</strong>
           </Link>
-          . Pulsa el botón siguiente para aceptar la invitación y crear tu
-          cuenta.
+          . Tu cuenta ya está creada con tus datos, pero no se activará hasta que
+          aceptes esta invitación y establezcas tu contraseña inicial. Pulsa el
+          botón siguiente para hacerlo.
         </Text>
         <Button className="dm-btn" style={button} href={confirmationUrl}>
-          Aceptar invitación
+          Aceptar invitación y crear contraseña
         </Button>
         <Text style={footer}>
-          Si no esperabas esta invitación, puedes ignorar este
-          correo.
+          Si no esperabas esta invitación, puedes ignorar este correo.
+        </Text>
+        <Text style={footer}>
+          Este buzón es solo de envío: no recibe ni responde correos, así que por
+          favor no contestes a este mensaje.
         </Text>
       </Container>
     </Body>
