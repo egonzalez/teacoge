@@ -277,6 +277,7 @@ function LogsPage() {
                 patient={patient}
                 currentUserId={user?.id ?? null}
                 canManage={canEditExisting}
+                canWrite={canWrite}
                 onSelect={selectPatient}
                 onClose={() => setEditingPatient(false)}
               />
