@@ -436,7 +436,9 @@ export function PatientForm({
     }
     const res = patient
       ? await supabase.from("patients").update(values).eq("id", patient.id)
-      : await supabase.from("patients").insert({ ...values, created_by: createdBy! });
+      : await supabase
+          .from("patients")
+          .insert({ ...values, first_name: fullName, created_by: createdBy! });
     if (res.error) {
       setBusy(false);
       toast.error(res.error.message);
@@ -447,7 +449,7 @@ export function PatientForm({
       const { data: created } = await supabase
         .from("patients")
         .select("id")
-        .eq("first_name", values.first_name)
+        .eq("first_name", fullName)
         .order("created_at", { ascending: false })
         .limit(1)
         .maybeSingle();
