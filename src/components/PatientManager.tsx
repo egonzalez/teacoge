@@ -162,10 +162,10 @@ export function PatientsDialog({
                       <button
                         type="button"
                         onClick={() => setEditing(p)}
-                        aria-label={`Editar ${p.first_name}`}
+                        aria-label={`${canManage ? "Editar" : "Ver ficha de"} ${p.first_name}`}
                         className="grid size-9 shrink-0 place-items-center rounded-2xl bg-cream"
                       >
-                        <Pencil className="size-4" />
+                        {canManage ? <Pencil className="size-4" /> : <Eye className="size-4" />}
                       </button>
                     </div>
 
@@ -192,14 +192,16 @@ export function PatientsDialog({
                     )}
 
                     <div className="mt-2 grid grid-cols-2 gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setMeds(p)}
-                        className="flex items-center justify-center gap-1.5 rounded-xl bg-cream px-2 py-2 text-[12px] font-bold"
-                      >
-                        <Pill className="size-3.5" />
-                        Medicación
-                      </button>
+                      {canManage && (
+                        <button
+                          type="button"
+                          onClick={() => setMeds(p)}
+                          className="flex items-center justify-center gap-1.5 rounded-xl bg-cream px-2 py-2 text-[12px] font-bold"
+                        >
+                          <Pill className="size-3.5" />
+                          Medicación
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => setHistory(p)}
@@ -271,6 +273,7 @@ export function PatientsDialog({
         <PatientForm
           patient={editing === "new" ? null : editing}
           canDelete={editing !== "new" && (editing.created_by === currentUserId || canManage)}
+          readOnly={editing !== "new" && !canManage}
           onClose={() => setEditing(null)}
           onSelect={onSelect}
         />
