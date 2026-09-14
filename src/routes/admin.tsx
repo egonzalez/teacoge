@@ -71,7 +71,85 @@ function AdminPage() {
     (all.data?.patients ?? []).find((p) => p.id === selectedPatient) ?? null;
 
 
-  const exportExcel = async () => {
+  const rows = () => {
+    if (!all.data) return { users: [], patients: [] };
+    return {
+      users: all.data.users.map((u) => ({
+        Nombre: u.name,
+        Correo: u.email ?? "",
+        Perfil: u.role,
+        Estado: u.isActive ? "Activo" : u.pendingInvite ? "Pendiente de activación" : "Inactivo",
+        "Personas asignadas": u.patients.join(", "),
+        Alta: new Date(u.createdAt).toLocaleDateString("es-ES"),
+      })),
+      patients: all.data.patients.map((p) => ({
+        Persona: p.name,
+        "Fecha de nacimiento": p.birthDate
+          ? new Date(`${p.birthDate}T12:00:00`).toLocaleDateString("es-ES")
+          : "",
+        "Creada por": p.ownerName,
+        Accesos: p.restricted ? "" : p.people.join(", "),
+        Alta: p.restricted ? "" : new Date(p.createdAt).toLocaleDateString("es-ES"),
+      })),
+    };
+  };
+
+  const saveBlob = (blob: Blob, name: string) => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  };
+
+  const exportPdf = async () => {
+    if (!all.data) return;
+    try {
+      const { users, patients } = rows();
+      const { jsPDF } = await import("jspdf");
+      const doc = new jsPDF({ unit: "pt", format: "a4" });
+      const margin = 40;
+      const width = doc.internal.pageSize.getWidth() - margin * 2;
+      let y = margin;
+      const line = (text: string, size: number, bold = false) => {
+        doc.setFont("helvetica", bold ? "bold" : "normal");
+        doc.setFontSize(size);
+        for (const part of doc.splitTextToSize(text, width) as string[]) {
+          if (y > doc.internal.pageSize.getHeight() - margin) {
+            doc.addPage();
+            y = margin;
+          }
+          doc.text(part, margin, y);
+          y += size + 4;
+        }
+      };
+      line("TEAcoge · Administración", 18, true);
+      line(`Informe generado el ${new Date().toLocaleDateString("es-ES")}`, 10);
+      y += 8;
+      for (const [title, list] of [
+        ["Usuarios", users],
+        ["Personas", patients],
+      ] as const) {
+        y += 6;
+        line(`${title} (${list.length})`, 14, true);
+        for (const row of list) {
+          const text = Object.entries(row)
+            .filter(([, v]) => v !== "")
+            .map(([k, v]) => `${k}: ${v}`)
+            .join(" · ");
+          line(`• ${text}`, 10);
+        }
+        y += 4;
+      }
+      saveBlob(doc.output("blob") as Blob, `TEAcoge-admin-${new Date().toISOString().slice(0, 10)}.pdf`);
+      toast.success("PDF descargado");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "No se pudo exportar");
+    }
+  };
+
+
     if (!all.data) return;
     try {
       const XLSX = await import("xlsx");
