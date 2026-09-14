@@ -456,6 +456,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          activated_at: string | null
           avatar_path: string | null
           created_at: string
           email: string | null
@@ -466,6 +467,7 @@ export type Database = {
           surname: string | null
         }
         Insert: {
+          activated_at?: string | null
           avatar_path?: string | null
           created_at?: string
           email?: string | null
@@ -476,6 +478,7 @@ export type Database = {
           surname?: string | null
         }
         Update: {
+          activated_at?: string | null
           avatar_path?: string | null
           created_at?: string
           email?: string | null
