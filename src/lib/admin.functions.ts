@@ -103,7 +103,12 @@ export const listAllUsersAndPatients = createServerFn({ method: "GET" })
       (patients.data ?? []).filter((p) => p.created_by === context.userId).map((p) => p.id),
     );
 
-    const users: AdminUser[] = [...rows.values()].map((p) => ({
+    const userRows = [...rows.values()].sort(
+      (a, b) =>
+        (a.surname ?? "").localeCompare(b.surname ?? "", "es") ||
+        (a.full_name ?? "").localeCompare(b.full_name ?? "", "es"),
+    );
+    const users: AdminUser[] = userRows.map((p) => ({
       id: p.id,
       name: name(p),
       email: p.email,
@@ -119,11 +124,6 @@ export const listAllUsersAndPatients = createServerFn({ method: "GET" })
       isActive: Boolean(p.activated_at),
       pendingInvite: Boolean(p.email && pendingEmails.has(p.email.toLowerCase())),
     }));
-
-    users.sort((a, b) =>
-      (aSurname ?? "").localeCompare(bSurname ?? "", "es") ||
-      (aName ?? "").localeCompare(bName ?? "", "es"),
-    );
 
 
     const list: AdminPatient[] = (patients.data ?? []).map((p) => {
