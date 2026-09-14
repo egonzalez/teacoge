@@ -304,13 +304,34 @@ export function AuthForm() {
             </form>
 
             {mode === "signin" && (
+              <>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => setMode("signup")}
+                  className="mt-3 w-full rounded-2xl bg-canvas py-3.5 text-[15px] font-bold disabled:opacity-60"
+                >
+                  Registrarse
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void recover()}
+                  className="mt-2 w-full rounded-2xl bg-canvas py-3 text-[14px] font-bold disabled:opacity-60"
+                >
+                  He olvidado mi contraseña
+                </button>
+              </>
+            )}
+
+            {mode === "signup" && (
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => void recover()}
+                onClick={() => setMode("signin")}
                 className="mt-3 w-full rounded-2xl bg-canvas py-3 text-[14px] font-bold disabled:opacity-60"
               >
-                He olvidado mi contraseña
+                Volver a entrar
               </button>
             )}
           </>
