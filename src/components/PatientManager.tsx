@@ -134,6 +134,7 @@ export function PatientsDialog({
               {visiblePatients.map((p) => {
                 const on = p.id === selectedId;
                 const owner = p.created_by === currentUserId;
+                const canEdit = canWriteFor(p);
                 const areas = parseSensory(p.sensory_difficulties);
                 const behaviors = parseBehaviors(p.behaviors);
                 return (
@@ -163,10 +164,10 @@ export function PatientsDialog({
                       <button
                         type="button"
                         onClick={() => setEditing(p)}
-                        aria-label={`${canManage ? "Editar" : "Ver ficha de"} ${p.first_name}`}
+                        aria-label={`${canEdit ? "Editar" : "Ver ficha de"} ${p.first_name}`}
                         className="grid size-9 shrink-0 place-items-center rounded-2xl bg-cream"
                       >
-                        {canManage ? <Pencil className="size-4" /> : <Eye className="size-4" />}
+                        {canEdit ? <Pencil className="size-4" /> : <Eye className="size-4" />}
                       </button>
                     </div>
 
