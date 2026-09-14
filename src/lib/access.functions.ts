@@ -170,16 +170,34 @@ export const shareAccess = createServerFn({ method: "POST" })
     let emailed = false;
     if (data.origin) {
       const redirectTo = `${data.origin.replace(/\/$/, "")}${link}`;
-      const { error: inviteError } = await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
-        redirectTo,
-        data: {
-          invite_code: code,
-          full_name: data.name,
-          surname: data.surname,
-          role: data.role,
+      const { data: invited, error: inviteError } = await supabaseAdmin.auth.admin.inviteUserByEmail(
+        email,
+        {
+          redirectTo,
+          data: {
+            invite_code: code,
+            full_name: data.name,
+            surname: data.surname,
+            role: data.role,
+          },
         },
-      });
+      );
       emailed = !inviteError;
+      // La cuenta queda creada con nombre, apellidos, correo y perfil,
+      // pero sin activar hasta que la persona acepte y cree su contraseña.
+      if (invited?.user?.id) {
+        await supabaseAdmin.from("profiles").upsert(
+          {
+            id: invited.user.id,
+            email,
+            full_name: data.name,
+            surname: data.surname,
+            role: data.role,
+            activated_at: null,
+          },
+          { onConflict: "id" },
+        );
+      }
     }
     return { granted: false as const, link, emailed };
   });

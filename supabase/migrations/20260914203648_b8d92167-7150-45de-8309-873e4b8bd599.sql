@@ -1,0 +1,2 @@
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS activated_at timestamptz;
+UPDATE public.profiles p SET activated_at = COALESCE(u.last_sign_in_at, p.created_at) FROM auth.users u WHERE u.id = p.id AND p.activated_at IS NULL AND u.last_sign_in_at IS NOT NULL;

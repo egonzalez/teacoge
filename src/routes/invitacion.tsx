@@ -72,18 +72,25 @@ function InvitePage() {
     const metadata = user.user_metadata as
       | { full_name?: string; surname?: string; role?: string }
       | undefined;
-    void supabase
-      .from("profiles")
-      .upsert(
+    void (async () => {
+      const { data: existing } = await supabase
+        .from("profiles")
+        .select("full_name, surname, role")
+        .eq("id", user.id)
+        .maybeSingle();
+      await supabase.from("profiles").upsert(
         {
           id: user.id,
           email: user.email ?? null,
-          full_name: metadata?.full_name?.trim() || null,
-          surname: metadata?.surname?.trim() || null,
-          role: (metadata?.role as "FAMILY" | "THERAPIST" | "EDUCATOR") ?? "THERAPIST",
+          full_name: existing?.full_name || metadata?.full_name?.trim() || null,
+          surname: existing?.surname || metadata?.surname?.trim() || null,
+          role:
+            existing?.role ??
+            ((metadata?.role as "FAMILY" | "THERAPIST" | "EDUCATOR") ?? "THERAPIST"),
         },
         { onConflict: "id" },
       );
+    })();
     if (!stored) {
       setStep("ready");
       return;
@@ -113,9 +120,15 @@ function InvitePage() {
       toast.error(error.message);
       return;
     }
+    if (user) {
+      await supabase
+        .from("profiles")
+        .update({ activated_at: new Date().toISOString() })
+        .eq("id", user.id);
+    }
     setPassword("");
     setPasswordDone(true);
-    toast.success("Contraseña creada: ya puedes entrar con tu correo y contraseña");
+    toast.success("Cuenta activada: ya puedes entrar con tu correo y contraseña");
   };
 
   const sendLink = async (e: React.FormEvent) => {
