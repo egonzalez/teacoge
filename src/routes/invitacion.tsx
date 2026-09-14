@@ -48,6 +48,8 @@ function InvitePage() {
   const [sent, setSent] = useState(false);
   const [step, setStep] = useState<"idle" | "redeeming" | "ready">("idle");
   const [password, setPassword] = useState("");
+  const [password2, setPassword2] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [passwordDone, setPasswordDone] = useState(false);
   const redeem = useServerFn(redeemInvite);
   const peek = useServerFn(peekInvite);
