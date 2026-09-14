@@ -46,6 +46,7 @@ function ProfilePage() {
   const [avatarPath, setAvatarPath] = useState<string | null>(null);
   const [photo, setPhoto] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const meta = user?.user_metadata as { full_name?: string; surname?: string } | undefined;
