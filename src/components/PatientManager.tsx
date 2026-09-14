@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import {
   Check,
   History as HistoryIcon,
@@ -22,6 +23,7 @@ import { SpanishDateInput } from "@/components/SpanishDateTimeInput";
 import { FileInput } from "@/components/FileInput";
 
 import { supabase } from "@/integrations/supabase/client";
+import { listPendingInvites } from "@/lib/access.functions";
 import { FamilySearch } from "@/components/FamilySearch";
 import { useIsAdmin, useProfileIdentity } from "@/hooks/useRole";
 import type { Patient } from "@/hooks/usePatientData";
@@ -34,6 +36,13 @@ import {
   sensoryLabel,
 } from "@/lib/sensory";
 import { ALL_KINDS, KIND_LABEL, type LogKind } from "@/lib/logs";
+
+const INVITE_ROLE_LABEL: Record<string, string> = {
+  FAMILY: "Madre, Padre, Tutor/a legal",
+  THERAPIST: "Terapeuta",
+  EDUCATOR: "Docente",
+  PATIENT_TEA: "Persona TEA",
+};
 
 export function PatientsDialog({
   patients,
@@ -68,6 +77,14 @@ export function PatientsDialog({
     familyFilter === "all" || !familyPatients
       ? patients
       : patients.filter((p) => familyPatients.has(p.id));
+
+  const loadPending = useServerFn(listPendingInvites);
+  const patientIds = patients.map((p) => p.id);
+  const pending = useQuery({
+    queryKey: ["pending-invites", patientIds.join(",")],
+    enabled: patientIds.length > 0,
+    queryFn: () => loadPending({ data: { patientIds } }),
+  });
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -204,6 +221,27 @@ export function PatientsDialog({
                         </span>
                       ) : null}
                     </div>
+
+                    {(pending.data ?? [])
+                      .filter((i) => i.patientId === p.id)
+                      .map((i) => (
+                        <div
+                          key={`${i.patientId}-${i.code}`}
+                          className="mt-2 rounded-2xl border-2 border-dashed border-ink/20 bg-cream p-2.5"
+                        >
+                          <p className="break-words text-[13px] font-bold">
+                            {i.name ?? i.email ?? "Invitación"}{" "}
+                            <span className="text-berry">· Inactivo</span>
+                          </p>
+                          <p className="break-words text-[12px] text-ink-soft">
+                            {i.email ?? "sin correo"}
+                            {i.role ? ` · ${INVITE_ROLE_LABEL[i.role] ?? i.role}` : ""}
+                          </p>
+                          <p className="text-[12px] text-ink-soft">
+                            Invitación pendiente · {i.canWrite ? "Edición" : "Ver"}
+                          </p>
+                        </div>
+                      ))}
                   </div>
                 );
               })}

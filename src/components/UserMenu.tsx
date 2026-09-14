@@ -61,9 +61,10 @@ export function UserMenu({
     navigate({ to: "/auth", replace: true });
   };
 
-  const { role, relation, avatarPath } = useProfileIdentity(currentUserId ?? undefined);
+  const { role, relation, avatarPath, fullName } = useProfileIdentity(currentUserId ?? undefined);
   const identity = isAdmin ? roleIdentity("ADMIN", null) : roleIdentity(role, relation);
   const RoleIcon = identity.Icon;
+  const displayName = fullName ?? name ?? email;
 
   return (
     <>
@@ -73,7 +74,7 @@ export function UserMenu({
       >
         <UserAvatar
           path={avatarPath}
-          name={name ?? email}
+          name={displayName}
           className="size-7"
           fallback={
             <span className="grid size-7 shrink-0 place-items-center rounded-md bg-coral text-coral-ink" title={identity.label}>
@@ -81,8 +82,8 @@ export function UserMenu({
             </span>
           }
         />
-        <span className="hidden min-w-0 flex-col leading-tight sm:flex">
-          <span className="break-words text-[12px] font-bold">{name ?? email}</span>
+        <span className="flex min-w-0 flex-col leading-tight">
+          <span className="break-words text-[12px] font-bold">{displayName}</span>
           <span className="break-words text-[11px] text-ink-soft">{identity.label}</span>
         </span>
       </button>
@@ -100,7 +101,7 @@ export function UserMenu({
               <RoleIcon className="mt-1 size-4 text-coral" />
               <div className="min-w-0 flex-1">
                 <p className="break-words font-display text-xl">
-                  {name ?? "Tu cuenta"}{" "}
+                  {fullName ?? name ?? "Tu cuenta"}{" "}
                   <span className="text-[13px] font-bold text-ink-soft">· {identity.label}</span>
                 </p>
                 <p className="break-words text-[13px] text-ink-soft">{email}</p>

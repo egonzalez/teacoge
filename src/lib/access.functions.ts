@@ -16,6 +16,8 @@ export type AccessEntry = {
 export type PendingInvite = {
   code: string;
   email: string | null;
+  name: string | null;
+  role: string | null;
   canWrite: boolean;
   expiresAt: string;
 };
@@ -91,20 +93,84 @@ export const listAccess = createServerFn({ method: "GET" })
 
     const { data: invites } = await supabaseAdmin
       .from("patient_invites")
-      .select("code, email, can_write, expires_at, accepted_at")
+      .select("code, email, role, can_write, expires_at, accepted_at")
       .eq("patient_id", data.patientId)
       .is("accepted_at", null);
+
+    const emails = [...new Set((invites ?? []).map((i) => i.email).filter(Boolean))] as string[];
+    const { data: invitedProfiles } = emails.length
+      ? await supabaseAdmin.from("profiles").select("email, full_name, surname").in("email", emails)
+      : { data: [] as { email: string | null; full_name: string | null; surname: string | null }[] };
+    const nameByEmail = new Map(
+      (invitedProfiles ?? []).map((p) => [
+        (p.email ?? "").toLowerCase(),
+        [p.full_name, p.surname].filter(Boolean).join(" ").trim() || null,
+      ]),
+    );
 
     const pending: PendingInvite[] = (invites ?? [])
       .filter((i) => new Date(i.expires_at).getTime() > Date.now())
       .map((i) => ({
         code: i.code,
         email: i.email,
+        name: nameByEmail.get((i.email ?? "").toLowerCase()) ?? null,
+        role: (i as { role?: string | null }).role ?? null,
         canWrite: i.can_write,
         expiresAt: i.expires_at,
       }));
 
     return { entries, pending };
+  });
+
+/** Invitaciones pendientes (usuarios aún inactivos) de las personas indicadas. */
+export const listPendingInvites = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => z.object({ patientIds: z.array(z.string().uuid()) }).parse(data))
+  .handler(async ({ data, context }): Promise<(PendingInvite & { patientId: string })[]> => {
+    if (data.patientIds.length === 0) return [];
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const admin = await isPlatformAdmin(context as unknown as Ctx);
+    let allowed = data.patientIds;
+    if (!admin) {
+      const { data: mine } = await supabaseAdmin
+        .from("patients")
+        .select("id")
+        .in("id", data.patientIds)
+        .eq("created_by", context.userId);
+      allowed = (mine ?? []).map((p) => p.id);
+    }
+    if (allowed.length === 0) return [];
+
+    const { data: invites, error } = await supabaseAdmin
+      .from("patient_invites")
+      .select("patient_id, code, email, role, can_write, expires_at, accepted_at")
+      .in("patient_id", allowed)
+      .is("accepted_at", null);
+    if (error) throw new Error(error.message);
+
+    const emails = [...new Set((invites ?? []).map((i) => i.email).filter(Boolean))] as string[];
+    const { data: profiles } = emails.length
+      ? await supabaseAdmin.from("profiles").select("email, full_name, surname").in("email", emails)
+      : { data: [] as { email: string | null; full_name: string | null; surname: string | null }[] };
+    const nameByEmail = new Map(
+      (profiles ?? []).map((p) => [
+        (p.email ?? "").toLowerCase(),
+        [p.full_name, p.surname].filter(Boolean).join(" ").trim() || null,
+      ]),
+    );
+
+    return (invites ?? [])
+      .filter((i) => new Date(i.expires_at).getTime() > Date.now())
+      .map((i) => ({
+        patientId: i.patient_id,
+        code: i.code,
+        email: i.email,
+        name: nameByEmail.get((i.email ?? "").toLowerCase()) ?? null,
+        role: (i as { role?: string | null }).role ?? null,
+        canWrite: i.can_write,
+        expiresAt: i.expires_at,
+      }));
   });
 
 export const shareAccess = createServerFn({ method: "POST" })
@@ -154,6 +220,8 @@ export const shareAccess = createServerFn({ method: "POST" })
     let code = "";
     for (const b of bytes) code += String(b % 10);
 
+    // La invitación guarda el perfil otorgado y los permisos sobre la persona,
+    // y solo es válida durante 24 horas.
     const { error } = await supabaseAdmin.from("patient_invites").insert({
       patient_id: data.patientId,
       code,
@@ -163,6 +231,7 @@ export const shareAccess = createServerFn({ method: "POST" })
       can_write: data.canWrite,
       can_view_analytics: false,
       created_by: context.userId,
+      expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
     });
     if (error) throw new Error(error.message);
 

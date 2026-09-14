@@ -43,6 +43,10 @@ export const InviteEmail = ({
         <Button className="dm-btn" style={button} href={confirmationUrl}>
           Aceptar invitación y crear contraseña
         </Button>
+        <Text style={text}>
+          <strong>Esta invitación solo es válida durante 24 horas</strong> desde
+          el envío de este correo. Si caduca, pide una nueva a quien te invitó.
+        </Text>
         <Text style={footer}>
           Si no esperabas esta invitación, puedes ignorar este correo.
         </Text>
