@@ -81,6 +81,7 @@ function AdminPage() {
             Nombre: u.name,
             Correo: u.email ?? "",
             Perfil: u.role,
+            Estado: u.isActive ? "Activo" : u.pendingInvite ? "Pendiente de activación" : "Inactivo",
             "Personas asignadas": u.patients.join(", "),
             Alta: new Date(u.createdAt).toLocaleDateString("es-ES"),
           })),
@@ -182,6 +183,7 @@ function AdminPage() {
                       <option key={u.id} value={u.id}>
                         {u.name}
                         {u.email ? ` · ${u.email}` : ""}
+                        {!u.isActive ? (u.pendingInvite ? " · PENDIENTE" : " · INACTIVO") : ""}
                       </option>
                     ))}
                   </select>
@@ -198,6 +200,13 @@ function AdminPage() {
                   <div className="mt-2 rounded-2xl bg-canvas p-2.5 text-[13px] text-ink-soft">
                     <p className="font-bold text-ink">
                       {selectedUserData.isAdmin ? "Administrador" : selectedUserData.role}
+                    </p>
+                    <p className={`mt-1 font-bold ${selectedUserData.isActive ? "text-mint" : "text-berry"}`}>
+                      {selectedUserData.isActive
+                        ? "Activo"
+                        : selectedUserData.pendingInvite
+                          ? "Inactivo · invitación pendiente"
+                          : "Inactivo"}
                     </p>
                     <p className="mt-1">
                       {selectedUserData.patients.length

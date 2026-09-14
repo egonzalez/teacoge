@@ -10,6 +10,8 @@ export type AdminUser = {
   createdAt: string;
   patients: string[];
   isAdmin: boolean;
+  isActive: boolean;
+  pendingInvite: boolean;
 };
 
 export type AdminPatient = {
@@ -43,12 +45,17 @@ export const listAllUsersAndPatients = createServerFn({ method: "GET" })
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    const [profiles, patients, access, authUsers, platformRoles] = await Promise.all([
-      supabaseAdmin.from("profiles").select("id, full_name, surname, email, role, created_at"),
+    const [profiles, patients, access, authUsers, platformRoles, pendingInvites] = await Promise.all([
+      supabaseAdmin.from("profiles").select("id, full_name, surname, email, role, created_at, activated_at"),
       supabaseAdmin.from("patients").select("id, first_name, birth_date, created_by, created_at"),
       supabaseAdmin.from("patient_access").select("patient_id, user_id, can_write"),
       supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 }),
       supabaseAdmin.from("user_roles").select("user_id, role").eq("role", "ADMIN"),
+      supabaseAdmin
+        .from("patient_invites")
+        .select("email")
+        .is("accepted_at", null)
+        .gt("expires_at", new Date().toISOString()),
     ]);
     for (const res of [profiles, patients, access, platformRoles]) if (res.error) throw new Error(res.error.message);
 
@@ -66,6 +73,7 @@ export const listAllUsersAndPatients = createServerFn({ method: "GET" })
       email: string | null;
       role: string;
       created_at: string;
+      activated_at: string | null;
     };
 
     const rows = new Map<string, Row>((profiles.data ?? []).map((p) => [p.id, p as Row]));
@@ -83,8 +91,13 @@ export const listAllUsersAndPatients = createServerFn({ method: "GET" })
         email: u.email ?? null,
         role: meta.role ?? (u.email_confirmed_at ? "FAMILY" : "Invitación pendiente"),
         created_at: u.created_at,
+        activated_at: u.last_sign_in_at ?? null,
       });
     }
+
+    const pendingEmails = new Set(
+      (pendingInvites.data ?? []).map((invite) => (invite.email ?? "").toLowerCase()).filter(Boolean),
+    );
 
     const myPatientIds = new Set(
       (patients.data ?? []).filter((p) => p.created_by === context.userId).map((p) => p.id),
@@ -103,6 +116,8 @@ export const listAllUsersAndPatients = createServerFn({ method: "GET" })
             `${patientById.get(a.patient_id)?.first_name ?? "Persona"} (${a.can_write ? "edición" : "ver"})`,
         ),
       isAdmin: (platformRoles.data ?? []).some((r) => r.user_id === p.id),
+      isActive: Boolean(p.activated_at),
+      pendingInvite: Boolean(p.email && pendingEmails.has(p.email.toLowerCase())),
     }));
 
 
@@ -168,6 +183,7 @@ export type AdminUserDetail = {
   isAdmin: boolean;
   /** Los administradores pueden editar y eliminar cuentas. */
   canManageUser: boolean;
+  isActive: boolean;
 };
 
 export const getAdminUserDetail = createServerFn({ method: "POST" })
@@ -184,7 +200,7 @@ export const getAdminUserDetail = createServerFn({ method: "POST" })
     const [profile, profiles, patients, access, authUser, platformRole] = await Promise.all([
       supabaseAdmin
         .from("profiles")
-        .select("id, full_name, surname, email, role")
+        .select("id, full_name, surname, email, role, activated_at")
         .eq("id", data.userId)
         .maybeSingle(),
       supabaseAdmin.from("profiles").select("id, full_name, surname, email"),
@@ -232,7 +248,7 @@ export const getAdminUserDetail = createServerFn({ method: "POST" })
       patients: list,
       isAdmin: Boolean(platformRole.data),
       canManageUser: true,
-
+      isActive: Boolean(profile.data?.activated_at),
     };
   });
 

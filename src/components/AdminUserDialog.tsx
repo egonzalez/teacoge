@@ -81,6 +81,11 @@ export function AdminUserDialog({ userId, onClose }: { userId: string; onClose: 
               <p className="break-words text-[13px] text-ink-soft">
                 {detail.data?.email ?? "sin correo"}
               </p>
+              {detail.data && (
+                <p className={`mt-1 text-[12px] font-bold ${detail.data.isActive ? "text-mint" : "text-berry"}`}>
+                  {detail.data.isActive ? "Activo" : "Inactivo · pendiente de activación"}
+                </p>
+              )}
             </div>
             <button
               type="button"

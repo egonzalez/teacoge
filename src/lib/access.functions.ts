@@ -300,7 +300,23 @@ export const shareAccess = createServerFn({ method: "POST" })
       // La ficha queda creada con nombre, apellidos, correo y perfil,
       // pero sin activar hasta que la persona cree su contraseña.
       if (authUserId) {
-        await supabaseAdmin.from("profiles").upsert(
+        const { data: authRecord, error: authRecordError } = await supabaseAdmin.auth.admin.getUserById(
+          authUserId,
+        );
+        if (authRecordError) throw new Error(authRecordError.message);
+        const { error: pendingUserError } = await supabaseAdmin.auth.admin.updateUserById(authUserId, {
+          user_metadata: {
+            ...(authRecord.user?.user_metadata ?? {}),
+            invite_code: code,
+            full_name: data.name,
+            surname: data.surname,
+            role: data.role,
+            password_set: false,
+          },
+        });
+        if (pendingUserError) throw new Error(pendingUserError.message);
+
+        const { error: profileError } = await supabaseAdmin.from("profiles").upsert(
           {
             id: authUserId,
             email,
@@ -311,6 +327,7 @@ export const shareAccess = createServerFn({ method: "POST" })
           },
           { onConflict: "id" },
         );
+        if (profileError) throw new Error(profileError.message);
       }
     }
     return { granted: false as const, link, emailed };

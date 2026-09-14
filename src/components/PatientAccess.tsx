@@ -60,7 +60,13 @@ export function PatientAccessDialog({
     queryFn: () => load({ data: { patientId } }),
   });
 
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ["access", patientId] });
+  const refresh = async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["access", patientId] }),
+      queryClient.invalidateQueries({ queryKey: ["pending-invites"] }),
+      queryClient.invalidateQueries({ queryKey: ["admin-all"] }),
+    ]);
+  };
 
   const run = async (fn: () => Promise<unknown>, ok: string) => {
     setBusy(true);
