@@ -52,8 +52,6 @@ function LogsPage() {
   const canEditExisting = isAdmin || isGuardian;
   const showFamilyFilter = canOpenAdminPanel;
   const [term, setTerm] = useState("");
-  const [familyFilter, setFamilyFilter] = useState("all");
-  const [familyPatients, setFamilyPatients] = useState<Set<string> | null>(null);
   const [editing, setEditing] = useState<{ kind: LogKind; entry?: TimelineEntry } | null>(null);
   const [activeKind, setActiveKind] = useState<LogKind | null>(null);
   const [switching, setSwitching] = useState(false);
