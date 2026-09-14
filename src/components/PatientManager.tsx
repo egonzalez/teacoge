@@ -509,11 +509,15 @@ export function PatientForm({
         </div>
 
         <fieldset disabled={readOnly} className="mt-3 grid gap-3">
-          {readOnly && (
+          {readOnly ? (
             <p className="rounded-2xl bg-cream p-3 text-[13px] font-bold text-ink-soft">
-              Solo las madres o los padres pueden modificar esta ficha.
+              Con permiso de solo ver no puedes modificar esta ficha.
             </p>
-          )}
+          ) : lockIdentity && patient ? (
+            <p className="rounded-2xl bg-cream p-3 text-[13px] font-bold text-ink-soft">
+              Solo las madres o los padres pueden cambiar el nombre, los apellidos y el sexo.
+            </p>
+          ) : null}
           <label className="grid gap-1.5">
             <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
               Nombre
@@ -522,8 +526,9 @@ export function PatientForm({
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
+              disabled={lockIdentity}
               placeholder="Mateo"
-              className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+              className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none disabled:opacity-70"
             />
           </label>
           <label className="grid gap-1.5">
@@ -534,8 +539,9 @@ export function PatientForm({
               value={surname}
               onChange={(e) => setSurname(e.target.value)}
               required
+              disabled={lockIdentity}
               placeholder="García"
-              className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+              className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none disabled:opacity-70"
             />
           </label>
 
