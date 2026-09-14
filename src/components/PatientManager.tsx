@@ -592,7 +592,8 @@ export function PatientForm({
             <select
               value={sex}
               onChange={(e) => setSex(e.target.value)}
-              className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+              disabled={lockIdentity}
+              className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none disabled:opacity-70"
             >
               <option value="">Sin indicar</option>
               <option value="FEMALE">Mujer</option>
