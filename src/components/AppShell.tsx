@@ -39,6 +39,7 @@ export function AppShell({
   const list = patients.data ?? [];
   const patient = list.find((p) => p.id === selectedId) ?? list[0];
   const logs = usePatientLogs(patient?.id);
+  const { canWrite } = useCanWritePatient(patient?.id, user?.id, patient?.created_by);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
