@@ -67,17 +67,19 @@ export function PatientQuickDialog({
                 onClick={() => setEditing(true)}
                 className="flex items-center justify-center gap-1.5 rounded-xl bg-cream px-2 py-2.5 text-[13px] font-bold"
               >
-                <Pencil className="size-3.5" />
-                Editar
+                {canWrite ? <Pencil className="size-3.5" /> : <Eye className="size-3.5" />}
+                {canWrite ? "Editar" : "Ver ficha"}
               </button>
-              <button
-                type="button"
-                onClick={() => setMeds(true)}
-                className="flex items-center justify-center gap-1.5 rounded-xl bg-cream px-2 py-2.5 text-[13px] font-bold"
-              >
-                <Pill className="size-3.5" />
-                Medicación
-              </button>
+              {canManage && (
+                <button
+                  type="button"
+                  onClick={() => setMeds(true)}
+                  className="flex items-center justify-center gap-1.5 rounded-xl bg-cream px-2 py-2.5 text-[13px] font-bold"
+                >
+                  <Pill className="size-3.5" />
+                  Medicación
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setHistory(true)}
@@ -109,6 +111,8 @@ export function PatientQuickDialog({
         <PatientForm
           patient={patient}
           canDelete={false}
+          readOnly={!canWrite}
+          lockIdentity={!canManage}
           onClose={() => setEditing(false)}
           onSelect={onSelect}
         />
