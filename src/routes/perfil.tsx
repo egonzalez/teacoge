@@ -38,7 +38,7 @@ function ProfilePage() {
   const { user } = useAuth();
   const { isAdmin } = useIsAdmin(user?.id);
   const identity = useProfileIdentity(user?.id);
-  const profile = roleIdentity(identity.role, identity.relation);
+  const profile = roleIdentity(isAdmin ? "ADMIN" : identity.role, isAdmin ? null : identity.relation);
   const ProfileIcon = profile.Icon;
   const [name, setName] = useState("");
   const [surname, setSurname] = useState("");
