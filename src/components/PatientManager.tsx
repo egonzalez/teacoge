@@ -23,6 +23,7 @@ import { SpanishDateInput } from "@/components/SpanishDateTimeInput";
 import { FileInput } from "@/components/FileInput";
 
 import { supabase } from "@/integrations/supabase/client";
+import { listPendingInvites } from "@/lib/access.functions";
 import { FamilySearch } from "@/components/FamilySearch";
 import { useIsAdmin, useProfileIdentity } from "@/hooks/useRole";
 import type { Patient } from "@/hooks/usePatientData";
@@ -76,6 +77,14 @@ export function PatientsDialog({
     familyFilter === "all" || !familyPatients
       ? patients
       : patients.filter((p) => familyPatients.has(p.id));
+
+  const loadPending = useServerFn(listPendingInvites);
+  const patientIds = patients.map((p) => p.id);
+  const pending = useQuery({
+    queryKey: ["pending-invites", patientIds.join(",")],
+    enabled: patientIds.length > 0,
+    queryFn: () => loadPending({ data: { patientIds } }),
+  });
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
