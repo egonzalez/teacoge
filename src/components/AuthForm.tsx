@@ -158,7 +158,9 @@ export function AuthForm() {
         <img
           src="/logo.png"
           alt="TEAcoge"
-          className="h-14 w-auto rounded-2xl object-contain"
+          width={48}
+          height={48}
+          className="size-12 shrink-0 rounded-2xl object-contain"
         />
         <div>
           <h1 className="text-2xl leading-tight">Iniciar sesión en TEAcoge</h1>
