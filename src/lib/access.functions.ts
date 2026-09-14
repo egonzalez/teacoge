@@ -220,6 +220,8 @@ export const shareAccess = createServerFn({ method: "POST" })
     let code = "";
     for (const b of bytes) code += String(b % 10);
 
+    // La invitación guarda el perfil otorgado y los permisos sobre la persona,
+    // y solo es válida durante 24 horas.
     const { error } = await supabaseAdmin.from("patient_invites").insert({
       patient_id: data.patientId,
       code,
@@ -229,6 +231,7 @@ export const shareAccess = createServerFn({ method: "POST" })
       can_write: data.canWrite,
       can_view_analytics: false,
       created_by: context.userId,
+      expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
     });
     if (error) throw new Error(error.message);
 

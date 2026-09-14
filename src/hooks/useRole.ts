@@ -37,7 +37,7 @@ function useProfile(userId: string | undefined) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("profiles")
-        .select("role, relation, avatar_path")
+        .select("role, relation, avatar_path, full_name, surname")
         .eq("id", userId ?? "")
         .maybeSingle();
       if (error) throw new Error(error.message);
@@ -54,10 +54,14 @@ export function useIsGuardian(userId: string | undefined) {
 /** Rol y vínculo (Madre, Padre, Tutor/a, Especialista, Educador/a). */
 export function useProfileIdentity(userId: string | undefined) {
   const query = useProfile(userId);
+  const row = query.data as
+    | { full_name?: string | null; surname?: string | null; relation?: string | null; avatar_path?: string | null }
+    | null;
   return {
     role: query.data?.role ?? null,
-    relation: (query.data as { relation?: string | null } | null)?.relation ?? null,
-    avatarPath: (query.data as { avatar_path?: string | null } | null)?.avatar_path ?? null,
+    relation: row?.relation ?? null,
+    avatarPath: row?.avatar_path ?? null,
+    fullName: [row?.full_name, row?.surname].filter(Boolean).join(" ").trim() || null,
     loading: query.isLoading,
   };
 }
