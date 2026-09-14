@@ -292,7 +292,8 @@ export function PatientsDialog({
         <PatientForm
           patient={editing === "new" ? null : editing}
           canDelete={editing !== "new" && (editing.created_by === currentUserId || canManage)}
-          readOnly={editing !== "new" && !canManage}
+          readOnly={editing !== "new" && !canWriteFor(editing)}
+          lockIdentity={editing !== "new" && !canManage}
           onClose={() => setEditing(null)}
           onSelect={onSelect}
         />
