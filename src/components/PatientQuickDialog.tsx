@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { History as HistoryIcon, Pencil, Pill, UserPlus, X } from "lucide-react";
+import { Eye, History as HistoryIcon, Pencil, Pill, UserPlus, X } from "lucide-react";
 
 import { ModalPortal } from "@/components/ModalPortal";
 import { PatientAvatar } from "@/components/PatientAvatar";
@@ -14,12 +14,14 @@ export function PatientQuickDialog({
   patient,
   currentUserId,
   canManage,
+  canWrite = true,
   onSelect,
   onClose,
 }: {
   patient: Patient;
   currentUserId: string | null;
   canManage: boolean;
+  canWrite?: boolean;
   onSelect: (id: string) => void;
   onClose: () => void;
 }) {
