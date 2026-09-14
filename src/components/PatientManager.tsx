@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import {
   Check,
   History as HistoryIcon,
@@ -34,6 +35,13 @@ import {
   sensoryLabel,
 } from "@/lib/sensory";
 import { ALL_KINDS, KIND_LABEL, type LogKind } from "@/lib/logs";
+
+const INVITE_ROLE_LABEL: Record<string, string> = {
+  FAMILY: "Madre, Padre, Tutor/a legal",
+  THERAPIST: "Terapeuta",
+  EDUCATOR: "Docente",
+  PATIENT_TEA: "Persona TEA",
+};
 
 export function PatientsDialog({
   patients,
