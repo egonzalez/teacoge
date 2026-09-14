@@ -184,27 +184,47 @@ function ProfilePage() {
             )}
 
             <div className="flex items-center gap-3 rounded-md bg-cream p-3">
-              {preview ? (
-                <img src={preview} alt="Foto elegida" className="size-16 rounded-md object-cover" />
-              ) : (
-                <UserAvatar
-                  path={avatarPath}
-                  name={name || "usuario"}
-                  className="size-16"
-                  fallback={<span className="grid size-16 place-items-center rounded-md bg-canvas"><Camera className="size-5 text-ink-soft" /></span>}
-                />
-              )}
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                aria-label="Elegir foto"
+                className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-md bg-canvas"
+              >
+                {preview ? (
+                  <img src={preview} alt="Foto elegida" className="size-16 rounded-md object-cover" />
+                ) : (
+                  <UserAvatar
+                    path={avatarPath}
+                    name={name || "usuario"}
+                    className="size-16"
+                    fallback={<span className="grid size-16 place-items-center rounded-md bg-canvas"><Camera className="size-5 text-ink-soft" /></span>}
+                  />
+                )}
+                <span className="absolute inset-0 grid place-items-center bg-ink/0 transition-colors hover:bg-ink/10">
+                  <Camera className="size-5 text-ink-soft opacity-0 transition-opacity hover:opacity-100" />
+                </span>
+              </button>
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/*"
+                onChange={(e) => {
+                  const file = e.target.files?.[0] ?? null;
+                  setPhoto(file);
+                  setPreview(file ? URL.createObjectURL(file) : null);
+                }}
+                className="sr-only"
+              />
               <span className="grid min-w-0 flex-1 gap-1.5">
                 <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">Foto de usuario</span>
-                <FileInput
-                  value={photo}
-                  onChange={(file) => {
-                    setPhoto(file);
-                    setPreview(file ? URL.createObjectURL(file) : null);
-                  }}
-                  label="Elegir foto"
-                  showFileName
-                />
+                <button
+                  onClick={save}
+                  disabled={saving || (isAdmin && !name.trim()) || (!isAdmin && !photo)}
+                  className="flex items-center justify-center gap-2 rounded-2xl bg-coral px-3 py-2.5 text-[14px] font-bold text-coral-ink disabled:opacity-60"
+                >
+                  {saving && <Loader2 className="size-4 animate-spin" />}
+                  {isAdmin ? "Guardar cambios" : "Guardar foto"}
+                </button>
               </span>
             </div>
 
@@ -218,15 +238,6 @@ function ProfilePage() {
                 className="rounded-2xl bg-cream px-3 py-2.5 text-[15px] font-semibold text-ink-soft outline-none"
               />
             </label>
-
-            <button
-              onClick={save}
-              disabled={saving || (isAdmin && !name.trim()) || (!isAdmin && !photo)}
-              className="flex items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink disabled:opacity-60"
-            >
-              {saving && <Loader2 className="size-4 animate-spin" />}
-              {isAdmin ? "Guardar cambios" : "Guardar foto"}
-            </button>
 
             <button
               onClick={() => setPwd(true)}
