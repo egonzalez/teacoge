@@ -170,7 +170,7 @@ export function AuthForm() {
           </p>
           <p className="mt-1 text-[12px] text-ink-soft">
             Si eres madre o padre regístrate y concede acceso a
-            docentes/terapeutas/apoyo. Si eres docente, terapeuta o apoyo,
+            docentes/terapeutas/apoyos. Si eres docente, terapeuta o apoyo,
             solicita acceso a madres y padres.
           </p>
         </div>
