@@ -64,6 +64,17 @@ export const listAllUsersAndPatients = createServerFn({ method: "GET" })
 
     const name = (p: { full_name: string | null; surname: string | null; email: string | null }) =>
       [p.full_name, p.surname].filter(Boolean).join(" ").trim() || p.email || "Sin nombre";
+    const surnameFirst = (p: { full_name: string | null; surname: string | null; email: string | null }) => {
+      if (p.surname && p.full_name) return `${p.surname}, ${p.full_name}`;
+      if (p.surname) return p.surname;
+      return p.full_name || p.email || "Sin nombre";
+    };
+    const patientDisplay = (first_name: string) => {
+      const trimmed = (first_name ?? "").trim();
+      const idx = trimmed.indexOf(" ");
+      if (idx >= 0) return `${trimmed.slice(idx + 1)}, ${trimmed.slice(0, idx)}`;
+      return trimmed || "Sin nombre";
+    };
 
     const profileById = new Map((profiles.data ?? []).map((p) => [p.id, p]));
     const patientById = new Map((patients.data ?? []).map((p) => [p.id, p]));
