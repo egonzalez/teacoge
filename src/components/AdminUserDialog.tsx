@@ -135,7 +135,10 @@ export function AdminUserDialog({ userId, onClose }: { userId: string; onClose: 
                     </span>
                     <select
                       value={role}
-                      onChange={(e) => setRole(e.target.value)}
+                      onChange={(e) => {
+                        setRole(e.target.value);
+                        if (e.target.value === "ADMIN") setIsAdmin(true);
+                      }}
                       className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
                     >
                       {[...ROLES, ADMIN_ROLE].map((r) => (
