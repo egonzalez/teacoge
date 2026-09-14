@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Eye, KeyRound, Loader2, Mail, Pencil } from "lucide-react";
+import { Eye, EyeOff, KeyRound, Loader2, Mail, Pencil } from "lucide-react";
 import { toast } from "sonner";
 
 import { useQuery } from "@tanstack/react-query";
