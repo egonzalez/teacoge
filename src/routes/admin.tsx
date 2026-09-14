@@ -76,7 +76,7 @@ function AdminPage() {
     if (!all.data) return { users: [], patients: [] };
     return {
       users: all.data.users.map((u) => ({
-        Nombre: u.name,
+        Nombre: u.displayName,
         Correo: u.email ?? "",
         Perfil: u.role,
         Estado: u.isActive ? "Activo" : u.pendingInvite ? "Pendiente de activación" : "Inactivo",
@@ -84,7 +84,7 @@ function AdminPage() {
         Alta: new Date(u.createdAt).toLocaleDateString("es-ES"),
       })),
       patients: all.data.patients.map((p) => ({
-        Persona: p.name,
+        Persona: p.displayName,
         "Fecha de nacimiento": p.birthDate
           ? new Date(`${p.birthDate}T12:00:00`).toLocaleDateString("es-ES")
           : "",
@@ -236,7 +236,7 @@ function AdminPage() {
                     <option value="">Elige un usuario…</option>
                     {filteredUsers.map((u) => (
                       <option key={u.id} value={u.id}>
-                        {u.name}
+                        {u.displayName}
                         {u.email ? ` · ${u.email}` : ""}
                         {!u.isActive ? (u.pendingInvite ? " · PENDIENTE" : " · INACTIVO") : ""}
                       </option>
@@ -299,7 +299,7 @@ function AdminPage() {
                     <option value="">Elige una persona…</option>
                     {filteredPatients.map((p) => (
                       <option key={p.id} value={p.id}>
-                        {p.name}
+                        {p.displayName}
                       </option>
                     ))}
                   </select>

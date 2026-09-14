@@ -5,6 +5,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 export type AdminUser = {
   id: string;
   name: string;
+  displayName: string;
   email: string | null;
   role: string;
   createdAt: string;
@@ -17,6 +18,7 @@ export type AdminUser = {
 export type AdminPatient = {
   id: string;
   name: string;
+  displayName: string;
   birthDate: string | null;
   ownerName: string;
   people: string[];
@@ -62,6 +64,17 @@ export const listAllUsersAndPatients = createServerFn({ method: "GET" })
 
     const name = (p: { full_name: string | null; surname: string | null; email: string | null }) =>
       [p.full_name, p.surname].filter(Boolean).join(" ").trim() || p.email || "Sin nombre";
+    const surnameFirst = (p: { full_name: string | null; surname: string | null; email: string | null }) => {
+      if (p.surname && p.full_name) return `${p.surname}, ${p.full_name}`;
+      if (p.surname) return p.surname;
+      return p.full_name || p.email || "Sin nombre";
+    };
+    const patientDisplay = (first_name: string) => {
+      const trimmed = (first_name ?? "").trim();
+      const idx = trimmed.indexOf(" ");
+      if (idx >= 0) return `${trimmed.slice(idx + 1)}, ${trimmed.slice(0, idx)}`;
+      return trimmed || "Sin nombre";
+    };
 
     const profileById = new Map((profiles.data ?? []).map((p) => [p.id, p]));
     const patientById = new Map((patients.data ?? []).map((p) => [p.id, p]));
@@ -111,6 +124,7 @@ export const listAllUsersAndPatients = createServerFn({ method: "GET" })
     const users: AdminUser[] = userRows.map((p) => ({
       id: p.id,
       name: name(p),
+      displayName: surnameFirst(p),
       email: p.email,
       role: p.role,
       createdAt: p.created_at,
@@ -118,7 +132,7 @@ export const listAllUsersAndPatients = createServerFn({ method: "GET" })
         .filter((a) => a.user_id === p.id)
         .map(
           (a) =>
-            `${patientById.get(a.patient_id)?.first_name ?? "Persona"} (${a.can_write ? "edición" : "ver"})`,
+            `${patientDisplay(patientById.get(a.patient_id)?.first_name ?? "Persona")} (${a.can_write ? "edición" : "ver"})`,
         ),
       isAdmin: (platformRoles.data ?? []).some((r) => r.user_id === p.id),
       isActive: Boolean(p.activated_at),
@@ -147,8 +161,9 @@ export const listAllUsersAndPatients = createServerFn({ method: "GET" })
         return {
           id: p.id,
           name: p.first_name,
+          displayName: patientDisplay(p.first_name),
           birthDate: p.birth_date,
-          ownerName: owner ? name(owner) : "Sin propietario",
+          ownerName: owner ? surnameFirst(owner) : "Sin propietario",
           people: [],
           createdAt: p.created_at,
           restricted: true,
@@ -158,13 +173,14 @@ export const listAllUsersAndPatients = createServerFn({ method: "GET" })
       return {
         id: p.id,
         name: p.first_name,
+        displayName: patientDisplay(p.first_name),
         birthDate: p.birth_date,
-        ownerName: owner ? name(owner) : "Sin propietario",
+        ownerName: owner ? surnameFirst(owner) : "Sin propietario",
         people: (access.data ?? [])
           .filter((a) => a.patient_id === p.id)
           .map((a) => {
             const profile = profileById.get(a.user_id);
-            return `${profile ? name(profile) : "Usuario"} (${a.can_write ? "edición" : "ver"})`;
+            return `${profile ? surnameFirst(profile) : "Usuario"} (${a.can_write ? "edición" : "ver"})`;
           }),
         createdAt: p.created_at,
         restricted: false,
@@ -182,6 +198,12 @@ type Ctx = { supabase: any; userId: string };
 
 const fullName = (p: { full_name: string | null; surname: string | null; email: string | null }) =>
   [p.full_name, p.surname].filter(Boolean).join(" ").trim() || p.email || "Sin nombre";
+
+const surnameFirst = (p: { full_name: string | null; surname: string | null; email: string | null }) => {
+  if (p.surname && p.full_name) return `${p.surname}, ${p.full_name}`;
+  if (p.surname) return p.surname;
+  return p.full_name || p.email || "Sin nombre";
+};
 
 export type AdminUserPatient = {
   patientId: string;
@@ -247,7 +269,7 @@ export const getAdminUserDetail = createServerFn({ method: "POST" })
             const prof = byId.get(a.user_id);
             return {
               userId: a.user_id,
-              name: prof ? fullName(prof) : "Usuario",
+              name: prof ? surnameFirst(prof) : "Usuario",
               canWrite: a.can_write,
               isOwner: p.created_by === a.user_id,
             };
