@@ -115,6 +115,7 @@ export function PatientAccessDialog({
         });
       }
     } catch (err) {
+      await refresh();
       toast.error(err instanceof Error ? err.message : "No se pudo compartir el acceso");
     } finally {
       setBusy(false);
