@@ -8,7 +8,7 @@ import { SpanishDateInput } from "@/components/SpanishDateTimeInput";
 
 import { ExportProvider } from "@/lib/exportContext";
 import { useAuth } from "@/hooks/useAuth";
-import { useIsAdmin, useIsGuardian } from "@/hooks/useRole";
+import { useCanWritePatient, useIsAdmin, useIsGuardian } from "@/hooks/useRole";
 import { usePatientLogs, usePatients, type Patient, type PatientLogs } from "@/hooks/usePatientData";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -20,6 +20,7 @@ type ShellRender = (args: {
   logs: PatientLogs | undefined;
   loading: boolean;
   selectPatient: (id: string) => void;
+  canWrite: boolean;
 }) => ReactNode;
 
 export function AppShell({
@@ -38,6 +39,7 @@ export function AppShell({
   const list = patients.data ?? [];
   const patient = list.find((p) => p.id === selectedId) ?? list[0];
   const logs = usePatientLogs(patient?.id);
+  const { canWrite } = useCanWritePatient(patient?.id, user?.id, patient?.created_by);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -86,8 +88,9 @@ export function AppShell({
               logs: logs.data,
               loading: logs.isLoading,
               selectPatient: select,
+              canWrite,
             })}
-            <MicFab patientId={patient.id} />
+            {canWrite && <MicFab patientId={patient.id} />}
           </>
         )}
 

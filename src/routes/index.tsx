@@ -71,7 +71,7 @@ function LogsPage() {
 
   return (
     <AppShell>
-      {({ patient, patients, logs, loading, selectPatient }) => {
+      {({ patient, patients, logs, loading, selectPatient, canWrite }) => {
         const entries = logs?.entries ?? [];
         const KINDS = patientKinds(patient);
         const visiblePatients =
@@ -217,13 +217,15 @@ function LogsPage() {
                         {list.length} registro{list.length === 1 ? "" : "s"}
                       </p>
                     </div>
-                    <button
-                      onClick={() => setEditing({ kind: activeKind })}
-                      aria-label={`Añadir registro de ${KIND_LABEL[activeKind]}`}
-                      className="grid size-8 shrink-0 place-items-center rounded-md bg-coral text-coral-ink"
-                    >
-                      <Plus className="size-4.5" strokeWidth={3} />
-                    </button>
+                    {canWrite && (
+                      <button
+                        onClick={() => setEditing({ kind: activeKind })}
+                        aria-label={`Añadir registro de ${KIND_LABEL[activeKind]}`}
+                        className="grid size-8 shrink-0 place-items-center rounded-md bg-coral text-coral-ink"
+                      >
+                        <Plus className="size-4.5" strokeWidth={3} />
+                      </button>
+                    )}
                   </div>
 
                   {list.length === 0 ? (
@@ -245,7 +247,7 @@ function LogsPage() {
                           </div>
                           <div className="flex shrink-0 items-center gap-1.5">
                             <LocationButton row={e.row} />
-                            {canEditExisting && <button
+                            {canEditExisting && canWrite && <button
                               onClick={() => setEditing({ kind: e.kind, entry: e })}
                               aria-label={`Editar registro de ${KIND_LABEL[e.kind]}`}
                               className="grid size-8 shrink-0 place-items-center rounded-md bg-cream"
