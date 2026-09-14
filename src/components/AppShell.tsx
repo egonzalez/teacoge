@@ -88,8 +88,9 @@ export function AppShell({
               logs: logs.data,
               loading: logs.isLoading,
               selectPatient: select,
+              canWrite,
             })}
-            <MicFab patientId={patient.id} />
+            {canWrite && <MicFab patientId={patient.id} />}
           </>
         )}
 
