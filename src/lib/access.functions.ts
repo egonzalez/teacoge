@@ -195,11 +195,14 @@ export const shareAccess = createServerFn({ method: "POST" })
 
     const { data: profile } = await supabaseAdmin
       .from("profiles")
-      .select("id")
+      .select("id, activated_at")
       .ilike("email", email)
       .maybeSingle();
 
-    if (profile?.id) {
+    // Solo se concede el acceso al momento si la cuenta ya está activada.
+    // Si aún no lo está, se crea una invitación que guarda el perfil y el
+    // permiso elegidos, y que se aplican al aceptarla.
+    if (profile?.id && profile.activated_at) {
       const { error } = await supabaseAdmin.from("patient_access").upsert(
         {
           patient_id: data.patientId,
