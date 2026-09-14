@@ -149,40 +149,15 @@ function AdminPage() {
     }
   };
 
-
+  const exportExcel = async () => {
     if (!all.data) return;
     try {
+      const { users, patients } = rows();
       const XLSX = await import("xlsx");
       const book = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(
-        book,
-        XLSX.utils.json_to_sheet(
-          all.data.users.map((u) => ({
-            Nombre: u.name,
-            Correo: u.email ?? "",
-            Perfil: u.role,
-            Estado: u.isActive ? "Activo" : u.pendingInvite ? "Pendiente de activación" : "Inactivo",
-            "Personas asignadas": u.patients.join(", "),
-            Alta: new Date(u.createdAt).toLocaleDateString("es-ES"),
-          })),
-        ),
-        "Usuarios",
-      );
-      XLSX.utils.book_append_sheet(
-        book,
-        XLSX.utils.json_to_sheet(
-          all.data.patients.map((p) => ({
-            Persona: p.name,
-            "Fecha de nacimiento": p.birthDate
-              ? new Date(`${p.birthDate}T12:00:00`).toLocaleDateString("es-ES")
-              : "",
-            "Creada por": p.ownerName,
-            Accesos: p.restricted ? "" : p.people.join(", "),
-            Alta: p.restricted ? "" : new Date(p.createdAt).toLocaleDateString("es-ES"),
-          })),
-        ),
-        "Personas",
-      );
+      XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(users), "Usuarios");
+      XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(patients), "Personas");
+
 
       const data = XLSX.write(book, { type: "array", bookType: "xlsx" }) as ArrayBuffer;
       const blob = new Blob([data], {
