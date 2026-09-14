@@ -269,7 +269,7 @@ export const getAdminUserDetail = createServerFn({ method: "POST" })
             const prof = byId.get(a.user_id);
             return {
               userId: a.user_id,
-              name: prof ? fullName(prof) : "Usuario",
+              name: prof ? surnameFirst(prof) : "Usuario",
               canWrite: a.can_write,
               isOwner: p.created_by === a.user_id,
             };
