@@ -210,9 +210,15 @@ export function PatientAccessDialog({
                 className="flex items-start gap-2 rounded-2xl border-2 border-dashed border-ink/20 bg-cream p-2.5"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="break-words text-[15px] font-bold">{invite.email ?? "Invitación"}</p>
+                  <p className="break-words text-[15px] font-bold">
+                    {invite.name ?? invite.email ?? "Invitación"}
+                  </p>
+                  <p className="break-words text-[12px] text-ink-soft">
+                    {invite.email ?? "sin correo"}
+                    {invite.role ? ` · ${ROLE_LABEL[invite.role] ?? invite.role}` : ""}
+                  </p>
                   <p className="text-[12px] text-ink-soft">
-                    Pendiente de aceptar · {invite.canWrite ? "Edición" : "Ver"}
+                    Inactivo · pendiente de aceptar · {invite.canWrite ? "Edición" : "Ver"}
                   </p>
                 </div>
                 <button
