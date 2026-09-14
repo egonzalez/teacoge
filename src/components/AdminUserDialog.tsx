@@ -138,7 +138,7 @@ export function AdminUserDialog({ userId, onClose }: { userId: string; onClose: 
                       onChange={(e) => setRole(e.target.value)}
                       className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
                     >
-                      {(role === "ADMIN" ? [...ROLES, ADMIN_ROLE] : ROLES).map((r) => (
+                      {[...ROLES, ADMIN_ROLE].map((r) => (
                         <option key={r.v} value={r.v}>
                           {r.label}
                         </option>
