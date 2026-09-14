@@ -32,24 +32,31 @@ export function AppShell({
 }) {
   const { user, loading: authLoading } = useAuth();
   const { isGuardian } = useIsGuardian(user?.id);
-  const { isAdmin } = useIsAdmin(user?.id);
+  const { isAdmin, canOpenAdminPanel, loading: adminLoading } = useIsAdmin(user?.id);
   const canCreate = isGuardian || isAdmin;
   const patients = usePatients(Boolean(user));
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const list = patients.data ?? [];
-  const patient = list.find((p) => p.id === selectedId) ?? list[0];
+  // Los administradores empiezan sin ninguna persona abierta.
+  const patient =
+    list.find((p) => p.id === selectedId) ?? (canOpenAdminPanel ? undefined : list[0]);
   const logs = usePatientLogs(patient?.id);
   const { canWrite } = useCanWritePatient(patient?.id, user?.id, patient?.created_by);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || adminLoading) return;
+    if (canOpenAdminPanel) {
+      window.localStorage.removeItem(STORE_KEY);
+      return;
+    }
     const stored = window.localStorage.getItem(STORE_KEY);
     if (stored) setSelectedId(stored);
-  }, []);
+  }, [adminLoading, canOpenAdminPanel]);
 
   const select = (id: string) => {
     setSelectedId(id);
-    if (typeof window !== "undefined") window.localStorage.setItem(STORE_KEY, id);
+    if (typeof window !== "undefined" && !canOpenAdminPanel)
+      window.localStorage.setItem(STORE_KEY, id);
   };
 
   return (
@@ -77,7 +84,13 @@ export function AppShell({
         )}
 
         {!authLoading && user && !patients.isLoading && !patient && (
-          canCreate ? <CreatePatient onCreated={() => patients.refetch()} /> : <WaitForAccess />
+          canOpenAdminPanel ? (
+            <PickPatient />
+          ) : canCreate ? (
+            <CreatePatient onCreated={() => patients.refetch()} />
+          ) : (
+            <WaitForAccess />
+          )
         )}
 
         {!authLoading && user && patient && (
