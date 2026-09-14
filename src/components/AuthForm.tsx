@@ -70,7 +70,7 @@ export function AuthForm() {
           email: user.email ?? null,
           full_name: meta?.full_name ?? null,
           surname: meta?.surname ?? null,
-          role: (meta?.role as "FAMILY" | "THERAPIST" | "EDUCATOR") ?? "FAMILY",
+          role: (meta?.role as "FAMILY" | "THERAPIST" | "EDUCATOR" | "SUPPORT") ?? "FAMILY",
           relation: meta?.relation ?? null,
         },
         { onConflict: "id" },

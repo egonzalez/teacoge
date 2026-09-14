@@ -16,6 +16,7 @@ const ROLES = [
   { v: "FAMILY", label: "Madre o Padre" },
   { v: "THERAPIST", label: "Terapeuta" },
   { v: "EDUCATOR", label: "Docente" },
+  { v: "SUPPORT", label: "Apoyo" },
 ] as const;
 
 const ADMIN_ROLE = { v: "ADMIN", label: "Administrador (sin perfil de familia, terapeuta o docente)" } as const;

@@ -54,6 +54,7 @@ const ACCESS_ROLE_LABEL: Record<string, string> = {
   FAMILY: "Madre o Padre",
   THERAPIST: "Terapeuta",
   EDUCATOR: "Docente",
+  SUPPORT: "Apoyo",
 };
 
 export const listAccess = createServerFn({ method: "GET" })
@@ -189,7 +190,7 @@ export const shareAccess = createServerFn({ method: "POST" })
         name: z.string().trim().min(1, "Escribe el nombre").max(100),
         surname: z.string().trim().min(1, "Escribe los apellidos").max(150),
         canWrite: z.boolean(),
-        role: z.enum(["FAMILY", "THERAPIST", "EDUCATOR"]).default("THERAPIST"),
+        role: z.enum(["FAMILY", "THERAPIST", "EDUCATOR", "SUPPORT"]).default("THERAPIST"),
         origin: z.string().url().optional(),
       })
       .parse(data),
