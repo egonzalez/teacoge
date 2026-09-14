@@ -80,6 +80,23 @@ export function PatientsDialog({
       ? patients
       : patients.filter((p) => familyPatients.has(p.id));
 
+  const myAccess = useQuery({
+    queryKey: ["my-access", currentUserId],
+    enabled: Boolean(currentUserId),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("patient_access")
+        .select("patient_id, can_write")
+        .eq("user_id", currentUserId ?? "");
+      if (error) throw new Error(error.message);
+      return data ?? [];
+    },
+  });
+  const canWriteFor = (p: Patient) =>
+    canOpenAdminPanel ||
+    p.created_by === currentUserId ||
+    Boolean(myAccess.data?.find((a) => a.patient_id === p.id)?.can_write);
+
   const loadPending = useServerFn(listPendingInvites);
   const patientIds = patients.map((p) => p.id);
   const pending = useQuery({
@@ -313,12 +330,14 @@ export function PatientForm({
   patient,
   canDelete,
   readOnly = false,
+  lockIdentity = false,
   onClose,
   onSelect,
 }: {
   patient: Patient | null;
   canDelete: boolean;
   readOnly?: boolean;
+  lockIdentity?: boolean;
   onClose: () => void;
   onSelect: (id: string) => void;
 }) {
