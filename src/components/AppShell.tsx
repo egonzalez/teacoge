@@ -114,6 +114,19 @@ export function AppShell({
 }
 
 
+function PickPatient() {
+  return (
+    <div className="card-note p-5">
+      <h1 className="text-2xl">Elige una persona</h1>
+      <p className="mt-2 text-[14px] text-ink-soft">
+        Con perfil de Administrador no se abre ninguna persona al entrar. Usa el selector de
+        personas de la barra superior o la pantalla Personas para elegir a quién quieres consultar.
+      </p>
+    </div>
+  );
+}
+
+
 function WaitForAccess() {
   return (
     <div className="card-note p-5">
