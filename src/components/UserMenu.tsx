@@ -18,7 +18,7 @@ import {
 
 import { ExportDialog } from "@/components/ExportDialog";
 import { PatientsDialog } from "@/components/PatientManager";
-import { useIsAdmin, useIsGuardian, useProfileIdentity } from "@/hooks/useRole";
+import { useCanWritePatient, useIsAdmin, useIsGuardian, useProfileIdentity } from "@/hooks/useRole";
 import { roleIdentity } from "@/lib/roles";
 import { UserAvatar } from "@/components/UserAvatar";
 import { useTheme } from "@/hooks/useTheme";
@@ -50,6 +50,12 @@ export function UserMenu({
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const target = useExportTarget();
+  const selectedPatient = patients.find((p) => p.id === selectedId);
+  const { canWrite: canExport } = useCanWritePatient(
+    selectedId ?? undefined,
+    currentUserId ?? undefined,
+    selectedPatient?.created_by,
+  );
 
 
 
@@ -141,7 +147,7 @@ export function UserMenu({
 
 
 
-              {target && (
+              {target && canExport && (
                 <button
                   onClick={() => {
                     setOpen(false);
@@ -221,7 +227,7 @@ export function UserMenu({
         />
       )}
 
-      {exporting && target && (
+      {exporting && target && canExport && (
         <ExportDialog
           patientName={target.patientName}
           entries={target.entries}

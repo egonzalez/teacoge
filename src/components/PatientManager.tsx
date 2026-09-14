@@ -320,6 +320,7 @@ export function PatientsDialog({
         <PatientHistoryDialog
           patientId={history.id}
           patientName={history.first_name}
+          canWrite={canWriteFor(history)}
           onClose={() => setHistory(null)}
         />
       )}
