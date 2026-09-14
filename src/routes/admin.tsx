@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { FileDown, ShieldCheck, X } from "lucide-react";
+import { FileDown, FileSpreadsheet, FileText, ShieldCheck, X } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -55,6 +55,8 @@ function AdminPage() {
     ownerName: string;
   } | null>(null);
   const [userQuery, setUserQuery] = useState("");
+  const [exportOpen, setExportOpen] = useState(false);
+  const [exportFormat, setExportFormat] = useState<"excel" | "pdf">("excel");
   const [patientQuery, setPatientQuery] = useState("");
   const [selectedUser, setSelectedUser] = useState("");
   const [selectedPatient, setSelectedPatient] = useState("");
@@ -342,27 +344,90 @@ function AdminPage() {
                 )}
               </section>
 
-              <div className="mt-4 flex flex-wrap gap-2">
+              <div className="mt-4">
                 <button
-                  onClick={exportExcel}
+                  onClick={() => setExportOpen(true)}
                   disabled={!all.data}
                   className="flex items-center gap-2 rounded-2xl bg-coral px-4 py-3 text-[15px] font-bold text-coral-ink disabled:opacity-60"
                 >
                   <FileDown className="size-5" />
-                  Exportar Excel
-                </button>
-                <button
-                  onClick={exportPdf}
-                  disabled={!all.data}
-                  className="flex items-center gap-2 rounded-2xl bg-coral px-4 py-3 text-[15px] font-bold text-coral-ink disabled:opacity-60"
-                >
-                  <FileDown className="size-5" />
-                  Exportar PDF
+                  Exportar
                 </button>
               </div>
             </>
           )}
 
+
+          {exportOpen && (
+            <div
+              className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-4 sm:items-center"
+              onClick={() => setExportOpen(false)}
+            >
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label="Exportar registros"
+                className="w-full max-w-sm rounded-2xl bg-canvas p-5 shadow-xl"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <FileDown className="size-5 text-coral" />
+                    <h2 className="text-[17px] font-extrabold text-ink">Exportar registros</h2>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Cerrar"
+                    onClick={() => setExportOpen(false)}
+                    className="flex size-9 items-center justify-center rounded-full bg-canvas-deep text-ink-soft"
+                  >
+                    <X className="size-4" />
+                  </button>
+                </div>
+                <p className="mt-2 text-[13px] text-ink-soft">Usuarios y personas</p>
+                <div className="mt-4 grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setExportFormat("excel")}
+                    aria-pressed={exportFormat === "excel"}
+                    className={`flex items-center justify-center gap-2 rounded-2xl border-2 px-4 py-3 text-[15px] font-bold ${
+                      exportFormat === "excel"
+                        ? "border-coral bg-coral/15 text-ink"
+                        : "border-transparent bg-canvas-deep text-ink-soft"
+                    }`}
+                  >
+                    <FileSpreadsheet className="size-5" />
+                    Excel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setExportFormat("pdf")}
+                    aria-pressed={exportFormat === "pdf"}
+                    className={`flex items-center justify-center gap-2 rounded-2xl border-2 px-4 py-3 text-[15px] font-bold ${
+                      exportFormat === "pdf"
+                        ? "border-coral bg-coral/15 text-ink"
+                        : "border-transparent bg-canvas-deep text-ink-soft"
+                    }`}
+                  >
+                    <FileText className="size-5" />
+                    PDF
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setExportOpen(false);
+                    if (exportFormat === "excel") exportExcel();
+                    else exportPdf();
+                  }}
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-coral px-4 py-3.5 text-[15px] font-bold text-coral-ink"
+                >
+                  <FileDown className="size-5" />
+                  Descargar
+                </button>
+              </div>
+            </div>
+          )}
 
           {editUser && <AdminUserDialog userId={editUser} onClose={() => setEditUser(null)} />}
           {editPatient && (
