@@ -126,24 +126,18 @@ function AdminPage() {
     <PageShell>
       {() => (
         <>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center justify-between gap-3">
             <h1 className="min-w-0 flex-1 text-xl sm:text-2xl md:text-3xl">Administración</h1>
             <button
-              onClick={exportExcel}
-              disabled={!all.data}
-              className="flex items-center gap-2 rounded-2xl bg-coral px-4 py-3 text-[15px] font-bold text-coral-ink disabled:opacity-60"
-            >
-              <FileDown className="size-5" />
-              Exportar Excel
-            </button>
-            <button
+              type="button"
               onClick={() => navigate({ to: "/" })}
               aria-label="Cerrar"
-              className="flex items-center justify-center rounded-2xl bg-coral px-3 py-3 text-coral-ink"
+              className="grid size-9 shrink-0 place-items-center rounded-2xl bg-canvas"
             >
-              <X className="size-5" />
+              <X className="size-4" />
             </button>
           </div>
+
 
           <p className="mt-3 flex items-center gap-2 rounded-2xl border-2 border-mint/40 bg-mint/10 p-3 text-[13px] font-bold text-mint">
             <ShieldCheck className="size-4 shrink-0" />
