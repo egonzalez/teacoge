@@ -58,7 +58,7 @@ export function AppShell({
         patient ? { patientName: patient.first_name, entries: logs.data?.entries ?? [] } : null
       }
     >
-    <div className={contrast ? "tea-contrast min-h-screen" : "min-h-screen"}>
+    <div className={contrast ? "tea-contrast min-h-dvh" : "min-h-dvh"}>
       <TopBar
         email={user?.email ?? null}
         name={(user?.user_metadata as { full_name?: string } | undefined)?.full_name ?? null}
@@ -67,7 +67,7 @@ export function AppShell({
         currentUserId={user?.id ?? null}
         onSelectPatient={select}
       />
-      <main className="mx-auto max-w-5xl px-4 pt-5 pb-32">
+      <main className="mx-auto max-w-5xl px-3 pt-4 pb-32 sm:px-4 sm:pt-5 lg:max-w-6xl lg:px-6 short:pb-24">
         {authLoading && <div className="card-note h-40 animate-pulse" />}
 
         {!authLoading && !user && <SignInPrompt />}

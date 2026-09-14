@@ -20,7 +20,7 @@ export function TopBar({
 }) {
   return (
     <header className="sticky top-0 z-40 bg-canvas/95 backdrop-blur">
-      <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3">
+      <div className="mx-auto flex max-w-5xl items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3 lg:max-w-6xl lg:px-6">
         <Link to="/" className="flex min-w-0 shrink-0 items-center gap-2">
           <img
             src="/logo.png"

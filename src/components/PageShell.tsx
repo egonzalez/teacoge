@@ -29,7 +29,7 @@ export function PageShell({
   const list = patients.data ?? [];
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-dvh">
       <TopBar
         email={user?.email ?? null}
         name={(user?.user_metadata as { full_name?: string } | undefined)?.full_name ?? null}
@@ -38,7 +38,7 @@ export function PageShell({
         currentUserId={user?.id ?? null}
         onSelectPatient={select}
       />
-      <main className="mx-auto max-w-5xl px-4 pt-5 pb-24">
+      <main className="mx-auto max-w-5xl px-3 pt-4 pb-24 sm:px-4 sm:pt-5 lg:max-w-6xl lg:px-6">
         {loading && <div className="card-note h-40 animate-pulse" />}
         {!loading && !user && (
           <div className="card-note p-5">

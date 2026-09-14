@@ -104,9 +104,9 @@ export function MicFab({
         onClick={() => (phase === "idle" ? start() : undefined)}
         aria-label="Registrar por voz"
         title="Registrar por voz"
-        className="animate-soft-pulse fixed bottom-5 left-1/2 z-40 grid size-20 -translate-x-1/2 place-items-center rounded-full bg-mic text-ink shadow-lg"
+        className="animate-soft-pulse fixed bottom-5 left-1/2 z-40 grid size-20 -translate-x-1/2 place-items-center rounded-full bg-mic text-ink shadow-lg short:bottom-4 short:left-auto short:right-4 short:size-14 short:translate-x-0"
       >
-        <Mic className="size-9" strokeWidth={2.5} />
+        <Mic className="size-9 short:size-6" strokeWidth={2.5} />
       </button>
 
 
