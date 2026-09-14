@@ -50,6 +50,12 @@ async function assertCanManage(context: Ctx, patientId: string) {
 const displayName = (p: { full_name: string | null; surname: string | null; email: string | null }) =>
   [p.full_name, p.surname].filter(Boolean).join(" ").trim() || p.email || "Sin nombre";
 
+const ACCESS_ROLE_LABEL: Record<string, string> = {
+  FAMILY: "Madre, Padre, Tutor/a legal",
+  THERAPIST: "Terapeuta",
+  EDUCATOR: "Docente",
+};
+
 export const listAccess = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => z.object({ patientId: z.string().uuid() }).parse(data))
@@ -263,38 +269,52 @@ export const shareAccess = createServerFn({ method: "POST" })
     let emailed = false;
     if (data.origin) {
       const redirectTo = `${data.origin.replace(/\/$/, "")}${link}`;
-      const { data: invited, error: inviteError } = await supabaseAdmin.auth.admin.inviteUserByEmail(
-        email,
-        {
-          redirectTo,
-          data: {
-            invite_code: code,
-            full_name: data.name,
-            surname: data.surname,
-            role: data.role,
-          },
-        },
-      );
-      emailed = !inviteError;
-      if (invited?.user?.id) authUserId = invited.user.id;
-
-      // Si la cuenta de acceso ya existía (aunque su ficha se hubiese
-      // borrado), se reenvía un enlace de entrada a la misma pantalla.
-      if (inviteError) {
-        const { error: otpError } = await supabaseAdmin.auth.signInWithOtp({
-          email,
-          options: {
-            emailRedirectTo: redirectTo,
-            shouldCreateUser: !authUserId,
-            data: {
-              invite_code: code,
-              full_name: data.name,
-              surname: data.surname,
-              role: data.role,
+      const metadata = {
+        invite_code: code,
+        full_name: data.name,
+        surname: data.surname,
+        role: data.role,
+        password_set: false,
+      };
+      const generated = authUserId
+        ? await supabaseAdmin.auth.admin.generateLink({
+            type: "magiclink",
+            email,
+            options: { redirectTo, data: metadata },
+          })
+        : await supabaseAdmin.auth.admin.generateLink({
+            type: "invite",
+            email,
+            options: { redirectTo, data: metadata },
+          });
+      if (generated.error) {
+        console.error("No se pudo generar el enlace de invitación", generated.error.message);
+      } else {
+        authUserId = generated.data.user?.id ?? authUserId;
+        try {
+          const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
+          const { data: patient } = await supabaseAdmin
+            .from("patients")
+            .select("first_name")
+            .eq("id", data.patientId)
+            .maybeSingle();
+          const sent = await sendTemplateEmail("access-invitation", email, {
+            templateData: {
+              name: data.name,
+              patientName: patient?.first_name ?? "una persona",
+              activationUrl: generated.data.properties.action_link,
+              accessLevel: data.canWrite ? "Edición" : "Solo ver",
+              profileLabel: ACCESS_ROLE_LABEL[data.role] ?? data.role,
             },
-          },
-        });
-        emailed = !otpError;
+            idempotencyKey: `access-invitation-${data.patientId}-${code}`,
+          });
+          emailed = sent.sent;
+        } catch (emailError) {
+          console.error(
+            "No se pudo enviar el correo de invitación",
+            emailError instanceof Error ? emailError.message : String(emailError),
+          );
+        }
       }
 
       // La ficha queda creada con nombre, apellidos, correo y perfil,
@@ -307,11 +327,7 @@ export const shareAccess = createServerFn({ method: "POST" })
         const { error: pendingUserError } = await supabaseAdmin.auth.admin.updateUserById(authUserId, {
           user_metadata: {
             ...(authRecord.user?.user_metadata ?? {}),
-            invite_code: code,
-            full_name: data.name,
-            surname: data.surname,
-            role: data.role,
-            password_set: false,
+            ...metadata,
           },
         });
         if (pendingUserError) throw new Error(pendingUserError.message);
