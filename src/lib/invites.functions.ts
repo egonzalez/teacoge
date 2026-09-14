@@ -175,7 +175,7 @@ export const redeemInvite = createServerFn({ method: "POST" })
     if (authUserError || !authUser.user) throw new Error("No se pudo comprobar la cuenta invitada.");
     if ((authUser.user.email ?? "").toLowerCase() !== (first.email ?? "").toLowerCase())
       throw new Error("Esta invitación pertenece a otro correo.");
-    if (authUser.user.user_metadata?.password_set !== true)
+    if (authUser.user.user_metadata?.["password_set"] !== true)
       throw new Error("Primero debes crear y confirmar tu contraseña inicial.");
 
     const { error: accessError } = await supabaseAdmin.from("patient_access").upsert(
