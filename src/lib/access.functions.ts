@@ -270,6 +270,15 @@ export const shareAccess = createServerFn({ method: "POST" })
           { onConflict: "id" },
         );
       }
+      // Si la cuenta ya existía sin activar, se le manda un enlace de entrada
+      // que lleva a la misma pantalla de aceptación de la invitación.
+      if (inviteError && profile?.id) {
+        const { error: otpError } = await supabaseAdmin.auth.signInWithOtp({
+          email,
+          options: { emailRedirectTo: redirectTo, shouldCreateUser: false },
+        });
+        emailed = !otpError;
+      }
     }
     return { granted: false as const, link, emailed };
   });
