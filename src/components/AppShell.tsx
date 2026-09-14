@@ -58,7 +58,7 @@ export function AppShell({
         patient ? { patientName: patient.first_name, entries: logs.data?.entries ?? [] } : null
       }
     >
-    <div className={contrast ? "tea-contrast min-h-screen" : "min-h-screen"}>
+    <div className={contrast ? "tea-contrast min-h-dvh" : "min-h-dvh"}>
       <TopBar
         email={user?.email ?? null}
         name={(user?.user_metadata as { full_name?: string } | undefined)?.full_name ?? null}

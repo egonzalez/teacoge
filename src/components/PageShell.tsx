@@ -29,7 +29,7 @@ export function PageShell({
   const list = patients.data ?? [];
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-dvh">
       <TopBar
         email={user?.email ?? null}
         name={(user?.user_metadata as { full_name?: string } | undefined)?.full_name ?? null}

@@ -153,7 +153,7 @@ export function AuthForm() {
   };
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-10">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4 py-10">
       <div className="mb-5 flex items-center gap-3">
         <img
           src="/logo.png"
