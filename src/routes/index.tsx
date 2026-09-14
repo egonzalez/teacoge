@@ -217,13 +217,15 @@ function LogsPage() {
                         {list.length} registro{list.length === 1 ? "" : "s"}
                       </p>
                     </div>
-                    <button
-                      onClick={() => setEditing({ kind: activeKind })}
-                      aria-label={`Añadir registro de ${KIND_LABEL[activeKind]}`}
-                      className="grid size-8 shrink-0 place-items-center rounded-md bg-coral text-coral-ink"
-                    >
-                      <Plus className="size-4.5" strokeWidth={3} />
-                    </button>
+                    {canWrite && (
+                      <button
+                        onClick={() => setEditing({ kind: activeKind })}
+                        aria-label={`Añadir registro de ${KIND_LABEL[activeKind]}`}
+                        className="grid size-8 shrink-0 place-items-center rounded-md bg-coral text-coral-ink"
+                      >
+                        <Plus className="size-4.5" strokeWidth={3} />
+                      </button>
+                    )}
                   </div>
 
                   {list.length === 0 ? (
