@@ -126,7 +126,10 @@ export const listAllUsersAndPatients = createServerFn({ method: "GET" })
     }));
 
 
-    const list: AdminPatient[] = (patients.data ?? []).map((p) => {
+    const patientRows = (patients.data ?? [])
+      .slice()
+      .sort((a, b) => (a.first_name ?? "").localeCompare(b.first_name ?? "", "es"));
+    const list: AdminPatient[] = patientRows.map((p) => {
       const owner = profileById.get(p.created_by);
       const restricted = scope === "LIMITED" && !myPatientIds.has(p.id);
       if (restricted) {
