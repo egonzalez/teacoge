@@ -131,6 +131,7 @@ export function PatientQuickDialog({
         <PatientHistoryDialog
           patientId={patient.id}
           patientName={patient.first_name}
+          canWrite={canWrite}
           onClose={() => setHistory(false)}
         />
       )}

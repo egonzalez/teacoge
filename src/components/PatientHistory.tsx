@@ -21,10 +21,12 @@ const PERIODS: { key: string; label: string; days: number | null }[] = [
 export function PatientHistoryDialog({
   patientId,
   patientName,
+  canWrite = true,
   onClose,
 }: {
   patientId: string;
   patientName: string;
+  canWrite?: boolean;
   onClose: () => void;
 }) {
   const logs = useAllLogs(true);
@@ -93,14 +95,16 @@ export function PatientHistoryDialog({
                   {patientName} · {rows.length} registro{rows.length === 1 ? "" : "s"}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setExporting(true)}
-                aria-label="Exportar registros"
-                className="grid size-9 shrink-0 place-items-center rounded-2xl bg-cream"
-              >
-                <FileDown className="size-4" />
-              </button>
+              {canWrite && (
+                <button
+                  type="button"
+                  onClick={() => setExporting(true)}
+                  aria-label="Exportar registros"
+                  className="grid size-9 shrink-0 place-items-center rounded-2xl bg-cream"
+                >
+                  <FileDown className="size-4" />
+                </button>
+              )}
               <button
                 type="button"
                 onClick={onClose}
@@ -287,19 +291,21 @@ export function PatientHistoryDialog({
               </p>
             )}
 
-            <button
-              type="button"
-              onClick={() => setExporting(true)}
-              className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink"
-            >
-              <FileDown className="size-4" />
-              Exportar registros
-            </button>
+            {canWrite && (
+              <button
+                type="button"
+                onClick={() => setExporting(true)}
+                className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink"
+              >
+                <FileDown className="size-4" />
+                Exportar registros
+              </button>
+            )}
           </div>
         </div>
       </ModalPortal>
 
-      {exporting && (
+      {exporting && canWrite && (
         <ExportDialog
           patientName={patientName}
           entries={rows}
