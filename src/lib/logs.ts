@@ -34,7 +34,7 @@ export const KIND_LABEL: Record<LogKind, string> = {
   SPHINCTER: "Esfínteres",
   ABC: "Conducta",
   MEDICATION: "Medicación",
-  PERIOD: "Periodo",
+  PERIOD: "Menstruación",
 };
 
 export const KIND_TABLE: Record<LogKind, LogTable> = {
@@ -259,7 +259,7 @@ export function buildTimeline(data: {
       row: r,
       kind: "PERIOD",
       at: start,
-      title: end ? "Periodo (con fin registrado)" : "Periodo",
+      title: end ? "Menstruación (con fin registrado)" : "Menstruación",
       subtitle: `${PERIOD_FLOW[str(r["flow"])] ?? "Sin indicar"}${
         num(r["pain"]) ? ` · dolor ${num(r["pain"])}/5` : ""
       }`,
