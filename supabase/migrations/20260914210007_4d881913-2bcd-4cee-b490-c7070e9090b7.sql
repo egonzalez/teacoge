@@ -1,0 +1,1 @@
+ALTER TABLE public.patient_access ALTER COLUMN can_write SET DEFAULT false;
