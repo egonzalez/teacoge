@@ -69,7 +69,7 @@ function LogsPage() {
 
   return (
     <AppShell>
-      {({ patient, patients, logs, loading, selectPatient, canWrite }) => {
+      {({ patient, patients, logs, loading, selectPatient, canWrite, familyFilter, familyPatients, onFamilyChange }) => {
         const entries = logs?.entries ?? [];
         const KINDS = patientKinds(patient);
         const visiblePatients =
@@ -88,18 +88,7 @@ function LogsPage() {
                 patients={patients}
                 isAdmin={canOpenAdminPanel}
                 value={familyFilter}
-                onChange={(ownerId: string, patientIds: Set<string> | null) => {
-                  setFamilyFilter(ownerId);
-                  setFamilyPatients(patientIds);
-                  const group =
-                    ownerId === "all" || !patientIds
-                      ? patients
-                      : patients.filter((p) => patientIds.has(p.id));
-                  const first = group[0];
-                  if (first && !group.some((p) => p.id === patient.id)) {
-                    selectPatient(first.id);
-                  }
-                }}
+                onChange={onFamilyChange}
               />
             )}
             <div className="flex items-center gap-2">
