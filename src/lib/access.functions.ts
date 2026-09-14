@@ -236,6 +236,14 @@ export const shareAccess = createServerFn({ method: "POST" })
     let code = "";
     for (const b of bytes) code += String(b % 10);
 
+    // Se retiran invitaciones anteriores del mismo correo para esta persona,
+    // de forma que reenviar siempre deje una sola invitación válida.
+    await supabaseAdmin
+      .from("patient_invites")
+      .delete()
+      .eq("patient_id", data.patientId)
+      .ilike("email", email);
+
     // La invitación guarda el perfil otorgado y los permisos sobre la persona,
     // y solo es válida durante 24 horas.
     const { error } = await supabaseAdmin.from("patient_invites").insert({
