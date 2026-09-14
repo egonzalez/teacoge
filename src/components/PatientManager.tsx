@@ -307,11 +307,13 @@ export function PatientsDialog({
 export function PatientForm({
   patient,
   canDelete,
+  readOnly = false,
   onClose,
   onSelect,
 }: {
   patient: Patient | null;
   canDelete: boolean;
+  readOnly?: boolean;
   onClose: () => void;
   onSelect: (id: string) => void;
 }) {
@@ -467,9 +469,11 @@ export function PatientForm({
   return (
     <ModalPortal>
     <div className="fixed inset-0 z-[110] flex items-end justify-center overflow-y-auto bg-ink/70 px-3 py-4 backdrop-blur-sm sm:items-center">
-      <form onSubmit={save} className="card-note modal-panel w-full max-w-md p-4">
+      <form onSubmit={readOnly ? (e) => e.preventDefault() : save} className="card-note modal-panel w-full max-w-md p-4">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-xl">{patient ? "Editar persona" : "Nueva persona"}</h2>
+          <h2 className="text-xl">
+            {patient ? (readOnly ? "Ficha de la persona" : "Editar persona") : "Nueva persona"}
+          </h2>
           <button
             type="button"
             onClick={onClose}
@@ -480,7 +484,12 @@ export function PatientForm({
           </button>
         </div>
 
-        <div className="mt-3 grid gap-3">
+        <fieldset disabled={readOnly} className="mt-3 grid gap-3">
+          {readOnly && (
+            <p className="rounded-2xl bg-cream p-3 text-[13px] font-bold text-ink-soft">
+              Solo las madres o los padres pueden modificar esta ficha.
+            </p>
+          )}
           <label className="grid gap-1.5">
             <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
               Nombre
@@ -520,17 +529,19 @@ export function PatientForm({
                 className="size-16"
               />
             )}
-            <label className="grid flex-1 gap-1.5">
-              <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
-                Foto (opcional)
-              </span>
-              <FileInput
-                value={photoFile}
-                onChange={pickPhoto}
-                label="Elegir foto"
-                showFileName
-              />
-            </label>
+            {!readOnly && (
+              <label className="grid flex-1 gap-1.5">
+                <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
+                  Foto (opcional)
+                </span>
+                <FileInput
+                  value={photoFile}
+                  onChange={pickPhoto}
+                  label="Elegir foto"
+                  showFileName
+                />
+              </label>
+            )}
           </div>
 
           <label className="grid gap-1.5">
