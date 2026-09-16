@@ -6,7 +6,8 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 const STT_GATEWAY = "https://ai.gateway.lovable.dev/v1/audio/transcriptions";
 const MODEL = "google/gemini-3.7-flash";
-const STT_MODEL = "openai/gpt-4o-mini-transcribe";
+const STT_MODEL = "openai/gpt-4o-transcribe";
+const STT_MODEL_FALLBACK = "openai/gpt-4o-mini-transcribe";
 
 
 const SYSTEM_PROMPT = `Eres un asistente clínico que convierte lenguaje natural en español en registros estructurados de una bitácora bioconductual para personas con TEA.
@@ -60,6 +61,20 @@ async function callGateway(body: unknown) {
   return json.choices?.[0]?.message?.content ?? "";
 }
 
+async function sttRequest(key: string, model: string, bytes: Uint8Array, ext: string, mime: string) {
+  const form = new FormData();
+  form.append("model", model);
+  // Siempre en español: evita que el modelo traduzca o detecte otro idioma.
+  form.append("language", "es");
+  form.append("file", new Blob([bytes as unknown as BlobPart], { type: mime }), `voz.${ext}`);
+
+  return fetch(STT_GATEWAY, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}` },
+    body: form,
+  });
+}
+
 export const transcribeAudio = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) =>
@@ -70,8 +85,8 @@ export const transcribeAudio = createServerFn({ method: "POST" })
     if (!key) throw new Error("Falta la clave de IA. Activa Lovable AI en el proyecto.");
 
     const bytes = Uint8Array.from(atob(data.audioBase64), (c) => c.charCodeAt(0));
-    if (bytes.byteLength < 2048) {
-      throw new Error("La grabación fue demasiado corta. Inténtalo otra vez.");
+    if (bytes.byteLength < 4096) {
+      throw new Error("La grabación fue demasiado corta o no se oyó nada. Inténtalo otra vez.");
     }
     const base = data.mimeType.split(";")[0] ?? "";
     const ext =
@@ -84,16 +99,13 @@ export const transcribeAudio = createServerFn({ method: "POST" })
             : base === "audio/ogg"
               ? "ogg"
               : "webm";
+    const mime = base || "audio/wav";
 
-    const form = new FormData();
-    form.append("model", STT_MODEL);
-    form.append("file", new Blob([bytes], { type: base || "audio/webm" }), `voz.${ext}`);
-
-    const res = await fetch(STT_GATEWAY, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}` },
-      body: form,
-    });
+    let res = await sttRequest(key, STT_MODEL, bytes, ext, mime);
+    if (!res.ok && res.status !== 429 && res.status !== 402) {
+      // Reserva con el modelo de mayor precisión.
+      res = await sttRequest(key, STT_MODEL_FALLBACK, bytes, ext, mime);
+    }
 
     if (res.status === 429) throw new Error("Demasiadas peticiones de IA. Prueba en un minuto.");
     if (res.status === 402) throw new Error("Sin créditos de IA disponibles.");
@@ -103,7 +115,11 @@ export const transcribeAudio = createServerFn({ method: "POST" })
     }
 
     const json = (await res.json()) as { text?: string };
-    return { transcription: (json.text ?? "").trim() };
+    const transcription = (json.text ?? "").trim();
+    if (!transcription) {
+      throw new Error("No se entendió nada en la grabación. Habla más cerca del micrófono.");
+    }
+    return { transcription };
   });
 
 const normalize = (v: string) =>
