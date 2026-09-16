@@ -133,10 +133,7 @@ export function MicFab({
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-xl">Registro por voz</h2>
               <button
-                onClick={() => {
-                  if (phase === "recording") recorder.current?.stop();
-                  setPhase("idle");
-                }}
+                onClick={cancel}
                 aria-label="Cerrar"
                 className="grid size-9 place-items-center rounded-2xl bg-canvas"
               >
@@ -150,8 +147,12 @@ export function MicFab({
                   <Mic className="size-10 text-mic" />
                 </div>
                 <p className="text-[14px] text-ink-soft">Cuéntame cómo va el día…</p>
+                <p className="text-[13px] font-bold tabular-nums text-mic">
+                  {String(Math.floor(seconds / 60)).padStart(2, "0")}:
+                  {String(seconds % 60).padStart(2, "0")}
+                </p>
                 <button
-                  onClick={() => recorder.current?.stop()}
+                  onClick={stopAndTranscribe}
                   className="flex items-center gap-2 rounded-2xl bg-berry px-5 py-3 text-[15px] font-bold text-ink"
                 >
                   <Square className="size-4" /> Terminar
