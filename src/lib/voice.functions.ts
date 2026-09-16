@@ -130,7 +130,25 @@ export const transcribeAudio = createServerFn({ method: "POST" })
     }
 
     const json = (await res.json()) as { text?: string };
-    const transcription = (json.text ?? "").trim();
+    let transcription = (json.text ?? "").trim();
+
+    // Si el modelo devuelve otro idioma (alucinación), se reintenta con el otro modelo.
+    if (transcription && isNotSpanish(transcription)) {
+      const retry = await sttRequest(key, STT_MODEL_FALLBACK, bytes, ext, mime);
+      if (retry.ok) {
+        const retryJson = (await retry.json()) as { text?: string };
+        const retryText = (retryJson.text ?? "").trim();
+        transcription = retryText && !isNotSpanish(retryText) ? retryText : "";
+      } else {
+        transcription = "";
+      }
+      if (!transcription) {
+        throw new Error(
+          "No se entendió la grabación en español. Habla más cerca del micrófono y vuelve a intentarlo.",
+        );
+      }
+    }
+
     if (!transcription) {
       throw new Error("No se entendió nada en la grabación. Habla más cerca del micrófono.");
     }
