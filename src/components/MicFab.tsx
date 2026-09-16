@@ -35,40 +35,56 @@ export function MicFab({
     setTarget(patientId);
   }, [patientId]);
   const [text, setText] = useState("");
-  const recorder = useRef<MediaRecorder | null>(null);
-  const chunks = useRef<Blob[]>([]);
+  const recorder = useRef<VoiceRecorder | null>(null);
+  const [seconds, setSeconds] = useState(0);
   const queryClient = useQueryClient();
   const transcribe = useServerFn(transcribeAudio);
   const process = useServerFn(processVoice);
 
+  useEffect(() => {
+    if (phase !== "recording") return;
+    setSeconds(0);
+    const id = window.setInterval(() => setSeconds((s) => s + 1), 1000);
+    return () => window.clearInterval(id);
+  }, [phase]);
+
   const start = async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const rec = new MediaRecorder(stream);
-      chunks.current = [];
-      rec.ondataavailable = (e) => e.data.size && chunks.current.push(e.data);
-      rec.onstop = async () => {
-        stream.getTracks().forEach((t) => t.stop());
-        const blob = new Blob(chunks.current, { type: rec.mimeType || "audio/webm" });
-        setPhase("transcribing");
-        try {
-          const audioBase64 = await toBase64(blob);
-          const res = await transcribe({ data: { audioBase64, mimeType: blob.type } });
-          setText(res.transcription);
-          setPhase("review");
-        } catch (err) {
-          toast.error(err instanceof Error ? err.message : "Error al transcribir");
-          setPhase("review");
-        }
-      };
-      recorder.current = rec;
-      rec.start();
+      recorder.current = await startVoiceRecorder();
       setText("");
       setPhase("recording");
     } catch {
       toast.error("No se pudo acceder al micrófono. Puedes escribir el registro.");
       setPhase("review");
     }
+  };
+
+  const stopAndTranscribe = async () => {
+    const rec = recorder.current;
+    recorder.current = null;
+    if (!rec) return;
+    setPhase("transcribing");
+    try {
+      const blob = await rec.stop();
+      if (blob.size < 8000) {
+        toast.error("La grabación fue demasiado corta. Puedes escribir el registro.");
+        setPhase("review");
+        return;
+      }
+      const audioBase64 = await toBase64(blob);
+      const res = await transcribe({ data: { audioBase64, mimeType: "audio/wav" } });
+      setText(res.transcription);
+      setPhase("review");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Error al transcribir");
+      setPhase("review");
+    }
+  };
+
+  const cancel = () => {
+    recorder.current?.cancel();
+    recorder.current = null;
+    setPhase("idle");
   };
 
   const save = async () => {
