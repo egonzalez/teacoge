@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { processVoice, transcribeAudio } from "@/lib/voice.functions";
 import { currentPosition, type Coords } from "@/lib/geo";
+import { startVoiceRecorder, type VoiceRecorder } from "@/lib/audio";
 
 type Phase = "idle" | "recording" | "transcribing" | "review" | "saving";
 
