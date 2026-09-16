@@ -66,6 +66,10 @@ async function sttRequest(key: string, model: string, bytes: Uint8Array, ext: st
   form.append("model", model);
   // Siempre en español: evita que el modelo traduzca o detecte otro idioma.
   form.append("language", "es");
+  form.append(
+    "prompt",
+    "Transcribe literalmente en español de España. El audio siempre está en español y habla de conductas, comidas, sueño, esfínteres, menstruación o medicación.",
+  );
   form.append("file", new Blob([bytes as unknown as BlobPart], { type: mime }), `voz.${ext}`);
 
   return fetch(STT_GATEWAY, {
@@ -73,6 +77,17 @@ async function sttRequest(key: string, model: string, bytes: Uint8Array, ext: st
     headers: { Authorization: `Bearer ${key}` },
     body: form,
   });
+}
+
+// Detecta transcripciones que no están en alfabeto latino (alucinaciones del modelo).
+function isNotSpanish(text: string) {
+  if (/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\u0400-\u04ff\u0600-\u06ff\u0e00-\u0e7f]/.test(text)) {
+    return true;
+  }
+  const letters = text.replace(/[^\p{L}]/gu, "");
+  if (!letters) return true;
+  const latin = letters.replace(/[^\p{Script=Latin}]/gu, "");
+  return latin.length / letters.length < 0.8;
 }
 
 export const transcribeAudio = createServerFn({ method: "POST" })
