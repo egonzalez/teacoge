@@ -1,5 +1,14 @@
 import { useState } from "react";
-import { BellRing, Eye, History as HistoryIcon, Pencil, Pill, UserPlus, X } from "lucide-react";
+import {
+  BellRing,
+  Eye,
+  Grid2x2,
+  History as HistoryIcon,
+  Pencil,
+  Pill,
+  UserPlus,
+  X,
+} from "lucide-react";
 
 import { ModalPortal } from "@/components/ModalPortal";
 import { PatientAvatar } from "@/components/PatientAvatar";

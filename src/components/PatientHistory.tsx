@@ -318,6 +318,25 @@ export function PatientHistoryDialog({
               </p>
             )}
 
+            <button
+              type="button"
+              onClick={() => setPatterns((v) => !v)}
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-canvas py-3 text-[15px] font-bold"
+            >
+              <Sparkles className="size-4" />
+              {patterns ? "Ocultar patrones" : "Ver patrones automáticos"}
+            </button>
+
+            {patterns && (
+              <ul className="mt-2 grid gap-2 rounded-2xl bg-canvas p-3">
+                {findPatterns(rows).map((line) => (
+                  <li key={line} className="text-[14px] leading-snug">
+                    · {line}
+                  </li>
+                ))}
+              </ul>
+            )}
+
             {canWrite && (
               <div className="mt-3 grid gap-2">
                 <button
