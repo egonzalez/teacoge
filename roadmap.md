@@ -14,3 +14,4 @@
 - [x] Patrones automáticos en el historial
 - [x] Recordatorios de medicación/comidas/rutinas con avisos en el dispositivo
 - [x] Separadores automáticos en fechas y horas y selector de pauta en recordatorios de medicación
+- [ ] Sustituir los pictogramas por imágenes de ARASAAC y permitir personalizarlos
