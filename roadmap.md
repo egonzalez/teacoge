@@ -8,9 +8,8 @@
 - [x] Texto transcrito en directo mientras se graba, con aviso si no sale en español y guardado solo si el texto tiene sentido
 - [x] Buscador de texto en el historial
 - [x] Informe resumen en PDF por persona y periodo
-- [ ] Recordatorios de medicación/rutinas con avisos en el móvil
 - [x] Tablero de pictogramas para la persona
-- [ ] Modo oscuro
+- [x] Modo oscuro
 - [x] Patrones automáticos en el historial
 - [x] Recordatorios de medicación/comidas/rutinas con avisos en el dispositivo
 - [x] Separadores automáticos en fechas y horas y selector de pauta en recordatorios de medicación
