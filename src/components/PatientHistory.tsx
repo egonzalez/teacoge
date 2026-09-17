@@ -57,8 +57,14 @@ export function PatientHistoryDialog({
   const days = PERIODS.find((p) => p.key === period)?.days ?? null;
   const since = days ? Date.now() - days * 86400000 : null;
 
+  const needle = q.trim().toLowerCase();
+  const matches = (e: { title: string; subtitle: string; keywords: string }) =>
+    !needle ||
+    `${e.title} ${e.subtitle} ${e.keywords}`.toLowerCase().includes(needle);
+
   const rows = (logs.data ?? []).filter((e) => {
     if (e.patientId !== patientId) return false;
+    if (!matches(e)) return false;
     if (custom) {
       const d = e.at.slice(0, 10);
       if (from && d < from) return false;
