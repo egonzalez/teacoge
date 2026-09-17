@@ -22,3 +22,4 @@
 - [ ] Pantalla para definir qué pictogramas ARASAAC se muestran en el tablero
 - [ ] Pantalla de rutinas diarias (conducta, descanso, menstruación) sincronizada con recordatorios
 - [ ] Botón en modo colegio para generar el PDF resumen mensual
+- [ ] Pantalla de familias con sus personas y su historial
