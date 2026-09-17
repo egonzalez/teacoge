@@ -51,6 +51,13 @@ export function AppShell({
   const [familyFilter, setFamilyFilter] = useState("all");
   const [familyPatients, setFamilyPatients] = useState<Set<string> | null>(null);
 
+  // Avisos de recordatorios en el dispositivo.
+  const allReminders = useAllReminders(Boolean(user));
+  useReminderAlarms(
+    allReminders.data ?? [],
+    (id) => list.find((p) => p.id === id)?.first_name ?? "",
+  );
+
   useEffect(() => {
     if (typeof window === "undefined" || adminLoading) return;
     if (canOpenAdminPanel) {
