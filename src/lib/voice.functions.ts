@@ -325,6 +325,25 @@ export const processVoice = createServerFn({ method: "POST" })
       created.push(`${meds.length} medicación`);
     }
 
+    const period = arr("period_logs").map((e) => ({
+      patient_id,
+      ...geo,
+      period_start: timeToIso(e["period_start"]),
+      period_end: e["period_end"] ? timeToIso(e["period_end"]) : null,
+      flow: (["LIGHT", "MEDIUM", "HEAVY"].includes(String(e["flow"]))
+        ? String(e["flow"])
+        : null) as string | null,
+      pain: clamp(e["pain"], 1, 5),
+      notes: text(e["notes"]) ?? raw_audio_transcription,
+    }));
+    if (period.length) {
+      const { error } = await supabase.from("period_logs").insert(period);
+      if (error) throw new Error(error.message);
+      created.push(`${period.length} menstruación`);
+    }
+
+
+
     return {
       summary: text(parsed["summary"]) ?? "Registro guardado",
       created,
