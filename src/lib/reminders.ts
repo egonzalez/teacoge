@@ -38,7 +38,9 @@ export function weekdaysLabel(days: number[]) {
 /** Próxima vez que sonará el recordatorio, o null si no está activo. */
 export function nextOccurrence(reminder: Reminder, from = new Date()): Date | null {
   if (!reminder.enabled || !reminder.time_of_day) return null;
-  const [h, m] = reminder.time_of_day.split(":").map((n) => Number(n));
+  const [hs, ms] = reminder.time_of_day.split(":");
+  const h = Number(hs);
+  const m = Number(ms);
   if (Number.isNaN(h) || Number.isNaN(m)) return null;
   const days = reminder.weekdays.length ? reminder.weekdays : [0, 1, 2, 3, 4, 5, 6];
   for (let i = 0; i < 8; i += 1) {
@@ -104,7 +106,9 @@ export function dueReminders(reminders: Reminder[], patientName: (id: string) =>
     if (!r.enabled || !r.time_of_day) continue;
     const days = r.weekdays.length ? r.weekdays : [0, 1, 2, 3, 4, 5, 6];
     if (!days.includes(now.getDay())) continue;
-    const [h, m] = r.time_of_day.split(":").map((n) => Number(n));
+    const [hs, ms] = r.time_of_day.split(":");
+    const h = Number(hs);
+    const m = Number(ms);
     if (Number.isNaN(h) || Number.isNaN(m)) continue;
     const at = new Date(now);
     at.setHours(h, m, 0, 0);
