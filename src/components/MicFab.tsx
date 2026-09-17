@@ -7,6 +7,12 @@ import { toast } from "sonner";
 import { processVoice, transcribeAudio } from "@/lib/voice.functions";
 import { currentPosition, type Coords } from "@/lib/geo";
 import { startVoiceRecorder, type VoiceRecorder } from "@/lib/audio";
+import {
+  looksSpanish,
+  makesSense,
+  startLiveTranscription,
+  type LiveTranscription,
+} from "@/lib/speech";
 
 type Phase = "idle" | "recording" | "transcribing" | "review" | "saving";
 
@@ -36,6 +42,8 @@ export function MicFab({
   }, [patientId]);
   const [text, setText] = useState("");
   const recorder = useRef<VoiceRecorder | null>(null);
+  const live = useRef<LiveTranscription | null>(null);
+  const [liveText, setLiveText] = useState("");
   const [seconds, setSeconds] = useState(0);
   const queryClient = useQueryClient();
   const transcribe = useServerFn(transcribeAudio);
@@ -48,10 +56,17 @@ export function MicFab({
     return () => window.clearInterval(id);
   }, [phase]);
 
+  const stopLive = () => {
+    live.current?.stop();
+    live.current = null;
+  };
+
   const start = async () => {
     try {
       recorder.current = await startVoiceRecorder();
       setText("");
+      setLiveText("");
+      live.current = startLiveTranscription((partial) => setLiveText(partial));
       setPhase("recording");
     } catch {
       toast.error("No se pudo acceder al micrófono. Puedes escribir el registro.");
@@ -62,21 +77,31 @@ export function MicFab({
   const stopAndTranscribe = async () => {
     const rec = recorder.current;
     recorder.current = null;
+    stopLive();
     if (!rec) return;
     setPhase("transcribing");
     try {
       const blob = await rec.stop();
       if (blob.size < 8000) {
         toast.error("La grabación fue demasiado corta. Puedes escribir el registro.");
+        setText(liveText);
         setPhase("review");
         return;
       }
       const audioBase64 = await toBase64(blob);
       const res = await transcribe({ data: { audioBase64, mimeType: "audio/wav" } });
-      setText(res.transcription);
+      const best = looksSpanish(res.transcription) ? res.transcription : liveText || res.transcription;
+      setText(best);
+      if (!makesSense(best))
+        toast.error("No se ha entendido bien. Revisa el texto en español antes de guardar.");
       setPhase("review");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Error al transcribir");
+      if (makesSense(liveText)) {
+        setText(liveText);
+        toast.message("Usamos el texto captado mientras hablabas. Revísalo antes de guardar.");
+      } else {
+        toast.error(err instanceof Error ? err.message : "Error al transcribir");
+      }
       setPhase("review");
     }
   };
@@ -84,11 +109,15 @@ export function MicFab({
   const cancel = () => {
     recorder.current?.cancel();
     recorder.current = null;
+    stopLive();
     setPhase("idle");
   };
 
   const save = async () => {
-    if (text.trim().length < 3) return;
+    if (!makesSense(text)) {
+      toast.error("El texto no tiene sentido todavía. Escríbelo en español con más detalle.");
+      return;
+    }
     setPhase("saving");
     try {
       const coords: Coords | null = await currentPosition();
@@ -151,6 +180,23 @@ export function MicFab({
                   {String(Math.floor(seconds / 60)).padStart(2, "0")}:
                   {String(seconds % 60).padStart(2, "0")}
                 </p>
+                <div
+                  aria-live="polite"
+                  className="w-full rounded-2xl bg-canvas p-3 text-[15px] font-semibold"
+                >
+                  {liveText ? (
+                    liveText
+                  ) : (
+                    <span className="font-normal text-ink-soft">
+                      Aquí verás lo que vas diciendo…
+                    </span>
+                  )}
+                </div>
+                {liveText && !looksSpanish(liveText) && (
+                  <p className="text-[13px] font-bold text-berry">
+                    No se está entendiendo en español. Habla más despacio y cerca del micrófono.
+                  </p>
+                )}
                 <button
                   onClick={stopAndTranscribe}
                   className="flex items-center gap-2 rounded-2xl bg-berry px-5 py-3 text-[15px] font-bold text-ink"
@@ -197,9 +243,14 @@ export function MicFab({
                   placeholder="Mateo hizo caca en el orinal a las 10 y tuvo una rabieta por el ruido…"
                   className="rounded-2xl bg-canvas p-3 text-[15px] font-semibold outline-none"
                 />
+                {text.trim().length > 0 && !makesSense(text) && (
+                  <p className="text-[13px] font-bold text-berry">
+                    El texto aún no tiene sentido en español. Corrígelo para poder guardarlo.
+                  </p>
+                )}
                 <button
                   onClick={save}
-                  disabled={phase === "saving" || text.trim().length < 3}
+                  disabled={phase === "saving" || !makesSense(text)}
                   className="flex items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink disabled:opacity-60"
                 >
                   {phase === "saving" ? (
