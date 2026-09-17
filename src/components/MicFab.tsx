@@ -65,6 +65,8 @@ export function MicFab({
     try {
       recorder.current = await startVoiceRecorder();
       setText("");
+      setLiveText("");
+      live.current = startLiveTranscription((partial) => setLiveText(partial));
       setPhase("recording");
     } catch {
       toast.error("No se pudo acceder al micrófono. Puedes escribir el registro.");
@@ -75,21 +77,31 @@ export function MicFab({
   const stopAndTranscribe = async () => {
     const rec = recorder.current;
     recorder.current = null;
+    stopLive();
     if (!rec) return;
     setPhase("transcribing");
     try {
       const blob = await rec.stop();
       if (blob.size < 8000) {
         toast.error("La grabación fue demasiado corta. Puedes escribir el registro.");
+        setText(liveText);
         setPhase("review");
         return;
       }
       const audioBase64 = await toBase64(blob);
       const res = await transcribe({ data: { audioBase64, mimeType: "audio/wav" } });
-      setText(res.transcription);
+      const best = looksSpanish(res.transcription) ? res.transcription : liveText || res.transcription;
+      setText(best);
+      if (!makesSense(best))
+        toast.error("No se ha entendido bien. Revisa el texto en español antes de guardar.");
       setPhase("review");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Error al transcribir");
+      if (makesSense(liveText)) {
+        setText(liveText);
+        toast.message("Usamos el texto captado mientras hablabas. Revísalo antes de guardar.");
+      } else {
+        toast.error(err instanceof Error ? err.message : "Error al transcribir");
+      }
       setPhase("review");
     }
   };
@@ -97,11 +109,15 @@ export function MicFab({
   const cancel = () => {
     recorder.current?.cancel();
     recorder.current = null;
+    stopLive();
     setPhase("idle");
   };
 
   const save = async () => {
-    if (text.trim().length < 3) return;
+    if (!makesSense(text)) {
+      toast.error("El texto no tiene sentido todavía. Escríbelo en español con más detalle.");
+      return;
+    }
     setPhase("saving");
     try {
       const coords: Coords | null = await currentPosition();
