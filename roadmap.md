@@ -19,3 +19,6 @@
 - [x] Añadir gráficas de evolución de intensidad, horas de sueño y duración de menstruación
 - [x] Guardar las selecciones del tablero de pictogramas en el historial
 - [x] Crear modo colegio con conducta, descanso y menstruación, sin medicación ni recordatorios
+- [ ] Pantalla para definir qué pictogramas ARASAAC se muestran en el tablero
+- [ ] Pantalla de rutinas diarias (conducta, descanso, menstruación) sincronizada con recordatorios
+- [ ] Botón en modo colegio para generar el PDF resumen mensual
