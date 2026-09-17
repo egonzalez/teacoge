@@ -17,6 +17,7 @@ import { MedicationPlanDialog } from "@/components/MedicationPlan";
 import { PatientAccessDialog } from "@/components/PatientAccess";
 import { PatientHistoryDialog } from "@/components/PatientHistory";
 import { RemindersDialog } from "@/components/Reminders";
+import { PictogramsDialog } from "@/components/Pictograms";
 
 import type { Patient } from "@/hooks/usePatientData";
 
@@ -40,6 +41,7 @@ export function PatientQuickDialog({
   const [history, setHistory] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [alerts, setAlerts] = useState(false);
+  const [board, setBoard] = useState(false);
   const owner = patient.created_by === currentUserId;
 
   return (
