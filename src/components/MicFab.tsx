@@ -243,9 +243,14 @@ export function MicFab({
                   placeholder="Mateo hizo caca en el orinal a las 10 y tuvo una rabieta por el ruido…"
                   className="rounded-2xl bg-canvas p-3 text-[15px] font-semibold outline-none"
                 />
+                {text.trim().length > 0 && !makesSense(text) && (
+                  <p className="text-[13px] font-bold text-berry">
+                    El texto aún no tiene sentido en español. Corrígelo para poder guardarlo.
+                  </p>
+                )}
                 <button
                   onClick={save}
-                  disabled={phase === "saving" || text.trim().length < 3}
+                  disabled={phase === "saving" || !makesSense(text)}
                   className="flex items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink disabled:opacity-60"
                 >
                   {phase === "saving" ? (
