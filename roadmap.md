@@ -9,7 +9,7 @@
 - [x] Buscador de texto en el historial
 - [x] Informe resumen en PDF por persona y periodo
 - [ ] Recordatorios de medicación/rutinas con avisos en el móvil
-- [ ] Tablero de pictogramas para la persona
+- [x] Tablero de pictogramas para la persona
 - [ ] Modo oscuro
-- [ ] Diario/notas del día y patrones automáticos
+- [x] Patrones automáticos en el historial
 - [x] Recordatorios de medicación/comidas/rutinas con avisos en el dispositivo
