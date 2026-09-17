@@ -116,7 +116,10 @@ export function looksSpanish(value: string) {
   if (/[\u0400-\u04ff\u0590-\u05ff\u0600-\u06ff\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/.test(clean))
     return false;
   const words = clean.toLowerCase().split(/\s+/);
-  return words.some((w) => SPANISH_WORDS.includes(w.replace(/[.,;:!?¿¡]/g, "")));
+  if (words.some((w) => SPANISH_WORDS.includes(w.replace(/[.,;:!?¿¡]/g, "")))) return true;
+  // Acentos o ñ propios del español, o una frase larga en alfabeto latino.
+  if (/[áéíóúüñ¿¡]/i.test(clean)) return true;
+  return words.filter((w) => w.length > 2).length >= 6;
 }
 
 /** Devuelve true si el texto tiene sentido suficiente para guardarlo. */
