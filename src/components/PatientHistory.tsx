@@ -22,11 +22,13 @@ export function PatientHistoryDialog({
   patientId,
   patientName,
   canWrite = true,
+  initialKind,
   onClose,
 }: {
   patientId: string;
   patientName: string;
   canWrite?: boolean;
+  initialKind?: LogKind | null;
   onClose: () => void;
 }) {
   const logs = useAllLogs(true);
@@ -35,7 +37,7 @@ export function PatientHistoryDialog({
   const [period, setPeriod] = useState("30");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
-  const [openKind, setOpenKind] = useState<LogKind | null>(null);
+  const [openKind, setOpenKind] = useState<LogKind | null>(initialKind ?? null);
   const [view, setView] = useState<"list" | "chart">("list");
   const [day, setDay] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
