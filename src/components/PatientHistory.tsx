@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
-import { FileDown, LineChart as ChartIcon, List, X } from "lucide-react";
+import { FileDown, FileText, LineChart as ChartIcon, List, X } from "lucide-react";
+import { toast } from "sonner";
 
+import { exportSummaryPdf } from "@/lib/report";
 import { ExportDialog } from "@/components/ExportDialog";
 import { KindChart } from "@/components/KindChart";
 import { LocationButton } from "@/components/LocationButton";
