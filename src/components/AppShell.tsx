@@ -11,6 +11,7 @@ import { ExportProvider } from "@/lib/exportContext";
 import { useAuth } from "@/hooks/useAuth";
 import { useCanWritePatient, useIsAdmin, useIsGuardian } from "@/hooks/useRole";
 import { usePatientLogs, usePatients, type Patient, type PatientLogs } from "@/hooks/usePatientData";
+import { useAllReminders, useReminderAlarms } from "@/hooks/useReminders";
 import { supabase } from "@/integrations/supabase/client";
 
 const STORE_KEY = "abalog-selected-patient";
