@@ -42,6 +42,8 @@ export function MicFab({
   }, [patientId]);
   const [text, setText] = useState("");
   const recorder = useRef<VoiceRecorder | null>(null);
+  const live = useRef<LiveTranscription | null>(null);
+  const [liveText, setLiveText] = useState("");
   const [seconds, setSeconds] = useState(0);
   const queryClient = useQueryClient();
   const transcribe = useServerFn(transcribeAudio);
@@ -53,6 +55,11 @@ export function MicFab({
     const id = window.setInterval(() => setSeconds((s) => s + 1), 1000);
     return () => window.clearInterval(id);
   }, [phase]);
+
+  const stopLive = () => {
+    live.current?.stop();
+    live.current = null;
+  };
 
   const start = async () => {
     try {
