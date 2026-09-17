@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Loader2, Pencil, Plus, Repeat, Search } from "lucide-react";
+import { History as HistoryIcon, Loader2, Pencil, Plus, Repeat, Search } from "lucide-react";
 import { FamilySearch } from "@/components/FamilySearch";
+import { PatientHistoryDialog } from "@/components/PatientHistory";
 import { PatientQuickDialog } from "@/components/PatientQuickDialog";
 
 import { AppShell } from "@/components/AppShell";
