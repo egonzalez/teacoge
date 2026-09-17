@@ -174,6 +174,10 @@ export function PatientQuickDialog({
         />
       )}
 
+      {board && (
+        <PictogramsDialog patientName={patient.first_name} onClose={() => setBoard(false)} />
+      )}
+
       {sharing && (
         <PatientAccessDialog
           patientId={patient.id}
