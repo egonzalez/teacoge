@@ -17,3 +17,6 @@
 - [ ] Sustituir los pictogramas por imágenes de ARASAAC y permitir personalizarlos
 - [ ] Conectar recordatorios a notificaciones móviles reales con la aplicación cerrada
 - [ ] Generar y comprobar el PDF mensual con datos reales de cada persona
+- [ ] Añadir gráficas de evolución de intensidad, horas de sueño y duración de menstruación
+- [ ] Guardar las selecciones del tablero de pictogramas en el historial
+- [ ] Crear modo colegio con conducta, descanso y menstruación, sin medicación ni recordatorios
