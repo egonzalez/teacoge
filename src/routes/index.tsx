@@ -163,10 +163,18 @@ function LogsPage() {
                 const count = filtered.filter((e) => e.kind === kind).length;
                 const active = activeKind === kind;
                 return (
-                  <button
+                  <div
                     key={kind}
                     onClick={() => setActiveKind(active ? null : kind)}
-                    className={`card-note flex items-center gap-2 p-2 text-left transition ${active ? "ring-2 ring-coral" : ""}`}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setActiveKind(active ? null : kind);
+                      }
+                    }}
+                    className={`card-note flex cursor-pointer items-center gap-2 p-2 text-left transition ${active ? "ring-2 ring-coral" : ""}`}
                   >
                     <span
                       className={`grid size-8 shrink-0 place-items-center rounded-md font-display text-sm font-semibold ${KIND_ACCENT[kind].tile}`}
@@ -181,7 +189,18 @@ function LogsPage() {
                         {count} reg.
                       </p>
                     </div>
-                  </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setHistoryKind(kind);
+                      }}
+                      aria-label={`Historial de ${KIND_LABEL[kind]}`}
+                      className="grid size-8 shrink-0 place-items-center rounded-md bg-cream transition hover:bg-coral hover:text-coral-ink"
+                    >
+                      <HistoryIcon className="size-4" />
+                    </button>
+                  </div>
                 );
               })}
             </div>
