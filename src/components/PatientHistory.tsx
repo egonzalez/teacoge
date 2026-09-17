@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
-import { FileDown, LineChart as ChartIcon, List, X } from "lucide-react";
+import { FileDown, FileText, LineChart as ChartIcon, List, X } from "lucide-react";
+import { toast } from "sonner";
 
+import { exportSummaryPdf } from "@/lib/report";
 import { ExportDialog } from "@/components/ExportDialog";
 import { KindChart } from "@/components/KindChart";
 import { LocationButton } from "@/components/LocationButton";
@@ -41,6 +43,7 @@ export function PatientHistoryDialog({
   const [view, setView] = useState<"list" | "chart">("list");
   const [day, setDay] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [q, setQ] = useState("");
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -54,8 +57,14 @@ export function PatientHistoryDialog({
   const days = PERIODS.find((p) => p.key === period)?.days ?? null;
   const since = days ? Date.now() - days * 86400000 : null;
 
+  const needle = q.trim().toLowerCase();
+  const matches = (e: { title: string; subtitle: string; keywords: string }) =>
+    !needle ||
+    `${e.title} ${e.subtitle} ${e.keywords}`.toLowerCase().includes(needle);
+
   const rows = (logs.data ?? []).filter((e) => {
     if (e.patientId !== patientId) return false;
+    if (!matches(e)) return false;
     if (custom) {
       const d = e.at.slice(0, 10);
       if (from && d < from) return false;
@@ -118,6 +127,20 @@ export function PatientHistoryDialog({
             </div>
 
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <label className="grid gap-1.5 sm:col-span-2">
+                <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
+                  Buscar
+                </span>
+                <input
+                  value={q}
+                  onChange={(e) => {
+                    setQ(e.target.value);
+                    setDay(null);
+                  }}
+                  placeholder="Buscar en los registros"
+                  className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+                />
+              </label>
               <label className="grid gap-1.5">
                 <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
                   Periodo
@@ -294,14 +317,36 @@ export function PatientHistoryDialog({
             )}
 
             {canWrite && (
-              <button
-                type="button"
-                onClick={() => setExporting(true)}
-                className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink"
-              >
-                <FileDown className="size-4" />
-                Exportar registros
-              </button>
+              <div className="mt-3 grid gap-2">
+                <button
+                  type="button"
+                  onClick={() => setExporting(true)}
+                  className="flex w-full items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink"
+                >
+                  <FileDown className="size-4" />
+                  Exportar registros
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const label = custom
+                      ? `${from ? new Date(`${from}T12:00:00`).toLocaleDateString("es-ES") : "inicio"} — ${to ? new Date(`${to}T12:00:00`).toLocaleDateString("es-ES") : "hoy"}`
+                      : (PERIODS.find((p) => p.key === period)?.label ?? "");
+                    try {
+                      await exportSummaryPdf(patientName, label, rows);
+                      toast.success("Informe resumen descargado");
+                    } catch (err) {
+                      toast.error(
+                        err instanceof Error ? err.message : "No se pudo crear el informe",
+                      );
+                    }
+                  }}
+                  className="flex w-full items-center justify-center gap-2 rounded-2xl bg-canvas py-3.5 text-[15px] font-bold"
+                >
+                  <FileText className="size-4" />
+                  Informe resumen (PDF)
+                </button>
+              </div>
             )}
           </div>
         </div>
