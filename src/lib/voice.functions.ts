@@ -70,10 +70,13 @@ async function sttRequest(key: string, model: string, bytes: Uint8Array, ext: st
   form.append("model", model);
   // Siempre en español: evita que el modelo traduzca o detecte otro idioma.
   form.append("language", "es");
-  form.append(
-    "prompt",
-    "Transcribe literalmente en español de España. El audio siempre está en español y habla de conductas, comidas, sueño, esfínteres, menstruación o medicación.",
-  );
+  // Gemini no admite "prompt"; solo se envía a los modelos de OpenAI.
+  if (model.startsWith("openai/")) {
+    form.append(
+      "prompt",
+      "Transcribe literalmente en español de España. El audio siempre está en español y habla de conductas, comidas, sueño, esfínteres, menstruación o medicación.",
+    );
+  }
   form.append("file", new Blob([bytes as unknown as BlobPart], { type: mime }), `voz.${ext}`);
 
   return fetch(STT_GATEWAY, {
@@ -83,7 +86,7 @@ async function sttRequest(key: string, model: string, bytes: Uint8Array, ext: st
   });
 }
 
-// Detecta transcripciones que no están en alfabeto latino (alucinaciones del modelo).
+// Detecta transcripciones que no están en español (alucinaciones del modelo).
 function isNotSpanish(text: string) {
   if (/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\u0400-\u04ff\u0600-\u06ff\u0e00-\u0e7f]/.test(text)) {
     return true;
@@ -91,7 +94,19 @@ function isNotSpanish(text: string) {
   const letters = text.replace(/[^\p{L}]/gu, "");
   if (!letters) return true;
   const latin = letters.replace(/[^\p{Script=Latin}]/gu, "");
-  return latin.length / letters.length < 0.8;
+  if (latin.length / letters.length < 0.9) return true;
+
+  // Marcadores tipográficos de otros idiomas latinos (alemán, francés, etc.).
+  if (/[äöüßøåæœçêîôûëïÿãõšžłđ]/i.test(text)) return true;
+
+  // Al menos una palabra frecuente del español en textos de cierta longitud.
+  const words = text.toLowerCase().match(/[\p{Script=Latin}']+/gu) ?? [];
+  if (words.length >= 6) {
+    const common =
+      /^(el|la|los|las|un|una|de|del|y|o|que|en|con|por|para|se|su|sus|le|lo|al|no|si|sí|es|está|estaba|ha|han|hizo|hace|fue|muy|más|pero|cuando|porque|como|hoy|ayer|luego|después|antes|nada|todo|toda|bien|mal)$/;
+    if (!words.some((w) => common.test(w))) return true;
+  }
+  return false;
 }
 
 export const transcribeAudio = createServerFn({ method: "POST" })
@@ -120,43 +135,31 @@ export const transcribeAudio = createServerFn({ method: "POST" })
               : "webm";
     const mime = base || "audio/wav";
 
-    let res = await sttRequest(key, STT_MODEL, bytes, ext, mime);
-    if (!res.ok && res.status !== 429 && res.status !== 402) {
-      // Reserva con el modelo de mayor precisión.
-      res = await sttRequest(key, STT_MODEL_FALLBACK, bytes, ext, mime);
-    }
+    let lastError = "";
+    for (const model of STT_MODELS) {
+      const res = await sttRequest(key, model, bytes, ext, mime);
 
-    if (res.status === 429) throw new Error("Demasiadas peticiones de IA. Prueba en un minuto.");
-    if (res.status === 402) throw new Error("Sin créditos de IA disponibles.");
-    if (!res.ok) {
-      const detail = await res.text().catch(() => "");
-      throw new Error(`No se pudo transcribir el audio (${res.status}). ${detail.slice(0, 200)}`);
-    }
-
-    const json = (await res.json()) as { text?: string };
-    let transcription = (json.text ?? "").trim();
-
-    // Si el modelo devuelve otro idioma (alucinación), se reintenta con el otro modelo.
-    if (transcription && isNotSpanish(transcription)) {
-      const retry = await sttRequest(key, STT_MODEL_FALLBACK, bytes, ext, mime);
-      if (retry.ok) {
-        const retryJson = (await retry.json()) as { text?: string };
-        const retryText = (retryJson.text ?? "").trim();
-        transcription = retryText && !isNotSpanish(retryText) ? retryText : "";
-      } else {
-        transcription = "";
+      if (res.status === 429) throw new Error("Demasiadas peticiones de IA. Prueba en un minuto.");
+      if (res.status === 402) throw new Error("Sin créditos de IA disponibles.");
+      if (!res.ok) {
+        lastError = `${res.status} ${(await res.text().catch(() => "")).slice(0, 160)}`;
+        continue;
       }
-      if (!transcription) {
-        throw new Error(
-          "No se entendió la grabación en español. Habla más cerca del micrófono y vuelve a intentarlo.",
-        );
-      }
+
+      const json = (await res.json()) as { text?: string };
+      const transcription = (json.text ?? "").trim();
+      if (!transcription) continue;
+      // Solo se acepta si el resultado está realmente en español.
+      if (isNotSpanish(transcription)) continue;
+      return { transcription };
     }
 
-    if (!transcription) {
-      throw new Error("No se entendió nada en la grabación. Habla más cerca del micrófono.");
+    if (lastError) {
+      throw new Error(`No se pudo transcribir el audio (${lastError}).`);
     }
-    return { transcription };
+    throw new Error(
+      "No se entendió la grabación en español. Habla más cerca del micrófono y vuelve a intentarlo.",
+    );
   });
 
 const normalize = (v: string) =>
