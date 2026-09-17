@@ -257,17 +257,6 @@ export function RemindersDialog({
 
           {canManage && draft && (
             <div className="mt-3 grid gap-2 rounded-2xl bg-canvas p-3">
-              <label className="grid gap-1.5">
-                <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
-                  Recordar
-                </span>
-                <input
-                  value={draft.title}
-                  onChange={(e) => setDraft({ ...draft, title: e.target.value })}
-                  placeholder="Por ejemplo: dar la pastilla de la mañana"
-                  className="rounded-2xl bg-cream px-3 py-2.5 text-[15px] font-semibold outline-none"
-                />
-              </label>
               <div className="grid gap-2 sm:grid-cols-2">
                 <label className="grid gap-1.5">
                   <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
@@ -275,7 +264,7 @@ export function RemindersDialog({
                   </span>
                   <select
                     value={draft.kind}
-                    onChange={(e) => setDraft({ ...draft, kind: e.target.value })}
+                    onChange={(e) => setDraft({ ...draft, kind: e.target.value, title: "" })}
                     className="rounded-2xl bg-cream px-3 py-2.5 text-[15px] font-semibold outline-none"
                   >
                     {Object.entries(REMINDER_KIND).map(([v, label]) => (
@@ -296,6 +285,30 @@ export function RemindersDialog({
                   />
                 </label>
               </div>
+              <label className="grid gap-1.5">
+                <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
+                  {draft.kind === "MEDICATION" ? "Medicación" : "Recordar"}
+                </span>
+                {draft.kind === "MEDICATION" && (plan.data ?? []).length > 0 ? (
+                  <select
+                    value={draft.title}
+                    onChange={(e) => setDraft({ ...draft, title: e.target.value })}
+                    className="rounded-2xl bg-cream px-3 py-2.5 text-[15px] font-semibold outline-none"
+                  >
+                    <option value="">Elige de la pauta</option>
+                    {[...new Set((plan.data ?? []).map((p) => `${p.medication_name}${p.dose ? ` · ${p.dose}` : ""}`))].map((label) => (
+                      <option key={label} value={label}>{label}</option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    value={draft.title}
+                    onChange={(e) => setDraft({ ...draft, title: e.target.value })}
+                    placeholder={draft.kind === "MEDICATION" ? "Nombre de la medicación" : "Por ejemplo: merendar"}
+                    className="rounded-2xl bg-cream px-3 py-2.5 text-[15px] font-semibold outline-none"
+                  />
+                )}
+              </label>
               <div className="grid gap-1.5">
                 <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
                   Días
