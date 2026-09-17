@@ -290,6 +290,16 @@ function LogsPage() {
                 onClose={() => setEditingPatient(false)}
               />
             )}
+
+            {historyKind && (
+              <PatientHistoryDialog
+                patientId={patient.id}
+                patientName={patient.first_name}
+                canWrite={canWrite}
+                initialKind={historyKind}
+                onClose={() => setHistoryKind(null)}
+              />
+            )}
           </>
         );
       }}
