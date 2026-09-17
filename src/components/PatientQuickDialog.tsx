@@ -175,7 +175,7 @@ export function PatientQuickDialog({
       )}
 
       {board && (
-        <PictogramsDialog patientName={patient.first_name} onClose={() => setBoard(false)} />
+        <PictogramsDialog patientId={patient.id} patientName={patient.first_name} canWrite={canWrite} onClose={() => setBoard(false)} />
       )}
 
       {sharing && (
