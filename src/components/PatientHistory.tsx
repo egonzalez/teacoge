@@ -317,14 +317,36 @@ export function PatientHistoryDialog({
             )}
 
             {canWrite && (
-              <button
-                type="button"
-                onClick={() => setExporting(true)}
-                className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink"
-              >
-                <FileDown className="size-4" />
-                Exportar registros
-              </button>
+              <div className="mt-3 grid gap-2">
+                <button
+                  type="button"
+                  onClick={() => setExporting(true)}
+                  className="flex w-full items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink"
+                >
+                  <FileDown className="size-4" />
+                  Exportar registros
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const label = custom
+                      ? `${from ? new Date(`${from}T12:00:00`).toLocaleDateString("es-ES") : "inicio"} — ${to ? new Date(`${to}T12:00:00`).toLocaleDateString("es-ES") : "hoy"}`
+                      : (PERIODS.find((p) => p.key === period)?.label ?? "");
+                    try {
+                      await exportSummaryPdf(patientName, label, rows);
+                      toast.success("Informe resumen descargado");
+                    } catch (err) {
+                      toast.error(
+                        err instanceof Error ? err.message : "No se pudo crear el informe",
+                      );
+                    }
+                  }}
+                  className="flex w-full items-center justify-center gap-2 rounded-2xl bg-canvas py-3.5 text-[15px] font-bold"
+                >
+                  <FileText className="size-4" />
+                  Informe resumen (PDF)
+                </button>
+              </div>
             )}
           </div>
         </div>
