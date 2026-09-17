@@ -109,6 +109,14 @@ export function PatientQuickDialog({
                 <BellRing className="size-3.5" />
                 Recordatorios
               </button>
+              <button
+                type="button"
+                onClick={() => setBoard(true)}
+                className="flex items-center justify-center gap-1.5 rounded-xl bg-cream px-2 py-2.5 text-[13px] font-bold"
+              >
+                <Grid2x2 className="size-3.5" />
+                Pictogramas
+              </button>
               {canManage && owner ? (
                 <button
                   type="button"
