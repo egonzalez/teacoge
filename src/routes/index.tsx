@@ -57,6 +57,7 @@ function LogsPage() {
   const [activeKind, setActiveKind] = useState<LogKind | null>(null);
   const [switching, setSwitching] = useState(false);
   const [editingPatient, setEditingPatient] = useState(false);
+  const [historyKind, setHistoryKind] = useState<LogKind | null>(null);
 
   if (loading) {
     return (
