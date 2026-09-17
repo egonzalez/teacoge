@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { FileDown, FileText, LineChart as ChartIcon, List, X } from "lucide-react";
+import { FileDown, FileText, LineChart as ChartIcon, List, Sparkles, X } from "lucide-react";
 import { toast } from "sonner";
 
+import { findPatterns } from "@/lib/patterns";
 import { exportSummaryPdf } from "@/lib/report";
 import { ExportDialog } from "@/components/ExportDialog";
 import { KindChart } from "@/components/KindChart";
@@ -44,6 +45,7 @@ export function PatientHistoryDialog({
   const [day, setDay] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const [q, setQ] = useState("");
+  const [patterns, setPatterns] = useState(false);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
