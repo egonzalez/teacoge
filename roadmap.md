@@ -12,3 +12,4 @@
 - [ ] Tablero de pictogramas para la persona
 - [ ] Modo oscuro
 - [ ] Diario/notas del día y patrones automáticos
+- [x] Recordatorios de medicación/comidas/rutinas con avisos en el dispositivo

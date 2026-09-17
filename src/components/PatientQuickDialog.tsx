@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Eye, History as HistoryIcon, Pencil, Pill, UserPlus, X } from "lucide-react";
+import { BellRing, Eye, History as HistoryIcon, Pencil, Pill, UserPlus, X } from "lucide-react";
 
 import { ModalPortal } from "@/components/ModalPortal";
 import { PatientAvatar } from "@/components/PatientAvatar";
@@ -7,6 +7,7 @@ import { PatientForm } from "@/components/PatientManager";
 import { MedicationPlanDialog } from "@/components/MedicationPlan";
 import { PatientAccessDialog } from "@/components/PatientAccess";
 import { PatientHistoryDialog } from "@/components/PatientHistory";
+import { RemindersDialog } from "@/components/Reminders";
 
 import type { Patient } from "@/hooks/usePatientData";
 
@@ -29,6 +30,7 @@ export function PatientQuickDialog({
   const [meds, setMeds] = useState(false);
   const [history, setHistory] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const [alerts, setAlerts] = useState(false);
   const owner = patient.created_by === currentUserId;
 
   return (
@@ -88,6 +90,14 @@ export function PatientQuickDialog({
                 <HistoryIcon className="size-3.5" />
                 Historial
               </button>
+              <button
+                type="button"
+                onClick={() => setAlerts(true)}
+                className="flex items-center justify-center gap-1.5 rounded-xl bg-cream px-2 py-2.5 text-[13px] font-bold"
+              >
+                <BellRing className="size-3.5" />
+                Recordatorios
+              </button>
               {canManage && owner ? (
                 <button
                   type="button"
@@ -133,6 +143,15 @@ export function PatientQuickDialog({
           patientName={patient.first_name}
           canWrite={canWrite}
           onClose={() => setHistory(false)}
+        />
+      )}
+
+      {alerts && (
+        <RemindersDialog
+          patientId={patient.id}
+          patientName={patient.first_name}
+          canManage={canManage}
+          onClose={() => setAlerts(false)}
         />
       )}
 

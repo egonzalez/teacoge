@@ -490,6 +490,56 @@ export type Database = {
         }
         Relationships: []
       }
+      reminders: {
+        Row: {
+          created_at: string
+          created_by: string
+          enabled: boolean
+          id: string
+          kind: string
+          note: string | null
+          patient_id: string
+          time_of_day: string
+          title: string
+          updated_at: string
+          weekdays: number[]
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          enabled?: boolean
+          id?: string
+          kind?: string
+          note?: string | null
+          patient_id: string
+          time_of_day: string
+          title: string
+          updated_at?: string
+          weekdays?: number[]
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          enabled?: boolean
+          id?: string
+          kind?: string
+          note?: string | null
+          patient_id?: string
+          time_of_day?: string
+          title?: string
+          updated_at?: string
+          weekdays?: number[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reminders_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sleep_logs: {
         Row: {
           awakenings: number

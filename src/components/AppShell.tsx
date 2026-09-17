@@ -11,6 +11,7 @@ import { ExportProvider } from "@/lib/exportContext";
 import { useAuth } from "@/hooks/useAuth";
 import { useCanWritePatient, useIsAdmin, useIsGuardian } from "@/hooks/useRole";
 import { usePatientLogs, usePatients, type Patient, type PatientLogs } from "@/hooks/usePatientData";
+import { useAllReminders, useReminderAlarms } from "@/hooks/useReminders";
 import { supabase } from "@/integrations/supabase/client";
 
 const STORE_KEY = "abalog-selected-patient";
@@ -49,6 +50,13 @@ export function AppShell({
 
   const [familyFilter, setFamilyFilter] = useState("all");
   const [familyPatients, setFamilyPatients] = useState<Set<string> | null>(null);
+
+  // Avisos de recordatorios en el dispositivo.
+  const allReminders = useAllReminders(Boolean(user));
+  useReminderAlarms(
+    allReminders.data ?? [],
+    (id) => list.find((p) => p.id === id)?.first_name ?? "",
+  );
 
   useEffect(() => {
     if (typeof window === "undefined" || adminLoading) return;
