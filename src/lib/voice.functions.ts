@@ -26,6 +26,7 @@ Devuelve SOLO JSON válido con esta forma:
  "period_logs": [{"period_start":"HH:MM","period_end":"HH:MM","flow":"LIGHT|MEDIUM|HEAVY","pain":1-5,"notes":""}]
 }
 Una misma frase puede generar varios registros a la vez (por ejemplo esfínteres + evento ABC). Omite arrays vacíos si no aplican. No inventes datos que no se dicen.
+Si la frase habla de la menstruación, la regla, el periodo o el sangrado, crea un registro en "period_logs": "flow" según la cantidad de sangrado (LIGHT leve, MEDIUM moderado, HEAVY abundante), "pain" del 1 al 5 si menciona dolor, "period_end" solo si dice que ha terminado, y el resto de detalles en "notes".
 En cada conducta (abc_events) separa bien y rellena siempre que la frase lo permita:
 - "antecedent": qué estaba pasando justo antes (situación, actividad, lugar, personas).
 - "triggers": el desencadenante concreto (ruido, cambio de rutina, negativa, luz, transición...).
