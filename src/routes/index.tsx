@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Loader2, Pencil, Plus, Repeat, Search } from "lucide-react";
+import { History as HistoryIcon, Loader2, Pencil, Plus, Repeat, Search } from "lucide-react";
 import { FamilySearch } from "@/components/FamilySearch";
+import { PatientHistoryDialog } from "@/components/PatientHistory";
 import { PatientQuickDialog } from "@/components/PatientQuickDialog";
 
 import { AppShell } from "@/components/AppShell";
@@ -56,6 +57,7 @@ function LogsPage() {
   const [activeKind, setActiveKind] = useState<LogKind | null>(null);
   const [switching, setSwitching] = useState(false);
   const [editingPatient, setEditingPatient] = useState(false);
+  const [historyKind, setHistoryKind] = useState<LogKind | null>(null);
 
   if (loading) {
     return (
@@ -161,10 +163,18 @@ function LogsPage() {
                 const count = filtered.filter((e) => e.kind === kind).length;
                 const active = activeKind === kind;
                 return (
-                  <button
+                  <div
                     key={kind}
                     onClick={() => setActiveKind(active ? null : kind)}
-                    className={`card-note flex items-center gap-2 p-2 text-left transition ${active ? "ring-2 ring-coral" : ""}`}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setActiveKind(active ? null : kind);
+                      }
+                    }}
+                    className={`card-note flex cursor-pointer items-center gap-2 p-2 text-left transition ${active ? "ring-2 ring-coral" : ""}`}
                   >
                     <span
                       className={`grid size-8 shrink-0 place-items-center rounded-md font-display text-sm font-semibold ${KIND_ACCENT[kind].tile}`}
@@ -179,7 +189,18 @@ function LogsPage() {
                         {count} reg.
                       </p>
                     </div>
-                  </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setHistoryKind(kind);
+                      }}
+                      aria-label={`Historial de ${KIND_LABEL[kind]}`}
+                      className="grid size-8 shrink-0 place-items-center rounded-md bg-cream transition hover:bg-coral hover:text-coral-ink"
+                    >
+                      <HistoryIcon className="size-4" />
+                    </button>
+                  </div>
                 );
               })}
             </div>
@@ -267,6 +288,16 @@ function LogsPage() {
                 canWrite={canWrite}
                 onSelect={selectPatient}
                 onClose={() => setEditingPatient(false)}
+              />
+            )}
+
+            {historyKind && (
+              <PatientHistoryDialog
+                patientId={patient.id}
+                patientName={patient.first_name}
+                canWrite={canWrite}
+                initialKind={historyKind}
+                onClose={() => setHistoryKind(null)}
               />
             )}
           </>
