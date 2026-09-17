@@ -118,7 +118,7 @@ export function PictogramsDialog({
 
   const add = async () => {
     const chosen = CATALOG.find((p) => p.arasaac_id === selectedId);
-    if (!chosen) return;
+    if (!chosen) return undefined;
     setBusy(true);
     const { error } = await supabase.from("patient_pictograms").insert({
       patient_id: patientId,
@@ -128,16 +128,22 @@ export function PictogramsDialog({
       position: items.length,
     });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) {
+      toast.error(error.message);
+      return undefined;
+    }
     setLabel("");
     setMessage("");
     await queryClient.invalidateQueries({ queryKey: ["patient-pictograms", patientId] });
   };
 
   const remove = async (item: Picto) => {
-    if (!item.id) return;
+    if (!item.id) return undefined;
     const { error } = await supabase.from("patient_pictograms").delete().eq("id", item.id);
-    if (error) return toast.error(error.message);
+    if (error) {
+      toast.error(error.message);
+      return undefined;
+    }
     await queryClient.invalidateQueries({ queryKey: ["patient-pictograms", patientId] });
   };
 
