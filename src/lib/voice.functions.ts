@@ -6,8 +6,12 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 const STT_GATEWAY = "https://ai.gateway.lovable.dev/v1/audio/transcriptions";
 const MODEL = "google/gemini-3.7-flash";
-const STT_MODEL = "openai/gpt-4o-transcribe";
-const STT_MODEL_FALLBACK = "openai/gpt-4o-mini-transcribe";
+// Cadena de modelos de transcripción: se prueban en orden hasta obtener texto en español.
+const STT_MODELS = [
+  "openai/gpt-4o-transcribe",
+  "google/gemini-3.5-transcribe",
+  "openai/gpt-4o-mini-transcribe",
+] as const;
 
 
 const SYSTEM_PROMPT = `Eres un asistente clínico que convierte lenguaje natural en español en registros estructurados de una bitácora bioconductual para personas con TEA.
