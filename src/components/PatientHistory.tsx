@@ -43,6 +43,7 @@ export function PatientHistoryDialog({
   const [view, setView] = useState<"list" | "chart">("list");
   const [day, setDay] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [q, setQ] = useState("");
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
