@@ -137,6 +137,19 @@ export function buildSummary(entries: TimelineEntry[]): SummaryBlock[] {
     });
   }
 
+  const pictograms = of("PICTOGRAM");
+  if (pictograms.length) {
+    const choices = new Map<string, number>();
+    for (const e of pictograms) {
+      const label = str(e.row["label"]) || "Sin nombre";
+      choices.set(label, (choices.get(label) ?? 0) + 1);
+    }
+    blocks.push({
+      title: "Comunicación con pictogramas",
+      lines: [...choices.entries()].sort((a, b) => b[1] - a[1]).map(([label, count]) => `${label}: ${count}`),
+    });
+  }
+
   if (!blocks.length) return [];
 
   const counts = ([...new Set(entries.map((e) => e.kind))] as LogKind[])
@@ -187,6 +200,14 @@ export async function exportSummaryPdf(
     y += 8;
     line(block.title, 14, true);
     for (const l of block.lines) line(`• ${l}`, 11);
+  }
+
+  y += 12;
+  line("Registros reales del periodo", 14, true);
+  for (const entry of [...entries].sort((a, b) => (a.at < b.at ? -1 : 1))) {
+    const date = new Date(entry.at);
+    const when = `${date.toLocaleDateString("es-ES")} ${date.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}`;
+    line(`• ${when} · ${KIND_LABEL[entry.kind]} · ${entry.title}${entry.subtitle ? ` · ${entry.subtitle}` : ""}`, 10);
   }
 
   const name = `TEAcoge-informe-${patientName.replace(/\s+/g, "-")}-${new Date().toISOString().slice(0, 10)}.pdf`;

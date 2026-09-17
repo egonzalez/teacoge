@@ -1,4 +1,4 @@
-export type LogKind = "SLEEP" | "MEAL" | "SPHINCTER" | "ABC" | "MEDICATION" | "PERIOD";
+export type LogKind = "SLEEP" | "MEAL" | "SPHINCTER" | "ABC" | "MEDICATION" | "PERIOD" | "PICTOGRAM";
 
 export type LogTable =
   | "sleep_logs"
@@ -6,7 +6,8 @@ export type LogTable =
   | "sphincter_logs"
   | "abc_events"
   | "medication_logs"
-  | "period_logs";
+  | "period_logs"
+  | "pictogram_logs";
 
 export type TimelineEntry = {
   id: string;
@@ -35,6 +36,7 @@ export const KIND_LABEL: Record<LogKind, string> = {
   ABC: "Conducta",
   MEDICATION: "Medicación",
   PERIOD: "Menstruación",
+  PICTOGRAM: "Comunicación",
 };
 
 export const KIND_TABLE: Record<LogKind, LogTable> = {
@@ -44,6 +46,7 @@ export const KIND_TABLE: Record<LogKind, LogTable> = {
   ABC: "abc_events",
   MEDICATION: "medication_logs",
   PERIOD: "period_logs",
+  PICTOGRAM: "pictogram_logs",
 };
 
 export const KIND_ACCENT: Record<LogKind, { dot: string; tile: string; chip: string }> = {
@@ -57,6 +60,7 @@ export const KIND_ACCENT: Record<LogKind, { dot: string; tile: string; chip: str
   ABC: { dot: "bg-berry", tile: "bg-berry/15 text-berry", chip: "bg-berry/15 text-berry" },
   MEDICATION: { dot: "bg-coral", tile: "bg-coral/15 text-coral", chip: "bg-coral/15 text-coral" },
   PERIOD: { dot: "bg-berry", tile: "bg-berry/25 text-berry", chip: "bg-berry/25 text-berry" },
+  PICTOGRAM: { dot: "bg-mint", tile: "bg-mint/15 text-mint", chip: "bg-mint/15 text-mint" },
 };
 
 export const FUNCTION_LABEL: Record<string, string> = {
@@ -148,6 +152,7 @@ export function buildTimeline(data: {
   sleep: Row[];
   medication: Row[];
   period?: Row[];
+  pictograms?: Row[];
 }): TimelineEntry[] {
   const entries: TimelineEntry[] = [];
 
@@ -265,6 +270,21 @@ export function buildTimeline(data: {
       }`,
       initial: "P",
       keywords: `periodo menstruacion regla ${str(r["notes"])}`,
+    });
+  }
+
+  for (const r of data.pictograms ?? []) {
+    entries.push({
+      id: `picto-${str(r["id"])}`,
+      rowId: str(r["id"]),
+      table: "pictogram_logs",
+      row: r,
+      kind: "PICTOGRAM",
+      at: str(r["timestamp"]),
+      title: str(r["phrase"]) || str(r["label"]) || "Pictograma",
+      subtitle: `Pictograma seleccionado · ${str(r["label"])}`,
+      initial: "P",
+      keywords: `pictograma comunicación ${str(r["label"])} ${str(r["phrase"])}`,
     });
   }
 
