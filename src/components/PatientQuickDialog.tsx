@@ -1,5 +1,14 @@
 import { useState } from "react";
-import { BellRing, Eye, History as HistoryIcon, Pencil, Pill, UserPlus, X } from "lucide-react";
+import {
+  BellRing,
+  Eye,
+  Grid2x2,
+  History as HistoryIcon,
+  Pencil,
+  Pill,
+  UserPlus,
+  X,
+} from "lucide-react";
 
 import { ModalPortal } from "@/components/ModalPortal";
 import { PatientAvatar } from "@/components/PatientAvatar";
@@ -8,6 +17,7 @@ import { MedicationPlanDialog } from "@/components/MedicationPlan";
 import { PatientAccessDialog } from "@/components/PatientAccess";
 import { PatientHistoryDialog } from "@/components/PatientHistory";
 import { RemindersDialog } from "@/components/Reminders";
+import { PictogramsDialog } from "@/components/Pictograms";
 
 import type { Patient } from "@/hooks/usePatientData";
 
@@ -31,6 +41,7 @@ export function PatientQuickDialog({
   const [history, setHistory] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [alerts, setAlerts] = useState(false);
+  const [board, setBoard] = useState(false);
   const owner = patient.created_by === currentUserId;
 
   return (
@@ -98,6 +109,14 @@ export function PatientQuickDialog({
                 <BellRing className="size-3.5" />
                 Recordatorios
               </button>
+              <button
+                type="button"
+                onClick={() => setBoard(true)}
+                className="flex items-center justify-center gap-1.5 rounded-xl bg-cream px-2 py-2.5 text-[13px] font-bold"
+              >
+                <Grid2x2 className="size-3.5" />
+                Pictogramas
+              </button>
               {canManage && owner ? (
                 <button
                   type="button"
@@ -153,6 +172,10 @@ export function PatientQuickDialog({
           canManage={canManage}
           onClose={() => setAlerts(false)}
         />
+      )}
+
+      {board && (
+        <PictogramsDialog patientName={patient.first_name} onClose={() => setBoard(false)} />
       )}
 
       {sharing && (

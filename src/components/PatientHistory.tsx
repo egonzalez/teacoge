@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { FileDown, FileText, LineChart as ChartIcon, List, X } from "lucide-react";
+import { FileDown, FileText, LineChart as ChartIcon, List, Sparkles, X } from "lucide-react";
 import { toast } from "sonner";
 
+import { findPatterns } from "@/lib/patterns";
 import { exportSummaryPdf } from "@/lib/report";
 import { ExportDialog } from "@/components/ExportDialog";
 import { KindChart } from "@/components/KindChart";
@@ -44,6 +45,7 @@ export function PatientHistoryDialog({
   const [day, setDay] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const [q, setQ] = useState("");
+  const [patterns, setPatterns] = useState(false);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -314,6 +316,25 @@ export function PatientHistoryDialog({
               <p className="mt-3 rounded-2xl bg-canvas p-4 text-[14px] text-ink-soft">
                 Elige una tarjeta para ver sus registros o su gráfico.
               </p>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setPatterns((v) => !v)}
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-canvas py-3 text-[15px] font-bold"
+            >
+              <Sparkles className="size-4" />
+              {patterns ? "Ocultar patrones" : "Ver patrones automáticos"}
+            </button>
+
+            {patterns && (
+              <ul className="mt-2 grid gap-2 rounded-2xl bg-canvas p-3">
+                {findPatterns(rows).map((line) => (
+                  <li key={line} className="text-[14px] leading-snug">
+                    · {line}
+                  </li>
+                ))}
+              </ul>
             )}
 
             {canWrite && (
