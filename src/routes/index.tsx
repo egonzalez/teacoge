@@ -12,6 +12,7 @@ import { LogEditor } from "@/components/LogEditor";
 import { PatientAvatar } from "@/components/PatientAvatar";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin, useIsGuardian, useProfileIdentity } from "@/hooks/useRole";
+import { useAppMode } from "@/hooks/useAppMode";
 import {
   KIND_ACCENT,
   KIND_LABEL,
@@ -50,6 +51,7 @@ function LogsPage() {
   const { isAdmin, canOpenAdminPanel } = useIsAdmin(user?.id);
   const { isGuardian } = useIsGuardian(user?.id);
   const { role } = useProfileIdentity(user?.id);
+  const { schoolMode } = useAppMode();
   const canEditExisting = isAdmin || isGuardian;
   const showFamilyFilter = canOpenAdminPanel;
   const [term, setTerm] = useState("");
@@ -73,7 +75,7 @@ function LogsPage() {
     <AppShell>
       {({ patient, patients, logs, loading, selectPatient, canWrite, familyFilter, familyPatients, onFamilyChange }) => {
         const entries = logs?.entries ?? [];
-        const KINDS = patientKinds(patient);
+        const KINDS = patientKinds(patient).filter((kind) => !schoolMode || ["ABC", "SLEEP", "PERIOD"].includes(kind));
         const visiblePatients =
           familyFilter === "all" || !familyPatients
             ? patients
@@ -286,6 +288,7 @@ function LogsPage() {
                 currentUserId={user?.id ?? null}
                 canManage={canEditExisting}
                 canWrite={canWrite}
+                schoolMode={schoolMode}
                 onSelect={selectPatient}
                 onClose={() => setEditingPatient(false)}
               />

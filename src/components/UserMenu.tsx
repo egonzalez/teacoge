@@ -9,6 +9,7 @@ import {
   KeyRound,
   LogOut,
   Moon,
+  School,
   ShieldCheck,
   Sun,
   Users,
@@ -22,6 +23,7 @@ import { useCanWritePatient, useIsAdmin, useIsGuardian, useProfileIdentity } fro
 import { roleIdentity } from "@/lib/roles";
 import { UserAvatar } from "@/components/UserAvatar";
 import { useTheme } from "@/hooks/useTheme";
+import { useAppMode } from "@/hooks/useAppMode";
 import type { Patient } from "@/hooks/usePatientData";
 import { supabase } from "@/integrations/supabase/client";
 import { useExportTarget } from "@/lib/exportContext";
@@ -47,6 +49,7 @@ export function UserMenu({
   const { isGuardian } = useIsGuardian(currentUserId ?? undefined);
   const [exporting, setExporting] = useState(false);
   const { theme, toggle } = useTheme();
+  const { schoolMode, setMode } = useAppMode();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const target = useExportTarget();
@@ -122,6 +125,13 @@ export function UserMenu({
             </div>
 
             <div className="mt-4 grid gap-2">
+              <button
+                onClick={() => setMode(schoolMode ? "complete" : "school")}
+                className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-left text-[14px] font-bold"
+              >
+                <School className="size-4 text-mint" />
+                {schoolMode ? "Salir del modo colegio" : "Entrar en modo colegio"}
+              </button>
               <button
                 onClick={toggle}
                 className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-left text-[14px] font-bold"

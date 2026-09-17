@@ -93,6 +93,20 @@ function countSeries(entries: TimelineEntry[], kind: LogKind): SeriesPoint[] {
   return toSeries(byDay);
 }
 
+function periodDurationSeries(entries: TimelineEntry[]): SeriesPoint[] {
+  const byDay = new Map<string, number>();
+  for (const e of entries) {
+    if (e.kind !== "PERIOD") continue;
+    const start = e.row["period_start"];
+    const end = e.row["period_end"];
+    if (typeof start !== "string" || typeof end !== "string") continue;
+    const hours = (new Date(end).getTime() - new Date(start).getTime()) / 3600000;
+    if (hours < 0) continue;
+    byDay.set(start.slice(0, 10), hours);
+  }
+  return toSeries(byDay, (n) => Number(n.toFixed(1)));
+}
+
 export const CHARTS: Record<
   LogKind,
   { series: (e: TimelineEntry[]) => SeriesPoint[]; unit: string; desc: string; type: "line" | "bar" }
@@ -128,9 +142,15 @@ export const CHARTS: Record<
     type: "line",
   },
   PERIOD: {
-    series: (e) => countSeries(e, "PERIOD"),
-    unit: "Registros",
-    desc: "Número de registros de periodo por día.",
+    series: periodDurationSeries,
+    unit: "Horas",
+    desc: "Duración registrada de la menstruación.",
+    type: "line",
+  },
+  PICTOGRAM: {
+    series: (e) => countSeries(e, "PICTOGRAM"),
+    unit: "Selecciones",
+    desc: "Número de pictogramas seleccionados por día.",
     type: "bar",
   },
 };

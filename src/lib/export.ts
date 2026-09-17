@@ -89,6 +89,14 @@ export function buildSheets(entries: TimelineEntry[]): Sheet[] {
         Notas: str(e.row["notes"]),
       })),
     },
+    {
+      kind: "PICTOGRAM",
+      rows: of("PICTOGRAM").map((e) => ({
+        "Fecha y hora": dateTime(e.at),
+        Pictograma: str(e.row["label"]),
+        Mensaje: str(e.row["phrase"]),
+      })),
+    },
   ];
 
   return sheets.filter((s) => s.rows.length > 0);

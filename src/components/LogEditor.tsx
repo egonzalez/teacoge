@@ -24,6 +24,7 @@ type Field = {
 };
 
 const FIELDS: Record<LogKind, Field[]> = {
+  PICTOGRAM: [],
   ABC: [
     { name: "timestamp", label: "Fecha y hora", type: "datetime", required: true },
     {

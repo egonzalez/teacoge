@@ -6,6 +6,7 @@ const KEY = "abalog-theme";
 function apply(theme: Theme) {
   const root = document.documentElement;
   root.classList.toggle("theme-light", theme === "light");
+  root.classList.toggle("dark", theme === "dark");
   root.style.colorScheme = theme;
 }
 

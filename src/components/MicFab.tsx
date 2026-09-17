@@ -29,10 +29,12 @@ export function MicFab({
   patientId,
   patients = [],
   onPatientResolved,
+  schoolMode = false,
 }: {
   patientId: string;
   patients?: { id: string; first_name: string }[];
   onPatientResolved?: (id: string) => void;
+  schoolMode?: boolean;
 }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [target, setTarget] = useState(patientId);
@@ -127,6 +129,7 @@ export function MicFab({
           transcription: text.trim(),
           patients: patients.map((p) => ({ id: p.id, name: p.first_name })),
           coords,
+          schoolMode,
         },
       });
       if (res.patientId !== target) onPatientResolved?.(res.patientId);

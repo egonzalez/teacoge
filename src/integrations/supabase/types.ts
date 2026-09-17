@@ -359,6 +359,50 @@ export type Database = {
           },
         ]
       }
+      patient_pictograms: {
+        Row: {
+          arasaac_id: number | null
+          created_at: string
+          created_by: string
+          id: string
+          label: string
+          patient_id: string
+          phrase: string
+          position: number
+          updated_at: string
+        }
+        Insert: {
+          arasaac_id?: number | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          label: string
+          patient_id: string
+          phrase: string
+          position?: number
+          updated_at?: string
+        }
+        Update: {
+          arasaac_id?: number | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          label?: string
+          patient_id?: string
+          phrase?: string
+          position?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "patient_pictograms_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       patients: {
         Row: {
           behaviors: Json
@@ -447,6 +491,47 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "period_logs_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pictogram_logs: {
+        Row: {
+          arasaac_id: number | null
+          created_at: string
+          created_by: string
+          id: string
+          label: string
+          patient_id: string
+          phrase: string
+          timestamp: string
+        }
+        Insert: {
+          arasaac_id?: number | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          label: string
+          patient_id: string
+          phrase: string
+          timestamp?: string
+        }
+        Update: {
+          arasaac_id?: number | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          label?: string
+          patient_id?: string
+          phrase?: string
+          timestamp?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pictogram_logs_patient_id_fkey"
             columns: ["patient_id"]
             isOneToOne: false
             referencedRelation: "patients"

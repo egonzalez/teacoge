@@ -8,15 +8,14 @@
 - [x] Texto transcrito en directo mientras se graba, con aviso si no sale en español y guardado solo si el texto tiene sentido
 - [x] Buscador de texto en el historial
 - [x] Informe resumen en PDF por persona y periodo
-- [ ] Recordatorios de medicación/rutinas con avisos en el móvil
 - [x] Tablero de pictogramas para la persona
-- [ ] Modo oscuro
+- [x] Modo oscuro
 - [x] Patrones automáticos en el historial
 - [x] Recordatorios de medicación/comidas/rutinas con avisos en el dispositivo
 - [x] Separadores automáticos en fechas y horas y selector de pauta en recordatorios de medicación
-- [ ] Sustituir los pictogramas por imágenes de ARASAAC y permitir personalizarlos
-- [ ] Conectar recordatorios a notificaciones móviles reales con la aplicación cerrada
-- [ ] Generar y comprobar el PDF mensual con datos reales de cada persona
-- [ ] Añadir gráficas de evolución de intensidad, horas de sueño y duración de menstruación
-- [ ] Guardar las selecciones del tablero de pictogramas en el historial
-- [ ] Crear modo colegio con conducta, descanso y menstruación, sin medicación ni recordatorios
+- [x] Sustituir los pictogramas por imágenes de ARASAAC y permitir personalizarlos
+- [ ] Conectar recordatorios a notificaciones móviles reales con la aplicación cerrada (bloqueado: conexión cancelada)
+- [x] Generar el PDF mensual con resúmenes y detalle de los datos reales filtrados de cada persona
+- [x] Añadir gráficas de evolución de intensidad, horas de sueño y duración de menstruación
+- [x] Guardar las selecciones del tablero de pictogramas en el historial
+- [x] Crear modo colegio con conducta, descanso y menstruación, sin medicación ni recordatorios
