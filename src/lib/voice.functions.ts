@@ -186,6 +186,7 @@ export const processVoice = createServerFn({ method: "POST" })
         coords: z
           .object({ latitude: z.number(), longitude: z.number() })
           .nullish(),
+        schoolMode: z.boolean().optional().default(false),
       })
       .parse(data),
   )
@@ -255,7 +256,7 @@ export const processVoice = createServerFn({ method: "POST" })
       created.push(`${abc.length} conducta(s)`);
     }
 
-    const sph = arr("sphincter_logs")
+    const sph = (data.schoolMode ? [] : arr("sphincter_logs"))
       .filter((e) => ["URINE", "FECES"].includes(String(e["type"])))
       .map((e) => ({
         patient_id,
@@ -277,7 +278,7 @@ export const processVoice = createServerFn({ method: "POST" })
       created.push(`${sph.length} esfínteres`);
     }
 
-    const meals = arr("meal_logs").map((e) => ({
+    const meals = (data.schoolMode ? [] : arr("meal_logs")).map((e) => ({
       patient_id,
       ...geo,
       raw_audio_transcription,
@@ -309,7 +310,7 @@ export const processVoice = createServerFn({ method: "POST" })
       created.push(`${sleep.length} sueño`);
     }
 
-    const meds = arr("medication_logs").map((e) => ({
+    const meds = (data.schoolMode ? [] : arr("medication_logs")).map((e) => ({
       patient_id,
       ...geo,
       raw_audio_transcription,

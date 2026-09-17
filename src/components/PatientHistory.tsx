@@ -26,17 +26,21 @@ export function PatientHistoryDialog({
   patientName,
   canWrite = true,
   initialKind,
+  schoolMode = false,
   onClose,
 }: {
   patientId: string;
   patientName: string;
   canWrite?: boolean;
   initialKind?: LogKind | null;
+  schoolMode?: boolean;
   onClose: () => void;
 }) {
   const logs = useAllLogs(true);
   const patients = usePatients(true);
-  const KINDS = patientKinds((patients.data ?? []).find((p) => p.id === patientId));
+  const KINDS = patientKinds((patients.data ?? []).find((p) => p.id === patientId)).filter(
+    (kind) => !schoolMode || ["ABC", "SLEEP", "PERIOD"].includes(kind),
+  );
   const [period, setPeriod] = useState("30");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
@@ -66,6 +70,7 @@ export function PatientHistoryDialog({
 
   const rows = (logs.data ?? []).filter((e) => {
     if (e.patientId !== patientId) return false;
+    if (schoolMode && !["ABC", "SLEEP", "PERIOD"].includes(e.kind)) return false;
     if (!matches(e)) return false;
     if (custom) {
       const d = e.at.slice(0, 10);

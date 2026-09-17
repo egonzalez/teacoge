@@ -13,6 +13,7 @@ import { useCanWritePatient, useIsAdmin, useIsGuardian } from "@/hooks/useRole";
 import { usePatientLogs, usePatients, type Patient, type PatientLogs } from "@/hooks/usePatientData";
 import { useAllReminders, useReminderAlarms } from "@/hooks/useReminders";
 import { supabase } from "@/integrations/supabase/client";
+import { useAppMode } from "@/hooks/useAppMode";
 
 const STORE_KEY = "abalog-selected-patient";
 
@@ -36,6 +37,7 @@ export function AppShell({
   contrast?: boolean;
 }) {
   const { user, loading: authLoading } = useAuth();
+  const { schoolMode } = useAppMode();
   const { isGuardian } = useIsGuardian(user?.id);
   const { isAdmin, canOpenAdminPanel, loading: adminLoading } = useIsAdmin(user?.id);
   const canCreate = isGuardian || isAdmin;
@@ -145,7 +147,7 @@ export function AppShell({
               familyPatients,
               onFamilyChange,
             })}
-            {canWrite && <MicFab patientId={patient.id} />}
+            {canWrite && <MicFab patientId={patient.id} schoolMode={schoolMode} />}
           </>
         )}
 

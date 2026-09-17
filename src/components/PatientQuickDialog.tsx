@@ -26,6 +26,7 @@ export function PatientQuickDialog({
   currentUserId,
   canManage,
   canWrite = true,
+  schoolMode = false,
   onSelect,
   onClose,
 }: {
@@ -33,6 +34,7 @@ export function PatientQuickDialog({
   currentUserId: string | null;
   canManage: boolean;
   canWrite?: boolean;
+  schoolMode?: boolean;
   onSelect: (id: string) => void;
   onClose: () => void;
 }) {
@@ -83,7 +85,7 @@ export function PatientQuickDialog({
                 {canWrite ? <Pencil className="size-3.5" /> : <Eye className="size-3.5" />}
                 {canWrite ? "Editar" : "Ver ficha"}
               </button>
-              {canManage && (
+              {canManage && !schoolMode && (
                 <button
                   type="button"
                   onClick={() => setMeds(true)}
@@ -93,14 +95,14 @@ export function PatientQuickDialog({
                   Medicación
                 </button>
               )}
-              <button
+              {!schoolMode && <button
                 type="button"
                 onClick={() => setHistory(true)}
                 className="flex items-center justify-center gap-1.5 rounded-xl bg-cream px-2 py-2.5 text-[13px] font-bold"
               >
                 <HistoryIcon className="size-3.5" />
                 Historial
-              </button>
+              </button>}
               <button
                 type="button"
                 onClick={() => setAlerts(true)}
