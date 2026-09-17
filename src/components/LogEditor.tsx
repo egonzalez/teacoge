@@ -4,6 +4,7 @@ import { Loader2, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { ModalPortal } from "@/components/ModalPortal";
+import { SpanishDateTimeInput } from "@/components/SpanishDateTimeInput";
 
 import { BEHAVIOR_CHOICES, KIND_LABEL, KIND_TABLE, type LogKind, type TimelineEntry } from "@/lib/logs";
 import { useMedicationPlan } from "@/hooks/useMedicationPlan";
@@ -329,7 +330,14 @@ export function LogEditor({
               <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
                 {field.label}
               </span>
-              {field.type === "textarea" ? (
+              {field.type === "datetime" ? (
+                <SpanishDateTimeInput
+                  required={Boolean(field.required)}
+                  value={values[field.name] ?? ""}
+                  onChange={(value) => setValues((v) => ({ ...v, [field.name]: value }))}
+                  className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+                />
+              ) : field.type === "textarea" ? (
                 <textarea
                   rows={2}
                   required={field.required}
@@ -351,13 +359,7 @@ export function LogEditor({
                 </select>
               ) : (
                 <input
-                  type={
-                    field.type === "datetime"
-                      ? "datetime-local"
-                      : field.type === "number"
-                        ? "number"
-                        : "text"
-                  }
+                  type={field.type === "number" ? "number" : "text"}
                   min={field.min}
                   max={field.max}
                   required={field.required}
