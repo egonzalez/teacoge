@@ -332,7 +332,7 @@ export function LogEditor({
               </span>
               {field.type === "datetime" ? (
                 <SpanishDateTimeInput
-                  required={field.required}
+                  required={Boolean(field.required)}
                   value={values[field.name] ?? ""}
                   onChange={(value) => setValues((v) => ({ ...v, [field.name]: value }))}
                   className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"

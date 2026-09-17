@@ -292,7 +292,16 @@ export function RemindersDialog({
                 {draft.kind === "MEDICATION" && (plan.data ?? []).length > 0 ? (
                   <select
                     value={draft.title}
-                    onChange={(e) => setDraft({ ...draft, title: e.target.value })}
+                    onChange={(e) => {
+                      const selected = (plan.data ?? []).find(
+                        (p) => `${p.medication_name}${p.dose ? ` · ${p.dose}` : ""}` === e.target.value,
+                      );
+                      setDraft({
+                        ...draft,
+                        title: e.target.value,
+                        time_of_day: selected?.schedule_time?.slice(0, 5) ?? draft.time_of_day,
+                      });
+                    }}
                     className="rounded-2xl bg-cream px-3 py-2.5 text-[15px] font-semibold outline-none"
                   >
                     <option value="">Elige de la pauta</option>
