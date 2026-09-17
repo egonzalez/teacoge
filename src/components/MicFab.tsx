@@ -180,6 +180,23 @@ export function MicFab({
                   {String(Math.floor(seconds / 60)).padStart(2, "0")}:
                   {String(seconds % 60).padStart(2, "0")}
                 </p>
+                <div
+                  aria-live="polite"
+                  className="w-full rounded-2xl bg-canvas p-3 text-[15px] font-semibold"
+                >
+                  {liveText ? (
+                    liveText
+                  ) : (
+                    <span className="font-normal text-ink-soft">
+                      Aquí verás lo que vas diciendo…
+                    </span>
+                  )}
+                </div>
+                {liveText && !looksSpanish(liveText) && (
+                  <p className="text-[13px] font-bold text-berry">
+                    No se está entendiendo en español. Habla más despacio y cerca del micrófono.
+                  </p>
+                )}
                 <button
                   onClick={stopAndTranscribe}
                   className="flex items-center gap-2 rounded-2xl bg-berry px-5 py-3 text-[15px] font-bold text-ink"
