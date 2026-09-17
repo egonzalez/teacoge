@@ -26,7 +26,7 @@ import casa from "@/assets/pictograms/casa.png.asset.json";
 
 type Picto = { id?: string; label: string; phrase: string; arasaac_id: number; image: string };
 
-const CATALOG: Picto[] = [
+export const CATALOG: Picto[] = [
   { label: "Agua", phrase: "Quiero agua", arasaac_id: 32464, image: agua.url },
   { label: "Comer", phrase: "Quiero comer", arasaac_id: 6456, image: comer.url },
   { label: "Baño", phrase: "Quiero ir al baño", arasaac_id: 6929, image: bano.url },

@@ -13,9 +13,14 @@ export const REMINDER_KIND: Record<string, string> = {
   MEDICATION: "Medicación",
   MEAL: "Comida",
   SLEEP: "Descanso",
+  BEHAVIOR: "Conducta",
+  PERIOD: "Menstruación",
   ROUTINE: "Rutina",
   OTHER: "Otro",
 };
+
+/** Tipos que se gestionan desde la pantalla de rutinas diarias. */
+export const ROUTINE_KINDS = ["BEHAVIOR", "SLEEP", "PERIOD"] as const;
 
 export const WEEKDAYS = [
   { v: 1, label: "L" },

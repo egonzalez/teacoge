@@ -14,10 +14,13 @@ import { Route as AccesosRouteImport } from './routes/accesos'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as EulaRouteImport } from './routes/eula'
+import { Route as FamiliasRouteImport } from './routes/familias'
 import { Route as HistorialRouteImport } from './routes/historial'
 import { Route as InvitacionRouteImport } from './routes/invitacion'
 import { Route as NuevaContrasenaRouteImport } from './routes/nueva-contrasena'
 import { Route as PerfilRouteImport } from './routes/perfil'
+import { Route as PictogramasRouteImport } from './routes/pictogramas'
+import { Route as RutinasRouteImport } from './routes/rutinas'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
@@ -48,6 +51,11 @@ const EulaRoute = EulaRouteImport.update({
   path: '/eula',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FamiliasRoute = FamiliasRouteImport.update({
+  id: '/familias',
+  path: '/familias',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HistorialRoute = HistorialRouteImport.update({
   id: '/historial',
   path: '/historial',
@@ -66,6 +74,16 @@ const NuevaContrasenaRoute = NuevaContrasenaRouteImport.update({
 const PerfilRoute = PerfilRouteImport.update({
   id: '/perfil',
   path: '/perfil',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PictogramasRoute = PictogramasRouteImport.update({
+  id: '/pictogramas',
+  path: '/pictogramas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RutinasRoute = RutinasRouteImport.update({
+  id: '/rutinas',
+  path: '/rutinas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -96,10 +114,13 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/eula': typeof EulaRoute
+  '/familias': typeof FamiliasRoute
   '/historial': typeof HistorialRoute
   '/invitacion': typeof InvitacionRoute
   '/nueva-contrasena': typeof NuevaContrasenaRoute
   '/perfil': typeof PerfilRoute
+  '/pictogramas': typeof PictogramasRoute
+  '/rutinas': typeof RutinasRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -111,10 +132,13 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/eula': typeof EulaRoute
+  '/familias': typeof FamiliasRoute
   '/historial': typeof HistorialRoute
   '/invitacion': typeof InvitacionRoute
   '/nueva-contrasena': typeof NuevaContrasenaRoute
   '/perfil': typeof PerfilRoute
+  '/pictogramas': typeof PictogramasRoute
+  '/rutinas': typeof RutinasRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -127,10 +151,13 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/eula': typeof EulaRoute
+  '/familias': typeof FamiliasRoute
   '/historial': typeof HistorialRoute
   '/invitacion': typeof InvitacionRoute
   '/nueva-contrasena': typeof NuevaContrasenaRoute
   '/perfil': typeof PerfilRoute
+  '/pictogramas': typeof PictogramasRoute
+  '/rutinas': typeof RutinasRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -144,10 +171,13 @@ export interface FileRouteTypes {
     | '/admin'
     | '/auth'
     | '/eula'
+    | '/familias'
     | '/historial'
     | '/invitacion'
     | '/nueva-contrasena'
     | '/perfil'
+    | '/pictogramas'
+    | '/rutinas'
     | '/sitemap.xml'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -159,10 +189,13 @@ export interface FileRouteTypes {
     | '/admin'
     | '/auth'
     | '/eula'
+    | '/familias'
     | '/historial'
     | '/invitacion'
     | '/nueva-contrasena'
     | '/perfil'
+    | '/pictogramas'
+    | '/rutinas'
     | '/sitemap.xml'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -174,10 +207,13 @@ export interface FileRouteTypes {
     | '/admin'
     | '/auth'
     | '/eula'
+    | '/familias'
     | '/historial'
     | '/invitacion'
     | '/nueva-contrasena'
     | '/perfil'
+    | '/pictogramas'
+    | '/rutinas'
     | '/sitemap.xml'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -190,10 +226,13 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   AuthRoute: typeof AuthRoute
   EulaRoute: typeof EulaRoute
+  FamiliasRoute: typeof FamiliasRoute
   HistorialRoute: typeof HistorialRoute
   InvitacionRoute: typeof InvitacionRoute
   NuevaContrasenaRoute: typeof NuevaContrasenaRoute
   PerfilRoute: typeof PerfilRoute
+  PictogramasRoute: typeof PictogramasRoute
+  RutinasRoute: typeof RutinasRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
@@ -237,6 +276,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EulaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/familias': {
+      id: '/familias'
+      path: '/familias'
+      fullPath: '/familias'
+      preLoaderRoute: typeof FamiliasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/historial': {
       id: '/historial'
       path: '/historial'
@@ -263,6 +309,20 @@ declare module '@tanstack/react-router' {
       path: '/perfil'
       fullPath: '/perfil'
       preLoaderRoute: typeof PerfilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pictogramas': {
+      id: '/pictogramas'
+      path: '/pictogramas'
+      fullPath: '/pictogramas'
+      preLoaderRoute: typeof PictogramasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rutinas': {
+      id: '/rutinas'
+      path: '/rutinas'
+      fullPath: '/rutinas'
+      preLoaderRoute: typeof RutinasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -302,10 +362,13 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   AuthRoute: AuthRoute,
   EulaRoute: EulaRoute,
+  FamiliasRoute: FamiliasRoute,
   HistorialRoute: HistorialRoute,
   InvitacionRoute: InvitacionRoute,
   NuevaContrasenaRoute: NuevaContrasenaRoute,
   PerfilRoute: PerfilRoute,
+  PictogramasRoute: PictogramasRoute,
+  RutinasRoute: RutinasRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,

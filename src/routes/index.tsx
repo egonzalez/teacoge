@@ -1,9 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { History as HistoryIcon, Loader2, Pencil, Plus, Repeat, Search } from "lucide-react";
+import { FileText, History as HistoryIcon, Loader2, Pencil, Plus, Repeat, Search } from "lucide-react";
+import { toast } from "sonner";
 import { FamilySearch } from "@/components/FamilySearch";
 import { PatientHistoryDialog } from "@/components/PatientHistory";
 import { PatientQuickDialog } from "@/components/PatientQuickDialog";
+import { exportSummaryPdf } from "@/lib/report";
 
 import { AppShell } from "@/components/AppShell";
 import { AuthForm } from "@/components/AuthForm";
@@ -60,6 +62,7 @@ function LogsPage() {
   const [switching, setSwitching] = useState(false);
   const [editingPatient, setEditingPatient] = useState(false);
   const [historyKind, setHistoryKind] = useState<LogKind | null>(null);
+  const [reporting, setReporting] = useState(false);
 
   if (loading) {
     return (
@@ -143,6 +146,39 @@ function LogsPage() {
                   ))}
                 </select>
               </label>
+            )}
+
+            {schoolMode && (
+              <button
+                type="button"
+                onClick={async () => {
+                  const now = new Date();
+                  const from = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+                  const monthEntries = entries.filter(
+                    (e) =>
+                      new Date(e.at).getTime() >= from &&
+                      ["ABC", "SLEEP", "PERIOD"].includes(e.kind),
+                  );
+                  setReporting(true);
+                  try {
+                    await exportSummaryPdf(
+                      patient.first_name,
+                      now.toLocaleDateString("es-ES", { month: "long", year: "numeric" }),
+                      monthEntries,
+                    );
+                  } catch (err) {
+                    toast.error(
+                      err instanceof Error ? err.message : "No se pudo generar el informe",
+                    );
+                  }
+                  setReporting(false);
+                }}
+                disabled={reporting}
+                className="mt-3 flex w-full items-center justify-center gap-2 rounded-md bg-coral py-3 text-[15px] font-bold text-coral-ink disabled:opacity-60"
+              >
+                {reporting ? <Loader2 className="size-4 animate-spin" /> : <FileText className="size-4" />}
+                Informe mensual en PDF
+              </button>
             )}
 
             <div className="mt-4 flex items-center gap-2 rounded-md bg-cream px-3 py-2.5">
