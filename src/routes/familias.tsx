@@ -6,6 +6,7 @@ import { FamilySearch } from "@/components/FamilySearch";
 import { PageShell } from "@/components/PageShell";
 import { PatientAvatar } from "@/components/PatientAvatar";
 import { PatientHistoryDialog } from "@/components/PatientHistory";
+import { useAuth } from "@/hooks/useAuth";
 import { useCanWritePatient, useIsAdmin } from "@/hooks/useRole";
 import type { Patient } from "@/hooks/usePatientData";
 import { formatDay } from "@/lib/logs";
@@ -36,11 +37,12 @@ function FamiliesPage() {
   const [family, setFamily] = useState("all");
   const [ids, setIds] = useState<Set<string> | null>(null);
   const [history, setHistory] = useState<Patient | null>(null);
+  const { user } = useAuth();
+  const { canOpenAdminPanel } = useIsAdmin(user?.id);
 
   return (
     <PageShell>
       {({ userId, patients, loading }) => {
-        const { canOpenAdminPanel } = useIsAdmin(userId);
         const list = ids ? patients.filter((p) => ids.has(p.id)) : [];
 
         return (
