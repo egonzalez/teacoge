@@ -15,3 +15,5 @@
 - [x] Recordatorios de medicación/comidas/rutinas con avisos en el dispositivo
 - [x] Separadores automáticos en fechas y horas y selector de pauta en recordatorios de medicación
 - [ ] Sustituir los pictogramas por imágenes de ARASAAC y permitir personalizarlos
+- [ ] Conectar recordatorios a notificaciones móviles reales con la aplicación cerrada
+- [ ] Generar y comprobar el PDF mensual con datos reales de cada persona
