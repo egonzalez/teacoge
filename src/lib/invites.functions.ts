@@ -399,13 +399,15 @@ export const peekInvite = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: invites } = await supabaseAdmin
       .from("patient_invites")
-      .select("can_write, accepted_at, expires_at, patients(first_name)")
+      .select("can_write, accepted_at, expires_at, email, full_name, surname, patients(first_name)")
       .eq("code", data.code.trim().toUpperCase());
     if (!invites || invites.length === 0) return null;
     const first = invites[0]!;
     return {
       used: invites.every((i) => Boolean(i.accepted_at)),
       expired: new Date(first.expires_at).getTime() < Date.now(),
+      email: first.email,
+      name: [first.full_name, first.surname].filter(Boolean).join(" ").trim() || null,
       people: invites.map((i) => ({
         name: (i.patients as { first_name: string } | null)?.first_name ?? "Persona",
         canWrite: i.can_write,
