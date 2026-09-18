@@ -272,6 +272,68 @@ function InvitePage() {
               Entrar a TEAcoge
             </button>
           </div>
+        ) : code && details.data && !details.data.used && !details.data.expired ? (
+          <form onSubmit={createAccount} className="grid gap-3">
+            <div className="flex items-center gap-2">
+              <KeyRound className="size-5 text-coral" />
+              <p className="font-display text-xl">Crea tu contraseña</p>
+            </div>
+            <p className="text-[14px] text-ink-soft">
+              {details.data.name ? `${details.data.name}, t` : "T"}u cuenta se crea al guardar la
+              contraseña
+              {details.data.email ? `, y entrarás con ${details.data.email}` : ""}.
+            </p>
+            <div className="rounded-2xl bg-coral/10 px-3 py-2 text-[13px] font-semibold text-ink-soft">
+              <ul className="grid gap-0.5">
+                {details.data.people.map((p) => (
+                  <li key={p.name}>
+                    {p.name} · {p.canWrite ? "ver y editar" : "solo ver"}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="flex items-center gap-2 rounded-2xl bg-canvas px-3">
+              <input
+                type={showPassword ? "text" : "password"}
+                required
+                minLength={6}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="new-password"
+                placeholder="Mínimo 6 caracteres"
+                className="min-w-0 flex-1 bg-transparent py-3 text-[15px] font-semibold outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? "Ocultar contraseñas" : "Ver contraseñas"}
+                className="shrink-0 text-ink-soft"
+              >
+                {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+              </button>
+            </div>
+            <input
+              type={showPassword ? "text" : "password"}
+              required
+              minLength={6}
+              value={password2}
+              onChange={(e) => setPassword2(e.target.value)}
+              autoComplete="new-password"
+              placeholder="Repite la contraseña"
+              className="rounded-2xl bg-canvas px-3 py-3 text-[15px] font-semibold outline-none"
+            />
+            {password2.length > 0 && password !== password2 && (
+              <p className="text-[13px] font-semibold text-coral">Las contraseñas no coinciden</p>
+            )}
+            <button
+              type="submit"
+              disabled={busy}
+              className="flex items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink disabled:opacity-60"
+            >
+              {busy && <Loader2 className="size-4 animate-spin" />}
+              Crear mi cuenta y entrar
+            </button>
+          </form>
         ) : sent ? (
           <div className="grid gap-3 text-center">
             <Mail className="mx-auto size-8 text-coral" />
@@ -291,16 +353,8 @@ function InvitePage() {
               <div className="mt-3 rounded-2xl bg-coral/10 px-3 py-2 text-[13px] font-semibold text-ink-soft">
                 {details.data.used ? (
                   <p>Esta invitación ya se ha utilizado.</p>
-                ) : details.data.expired ? (
-                  <p>Esta invitación ha caducado; pide una nueva.</p>
                 ) : (
-                  <ul className="grid gap-0.5">
-                    {details.data.people.map((p) => (
-                      <li key={p.name}>
-                        {p.name} · {p.canWrite ? "ver y editar" : "solo ver"}
-                      </li>
-                    ))}
-                  </ul>
+                  <p>Esta invitación ha caducado; pide una nueva.</p>
                 )}
               </div>
             )}
