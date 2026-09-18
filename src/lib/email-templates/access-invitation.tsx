@@ -43,7 +43,7 @@ function AccessInvitation({
 
 export const template = {
   component: AccessInvitation,
-  subject: (data: Record<string, any>) => `TEAcoge · ${data.patientName ?? "Invitación"} · código ${data.invitationCode ?? "nuevo"}`,
+  subject: (data: Record<string, any>) => `TEAcoge · ${data["patientName"] ?? "Invitación"} · código ${data["invitationCode"] ?? "nuevo"}`,
   displayName: "Invitación de acceso",
   previewData: {
     name: "María",
