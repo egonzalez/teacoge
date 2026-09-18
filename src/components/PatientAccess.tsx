@@ -13,6 +13,8 @@ import {
   shareAccess,
 } from "@/lib/access.functions";
 
+const PUBLIC_APP_ORIGIN = "https://appteacoge.teacoge.org";
+
 const ROLES = [
   { v: "FAMILY", label: "Madre o Padre" },
   { v: "THERAPIST", label: "Terapeuta" },
@@ -110,7 +112,7 @@ export function PatientAccessDialog({
           description: "Recibirá un enlace para crear su contraseña y entrar.",
         });
       } else if (res.link) {
-        const url = `${window.location.origin}${res.link}`;
+        const url = `${PUBLIC_APP_ORIGIN}${res.link}`;
         await navigator.clipboard?.writeText(url).catch(() => undefined);
         toast.success("Enlace de acceso copiado", {
           description: "No se pudo enviar el correo: envíale el enlace copiado.",
