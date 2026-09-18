@@ -259,6 +259,8 @@ export const shareAccess = createServerFn({ method: "POST" })
             activationUrl,
             accessLevel: data.canWrite ? "Edición" : "Solo ver",
             profileLabel: ACCESS_ROLE_LABEL[data.role] ?? data.role,
+            recipientEmail: email,
+            invitationCode: code,
           },
           idempotencyKey: `access-invitation-${data.patientId}-${code}`,
         });

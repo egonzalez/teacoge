@@ -27,3 +27,4 @@
 - [x] Panel de administración con letra más pequeña y más amable
 
 - [ ] Notificaciones reales con Firebase (recordatorios de rutinas y medicacion con la app cerrada), empezando por el modo colegio
+- [ ] Reenviar la invitación de Julia solo tras verificar destinatario, persona, perfil, permiso y enlace público

@@ -9,6 +9,8 @@ type AccessInvitationProps = {
   activationUrl?: string;
   accessLevel?: string;
   profileLabel?: string;
+  recipientEmail?: string;
+  invitationCode?: string;
 };
 
 function AccessInvitation({
@@ -17,6 +19,8 @@ function AccessInvitation({
   activationUrl = "https://appteacoge.teacoge.org",
   accessLevel = "Solo ver",
   profileLabel = "Usuario",
+  recipientEmail = "",
+  invitationCode = "",
 }: AccessInvitationProps) {
   return (
     <Html lang="es" dir="ltr">
@@ -26,8 +30,8 @@ function AccessInvitation({
         <Container style={container}>
           <Text style={brand}>TEAcoge</Text>
           <Heading style={heading}>Te han invitado a TEAcoge</Heading>
-          <Text style={text}>{name}, han creado una cuenta para ti y te han dado acceso a {patientName}.</Text>
-          <Text style={details}>Perfil: {profileLabel}<br />Permiso: {accessLevel}</Text>
+          <Text style={text}>{name}, te han invitado a acceder a {patientName}. Tu cuenta se creará únicamente cuando abras este enlace y establezcas tu contraseña.</Text>
+          <Text style={details}>Correo invitado: {recipientEmail}<br />Persona: {patientName}<br />Perfil: {profileLabel}<br />Permiso: {accessLevel}<br />Código: {invitationCode}</Text>
           <Button href={activationUrl} style={button}>Crear contraseña y activar cuenta</Button>
           <Text style={notice}>Este enlace es válido durante 24 horas. La cuenta permanecerá inactiva hasta que abras el enlace y establezcas tu contraseña inicial.</Text>
           <Text style={notice}>Este buzón se utiliza únicamente para enviar avisos y no recibe ni contesta correos.</Text>
@@ -39,7 +43,7 @@ function AccessInvitation({
 
 export const template = {
   component: AccessInvitation,
-  subject: "Nueva invitación TEAcoge — enlace actualizado",
+  subject: (data: Record<string, any>) => `TEAcoge · ${data["patientName"] ?? "Invitación"} · código ${data["invitationCode"] ?? "nuevo"}`,
   displayName: "Invitación de acceso",
   previewData: {
     name: "María",
@@ -47,6 +51,8 @@ export const template = {
     activationUrl: "https://appteacoge.teacoge.org/invitacion?code=123456",
     accessLevel: "Edición",
     profileLabel: "Terapeuta",
+    recipientEmail: "maria@example.com",
+    invitationCode: "123456",
   },
 } satisfies TemplateEntry;
 
