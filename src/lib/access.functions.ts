@@ -57,6 +57,8 @@ const ACCESS_ROLE_LABEL: Record<string, string> = {
   SUPPORT: "Apoyo",
 };
 
+const PUBLIC_APP_ORIGIN = "https://appteacoge.teacoge.org";
+
 export const listAccess = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => z.object({ patientId: z.string().uuid() }).parse(data))
@@ -237,10 +239,12 @@ export const shareAccess = createServerFn({ method: "POST" })
 
     const link = `/invitacion?code=${code}`;
     let emailed = false;
-    if (data.origin) {
+    {
       // La cuenta NO se crea todavía: la invitación guarda nombre, apellidos,
       // perfil y permisos, y la cuenta nace al crear la contraseña.
-      const activationUrl = `${data.origin.replace(/\/$/, "")}${link}`;
+      // El enlace del correo siempre usa el dominio público. El origen recibido
+      // puede ser localhost durante una prueba y nunca debe llegar al destinatario.
+      const activationUrl = `${PUBLIC_APP_ORIGIN}${link}`;
       try {
         const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
         const { data: patient } = await supabaseAdmin
