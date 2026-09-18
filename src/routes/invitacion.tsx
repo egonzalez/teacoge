@@ -108,6 +108,31 @@ function InvitePage() {
     (user?.user_metadata as { password_set?: boolean } | undefined)?.password_set,
   );
 
+  // La cuenta no existe hasta este momento: se crea con el perfil y los
+  // permisos guardados en la invitación y se entra directamente.
+  const createAccount = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (password !== password2) {
+      toast.error("Las contraseñas no coinciden");
+      return;
+    }
+    if (!code) return;
+    setBusy(true);
+    try {
+      const res = await activate({ data: { code, password } });
+      const { error } = await supabase.auth.signInWithPassword({ email: res.email, password });
+      if (error) throw error;
+      setPassword("");
+      setPassword2("");
+      toast.success("Cuenta creada: ya tienes tus personas asignadas");
+      navigate({ to: "/", replace: true });
+    } catch (err) {
+      toast.error(authErrorText(err, "No se pudo crear la cuenta"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const savePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (password !== password2) {
