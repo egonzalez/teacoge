@@ -39,7 +39,7 @@ function AccessInvitation({
 
 export const template = {
   component: AccessInvitation,
-  subject: "Activa tu acceso a TEAcoge",
+  subject: "Nueva invitación TEAcoge — enlace actualizado",
   displayName: "Invitación de acceso",
   previewData: {
     name: "María",
