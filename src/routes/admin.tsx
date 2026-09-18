@@ -191,7 +191,12 @@ function AdminPage() {
           </div>
 
 
-          <p className="mt-3 flex items-center gap-2 rounded-2xl border-2 border-mint/40 bg-mint/10 p-3 text-[13px] font-bold text-mint">
+          <p className="mt-2 text-[12px] text-ink-soft">
+            Busca una cuenta o una persona, elígela y pulsa «Ver / editar». Abajo puedes descargar
+            todo en Excel o PDF.
+          </p>
+
+          <p className="mt-2 flex items-center gap-2 rounded-2xl border-2 border-mint/40 bg-mint/10 p-2.5 text-[12px] font-bold text-mint">
             <ShieldCheck className="size-4 shrink-0" />
             {all.data?.scope === "LIMITED"
               ? "De las personas que no has creado puedes ver y editar el nombre, los apellidos y la fecha de nacimiento."

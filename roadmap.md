@@ -23,3 +23,5 @@
 - [x] Pantalla de rutinas diarias (conducta, descanso, menstruación) sincronizada con recordatorios
 - [x] Botón en modo colegio para generar el PDF resumen mensual
 - [x] Pantalla de familias con sus personas y su historial
+- [x] Al aceptar la invitación y entrar, la persona invitada recibe siempre sus personas asignadas
+- [x] Panel de administración con letra más pequeña y más amable
