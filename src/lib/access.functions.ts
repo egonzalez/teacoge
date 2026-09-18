@@ -100,27 +100,16 @@ export const listAccess = createServerFn({ method: "GET" })
 
     const { data: invites } = await supabaseAdmin
       .from("patient_invites")
-      .select("code, email, role, can_write, expires_at, accepted_at")
+      .select("code, email, full_name, surname, role, can_write, expires_at, accepted_at")
       .eq("patient_id", data.patientId)
       .is("accepted_at", null);
-
-    const emails = [...new Set((invites ?? []).map((i) => i.email).filter(Boolean))] as string[];
-    const { data: invitedProfiles } = emails.length
-      ? await supabaseAdmin.from("profiles").select("email, full_name, surname").in("email", emails)
-      : { data: [] as { email: string | null; full_name: string | null; surname: string | null }[] };
-    const nameByEmail = new Map(
-      (invitedProfiles ?? []).map((p) => [
-        (p.email ?? "").toLowerCase(),
-        [p.full_name, p.surname].filter(Boolean).join(" ").trim() || null,
-      ]),
-    );
 
     const pending: PendingInvite[] = (invites ?? [])
       .filter((i) => new Date(i.expires_at).getTime() > Date.now())
       .map((i) => ({
         code: i.code,
         email: i.email,
-        name: nameByEmail.get((i.email ?? "").toLowerCase()) ?? null,
+        name: [i.full_name, i.surname].filter(Boolean).join(" ").trim() || null,
         role: (i as { role?: string | null }).role ?? null,
         canWrite: i.can_write,
         expiresAt: i.expires_at,
