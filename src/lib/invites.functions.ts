@@ -277,6 +277,122 @@ export const claimMyInvites = createServerFn({ method: "POST" })
     return { granted: pending.length };
   });
 
+/**
+ * Crea la cuenta en el momento en que la persona invitada elige su contraseña,
+ * con el perfil, nombre y permisos que se guardaron en la invitación.
+ * Antes de esto no existe ninguna cuenta.
+ */
+export const activateInvite = createServerFn({ method: "POST" })
+  .inputValidator((data) =>
+    z
+      .object({
+        code: z.string().min(4),
+        password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres"),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const code = data.code.trim();
+
+    const { data: invites, error } = await supabaseAdmin
+      .from("patient_invites")
+      .select("*")
+      .eq("code", code);
+    if (error) throw new Error(error.message);
+    if (!invites || invites.length === 0) throw new Error("La invitación no existe.");
+
+    const first = invites[0]!;
+    if (invites.every((i) => i.accepted_at)) throw new Error("Esa invitación ya se ha utilizado.");
+    if (new Date(first.expires_at).getTime() < Date.now())
+      throw new Error("La invitación ha caducado. Pide una nueva.");
+
+    const email = (first.email ?? "").toLowerCase();
+    if (!email) throw new Error("La invitación no tiene correo.");
+
+    const metadata = {
+      full_name: first.full_name ?? null,
+      surname: first.surname ?? null,
+      role: first.role,
+      password_set: true,
+    };
+
+    // ¿Existe ya la cuenta de ese correo?
+    let userId: string | null = null;
+    for (let page = 1; page <= 10 && !userId; page++) {
+      const { data: list } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: 200 });
+      const users = list?.users ?? [];
+      const found = users.find((u) => (u.email ?? "").toLowerCase() === email);
+      if (found) userId = found.id;
+      if (users.length < 200) break;
+    }
+
+    if (userId) {
+      const { error: updateError } = await supabaseAdmin.auth.admin.updateUserById(userId, {
+        password: data.password,
+        email_confirm: true,
+        user_metadata: metadata,
+      });
+      if (updateError) throw new Error(updateError.message);
+    } else {
+      const { data: created, error: createError } = await supabaseAdmin.auth.admin.createUser({
+        email,
+        password: data.password,
+        email_confirm: true,
+        user_metadata: metadata,
+      });
+      if (createError || !created.user) throw new Error(createError?.message ?? "No se pudo crear la cuenta.");
+      userId = created.user.id;
+    }
+
+    const now = new Date().toISOString();
+    const { error: profileError } = await supabaseAdmin.from("profiles").upsert(
+      {
+        id: userId,
+        email,
+        full_name: first.full_name,
+        surname: first.surname,
+        role: first.role,
+        activated_at: now,
+      },
+      { onConflict: "id" },
+    );
+    if (profileError) throw new Error(profileError.message);
+
+    // Los permisos guardados en la invitación quedan listos al instante.
+    const { error: accessError } = await supabaseAdmin.from("patient_access").upsert(
+      invites.map((invite) => ({
+        patient_id: invite.patient_id,
+        user_id: userId!,
+        can_read: invite.can_read,
+        can_write: invite.can_write,
+        can_view_analytics: invite.can_view_analytics,
+        role: invite.role,
+      })),
+      { onConflict: "patient_id,user_id" },
+    );
+    if (accessError) throw new Error(accessError.message);
+    for (const invite of invites) {
+      await supabaseAdmin
+        .from("patient_access")
+        .update({
+          can_read: invite.can_read,
+          can_write: invite.can_write,
+          can_view_analytics: invite.can_view_analytics,
+          role: invite.role,
+        })
+        .eq("patient_id", invite.patient_id)
+        .eq("user_id", userId);
+    }
+
+    await supabaseAdmin
+      .from("patient_invites")
+      .update({ accepted_at: now, accepted_by: userId })
+      .eq("code", code);
+
+    return { email, people: invites.length };
+  });
+
 export const peekInvite = createServerFn({ method: "POST" })
   .inputValidator((data) => z.object({ code: z.string().min(4) }).parse(data))
   .handler(async ({ data }) => {
