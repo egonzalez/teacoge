@@ -179,7 +179,7 @@ function AdminPage() {
       {() => (
         <>
           <div className="flex items-center justify-between gap-3">
-            <h1 className="min-w-0 flex-1 text-xl sm:text-2xl md:text-3xl">Administración</h1>
+            <h1 className="min-w-0 flex-1 text-lg sm:text-xl">Administración</h1>
             <button
               type="button"
               onClick={() => navigate({ to: "/" })}
@@ -211,7 +211,7 @@ function AdminPage() {
             <>
               <section className="card-note mt-4 p-3.5">
                 <div className="flex items-center gap-2.5">
-                  <h2 className="min-w-0 flex-1 text-[17px] font-extrabold">Usuarios</h2>
+                  <h2 className="min-w-0 flex-1 text-[15px] font-extrabold">Usuarios</h2>
                   <span className="rounded-full bg-coral/15 px-2.5 py-0.5 text-[13px] font-bold text-coral">
                     {all.data.users.length}
                   </span>
@@ -224,14 +224,14 @@ function AdminPage() {
                   }}
                   placeholder="Buscar usuario por nombre o correo"
                   aria-label="Buscar usuario"
-                  className="mt-3 w-full rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+                  className="mt-3 w-full rounded-2xl bg-canvas px-3 py-2 text-[14px] font-semibold outline-none"
                 />
                 <div className="mt-2 flex items-stretch gap-2">
                   <select
                     value={selectedUser}
                     onChange={(e) => setSelectedUser(e.target.value)}
                     aria-label="Elegir usuario"
-                    className="min-w-0 flex-1 rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+                    className="min-w-0 flex-1 rounded-2xl bg-canvas px-3 py-2 text-[14px] font-semibold outline-none"
                   >
                     <option value="">Elige un usuario…</option>
                     {filteredUsers.map((u) => (
@@ -246,13 +246,13 @@ function AdminPage() {
                     type="button"
                     disabled={!selectedUser}
                     onClick={() => selectedUser && setEditUser(selectedUser)}
-                    className="shrink-0 rounded-2xl bg-coral px-4 py-2.5 text-[14px] font-bold text-coral-ink disabled:opacity-60"
+                    className="shrink-0 rounded-2xl bg-coral px-4 py-2 text-[13px] font-bold text-coral-ink disabled:opacity-60"
                   >
                     Ver / editar
                   </button>
                 </div>
                 {selectedUserData && (
-                  <div className="mt-2 rounded-2xl bg-canvas p-2.5 text-[13px] text-ink-soft">
+                  <div className="mt-2 rounded-2xl bg-canvas p-2.5 text-[12px] text-ink-soft">
                     <p className="font-bold text-ink">
                       {selectedUserData.isAdmin ? "Administrador" : selectedUserData.role}
                     </p>
@@ -274,7 +274,7 @@ function AdminPage() {
 
               <section className="card-note mt-4 p-3.5">
                 <div className="flex items-center gap-2.5">
-                  <h2 className="min-w-0 flex-1 text-[17px] font-extrabold">Personas</h2>
+                  <h2 className="min-w-0 flex-1 text-[15px] font-extrabold">Personas</h2>
                   <span className="rounded-full bg-coral/15 px-2.5 py-0.5 text-[13px] font-bold text-coral">
                     {all.data.patients.length}
                   </span>
@@ -287,14 +287,14 @@ function AdminPage() {
                   }}
                   placeholder="Buscar persona por nombre y apellidos"
                   aria-label="Buscar persona"
-                  className="mt-3 w-full rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+                  className="mt-3 w-full rounded-2xl bg-canvas px-3 py-2 text-[14px] font-semibold outline-none"
                 />
                 <div className="mt-2 flex items-stretch gap-2">
                   <select
                     value={selectedPatient}
                     onChange={(e) => setSelectedPatient(e.target.value)}
                     aria-label="Elegir persona"
-                    className="min-w-0 flex-1 rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+                    className="min-w-0 flex-1 rounded-2xl bg-canvas px-3 py-2 text-[14px] font-semibold outline-none"
                   >
                     <option value="">Elige una persona…</option>
                     {filteredPatients.map((p) => (
@@ -319,13 +319,13 @@ function AdminPage() {
                         setAccessPatient({ id: selectedPatientData.id, name: selectedPatientData.name });
                       }
                     }}
-                    className="shrink-0 rounded-2xl bg-coral px-4 py-2.5 text-[14px] font-bold text-coral-ink disabled:opacity-60"
+                    className="shrink-0 rounded-2xl bg-coral px-4 py-2 text-[13px] font-bold text-coral-ink disabled:opacity-60"
                   >
                     Ver / editar
                   </button>
                 </div>
                 {selectedPatientData && (
-                  <div className="mt-2 rounded-2xl bg-canvas p-2.5 text-[13px] text-ink-soft">
+                  <div className="mt-2 rounded-2xl bg-canvas p-2.5 text-[12px] text-ink-soft">
                     {selectedPatientData.birthDate && (
                       <p>
                         {`Nacimiento: ${new Date(`${selectedPatientData.birthDate}T12:00:00`).toLocaleDateString("es-ES")}`}
@@ -346,7 +346,7 @@ function AdminPage() {
               <section className="card-note mt-4 p-3.5">
                 <div className="flex items-center gap-2.5">
                   <FileDown className="size-5 text-coral" />
-                  <h2 className="min-w-0 flex-1 text-[17px] font-extrabold text-ink">Exportar registros</h2>
+                  <h2 className="min-w-0 flex-1 text-[15px] font-extrabold text-ink">Exportar registros</h2>
                 </div>
                 <p className="mt-2 text-[13px] text-ink-soft">Usuarios y personas</p>
                 <div className="mt-3 grid grid-cols-2 gap-3">
@@ -354,7 +354,7 @@ function AdminPage() {
                     type="button"
                     onClick={() => setExportFormat("excel")}
                     aria-pressed={exportFormat === "excel"}
-                    className={`flex items-center justify-center gap-2 rounded-2xl border-2 px-4 py-3 text-[15px] font-bold ${
+                    className={`flex items-center justify-center gap-2 rounded-2xl border-2 px-4 py-2.5 text-[14px] font-bold ${
                       exportFormat === "excel"
                         ? "border-coral bg-coral/15 text-ink"
                         : "border-transparent bg-canvas-deep text-ink-soft"
@@ -367,7 +367,7 @@ function AdminPage() {
                     type="button"
                     onClick={() => setExportFormat("pdf")}
                     aria-pressed={exportFormat === "pdf"}
-                    className={`flex items-center justify-center gap-2 rounded-2xl border-2 px-4 py-3 text-[15px] font-bold ${
+                    className={`flex items-center justify-center gap-2 rounded-2xl border-2 px-4 py-2.5 text-[14px] font-bold ${
                       exportFormat === "pdf"
                         ? "border-coral bg-coral/15 text-ink"
                         : "border-transparent bg-canvas-deep text-ink-soft"
@@ -383,7 +383,7 @@ function AdminPage() {
                     if (exportFormat === "excel") exportExcel();
                     else exportPdf();
                   }}
-                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-coral px-4 py-3.5 text-[15px] font-bold text-coral-ink"
+                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-coral px-4 py-3 text-[14px] font-bold text-coral-ink"
                 >
                   <FileDown className="size-5" />
                   Descargar
