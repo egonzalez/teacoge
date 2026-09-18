@@ -53,6 +53,7 @@ function InvitePage() {
   const [passwordDone, setPasswordDone] = useState(false);
   const [activationCode, setActivationCode] = useState<string | null>(null);
   const redeem = useServerFn(redeemInvite);
+  const activate = useServerFn(activateInvite);
   const claim = useServerFn(claimMyInvites);
   const peek = useServerFn(peekInvite);
   const myAccess = useServerFn(listMyAccess);
