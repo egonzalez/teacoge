@@ -27,6 +27,7 @@ export function PatientQuickDialog({
   canManage,
   canWrite = true,
   schoolMode = false,
+  isAdmin = false,
   onSelect,
   onClose,
 }: {
@@ -35,6 +36,7 @@ export function PatientQuickDialog({
   canManage: boolean;
   canWrite?: boolean;
   schoolMode?: boolean;
+  isAdmin?: boolean;
   onSelect: (id: string) => void;
   onClose: () => void;
 }) {
@@ -44,7 +46,8 @@ export function PatientQuickDialog({
   const [sharing, setSharing] = useState(false);
   const [alerts, setAlerts] = useState(false);
   const [board, setBoard] = useState(false);
-  const owner = patient.created_by === currentUserId;
+  // Quien creó a la persona y los administradores pueden dar accesos.
+  const owner = patient.created_by === currentUserId || isAdmin;
 
   return (
     <>

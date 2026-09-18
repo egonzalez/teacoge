@@ -25,3 +25,5 @@
 - [x] Pantalla de familias con sus personas y su historial
 - [x] Al aceptar la invitación y entrar, la persona invitada recibe siempre sus personas asignadas
 - [x] Panel de administración con letra más pequeña y más amable
+
+- [ ] Notificaciones reales con Firebase (recordatorios de rutinas y medicacion con la app cerrada), empezando por el modo colegio

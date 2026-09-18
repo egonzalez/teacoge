@@ -315,9 +315,11 @@ export type Database = {
           created_by: string
           email: string | null
           expires_at: string
+          full_name: string | null
           id: string
           patient_id: string
           role: Database["public"]["Enums"]["app_role"]
+          surname: string | null
         }
         Insert: {
           accepted_at?: string | null
@@ -330,9 +332,11 @@ export type Database = {
           created_by?: string
           email?: string | null
           expires_at?: string
+          full_name?: string | null
           id?: string
           patient_id: string
           role?: Database["public"]["Enums"]["app_role"]
+          surname?: string | null
         }
         Update: {
           accepted_at?: string | null
@@ -345,9 +349,11 @@ export type Database = {
           created_by?: string
           email?: string | null
           expires_at?: string
+          full_name?: string | null
           id?: string
           patient_id?: string
           role?: Database["public"]["Enums"]["app_role"]
+          surname?: string | null
         }
         Relationships: [
           {
