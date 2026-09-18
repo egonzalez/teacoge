@@ -60,6 +60,22 @@ export function AppShell({
     (id) => list.find((p) => p.id === id)?.first_name ?? "",
   );
 
+  // Al entrar, aplica cualquier invitación pendiente de este correo para que la
+  // persona invitada vea sus personas asignadas aunque no venga del enlace.
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    void claim({})
+      .then((res) => {
+        if (active && res && res.granted > 0) void patients.refetch();
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
+
   useEffect(() => {
     if (typeof window === "undefined" || adminLoading) return;
     if (canOpenAdminPanel) {

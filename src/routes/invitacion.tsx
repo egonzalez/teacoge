@@ -133,6 +133,7 @@ function InvitePage() {
       setPassword("");
       setPassword2("");
       setPasswordDone(true);
+      void access.refetch();
       toast.success("Cuenta activada: ya puedes entrar con tu correo y contraseña");
     } catch (err) {
       await supabase.auth.updateUser({ data: { password_set: false } }).catch(() => undefined);
