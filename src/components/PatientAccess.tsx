@@ -98,7 +98,7 @@ export function PatientAccessDialog({
           surname: surname.trim(),
           canWrite,
           role,
-          origin: window.location.origin,
+          origin: PUBLIC_APP_ORIGIN,
         },
       });
       setEmail("");
