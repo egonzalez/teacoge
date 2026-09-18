@@ -257,6 +257,8 @@ export const shareAccess = createServerFn({ method: "POST" })
       patient_id: data.patientId,
       code,
       email,
+      full_name: data.name,
+      surname: data.surname,
       role: data.role,
       can_read: true,
       can_write: data.canWrite,
@@ -269,82 +271,32 @@ export const shareAccess = createServerFn({ method: "POST" })
     const link = `/invitacion?code=${code}`;
     let emailed = false;
     if (data.origin) {
-      const redirectTo = `${data.origin.replace(/\/$/, "")}${link}`;
-      const metadata = {
-        invite_code: code,
-        full_name: data.name,
-        surname: data.surname,
-        role: data.role,
-        password_set: false,
-      };
-      const generated = authUserId
-        ? await supabaseAdmin.auth.admin.generateLink({
-            type: "magiclink",
-            email,
-            options: { redirectTo, data: metadata },
-          })
-        : await supabaseAdmin.auth.admin.generateLink({
-            type: "invite",
-            email,
-            options: { redirectTo, data: metadata },
-          });
-      if (generated.error) {
-        console.error("No se pudo generar el enlace de invitación", generated.error.message);
-      } else {
-        authUserId = generated.data.user?.id ?? authUserId;
-        try {
-          const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
-          const { data: patient } = await supabaseAdmin
-            .from("patients")
-            .select("first_name")
-            .eq("id", data.patientId)
-            .maybeSingle();
-          const sent = await sendTemplateEmail("access-invitation", email, {
-            templateData: {
-              name: data.name,
-              patientName: patient?.first_name ?? "una persona",
-              activationUrl: generated.data.properties.action_link,
-              accessLevel: data.canWrite ? "Edición" : "Solo ver",
-              profileLabel: ACCESS_ROLE_LABEL[data.role] ?? data.role,
-            },
-            idempotencyKey: `access-invitation-${data.patientId}-${code}`,
-          });
-          emailed = sent.sent;
-        } catch (emailError) {
-          console.error(
-            "No se pudo enviar el correo de invitación",
-            emailError instanceof Error ? emailError.message : String(emailError),
-          );
-        }
-      }
-
-      // La ficha queda creada con nombre, apellidos, correo y perfil,
-      // pero sin activar hasta que la persona cree su contraseña.
-      if (authUserId) {
-        const { data: authRecord, error: authRecordError } = await supabaseAdmin.auth.admin.getUserById(
-          authUserId,
-        );
-        if (authRecordError) throw new Error(authRecordError.message);
-        const { error: pendingUserError } = await supabaseAdmin.auth.admin.updateUserById(authUserId, {
-          user_metadata: {
-            ...(authRecord.user?.user_metadata ?? {}),
-            ...metadata,
+      // La cuenta NO se crea todavía: la invitación guarda nombre, apellidos,
+      // perfil y permisos, y la cuenta nace al crear la contraseña.
+      const activationUrl = `${data.origin.replace(/\/$/, "")}${link}`;
+      try {
+        const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
+        const { data: patient } = await supabaseAdmin
+          .from("patients")
+          .select("first_name")
+          .eq("id", data.patientId)
+          .maybeSingle();
+        const sent = await sendTemplateEmail("access-invitation", email, {
+          templateData: {
+            name: data.name,
+            patientName: patient?.first_name ?? "una persona",
+            activationUrl,
+            accessLevel: data.canWrite ? "Edición" : "Solo ver",
+            profileLabel: ACCESS_ROLE_LABEL[data.role] ?? data.role,
           },
+          idempotencyKey: `access-invitation-${data.patientId}-${code}`,
         });
-        if (pendingUserError) throw new Error(pendingUserError.message);
-
-        const { error: profileError } = await supabaseAdmin.from("profiles").upsert(
-          {
-            id: authUserId,
-            email,
-            full_name: data.name,
-            surname: data.surname,
-            role: data.role,
-            activated_at: null,
-          },
-          { onConflict: "id" },
+        emailed = sent.sent;
+      } catch (emailError) {
+        console.error(
+          "No se pudo enviar el correo de invitación",
+          emailError instanceof Error ? emailError.message : String(emailError),
         );
-        if (profileError) throw new Error(profileError.message);
       }
     }
     return { granted: false as const, link, emailed };
