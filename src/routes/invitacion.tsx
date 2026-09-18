@@ -6,7 +6,7 @@ import { toast } from "sonner";
 
 import { useQuery } from "@tanstack/react-query";
 
-import { peekInvite, redeemInvite } from "@/lib/invites.functions";
+import { claimMyInvites, peekInvite, redeemInvite } from "@/lib/invites.functions";
 import { listMyAccess } from "@/lib/access.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { authErrorText } from "@/lib/authErrors";
@@ -53,6 +53,7 @@ function InvitePage() {
   const [passwordDone, setPasswordDone] = useState(false);
   const [activationCode, setActivationCode] = useState<string | null>(null);
   const redeem = useServerFn(redeemInvite);
+  const claim = useServerFn(claimMyInvites);
   const peek = useServerFn(peekInvite);
   const myAccess = useServerFn(listMyAccess);
 
@@ -94,6 +95,8 @@ function InvitePage() {
         },
         { onConflict: "id" },
       );
+      // Aplica ya las invitaciones pendientes de este correo.
+      await claim({}).catch(() => undefined);
       setStep("ready");
     })().catch((err: unknown) => {
       toast.error(authErrorText(err, "No se pudo preparar la activación"));
@@ -118,14 +121,19 @@ function InvitePage() {
         data: { password_set: true },
       });
       if (error) throw error;
-      if (!user || !activationCode) throw new Error("No se encuentra el código de la invitación.");
 
-      await redeem({ data: { code: activationCode } });
+      // Asigna las personas de la invitación. Si el enlace traía código se usa,
+      // y en cualquier caso se aplican todas las invitaciones de este correo.
+      if (activationCode) {
+        await redeem({ data: { code: activationCode } }).catch(() => undefined);
+      }
+      await claim({});
 
       window.sessionStorage.removeItem("autoabc-invite");
       setPassword("");
       setPassword2("");
       setPasswordDone(true);
+      void access.refetch();
       toast.success("Cuenta activada: ya puedes entrar con tu correo y contraseña");
     } catch (err) {
       await supabase.auth.updateUser({ data: { password_set: false } }).catch(() => undefined);
