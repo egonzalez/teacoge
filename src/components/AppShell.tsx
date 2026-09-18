@@ -1,5 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+
+import { claimMyInvites } from "@/lib/invites.functions";
 import { toast } from "sonner";
 
 import { FamilySearch } from "@/components/FamilySearch";
@@ -37,6 +40,7 @@ export function AppShell({
   contrast?: boolean;
 }) {
   const { user, loading: authLoading } = useAuth();
+  const claim = useServerFn(claimMyInvites);
   const { schoolMode } = useAppMode();
   const { isGuardian } = useIsGuardian(user?.id);
   const { isAdmin, canOpenAdminPanel, loading: adminLoading } = useIsAdmin(user?.id);
