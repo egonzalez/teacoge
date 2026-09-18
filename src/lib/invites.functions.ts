@@ -223,6 +223,60 @@ export const redeemInvite = createServerFn({ method: "POST" })
     return { patientId: first.patient_id, count: invites.length };
   });
 
+/**
+ * Aplica todas las invitaciones pendientes del correo de la cuenta que entra.
+ * No necesita código: sirve tanto al abrir el enlace como al entrar luego
+ * normalmente, para que la persona invitada nunca se quede sin sus personas.
+ */
+export const claimMyInvites = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: authUser } = await supabaseAdmin.auth.admin.getUserById(context.userId);
+    const email = (authUser?.user?.email ?? "").toLowerCase();
+    if (!email) return { granted: 0 };
+
+    const { data: invites, error } = await supabaseAdmin
+      .from("patient_invites")
+      .select("*")
+      .ilike("email", email);
+    if (error) throw new Error(error.message);
+
+    const pending = (invites ?? []).filter(
+      (i) => new Date(i.expires_at).getTime() >= Date.now(),
+    );
+    if (pending.length === 0) return { granted: 0 };
+
+    const { error: accessError } = await supabaseAdmin.from("patient_access").upsert(
+      pending.map((invite) => ({
+        patient_id: invite.patient_id,
+        user_id: context.userId,
+        can_read: invite.can_read,
+        can_write: invite.can_write,
+        can_view_analytics: invite.can_view_analytics,
+        role: invite.role,
+      })),
+      { onConflict: "patient_id,user_id" },
+    );
+    if (accessError) throw new Error(accessError.message);
+
+    const now = new Date().toISOString();
+    for (const invite of pending) {
+      await supabaseAdmin
+        .from("patient_invites")
+        .update({ accepted_at: invite.accepted_at ?? now, accepted_by: context.userId })
+        .eq("id", invite.id);
+    }
+    await supabaseAdmin
+      .from("profiles")
+      .update({ activated_at: now })
+      .eq("id", context.userId)
+      .is("activated_at", null);
+
+    return { granted: pending.length };
+  });
+
 export const peekInvite = createServerFn({ method: "POST" })
   .inputValidator((data) => z.object({ code: z.string().min(4) }).parse(data))
   .handler(async ({ data }) => {
