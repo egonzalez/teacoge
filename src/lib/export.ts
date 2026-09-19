@@ -90,6 +90,15 @@ export function buildSheets(entries: TimelineEntry[]): Sheet[] {
       })),
     },
     {
+      kind: "HEALTH",
+      rows: of("HEALTH").map((e) => ({
+        "Fecha y hora": dateTime(e.at),
+        "Fiebre (ºC)": val(e.row["fever"]),
+        "Medicación administrada": str(e.row["medication"]),
+        Notas: str(e.row["notes"]),
+      })),
+    },
+    {
       kind: "PICTOGRAM",
       rows: of("PICTOGRAM").map((e) => ({
         "Fecha y hora": dateTime(e.at),

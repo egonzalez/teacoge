@@ -13,6 +13,7 @@ const TABLES = [
   "medication_logs",
   "period_logs",
   "pictogram_logs",
+  "health_logs",
 ] as const;
 
 type Row = Record<string, unknown>;

@@ -1,4 +1,12 @@
-export type LogKind = "SLEEP" | "MEAL" | "SPHINCTER" | "ABC" | "MEDICATION" | "PERIOD" | "PICTOGRAM";
+export type LogKind =
+  | "SLEEP"
+  | "MEAL"
+  | "SPHINCTER"
+  | "ABC"
+  | "MEDICATION"
+  | "PERIOD"
+  | "PICTOGRAM"
+  | "HEALTH";
 
 export type LogTable =
   | "sleep_logs"
@@ -7,7 +15,8 @@ export type LogTable =
   | "abc_events"
   | "medication_logs"
   | "period_logs"
-  | "pictogram_logs";
+  | "pictogram_logs"
+  | "health_logs";
 
 export type TimelineEntry = {
   id: string;
@@ -37,6 +46,7 @@ export const KIND_LABEL: Record<LogKind, string> = {
   MEDICATION: "Medicación",
   PERIOD: "Menstruación",
   PICTOGRAM: "Comunicación",
+  HEALTH: "Salud",
 };
 
 export const KIND_TABLE: Record<LogKind, LogTable> = {
@@ -47,6 +57,7 @@ export const KIND_TABLE: Record<LogKind, LogTable> = {
   MEDICATION: "medication_logs",
   PERIOD: "period_logs",
   PICTOGRAM: "pictogram_logs",
+  HEALTH: "health_logs",
 };
 
 export const KIND_ACCENT: Record<LogKind, { dot: string; tile: string; chip: string }> = {
@@ -61,6 +72,7 @@ export const KIND_ACCENT: Record<LogKind, { dot: string; tile: string; chip: str
   MEDICATION: { dot: "bg-coral", tile: "bg-coral/15 text-coral", chip: "bg-coral/15 text-coral" },
   PERIOD: { dot: "bg-berry", tile: "bg-berry/25 text-berry", chip: "bg-berry/25 text-berry" },
   PICTOGRAM: { dot: "bg-mint", tile: "bg-mint/15 text-mint", chip: "bg-mint/15 text-mint" },
+  HEALTH: { dot: "bg-coral", tile: "bg-coral/15 text-coral", chip: "bg-coral/15 text-coral" },
 };
 
 export const FUNCTION_LABEL: Record<string, string> = {
@@ -103,13 +115,18 @@ export const PERIOD_FLOW: Record<string, string> = {
 /** Tarjetas de registro disponibles para una persona. */
 export const ALL_KINDS: LogKind[] = ["ABC", "SLEEP", "MEAL", "SPHINCTER", "MEDICATION", "PERIOD"];
 
-export function patientKinds(patient?: {
-  sex?: string | null;
-  enabled_kinds?: string[] | null;
-}): LogKind[] {
+export function patientKinds(
+  patient?: {
+    sex?: string | null;
+    enabled_kinds?: string[] | null;
+  },
+  opts?: { isFamily?: boolean },
+): LogKind[] {
   const female = patient?.sex === "FEMALE";
   const chosen = patient?.enabled_kinds;
-  return ALL_KINDS.filter((kind) => {
+  const base: LogKind[] = opts?.isFamily ? [...ALL_KINDS, "HEALTH"] : ALL_KINDS;
+  return base.filter((kind) => {
+    if (kind === "HEALTH") return true;
     if (kind === "PERIOD" && !female) return false;
     if (chosen && chosen.length > 0) return chosen.includes(kind);
     return true;
@@ -153,6 +170,7 @@ export function buildTimeline(data: {
   medication: Row[];
   period?: Row[];
   pictograms?: Row[];
+  health?: Row[];
 }): TimelineEntry[] {
   const entries: TimelineEntry[] = [];
 
@@ -285,6 +303,23 @@ export function buildTimeline(data: {
       subtitle: `Pictograma seleccionado · ${str(r["label"])}`,
       initial: "P",
       keywords: `pictograma comunicación ${str(r["label"])} ${str(r["phrase"])}`,
+    });
+  }
+
+  for (const r of data.health ?? []) {
+    const fever = num(r["fever"]);
+    const med = str(r["medication"]);
+    entries.push({
+      id: `health-${str(r["id"])}`,
+      rowId: str(r["id"]),
+      table: "health_logs",
+      row: r,
+      kind: "HEALTH",
+      at: str(r["timestamp"]),
+      title: fever !== null ? `Fiebre ${fever} ºC` : med || "Registro de salud",
+      subtitle: [med ? `Medicación: ${med}` : "", str(r["notes"])].filter(Boolean).join(" · ") || "Sin detalles",
+      initial: "S",
+      keywords: `salud fiebre temperatura medicacion ${med} ${str(r["notes"])}`,
     });
   }
 

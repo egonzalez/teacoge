@@ -107,6 +107,19 @@ function periodDurationSeries(entries: TimelineEntry[]): SeriesPoint[] {
   return toSeries(byDay, (n) => Number(n.toFixed(1)));
 }
 
+function feverSeries(entries: TimelineEntry[]): SeriesPoint[] {
+  const byDay = new Map<string, number>();
+  for (const e of entries) {
+    if (e.kind !== "HEALTH") continue;
+    const fever = e.row["fever"];
+    const value = typeof fever === "number" ? fever : Number(fever);
+    if (!Number.isFinite(value) || value <= 0) continue;
+    const day = e.at.slice(0, 10);
+    byDay.set(day, Math.max(byDay.get(day) ?? 0, value));
+  }
+  return toSeries(byDay, (n) => Number(n.toFixed(1)));
+}
+
 export const CHARTS: Record<
   LogKind,
   { series: (e: TimelineEntry[]) => SeriesPoint[]; unit: string; desc: string; type: "line" | "bar" }
@@ -145,6 +158,12 @@ export const CHARTS: Record<
     series: periodDurationSeries,
     unit: "Horas",
     desc: "Duración registrada de la menstruación.",
+    type: "line",
+  },
+  HEALTH: {
+    series: feverSeries,
+    unit: "ºC",
+    desc: "Fiebre máxima registrada cada día.",
     type: "line",
   },
   PICTOGRAM: {
