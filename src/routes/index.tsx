@@ -78,7 +78,7 @@ function LogsPage() {
     <AppShell>
       {({ patient, patients, logs, loading, selectPatient, canWrite, familyFilter, familyPatients, onFamilyChange }) => {
         const entries = logs?.entries ?? [];
-        const KINDS = patientKinds(patient).filter((kind) => !schoolMode || ["ABC", "SLEEP", "PERIOD"].includes(kind));
+        const KINDS = patientKinds(patient, { isFamily: role === "FAMILY" }).filter((kind) => !schoolMode || ["ABC", "SLEEP", "PERIOD"].includes(kind));
         const visiblePatients =
           familyFilter === "all" || !familyPatients
             ? patients
@@ -338,6 +338,7 @@ function LogsPage() {
                 patientName={patient.first_name}
                 canWrite={canWrite}
                 initialKind={historyKind}
+                isFamily={role === "FAMILY"}
                 onClose={() => setHistoryKind(null)}
               />
             )}

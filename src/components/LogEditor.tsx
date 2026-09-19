@@ -25,6 +25,12 @@ type Field = {
 
 const FIELDS: Record<LogKind, Field[]> = {
   PICTOGRAM: [],
+  HEALTH: [
+    { name: "timestamp", label: "Fecha y hora", type: "datetime", required: true },
+    { name: "fever", label: "Fiebre (ºC)", type: "number", min: 30, max: 45 },
+    { name: "medication", label: "Medicación administrada", type: "text" },
+    { name: "notes", label: "Notas", type: "textarea" },
+  ],
   ABC: [
     { name: "timestamp", label: "Fecha y hora", type: "datetime", required: true },
     {

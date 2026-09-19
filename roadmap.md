@@ -28,3 +28,4 @@
 
 - [ ] Notificaciones reales con Firebase (recordatorios de rutinas y medicacion con la app cerrada), empezando por el modo colegio
 - [x] Reenviar la invitación de Julia solo tras verificar destinatario, persona, perfil, permiso y enlace público
+- [x] Activar las cuentas de Jimena, Andre y Adrian

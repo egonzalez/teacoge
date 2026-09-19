@@ -29,6 +29,13 @@
       "when": 1789809841672,
       "tag": "0003_create_health_logs",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1789827191191,
+      "tag": "0004_health_logs_coords",
+      "breakpoints": true
     }
   ]
 }

@@ -1,7 +1,6 @@
 import { useState } from "react";
 import {
   BellRing,
-  HeartPulse,
   Eye,
   Grid2x2,
   History as HistoryIcon,
@@ -19,7 +18,6 @@ import { PatientAccessDialog } from "@/components/PatientAccess";
 import { PatientHistoryDialog } from "@/components/PatientHistory";
 import { RemindersDialog } from "@/components/Reminders";
 import { PictogramsDialog } from "@/components/Pictograms";
-import { HealthSection } from "@/components/HealthSection";
 
 import type { Patient } from "@/hooks/usePatientData";
 
@@ -51,7 +49,6 @@ export function PatientQuickDialog({
   const [sharing, setSharing] = useState(false);
   const [alerts, setAlerts] = useState(false);
   const [board, setBoard] = useState(false);
-  const [health, setHealth] = useState(false);
   // Quien creó a la persona y los administradores pueden dar accesos.
   const owner = patient.created_by === currentUserId || isAdmin;
 
@@ -112,16 +109,6 @@ export function PatientQuickDialog({
                 <HistoryIcon className="size-3.5" />
                 Historial
               </button>}
-              {isFamily && !schoolMode && (
-                <button
-                  type="button"
-                  onClick={() => setHealth(true)}
-                  className="flex items-center justify-center gap-1.5 rounded-xl bg-cream px-2 py-2.5 text-[13px] font-bold"
-                >
-                  <HeartPulse className="size-3.5" />
-                  Salud
-                </button>
-              )}
               <button
                 type="button"
                 onClick={() => setAlerts(true)}
@@ -182,6 +169,7 @@ export function PatientQuickDialog({
           patientId={patient.id}
           patientName={patient.first_name}
           canWrite={canWrite}
+          isFamily={isFamily}
           onClose={() => setHistory(false)}
         />
       )}
@@ -197,15 +185,6 @@ export function PatientQuickDialog({
 
       {board && (
         <PictogramsDialog patientId={patient.id} patientName={patient.first_name} canWrite={canWrite} onClose={() => setBoard(false)} />
-      )}
-
-      {health && (
-        <HealthSection
-          patientId={patient.id}
-          patientName={patient.first_name}
-          canWrite={canWrite}
-          onClose={() => setHealth(false)}
-        />
       )}
 
       {sharing && (
