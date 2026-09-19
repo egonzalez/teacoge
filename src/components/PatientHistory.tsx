@@ -27,6 +27,7 @@ export function PatientHistoryDialog({
   canWrite = true,
   initialKind,
   schoolMode = false,
+  isFamily = false,
   onClose,
 }: {
   patientId: string;
@@ -34,11 +35,14 @@ export function PatientHistoryDialog({
   canWrite?: boolean;
   initialKind?: LogKind | null;
   schoolMode?: boolean;
+  isFamily?: boolean;
   onClose: () => void;
 }) {
   const logs = useAllLogs(true);
   const patients = usePatients(true);
-  const KINDS = patientKinds((patients.data ?? []).find((p) => p.id === patientId)).filter(
+  const KINDS = patientKinds((patients.data ?? []).find((p) => p.id === patientId), {
+    isFamily,
+  }).filter(
     (kind) => !schoolMode || ["ABC", "SLEEP", "PERIOD"].includes(kind),
   );
   const [period, setPeriod] = useState("30");
