@@ -88,6 +88,8 @@ export type Database = {
           created_by: string
           fever: number | null
           id: string
+          latitude: number | null
+          longitude: number | null
           medication: string | null
           notes: string | null
           patient_id: string
@@ -98,6 +100,8 @@ export type Database = {
           created_by: string
           fever?: number | null
           id?: string
+          latitude?: number | null
+          longitude?: number | null
           medication?: string | null
           notes?: string | null
           patient_id: string
@@ -108,6 +112,8 @@ export type Database = {
           created_by?: string
           fever?: number | null
           id?: string
+          latitude?: number | null
+          longitude?: number | null
           medication?: string | null
           notes?: string | null
           patient_id?: string
