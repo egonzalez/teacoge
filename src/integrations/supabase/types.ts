@@ -82,6 +82,47 @@ export type Database = {
           },
         ]
       }
+      health_logs: {
+        Row: {
+          created_at: string
+          created_by: string
+          fever: number | null
+          id: string
+          medication: string | null
+          notes: string | null
+          patient_id: string
+          timestamp: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          fever?: number | null
+          id?: string
+          medication?: string | null
+          notes?: string | null
+          patient_id: string
+          timestamp?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          fever?: number | null
+          id?: string
+          medication?: string | null
+          notes?: string | null
+          patient_id?: string
+          timestamp?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "health_logs_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       meal_logs: {
         Row: {
           amount_eaten_percentage: number | null
