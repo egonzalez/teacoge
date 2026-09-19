@@ -326,6 +326,7 @@ function LogsPage() {
                 canWrite={canWrite}
                 schoolMode={schoolMode}
                 isAdmin={isAdmin}
+                isFamily={role === "FAMILY"}
                 onSelect={selectPatient}
                 onClose={() => setEditingPatient(false)}
               />
