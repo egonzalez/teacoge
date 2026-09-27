@@ -66,7 +66,7 @@
 }
 
 :root {
-  --radius: 0.125rem;
+  --radius: 0.75rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.129 0.042 264.695);
   --card: oklch(1 0 0);
@@ -157,37 +157,37 @@
 
 /* ---------- Carnival Note design system (TEAcoge) ---------- */
 @theme {
-  --font-display: "Fredoka", "Nunito", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
+  --font-display: -apple-system, "SF Pro Display", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: -apple-system, "SF Pro Text", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 
-  --color-canvas: oklch(0.18 0.018 60);
-  --color-cream: oklch(0.235 0.022 60);
-  --color-ink: oklch(0.96 0.012 90);
-  --color-ink-soft: oklch(0.76 0.02 80);
-  --color-coral: oklch(0.62 0.16 255);
+  --color-canvas: oklch(0 0 0);
+  --color-cream: oklch(0.22 0.003 286);
+  --color-ink: oklch(0.99 0 0);
+  --color-ink-soft: oklch(0.72 0.01 286);
+  --color-coral: oklch(0.64 0.19 254);
   --color-coral-ink: oklch(0.99 0 0);
-  --color-mic: oklch(0.72 0.16 152);
-  --color-berry: oklch(0.62 0.19 12);
-  --color-butter: oklch(0.84 0.14 88);
-  --color-butter-ink: oklch(0.88 0.12 88);
-  --color-mint: oklch(0.72 0.16 152);
-  --color-sky: oklch(0.74 0.12 240);
+  --color-mic: oklch(0.74 0.19 150);
+  --color-berry: oklch(0.66 0.21 22);
+  --color-butter: oklch(0.84 0.16 84);
+  --color-butter-ink: oklch(0.88 0.14 84);
+  --color-mint: oklch(0.74 0.19 150);
+  --color-sky: oklch(0.72 0.13 235);
 }
 
 /* Modo claro: sobrescribe los tokens de color en el elemento raíz */
 html.theme-light {
-  --color-canvas: oklch(0.985 0.014 85);
-  --color-cream: oklch(0.952 0.022 80);
-  --color-ink: oklch(0.24 0.032 60);
-  --color-ink-soft: oklch(0.47 0.03 65);
-  --color-coral: oklch(0.55 0.17 255);
+  --color-canvas: oklch(0.965 0.003 286);
+  --color-cream: oklch(1 0 0);
+  --color-ink: oklch(0.2 0.005 286);
+  --color-ink-soft: oklch(0.55 0.01 286);
+  --color-coral: oklch(0.6 0.2 256);
   --color-coral-ink: oklch(0.99 0 0);
-  --color-mic: oklch(0.62 0.15 152);
-  --color-berry: oklch(0.58 0.19 12);
-  --color-butter: oklch(0.86 0.14 88);
-  --color-butter-ink: oklch(0.5 0.13 80);
-  --color-mint: oklch(0.62 0.15 152);
-  --color-sky: oklch(0.62 0.13 240);
+  --color-mic: oklch(0.7 0.19 150);
+  --color-berry: oklch(0.63 0.22 25);
+  --color-butter: oklch(0.84 0.16 84);
+  --color-butter-ink: oklch(0.55 0.13 70);
+  --color-mint: oklch(0.7 0.19 150);
+  --color-sky: oklch(0.66 0.14 235);
 }
 
 @layer base {
@@ -201,7 +201,9 @@ html.theme-light {
     background-color: var(--color-canvas);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-weight: 600;
+    font-weight: 500;
+    letter-spacing: -0.011em;
+    -webkit-font-smoothing: antialiased;
     overflow-wrap: break-word;
   }
 
@@ -209,8 +211,8 @@ html.theme-light {
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    font-weight: 700;
+    letter-spacing: -0.022em;
     overflow-wrap: anywhere;
   }
 
@@ -283,9 +285,9 @@ html.theme-light {
 }
 
 @utility card-note {
-  border-radius: 0.5rem;
+  border-radius: 0.875rem;
   background-color: var(--color-cream);
-  box-shadow: 0 2px 12px 0 color-mix(in oklch, var(--color-ink) 8%, transparent);
+  box-shadow: 0 1px 2px 0 color-mix(in oklch, var(--color-ink) 6%, transparent);
 }
 
 .surface-white {
@@ -298,7 +300,7 @@ html.theme-light {
 }
 
 @utility chip-filter {
-  border-radius: 0.375rem;
+  border-radius: 9999px;
   background-color: var(--color-cream);
   padding: 0.5rem 0.9rem;
   font-size: 0.8125rem;
@@ -306,6 +308,8 @@ html.theme-light {
 }
 
 @utility modal-panel {
+  border-radius: 1.25rem;
+  box-shadow: 0 24px 60px -12px color-mix(in oklch, var(--color-ink) 28%, transparent);
   max-height: min(90dvh, 100dvh - 1.5rem);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -321,7 +325,7 @@ html.theme-light {
 }
 
 @utility chip-filter-active {
-  border-radius: 0.375rem;
+  border-radius: 9999px;
   background-color: var(--color-coral);
   color: var(--color-coral-ink);
   padding: 0.5rem 0.9rem;
@@ -370,4 +374,31 @@ html.theme-light {
 
 .animate-breathe {
   animation: breathe 5s ease-in-out infinite;
+}
+
+/* ---------- iOS: botones, campos y fondos de ventanas ---------- */
+@layer base {
+  button {
+    transition: transform 0.12s ease, opacity 0.12s ease, background-color 0.15s ease;
+  }
+  button:active:not(:disabled) {
+    transform: scale(0.97);
+    opacity: 0.85;
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    border-radius: 0.625rem;
+  }
+  .fixed.inset-0:has(> .modal-panel),
+  [data-radix-dialog-overlay],
+  [data-slot="dialog-overlay"] {
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  header.sticky,
+  header.fixed {
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+  }
 }
