@@ -248,7 +248,7 @@ function LogsPage() {
                 .filter((e) => e.kind === activeKind)
                 .sort((a, b) => (a.at < b.at ? 1 : -1));
               return (
-                <div className="card-note mt-3 p-3">
+                <div className="card-note mt-2.5 p-2.5">
                   <div className="flex items-center gap-2.5">
                     <span
                       className={`grid size-8 shrink-0 place-items-center rounded-md font-display text-sm font-semibold ${KIND_ACCENT[activeKind].tile}`}
@@ -283,7 +283,7 @@ function LogsPage() {
                       {list.map((e) => (
                         <div
                           key={e.id}
-                          className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-md bg-canvas p-2.5"
+                          className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-md bg-canvas p-2"
                         >
                           <div className="min-w-0">
                             <p className="text-[16px] font-bold leading-tight">{e.title}</p>
