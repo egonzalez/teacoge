@@ -212,18 +212,18 @@ function LogsPage() {
                         setActiveKind(active ? null : kind);
                       }
                     }}
-                    className={`card-note flex cursor-pointer items-center gap-2 p-2 text-left transition ${active ? "ring-2 ring-coral" : ""}`}
+                    className={`card-note flex cursor-pointer items-center gap-1.5 px-2 py-1 text-left transition ${active ? "ring-2 ring-coral" : ""}`}
                   >
                     <span
-                      className={`grid size-8 shrink-0 place-items-center rounded-md font-display text-sm font-semibold ${KIND_ACCENT[kind].tile}`}
+                      className={`grid size-6 shrink-0 place-items-center rounded-md font-display text-[11px] font-semibold ${KIND_ACCENT[kind].tile}`}
                     >
                       {KIND_LABEL[kind][0]}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="break-words text-[14px] font-extrabold leading-tight">
+                      <p className="break-words text-[13px] font-extrabold leading-none">
                         {KIND_LABEL[kind]}
                       </p>
-                      <p className="text-[12px] text-ink-soft">
+                      <p className="text-[11px] leading-none text-ink-soft">
                         {count} reg.
                       </p>
                     </div>
@@ -234,9 +234,9 @@ function LogsPage() {
                         setHistoryKind(kind);
                       }}
                       aria-label={`Historial de ${KIND_LABEL[kind]}`}
-                      className="grid size-8 shrink-0 place-items-center rounded-md bg-cream transition hover:bg-coral hover:text-coral-ink"
+                      className="grid size-6 shrink-0 place-items-center rounded-md bg-cream transition hover:bg-coral hover:text-coral-ink"
                     >
-                      <HistoryIcon className="size-4" />
+                      <HistoryIcon className="size-3.5" />
                     </button>
                   </div>
                 );
@@ -248,7 +248,7 @@ function LogsPage() {
                 .filter((e) => e.kind === activeKind)
                 .sort((a, b) => (a.at < b.at ? 1 : -1));
               return (
-                <div className="card-note mt-3 p-3">
+                <div className="card-note mt-2.5 p-2.5">
                   <div className="flex items-center gap-2.5">
                     <span
                       className={`grid size-8 shrink-0 place-items-center rounded-md font-display text-sm font-semibold ${KIND_ACCENT[activeKind].tile}`}
@@ -283,7 +283,7 @@ function LogsPage() {
                       {list.map((e) => (
                         <div
                           key={e.id}
-                          className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-md bg-canvas p-2.5"
+                          className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-md bg-canvas p-2"
                         >
                           <div className="min-w-0">
                             <p className="text-[16px] font-bold leading-tight">{e.title}</p>
