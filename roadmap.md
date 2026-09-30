@@ -30,3 +30,6 @@
 - [x] Reenviar la invitación de Julia solo tras verificar destinatario, persona, perfil, permiso y enlace público
 - [x] Activar las cuentas de Jimena, Andre y Adrian
 - [x] Crear guía PDF de la aplicación para usuarios y administración, con capturas de todas las secciones
+
+- [ ] Campaña Indiegogo: texto completo creado, falta publicarla (requiere cuenta de Indiegogo del usuario y vídeo)
+- [ ] Página "Apoya el proyecto" en la app con donaciones Stripe y enlace a la campaña
