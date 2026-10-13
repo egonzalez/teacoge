@@ -51,7 +51,8 @@ export function FamilySearch({
       const myId = me.user?.id ?? null;
 
       const families = (profs ?? [])
-        .filter((p) => (isAdmin || accessByOwner.has(p.id)) && p.id !== myId)
+        // Incluye la propia familia solo si tiene personas asociadas.
+        .filter((p) => (isAdmin || accessByOwner.has(p.id)) && (p.id !== myId || accessByOwner.has(p.id)))
         .map((p) => ({
           id: p.id,
           sortKey: [p.surname, p.full_name].filter(Boolean).join(" ").trim().toLowerCase(),
@@ -61,7 +62,7 @@ export function FamilySearch({
               [p.surname, p.full_name].filter(Boolean).join(", ").trim(),
             ]
               .filter(Boolean)
-              .join(" · ") || "Familia",
+              .join(" · ") + (p.id === myId ? " (tu familia)" : "") || "Familia",
         }))
         .sort((a, b) => a.sortKey.localeCompare(b.sortKey, "es"));
 
