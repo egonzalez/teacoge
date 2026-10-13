@@ -492,13 +492,13 @@ function VisualTimer() {
   const angle = frac * 360;
   const mm = String(Math.floor(left / 60)).padStart(2, "0");
   const ss = String(left % 60).padStart(2, "0");
-  const color = useMemo(() => (frac > 0.5 ? "var(--mint)" : frac > 0.2 ? "var(--butter)" : "var(--coral)"), [frac]);
+  const color = useMemo(() => (frac > 0.5 ? "var(--color-mint)" : frac > 0.2 ? "var(--color-butter)" : "var(--color-coral)"), [frac]);
 
   return (
     <div className="card-note flex flex-col items-center gap-4 p-5">
       <div
         className="relative grid size-64 place-items-center rounded-full sm:size-72"
-        style={{ background: `conic-gradient(${color} ${angle}deg, var(--cream) ${angle}deg)` }}
+        style={{ background: `conic-gradient(${color} ${angle}deg, var(--color-cream) ${angle}deg)` }}
         role="timer"
         aria-label={`Quedan ${mm}:${ss}`}
       >
