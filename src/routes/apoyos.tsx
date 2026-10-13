@@ -189,7 +189,7 @@ function SupportList({
   const remove = async (s: Support) => {
     if (!confirm(`¿Borrar "${s.title}"?`)) return;
     const { error } = await supabase.from("visual_supports").delete().eq("id", s.id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Borrado");
     void refresh();
   };
@@ -393,8 +393,8 @@ function SupportEditor({
   };
 
   const save = async () => {
-    if (!title.trim()) return toast.error("Escribe un título");
-    if (steps.length === 0) return toast.error("Añade al menos un paso");
+    if (!title.trim()) { toast.error("Escribe un título"); return; }
+    if (steps.length === 0) { toast.error("Añade al menos un paso"); return; }
     setBusy(true);
     const payload = { title: title.trim(), steps: steps as unknown as never };
     const { data: auth } = await supabase.auth.getUser();
@@ -402,7 +402,7 @@ function SupportEditor({
       ? await supabase.from("visual_supports").update(payload).eq("id", initial.id)
       : await supabase.from("visual_supports").insert({ ...payload, kind, patient_id: patientId, created_by: auth.user?.id ?? "" });
     setBusy(false);
-    if (res.error) return toast.error(res.error.message);
+    if (res.error) { toast.error(res.error.message); return; }
     toast.success("Guardado");
     onSaved();
   };
