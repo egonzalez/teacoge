@@ -1,0 +1,562 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  BookOpen,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  ListOrdered,
+  Loader2,
+  Pause,
+  Play,
+  Plus,
+  RotateCcw,
+  Timer,
+  Trash2,
+  Volume2,
+  X,
+} from "lucide-react";
+import { toast } from "sonner";
+
+import { AppShell } from "@/components/AppShell";
+import { supabase } from "@/integrations/supabase/client";
+
+export const Route = createFileRoute("/apoyos")({
+  staticData: { sitemap: false },
+  head: () => ({
+    meta: [
+      { title: "Secuencias, historias sociales y temporizador · TEAcoge" },
+      {
+        name: "description",
+        content:
+          "Agendas visuales paso a paso, historias sociales con pictogramas y lectura en voz alta, y temporizador visual para anticipar transiciones.",
+      },
+      { property: "og:title", content: "Secuencias, historias sociales y temporizador · TEAcoge" },
+      {
+        property: "og:description",
+        content: "Apoyos visuales para anticipar y acompañar a personas con TEA.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: SupportsPage,
+});
+
+type Step = { text: string; arasaac_id: number | null };
+type Support = {
+  id: string;
+  patient_id: string;
+  kind: "SEQUENCE" | "STORY";
+  title: string;
+  steps: Step[];
+};
+type Tab = "SEQUENCE" | "STORY" | "TIMER";
+
+const picto = (id: number | null) =>
+  id ? `https://static.arasaac.org/pictograms/${id}/${id}_300.png` : null;
+
+async function findPicto(text: string): Promise<number | null> {
+  const words = text
+    .toLowerCase()
+    .replace(/[^\p{L}\s]/gu, " ")
+    .split(/\s+/)
+    .filter((w) => w.length > 2);
+  for (const w of [text.trim(), ...words]) {
+    try {
+      const r = await fetch(
+        `https://api.arasaac.org/v1/pictograms/es/bestsearch/${encodeURIComponent(w)}`,
+      );
+      if (!r.ok) continue;
+      const data = (await r.json()) as { _id: number }[];
+      if (data[0]?._id) return data[0]._id;
+    } catch {
+      /* sin conexión */
+    }
+  }
+  return null;
+}
+
+function speak(text: string) {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "es-ES";
+  u.rate = 0.9;
+  window.speechSynthesis.speak(u);
+}
+
+const TEMPLATES: Record<"SEQUENCE" | "STORY", { title: string; steps: string[] }[]> = {
+  SEQUENCE: [
+    { title: "Lavarse los dientes", steps: ["Coger el cepillo", "Poner pasta", "Cepillar los dientes", "Enjuagar la boca", "Guardar el cepillo"] },
+    { title: "Ir al baño", steps: ["Bajar el pantalón", "Sentarse en el váter", "Limpiarse con papel", "Tirar de la cadena", "Lavarse las manos"] },
+    { title: "Prepararse para el colegio", steps: ["Vestirse", "Desayunar", "Lavarse los dientes", "Coger la mochila", "Ir al colegio"] },
+  ],
+  STORY: [
+    { title: "Voy al médico", steps: ["Hoy voy al médico.", "Espero en la sala de espera.", "El médico me mira y me escucha.", "Puede que me toque un poco. Está bien.", "Cuando termine, vuelvo a casa."] },
+    { title: "Corte de pelo", steps: ["Hoy voy a la peluquería.", "Me siento en una silla.", "Las tijeras hacen ruido. No duelen.", "Puedo pedir un descanso.", "Al terminar tengo el pelo bonito."] },
+    { title: "Un cambio de planes", steps: ["A veces los planes cambian.", "Puedo sentirme nervioso.", "Respiro despacio.", "Un adulto me explica el nuevo plan.", "Todo va a ir bien."] },
+  ],
+};
+
+function SupportsPage() {
+  return (
+    <AppShell>
+      {({ patient, canWrite }) => (
+        <Supports patientId={patient.id} patientName={patient.first_name} canWrite={canWrite} />
+      )}
+    </AppShell>
+  );
+}
+
+function Supports({
+  patientId,
+  patientName,
+  canWrite,
+}: {
+  patientId: string;
+  patientName: string;
+  canWrite: boolean;
+}) {
+  const [tab, setTab] = useState<Tab>("SEQUENCE");
+  const tabs: { id: Tab; label: string; icon: typeof Timer }[] = [
+    { id: "SEQUENCE", label: "Secuencias", icon: ListOrdered },
+    { id: "STORY", label: "Historias sociales", icon: BookOpen },
+    { id: "TIMER", label: "Temporizador", icon: Timer },
+  ];
+  return (
+    <div className="space-y-4">
+      <div>
+        <h1 className="text-2xl font-bold sm:text-3xl">Apoyos visuales</h1>
+        <p className="text-[13px] text-ink-soft">Para {patientName}. Se sincronizan con toda la familia.</p>
+      </div>
+      <div className="flex gap-1.5 overflow-x-auto rounded-full bg-cream p-1">
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => setTab(t.id)}
+            className={`flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-[13px] font-bold transition ${
+              tab === t.id ? "bg-card shadow-sm" : "text-ink-soft"
+            }`}
+          >
+            <t.icon className="size-4" />
+            {t.label}
+          </button>
+        ))}
+      </div>
+      {tab === "TIMER" ? (
+        <VisualTimer />
+      ) : (
+        <SupportList key={tab} kind={tab} patientId={patientId} canWrite={canWrite} />
+      )}
+    </div>
+  );
+}
+
+function useSupports(patientId: string) {
+  return useQuery({
+    queryKey: ["visual-supports", patientId],
+    queryFn: async (): Promise<Support[]> => {
+      const { data, error } = await supabase
+        .from("visual_supports")
+        .select("id, patient_id, kind, title, steps")
+        .eq("patient_id", patientId)
+        .order("created_at", { ascending: true });
+      if (error) throw new Error(error.message);
+      return (data ?? []) as unknown as Support[];
+    },
+  });
+}
+
+function SupportList({
+  kind,
+  patientId,
+  canWrite,
+}: {
+  kind: "SEQUENCE" | "STORY";
+  patientId: string;
+  canWrite: boolean;
+}) {
+  const qc = useQueryClient();
+  const q = useSupports(patientId);
+  const [open, setOpen] = useState<Support | null>(null);
+  const [editing, setEditing] = useState<{ id?: string; title: string; steps: Step[] } | null>(null);
+  const items = (q.data ?? []).filter((s) => s.kind === kind);
+  const refresh = () => qc.invalidateQueries({ queryKey: ["visual-supports", patientId] });
+
+  const remove = async (s: Support) => {
+    if (!confirm(`¿Borrar "${s.title}"?`)) return;
+    const { error } = await supabase.from("visual_supports").delete().eq("id", s.id);
+    if (error) return toast.error(error.message);
+    toast.success("Borrado");
+    void refresh();
+  };
+
+  const fromTemplate = async (t: { title: string; steps: string[] }) => {
+    const steps = await Promise.all(
+      t.steps.map(async (text) => ({ text, arasaac_id: await findPicto(text) })),
+    );
+    setEditing({ title: t.title, steps });
+  };
+
+  return (
+    <div className="space-y-3">
+      {q.isLoading && <Loader2 className="mx-auto size-6 animate-spin text-ink-soft" />}
+      {!q.isLoading && items.length === 0 && (
+        <p className="card-note p-4 text-center text-[13px] text-ink-soft">
+          {kind === "SEQUENCE" ? "Todavía no hay secuencias." : "Todavía no hay historias sociales."}
+          {canWrite && " Crea una o empieza con una plantilla."}
+        </p>
+      )}
+      <div className="grid gap-2 sm:grid-cols-2">
+        {items.map((s) => (
+          <div key={s.id} className="card-note flex items-center gap-3 p-3">
+            <button type="button" onClick={() => setOpen(s)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+              <div className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-cream">
+                {picto(s.steps[0]?.arasaac_id ?? null) ? (
+                  <img src={picto(s.steps[0]!.arasaac_id)!} alt="" className="size-11 object-contain" />
+                ) : kind === "SEQUENCE" ? (
+                  <ListOrdered className="size-5" />
+                ) : (
+                  <BookOpen className="size-5" />
+                )}
+              </div>
+              <div className="min-w-0">
+                <p className="truncate text-[14px] font-bold">{s.title}</p>
+                <p className="text-[12px] text-ink-soft">{s.steps.length} pasos</p>
+              </div>
+            </button>
+            {canWrite && (
+              <>
+                <button type="button" onClick={() => setEditing({ id: s.id, title: s.title, steps: s.steps })} className="rounded-full bg-cream px-3 py-1.5 text-[12px] font-bold">
+                  Editar
+                </button>
+                <button type="button" aria-label="Borrar" onClick={() => remove(s)} className="grid size-8 place-items-center rounded-full bg-cream">
+                  <Trash2 className="size-4" />
+                </button>
+              </>
+            )}
+          </div>
+        ))}
+      </div>
+
+      {canWrite && (
+        <div className="space-y-2">
+          <button
+            type="button"
+            onClick={() => setEditing({ title: "", steps: [] })}
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-coral px-4 py-3 text-[14px] font-bold text-coral-ink"
+          >
+            <Plus className="size-4" /> {kind === "SEQUENCE" ? "Nueva secuencia" : "Nueva historia social"}
+          </button>
+          <div className="flex flex-wrap gap-1.5">
+            <span className="self-center text-[12px] text-ink-soft">Plantillas:</span>
+            {TEMPLATES[kind].map((t) => (
+              <button key={t.title} type="button" onClick={() => void fromTemplate(t)} className="chip-filter">
+                {t.title}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {open && (kind === "SEQUENCE" ? <SequencePlayer s={open} onClose={() => setOpen(null)} /> : <StoryPlayer s={open} onClose={() => setOpen(null)} />)}
+      {editing && (
+        <SupportEditor
+          kind={kind}
+          patientId={patientId}
+          initial={editing}
+          onClose={() => setEditing(null)}
+          onSaved={() => {
+            setEditing(null);
+            void refresh();
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function Overlay({ children, onClose, title }: { children: React.ReactNode; onClose: () => void; title: string }) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 backdrop-blur-sm sm:items-center" onClick={onClose}>
+      <div className="modal-panel max-h-[92dvh] w-full max-w-2xl overflow-y-auto bg-card p-4" onClick={(e) => e.stopPropagation()}>
+        <div className="mb-3 flex items-center gap-2">
+          <h2 className="flex-1 text-lg font-bold">{title}</h2>
+          <button type="button" aria-label="Cerrar" onClick={onClose} className="grid size-9 place-items-center rounded-full bg-cream">
+            <X className="size-4" />
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function SequencePlayer({ s, onClose }: { s: Support; onClose: () => void }) {
+  const [done, setDone] = useState<Set<number>>(new Set());
+  const all = done.size === s.steps.length && s.steps.length > 0;
+  useEffect(() => {
+    if (all) speak("¡Muy bien! Has terminado.");
+  }, [all]);
+  return (
+    <Overlay title={s.title} onClose={onClose}>
+      <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {s.steps.map((st, i) => {
+          const ok = done.has(i);
+          return (
+            <li key={i}>
+              <button
+                type="button"
+                onClick={() => {
+                  const n = new Set(done);
+                  if (ok) n.delete(i);
+                  else {
+                    n.add(i);
+                    speak(st.text);
+                  }
+                  setDone(n);
+                }}
+                className={`relative flex w-full flex-col items-center gap-1 rounded-2xl border-2 p-2 transition ${ok ? "border-mint bg-mint/15 opacity-60" : "border-transparent bg-cream"}`}
+              >
+                <span className="absolute left-2 top-1 text-[12px] font-bold text-ink-soft">{i + 1}</span>
+                {picto(st.arasaac_id) ? <img src={picto(st.arasaac_id)!} alt="" className="size-20 object-contain" /> : <div className="size-20" />}
+                <span className="text-center text-[13px] font-bold">{st.text}</span>
+                {ok && <Check className="absolute right-2 top-2 size-5 text-mint" />}
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+      {all && <p className="mt-4 rounded-2xl bg-mint/20 p-3 text-center text-lg font-bold">¡Muy bien! Has terminado 🎉</p>}
+      <button type="button" onClick={() => setDone(new Set())} className="mt-3 flex items-center gap-1.5 text-[13px] font-bold text-ink-soft">
+        <RotateCcw className="size-4" /> Empezar de nuevo
+      </button>
+    </Overlay>
+  );
+}
+
+function StoryPlayer({ s, onClose }: { s: Support; onClose: () => void }) {
+  const [i, setI] = useState(0);
+  const st = s.steps[i];
+  if (!st) return null;
+  return (
+    <Overlay title={s.title} onClose={onClose}>
+      <div className="flex flex-col items-center gap-3 py-2">
+        {picto(st.arasaac_id) ? <img src={picto(st.arasaac_id)!} alt="" className="size-48 object-contain" /> : <BookOpen className="size-24 text-ink-soft" />}
+        <p className="text-center text-xl font-bold leading-snug">{st.text}</p>
+        <button type="button" onClick={() => speak(st.text)} className="flex items-center gap-1.5 rounded-full bg-cream px-4 py-2 text-[13px] font-bold">
+          <Volume2 className="size-4" /> Leer en voz alta
+        </button>
+        <div className="flex w-full items-center justify-between pt-2">
+          <button type="button" disabled={i === 0} onClick={() => setI(i - 1)} className="grid size-11 place-items-center rounded-full bg-cream disabled:opacity-30" aria-label="Anterior">
+            <ChevronLeft className="size-5" />
+          </button>
+          <span className="text-[13px] text-ink-soft">{i + 1} / {s.steps.length}</span>
+          <button type="button" disabled={i === s.steps.length - 1} onClick={() => { setI(i + 1); speak(s.steps[i + 1]!.text); }} className="grid size-11 place-items-center rounded-full bg-coral text-coral-ink disabled:opacity-30" aria-label="Siguiente">
+            <ChevronRight className="size-5" />
+          </button>
+        </div>
+      </div>
+    </Overlay>
+  );
+}
+
+function SupportEditor({
+  kind,
+  patientId,
+  initial,
+  onClose,
+  onSaved,
+}: {
+  kind: "SEQUENCE" | "STORY";
+  patientId: string;
+  initial: { id?: string; title: string; steps: Step[] };
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const [title, setTitle] = useState(initial.title);
+  const [steps, setSteps] = useState<Step[]>(initial.steps);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const add = async () => {
+    const t = text.trim();
+    if (!t) return;
+    setBusy(true);
+    const id = await findPicto(t);
+    setSteps((s) => [...s, { text: t, arasaac_id: id }]);
+    setText("");
+    setBusy(false);
+  };
+
+  const save = async () => {
+    if (!title.trim()) return toast.error("Escribe un título");
+    if (steps.length === 0) return toast.error("Añade al menos un paso");
+    setBusy(true);
+    const payload = { title: title.trim(), steps: steps as unknown as never };
+    const { data: auth } = await supabase.auth.getUser();
+    const res = initial.id
+      ? await supabase.from("visual_supports").update(payload).eq("id", initial.id)
+      : await supabase.from("visual_supports").insert({ ...payload, kind, patient_id: patientId, created_by: auth.user?.id ?? "" });
+    setBusy(false);
+    if (res.error) return toast.error(res.error.message);
+    toast.success("Guardado");
+    onSaved();
+  };
+
+  const move = (i: number, d: number) =>
+    setSteps((s) => {
+      const n = [...s];
+      const j = i + d;
+      if (j < 0 || j >= n.length) return s;
+      [n[i], n[j]] = [n[j]!, n[i]!];
+      return n;
+    });
+
+  return (
+    <Overlay title={initial.id ? "Editar" : kind === "SEQUENCE" ? "Nueva secuencia" : "Nueva historia social"} onClose={onClose}>
+      <div className="space-y-3">
+        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Título" className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-[14px]" />
+        <ul className="space-y-1.5">
+          {steps.map((st, i) => (
+            <li key={i} className="flex items-center gap-2 rounded-xl bg-cream p-2">
+              <span className="w-5 text-center text-[12px] font-bold text-ink-soft">{i + 1}</span>
+              {picto(st.arasaac_id) ? <img src={picto(st.arasaac_id)!} alt="" className="size-10 object-contain" /> : <div className="size-10" />}
+              <input
+                value={st.text}
+                onChange={(e) => setSteps((s) => s.map((x, k) => (k === i ? { ...x, text: e.target.value } : x)))}
+                className="min-w-0 flex-1 bg-transparent text-[14px]"
+              />
+              <button type="button" onClick={() => move(i, -1)} aria-label="Subir" className="text-ink-soft"><ChevronLeft className="size-4 rotate-90" /></button>
+              <button type="button" onClick={() => move(i, 1)} aria-label="Bajar" className="text-ink-soft"><ChevronRight className="size-4 rotate-90" /></button>
+              <button type="button" onClick={() => setSteps((s) => s.filter((_, k) => k !== i))} aria-label="Quitar"><Trash2 className="size-4" /></button>
+            </li>
+          ))}
+        </ul>
+        <div className="flex gap-2">
+          <input
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && void add()}
+            placeholder={kind === "SEQUENCE" ? "Paso (ej. Lavarse las manos)" : "Frase (ej. Espero mi turno)"}
+            className="min-w-0 flex-1 rounded-xl border border-border bg-background px-3 py-2.5 text-[14px]"
+          />
+          <button type="button" onClick={() => void add()} disabled={busy} className="rounded-xl bg-cream px-3 font-bold">
+            {busy ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}
+          </button>
+        </div>
+        <p className="text-[12px] text-ink-soft">El pictograma de ARASAAC se busca automáticamente.</p>
+        <button type="button" onClick={() => void save()} disabled={busy} className="w-full rounded-2xl bg-coral py-3 text-[14px] font-bold text-coral-ink">
+          Guardar
+        </button>
+      </div>
+    </Overlay>
+  );
+}
+
+const PRESETS = [1, 2, 5, 10, 15, 30];
+
+function VisualTimer() {
+  const [total, setTotal] = useState(5 * 60);
+  const [left, setLeft] = useState(5 * 60);
+  const [running, setRunning] = useState(false);
+  const [custom, setCustom] = useState("");
+  const endRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!running) return;
+    endRef.current = Date.now() + left * 1000;
+    const id = window.setInterval(() => {
+      const rest = Math.max(0, Math.round(((endRef.current ?? 0) - Date.now()) / 1000));
+      setLeft(rest);
+      if (rest === 0) {
+        setRunning(false);
+        chime();
+        speak("Se acabó el tiempo");
+        if ("vibrate" in navigator) navigator.vibrate([300, 150, 300]);
+      }
+    }, 250);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [running]);
+
+  const set = (min: number) => {
+    setRunning(false);
+    setTotal(min * 60);
+    setLeft(min * 60);
+  };
+  const frac = total > 0 ? left / total : 0;
+  const angle = frac * 360;
+  const mm = String(Math.floor(left / 60)).padStart(2, "0");
+  const ss = String(left % 60).padStart(2, "0");
+  const color = useMemo(() => (frac > 0.5 ? "var(--mint)" : frac > 0.2 ? "var(--butter)" : "var(--coral)"), [frac]);
+
+  return (
+    <div className="card-note flex flex-col items-center gap-4 p-5">
+      <div
+        className="relative grid size-64 place-items-center rounded-full sm:size-72"
+        style={{ background: `conic-gradient(${color} ${angle}deg, var(--cream) ${angle}deg)` }}
+        role="timer"
+        aria-label={`Quedan ${mm}:${ss}`}
+      >
+        <div className="grid size-40 place-items-center rounded-full bg-card shadow-inner sm:size-44">
+          <span className="font-display text-5xl font-bold tabular-nums">{mm}:{ss}</span>
+        </div>
+      </div>
+      {left === 0 && <p className="text-lg font-bold">¡Tiempo terminado!</p>}
+      <div className="flex gap-2">
+        <button type="button" onClick={() => left > 0 && setRunning((r) => !r)} className="flex items-center gap-2 rounded-full bg-coral px-6 py-3 text-[15px] font-bold text-coral-ink">
+          {running ? <Pause className="size-5" /> : <Play className="size-5" />}
+          {running ? "Pausar" : "Iniciar"}
+        </button>
+        <button type="button" onClick={() => set(total / 60)} className="flex items-center gap-2 rounded-full bg-cream px-4 py-3 text-[14px] font-bold">
+          <RotateCcw className="size-4" /> Reiniciar
+        </button>
+      </div>
+      <div className="flex flex-wrap justify-center gap-1.5">
+        {PRESETS.map((m) => (
+          <button key={m} type="button" onClick={() => set(m)} className={total === m * 60 ? "chip-filter chip-filter-active" : "chip-filter"}>
+            {m} min
+          </button>
+        ))}
+      </div>
+      <div className="flex items-center gap-2">
+        <input
+          inputMode="numeric"
+          value={custom}
+          onChange={(e) => setCustom(e.target.value.replace(/\D/g, "").slice(0, 3))}
+          placeholder="Minutos"
+          className="w-24 rounded-xl border border-border bg-background px-3 py-2 text-center text-[14px]"
+        />
+        <button type="button" onClick={() => Number(custom) > 0 && set(Number(custom))} className="rounded-xl bg-cream px-3 py-2 text-[13px] font-bold">
+          Fijar
+        </button>
+      </div>
+      <p className="text-center text-[12px] text-ink-soft">Aviso final suave, con voz y vibración.</p>
+    </div>
+  );
+}
+
+function chime() {
+  try {
+    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const ctx = new Ctx();
+    [523, 659, 784].forEach((f, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.frequency.value = f;
+      o.type = "sine";
+      g.gain.setValueAtTime(0.0001, ctx.currentTime + i * 0.35);
+      g.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime + i * 0.35 + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.35 + 0.9);
+      o.connect(g).connect(ctx.destination);
+      o.start(ctx.currentTime + i * 0.35);
+      o.stop(ctx.currentTime + i * 0.35 + 1);
+    });
+  } catch {
+    /* sin audio */
+  }
+}
