@@ -808,6 +808,47 @@ export type Database = {
         }
         Relationships: []
       }
+      visual_supports: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          kind: string
+          patient_id: string
+          steps: Json
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          kind: string
+          patient_id: string
+          steps?: Json
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          kind?: string
+          patient_id?: string
+          steps?: Json
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "visual_supports_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       wellbeing_logs: {
         Row: {
           created_at: string
