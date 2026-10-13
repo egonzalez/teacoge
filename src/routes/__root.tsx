@@ -9,6 +9,11 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
+import { toast } from "sonner";
+import { persistQueryClient } from "@tanstack/react-query-persist-client";
+import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
+
+const OFFLINE_KEY = "teacoge-offline-cache";
 
 import { supabase } from "@/integrations/supabase/client";
 
@@ -138,10 +143,40 @@ function RootComponent() {
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       router.invalidate();
-      if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
+      if (event === "SIGNED_OUT") {
+        queryClient.clear();
+        try {
+          window.localStorage.removeItem(OFFLINE_KEY);
+        } catch {
+          /* ignore */
+        }
+      } else queryClient.invalidateQueries();
     });
     return () => sub.subscription.unsubscribe();
   }, [router, queryClient]);
+
+  // Guarda los datos en el móvil para abrir la app sin cobertura.
+  useEffect(() => {
+    const persister = createSyncStoragePersister({ storage: window.localStorage, key: OFFLINE_KEY });
+    const [unsubscribe] = persistQueryClient({
+      queryClient,
+      persister,
+      maxAge: 1000 * 60 * 60 * 24 * 7,
+      buster: "teacoge-v1",
+    });
+    const online = () => {
+      toast.success("Conexión recuperada · sincronizando");
+      void queryClient.invalidateQueries();
+    };
+    const offline = () => toast.warning("Sin conexión · mostrando datos guardados en el móvil");
+    window.addEventListener("online", online);
+    window.addEventListener("offline", offline);
+    return () => {
+      unsubscribe();
+      window.removeEventListener("online", online);
+      window.removeEventListener("offline", offline);
+    };
+  }, [queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>
