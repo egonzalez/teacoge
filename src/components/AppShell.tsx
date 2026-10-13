@@ -17,6 +17,7 @@ import { usePatientLogs, usePatients, type Patient, type PatientLogs } from "@/h
 import { useAllReminders, useReminderAlarms } from "@/hooks/useReminders";
 import { supabase } from "@/integrations/supabase/client";
 import { useAppMode } from "@/hooks/useAppMode";
+import { useFamilySync } from "@/hooks/useFamilySync";
 
 const STORE_KEY = "abalog-selected-patient";
 
@@ -46,6 +47,7 @@ export function AppShell({
   const { isAdmin, canOpenAdminPanel, loading: adminLoading } = useIsAdmin(user?.id);
   const canCreate = isGuardian || isAdmin;
   const patients = usePatients(Boolean(user));
+  useFamilySync(Boolean(user));
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const list = patients.data ?? [];
   // Los administradores empiezan sin ninguna persona abierta.

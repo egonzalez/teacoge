@@ -155,6 +155,15 @@ export function UserMenu({
               </Link>
 
               <Link
+                to="/apoyos"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-[14px] font-bold"
+              >
+                <Clock className="size-4 text-coral" />
+                Secuencias, historias y temporizador
+              </Link>
+
+              <Link
                 to="/rutinas"
                 onClick={() => setOpen(false)}
                 className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-[14px] font-bold"
