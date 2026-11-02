@@ -122,9 +122,9 @@ function Supports({
   const [tab, setTab] = useState<Tab>("SEQUENCE");
   const tabs: { id: Tab; label: string; icon: typeof Timer }[] = [
     { id: "PICTOGRAMS", label: "Pictogramas", icon: Grid2x2 },
+    { id: "TIMER", label: "Temporizador", icon: Timer },
     { id: "SEQUENCE", label: "Secuencias", icon: ListOrdered },
     { id: "STORY", label: "Historias sociales", icon: BookOpen },
-    { id: "TIMER", label: "Temporizador", icon: Timer },
   ];
   return (
     <div className="space-y-4">
@@ -132,7 +132,7 @@ function Supports({
         <h1 className="text-2xl font-bold sm:text-3xl">Apoyos visuales</h1>
         <p className="text-[13px] text-ink-soft">Para {patientName}. Se sincronizan con toda la familia.</p>
       </div>
-      <div className="flex flex-col gap-1.5 rounded-2xl bg-cream p-1">
+      <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-cream p-1">
         {tabs.map((t) => (
           <Button
             key={t.id}
@@ -140,12 +140,12 @@ function Supports({
             onClick={() => setTab(t.id)}
             variant="ghost"
             aria-pressed={tab === t.id}
-            className={`flex w-full items-center justify-start gap-2 rounded-xl px-4 py-2.5 text-[14px] font-bold transition ${
+            className={`flex h-auto min-h-10 min-w-0 w-full items-center justify-start gap-1.5 whitespace-normal rounded-xl px-2 py-2.5 text-[14px] font-bold leading-tight transition ${
               tab === t.id ? "bg-card shadow-sm" : "text-ink-soft"
             }`}
           >
-            <t.icon className="size-4" />
-            {t.label}
+            <t.icon className="size-4 shrink-0" />
+            <span className="min-w-0 text-left">{t.label}</span>
           </Button>
         ))}
       </div>
