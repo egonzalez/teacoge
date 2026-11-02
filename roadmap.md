@@ -1,5 +1,7 @@
 # Tareas
 
+- [ ] Sustituir Modo colegio por Modo terapeuta; todas las categorías para el resto y solo Conducta para Terapeuta, también en permisos y voz.
+
 - [x] Sustituir Rutinas por Recordatorios con fecha, hora, texto y aviso.
 
 - [x] Al pulsar el nombre en Personas, abrir la pantalla principal con los registros de esa persona.

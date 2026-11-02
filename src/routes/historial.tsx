@@ -6,6 +6,7 @@ import { KindChart } from "@/components/KindChart";
 import { PageShell } from "@/components/PageShell";
 import { useAllLogs } from "@/hooks/useAllLogs";
 import { useAuth } from "@/hooks/useAuth";
+import { useAppMode } from "@/hooks/useAppMode";
 import { ALL_KINDS, KIND_ACCENT, KIND_LABEL, formatDay, formatTime, type LogKind } from "@/lib/logs";
 import { LocationButton } from "@/components/LocationButton";
 import { SpanishDateInput } from "@/components/SpanishDateTimeInput";
@@ -41,9 +42,9 @@ const PERIODS: { key: string; label: string; days: number | null }[] = [
   { key: "custom", label: "Otro (elegir fechas)", days: null },
 ];
 
-const KINDS: LogKind[] = ALL_KINDS;
-
 function HistoryPage() {
+  const { therapistMode } = useAppMode();
+  const KINDS: LogKind[] = therapistMode ? ["ABC"] : [...ALL_KINDS, "ILLNESS"];
   const { user } = useAuth();
   const logs = useAllLogs(Boolean(user));
   const [person, setPerson] = useState("all");
@@ -73,6 +74,7 @@ function HistoryPage() {
         const since = days ? Date.now() - days * 86400000 : null;
 
         const rows = (logs.data ?? []).filter((e) => {
+          if (therapistMode && e.kind !== "ABC") return false;
           if (person !== "all" && e.patientId !== person) return false;
           if (custom) {
             const d = e.at.slice(0, 10);

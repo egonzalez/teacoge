@@ -11,6 +11,7 @@ import { ModalPortal } from "@/components/ModalPortal";
 import { SpanishDateInput } from "@/components/SpanishDateTimeInput";
 import { useAllLogs } from "@/hooks/useAllLogs";
 import { usePatients } from "@/hooks/usePatientData";
+import { useAppMode } from "@/hooks/useAppMode";
 import { SPHINCTER_TONE_TILE, sphincterTone, KIND_ACCENT, KIND_LABEL, formatDay, formatTime, patientKinds, type LogKind } from "@/lib/logs";
 
 const HISTORY_KINDS: LogKind[] = ["PERIOD", "ABC", "SPHINCTER", "ILLNESS"];
@@ -42,9 +43,12 @@ export function PatientHistoryDialog({
 }) {
   const logs = useAllLogs(true);
   const patients = usePatients(true);
+  const { therapistMode } = useAppMode();
+  const behaviorOnly = therapistMode || schoolMode;
   const KINDS = patientKinds((patients.data ?? []).find((p) => p.id === patientId), {
     isFamily,
-  }).filter((kind) => HISTORY_KINDS.includes(kind) && (!schoolMode || (kind !== "SPHINCTER" && kind !== "ILLNESS")));
+    isTherapist: behaviorOnly,
+  }).filter((kind) => HISTORY_KINDS.includes(kind));
   const [combined, setCombined] = useState(false);
   const [period, setPeriod] = useState("30");
   const [from, setFrom] = useState("");
@@ -75,7 +79,7 @@ export function PatientHistoryDialog({
 
   const rows = (logs.data ?? []).filter((e) => {
     if (e.patientId !== patientId) return false;
-    if (schoolMode && !["ABC", "SLEEP", "PERIOD"].includes(e.kind)) return false;
+    if (behaviorOnly && e.kind !== "ABC") return false;
     if (!matches(e)) return false;
     if (custom) {
       const d = e.at.slice(0, 10);
