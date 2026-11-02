@@ -9,10 +9,8 @@ import {
   Grid2x2,
   KeyRound,
   LogOut,
-  Moon,
   School,
   ShieldCheck,
-  Sun,
   Users,
   X,
 } from "lucide-react";
