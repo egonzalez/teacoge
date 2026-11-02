@@ -27,9 +27,8 @@ import {
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
-  validateSearch: (search: Record<string, unknown>): { patient?: string } => ({
-    patient: typeof search.patient === "string" ? search.patient : undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>): { patient?: string } =>
+    typeof search["patient"] === "string" ? { patient: search["patient"] } : {},
   head: () => ({
     meta: [
       { title: "TEAcoge · Registros bioconductuales por voz para TEA" },

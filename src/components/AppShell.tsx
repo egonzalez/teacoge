@@ -37,7 +37,7 @@ export function AppShell({
 }: {
   children: ShellRender;
   contrast?: boolean;
-  requestedPatientId?: string;
+  requestedPatientId?: string | undefined;
 }) {
   const { user, loading: authLoading } = useAuth();
   const { schoolMode } = useAppMode();
