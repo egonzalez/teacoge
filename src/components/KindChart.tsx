@@ -320,7 +320,7 @@ function PeriodChart({
   onSelectDay,
 }: {
   entries: TimelineEntry[];
-  onSelectDay?: (day: string) => void;
+  onSelectDay?: ((day: string) => void) | undefined;
 }) {
   const periods = entries
     .filter((e) => e.kind === "PERIOD" && typeof e.row["period_start"] === "string")
