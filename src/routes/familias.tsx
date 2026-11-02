@@ -7,7 +7,7 @@ import { PageShell } from "@/components/PageShell";
 import { PatientAvatar } from "@/components/PatientAvatar";
 import { PatientHistoryDialog } from "@/components/PatientHistory";
 import { useAuth } from "@/hooks/useAuth";
-import { useCanWritePatient, useIsAdmin } from "@/hooks/useRole";
+import { useCanWritePatient, useIsAdmin, useIsGuardian } from "@/hooks/useRole";
 import type { Patient } from "@/hooks/usePatientData";
 import { formatDay } from "@/lib/logs";
 
@@ -39,20 +39,21 @@ function FamiliesPage() {
   const [history, setHistory] = useState<Patient | null>(null);
   const { user } = useAuth();
   const { canOpenAdminPanel } = useIsAdmin(user?.id);
+  const { isGuardian, loading: guardianLoading } = useIsGuardian(user?.id);
 
   return (
     <PageShell>
       {({ userId, patients, loading }) => {
-        const list = ids ? patients.filter((p) => ids.has(p.id)) : [];
+        const list = isGuardian ? patients : ids ? patients.filter((p) => ids.has(p.id)) : [];
 
         return (
           <>
             <div className="flex items-start gap-2">
               <div className="min-w-0 flex-1">
-                <h1 className="text-2xl leading-tight sm:text-3xl">Familias</h1>
-                <p className="mt-1 text-[14px] text-ink-soft">
+                <h1 className="text-2xl leading-tight sm:text-3xl">{isGuardian ? "Mi familia" : "Familias"}</h1>
+                {!isGuardian && !guardianLoading && <p className="mt-1 text-[14px] text-ink-soft">
                   Elige una familia para ver únicamente sus personas y su historial.
-                </p>
+                </p>}
               </div>
               <Link
                 to="/"
@@ -65,7 +66,7 @@ function FamiliesPage() {
 
             {loading && <div className="card-note mt-4 h-24 animate-pulse" />}
 
-            <div className="mt-4">
+            {!isGuardian && !guardianLoading && <div className="mt-4">
               <FamilySearch
                 patients={patients}
                 isAdmin={canOpenAdminPanel}
@@ -76,15 +77,15 @@ function FamiliesPage() {
                   setHistory(null);
                 }}
               />
-            </div>
+            </div>}
 
-            {family === "all" ? (
+            {guardianLoading ? null : !isGuardian && family === "all" ? (
               <p className="card-note p-4 text-[14px] text-ink-soft">
                 Todavía no has elegido una familia.
               </p>
             ) : list.length === 0 ? (
               <p className="card-note p-4 text-[14px] text-ink-soft">
-                Esta familia no tiene personas visibles para ti.
+                {isGuardian ? "Todavía no tienes personas en tu familia." : "Esta familia no tiene personas visibles para ti."}
               </p>
             ) : (
               <div className="grid gap-2">

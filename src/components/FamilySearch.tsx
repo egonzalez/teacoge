@@ -4,6 +4,8 @@ import { Search, Users } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { roleIdentity } from "@/lib/roles";
+import { useAuth } from "@/hooks/useAuth";
+import { useIsGuardian } from "@/hooks/useRole";
 
 
 /** Buscador de madres y padres para terapeutas, docentes y administradores. */
@@ -19,11 +21,13 @@ export function FamilySearch({
   onChange: (ownerId: string, patientIds: Set<string> | null) => void;
 }) {
   const [term, setTerm] = useState("");
+  const { user } = useAuth();
+  const { isGuardian, loading: guardianLoading } = useIsGuardian(user?.id);
   const patientIds = patients.map((p) => p.id);
 
   const query = useQuery({
     queryKey: ["family-access", patientIds.slice().sort().join(","), isAdmin],
-    enabled: patientIds.length > 0,
+    enabled: patientIds.length > 0 && !guardianLoading && !isGuardian,
     queryFn: async () => {
       const accessByOwner = new Map<string, Set<string>>();
       const add = (uid: string, pid: string) => {
@@ -75,15 +79,17 @@ export function FamilySearch({
 
   // Si cambian los datos, refresca el conjunto de personas de la familia elegida.
   useEffect(() => {
-    if (value !== "all" && accessByOwner) {
+    if (!isGuardian && !guardianLoading && value !== "all" && accessByOwner) {
       onChange(value, accessByOwner.get(value) ?? new Set());
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [accessByOwner, value]);
+  }, [accessByOwner, value, isGuardian, guardianLoading]);
 
   const list = (data?.families ?? []).filter(
     (f) => !term.trim() || f.label.toLowerCase().includes(term.trim().toLowerCase()),
   );
+
+  if (guardianLoading || isGuardian) return null;
 
   return (
     <div className="mb-3 grid gap-2">
