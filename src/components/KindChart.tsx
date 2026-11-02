@@ -14,6 +14,7 @@ import {
 } from "recharts";
 
 import { KIND_LABEL, periodCycles, type LogKind, type TimelineEntry } from "@/lib/logs";
+import { behaviorChartSeries } from "@/lib/behaviorChart";
 import { SPHINCTER_CHART_SERIES, sphincterChartKey, sphincterChartSeries, type SphincterChartKey, type SphincterChartPoint } from "@/lib/sphincterChart";
 
 type SeriesPoint = { day: string; label: string; total: number; count?: number };
@@ -31,25 +32,7 @@ function toSeries(byDay: Map<string, number>, round?: (n: number) => number): Se
     .map(([day, total]) => ({ day, label: dayLabel(day), total: round ? round(total) : total }));
 }
 
-function crisisSeries(entries: TimelineEntry[]): SeriesPoint[] {
-  const sumByDay = new Map<string, number>();
-  const countByDay = new Map<string, number>();
-  for (const e of entries) {
-    if (e.kind !== "ABC") continue;
-    const day = e.at.slice(0, 10);
-    const raw = e.row["intensity"];
-    sumByDay.set(day, (sumByDay.get(day) ?? 0) + (typeof raw === "number" ? raw : 0));
-    countByDay.set(day, (countByDay.get(day) ?? 0) + 1);
-  }
-  return [...sumByDay.entries()]
-    .sort((a, b) => (a[0] < b[0] ? -1 : 1))
-    .map(([day, total]) => ({
-      day,
-      label: dayLabel(day),
-      total,
-      count: countByDay.get(day) ?? 0,
-    }));
-}
+const crisisSeries = behaviorChartSeries;
 
 function sleepSeries(entries: TimelineEntry[]): SeriesPoint[] {
   const byDay = new Map<string, number>();
@@ -224,15 +207,15 @@ export function KindChart({
     const p = props.payload[0]?.payload;
     if (!p) return null;
     return (
-      <div className="rounded-lg border border-white/10 bg-slate-900/95 px-3 py-2 text-[12px] text-white shadow-lg">
+      <div className="rounded-lg border border-border bg-card px-3 py-2 text-[12px] text-ink shadow-lg">
         <div className="font-semibold">{`Día ${p.label}`}</div>
         <div className="mt-1 flex items-center gap-1.5">
-          <span className="inline-block h-2 w-2 rounded-full bg-[var(--color-coral,#e0584f)]" />
-          <span>{`Intensidad total: ${p.total}`}</span>
+          <span className="inline-block h-2 w-2 rounded-full bg-behavior-level" />
+          <span>{`Suma de niveles: ${p.total}`}</span>
         </div>
         <div className="mt-0.5 flex items-center gap-1.5">
-          <span className="inline-block h-2 w-2 rounded-full bg-sky-400" />
-          <span>{`Conductas: ${p.count ?? 0}`}</span>
+          <span className="inline-block h-2 w-2 rounded-full bg-behavior-count" />
+          <span>{`Total de conductas: ${p.count ?? 0}`}</span>
         </div>
       </div>
     );
@@ -241,7 +224,7 @@ export function KindChart({
   return (
     <div className="mt-2">
       <p className="text-[13px] text-ink-soft">
-        {chart.desc} Pulsa un día para ver sus registros.
+        {isCrisis ? "Suma de niveles y total de conductas por día." : `${chart.desc} Pulsa un día para ver sus registros.`}
       </p>
       <div className="mt-2 h-64 w-full">
         {ready && (
@@ -266,11 +249,14 @@ export function KindChart({
                 <Line
                   type="monotone"
                   dataKey="total"
-                  stroke="var(--color-coral, #e0584f)"
+                  name={isCrisis ? "Suma de niveles" : chart.unit}
+                  stroke={isCrisis ? "var(--color-behavior-level)" : "var(--color-coral)"}
                   strokeWidth={3}
                   dot={{ r: 4, cursor: "pointer" }}
                   activeDot={{ r: 6, cursor: "pointer" }}
                 />
+                {isCrisis && <Line type="monotone" dataKey="count" name="Total de conductas" stroke="var(--color-behavior-count)" strokeWidth={3} dot={{ r: 4, cursor: "pointer" }} activeDot={{ r: 6, cursor: "pointer" }} />}
+                {isCrisis && <Legend wrapperStyle={{ fontSize: 12 }} formatter={(value: string) => <span className="text-ink">{value}</span>} />}
               </LineChart>
             ) : (
               <BarChart
@@ -317,7 +303,7 @@ const FLOW_TEXT: Record<string, string> = { LIGHT: "Leve", MEDIUM: "Moderado", H
 const PHASE_TEXT: Record<string, string> = { START: "Inicio", MIDDLE: "Día del medio", END: "Final" };
 const PHASE_COLOR: Record<string, string> = {
   START: "var(--color-mint, #2fae7a)",
-  MIDDLE: "var(--color-berry, #c2417a)",
+  MIDDLE: "var(--color-period-flow)",
   END: "var(--color-sky, #3a8fd8)",
 };
 
@@ -353,7 +339,7 @@ function PeriodChart({
   const PhaseDot = (props: { cx?: number; cy?: number; payload?: PeriodPoint }) => {
     const { cx, cy, payload } = props;
     if (cx === undefined || cy === undefined || !payload) return <g />;
-    const color = PHASE_COLOR[payload.phase] ?? "var(--color-berry, #c2417a)";
+    const color = PHASE_COLOR[payload.phase] ?? "var(--color-period-flow)";
     const big = payload.phase === "START" || payload.phase === "END";
     return (
       <g style={{ cursor: "pointer" }}>
@@ -394,7 +380,7 @@ function PeriodChart({
       )}
       <div className="mt-2 flex flex-wrap gap-3 text-[11px] font-bold text-ink-soft">
         <span className="flex items-center gap-1"><span className="size-3 rounded-full bg-mint" /> Inicio</span>
-        <span className="flex items-center gap-1"><span className="size-3 rounded-full bg-berry" /> Día del medio</span>
+        <span className="flex items-center gap-1"><span className="size-3 rounded-full bg-period-flow" /> Día del medio</span>
         <span className="flex items-center gap-1"><span className="size-3 rounded-full bg-sky" /> Final</span>
       </div>
       <div className="mt-2 h-64 w-full">
@@ -418,7 +404,7 @@ function PeriodChart({
                 tickFormatter={(v: number) => ["Sin indicar", "Leve", "Moderado", "Abundante"][v] ?? ""}
               />
               <Tooltip content={tooltip} />
-              <Line type="monotone" dataKey="level" stroke="var(--color-berry, #c2417a)" strokeWidth={3} dot={<PhaseDot />} activeDot={false} />
+              <Line type="monotone" dataKey="level" stroke="var(--color-period-flow)" strokeWidth={3} dot={<PhaseDot />} activeDot={false} />
             </LineChart>
           </ResponsiveContainer>
         )}
@@ -518,7 +504,7 @@ export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: T
               ))}
               {kinds.includes("ABC") && <Bar dataKey="ABC" name="Conductas (nº)" fill="var(--color-berry)" radius={[3, 3, 0, 0]} />}
               {kinds.includes("PERIOD") && (
-                <Line type="monotone" dataKey="PERIOD" name="Menstruación (sangrado 1-3)" stroke="var(--color-berry)" strokeOpacity={0.45} strokeWidth={3} connectNulls dot={{ r: 3, fill: "var(--color-berry)", fillOpacity: 0.45 }} />
+                <Line type="monotone" dataKey="PERIOD" name="Menstruación (sangrado 1-3)" stroke="var(--color-period-flow)" strokeWidth={3} connectNulls dot={{ r: 3, fill: "var(--color-period-flow)" }} />
               )}
             </ComposedChart>
           </ResponsiveContainer>

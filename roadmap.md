@@ -1,5 +1,8 @@
 # Tareas
 
+- [x] Mostrar suma de niveles y total diario de conductas en dos rojos pastel.
+- [x] Oscurecer el rojo del sangrado en la gráfica de Menstruación y en la conjunta.
+
 - [x] Mostrar todas las fichas del historial y patrones solo con el gráfico conjunto, conservando sus categorías.
 - [x] Diferenciar pis y caca en ambos gráficos, conservando escapes marrones y sin escapes verdes.
 
