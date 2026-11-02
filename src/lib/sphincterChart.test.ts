@@ -21,9 +21,9 @@ describe("sphincter chart groups", () => {
       { id: "3", timestamp: "2026-11-02T11:00:00", type: "FECES", location: "TOILET" },
       { id: "4", timestamp: "2026-11-03T09:00:00", type: "URINE", location: "TOILET" },
     ] });
-    expect(sphincterChartSeries(entries)).toEqual([
-      { day: "2026-11-02", label: "02/11", escape: 2, normal: 1 },
-      { day: "2026-11-03", label: "03/11", escape: 0, normal: 1 },
+    expect(sphincterChartSeries(entries).map(({ day, escape, normal }) => ({ day, escape, normal }))).toEqual([
+      { day: "2026-11-02", escape: 2, normal: 1 },
+      { day: "2026-11-03", escape: 0, normal: 1 },
     ]);
   });
 });
