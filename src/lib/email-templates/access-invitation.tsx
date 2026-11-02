@@ -30,10 +30,10 @@ function AccessInvitation({
         <Container style={container}>
           <Text style={brand}>TEAcoge</Text>
           <Heading style={heading}>Te han invitado a TEAcoge</Heading>
-          <Text style={text}>{name}, te han invitado a acceder a {patientName}. Tu cuenta se creará únicamente cuando abras este enlace y establezcas tu contraseña.</Text>
+          <Text style={text}>{name}, te han invitado a acceder a {patientName}. Abre el enlace e introduce tu correo y el código de este mensaje. Después podrás establecer una contraseña y aceptar el acceso.</Text>
           <Text style={details}>Correo invitado: {recipientEmail}<br />Persona: {patientName}<br />Perfil: {profileLabel}<br />Permiso: {accessLevel}<br />Código: {invitationCode}</Text>
-          <Button href={activationUrl} style={button}>Crear contraseña y activar cuenta</Button>
-          <Text style={notice}>Este enlace es válido durante 7 días. La cuenta permanecerá inactiva hasta que abras el enlace y establezcas tu contraseña inicial.</Text>
+          <Button href={activationUrl} style={button}>Validar correo y establecer contraseña</Button>
+          <Text style={notice}>Este enlace es válido durante 7 días. El acceso solo se activa al validar el código y guardar la contraseña. Si ya tienes cuenta, deberás establecer una contraseña nueva. No compartas este mensaje ni el código.</Text>
           <Text style={notice}>Este buzón se utiliza únicamente para enviar avisos y no recibe ni contesta correos.</Text>
         </Container>
       </Body>
@@ -43,12 +43,12 @@ function AccessInvitation({
 
 export const template = {
   component: AccessInvitation,
-  subject: (data: Record<string, any>) => `TEAcoge · ${data["patientName"] ?? "Invitación"} · código ${data["invitationCode"] ?? "nuevo"}`,
+  subject: "TEAcoge · Valida tu invitación",
   displayName: "Invitación de acceso",
   previewData: {
     name: "María",
     patientName: "Álex",
-    activationUrl: "https://appteacoge.teacoge.org/invitacion?code=123456",
+    activationUrl: "https://appteacoge.teacoge.org/invitacion?code=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     accessLevel: "Edición",
     profileLabel: "Terapeuta",
     recipientEmail: "maria@example.com",
