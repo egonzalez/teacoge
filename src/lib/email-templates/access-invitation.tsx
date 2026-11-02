@@ -25,7 +25,7 @@ function AccessInvitation({
   return (
     <Html lang="es" dir="ltr">
       <Head />
-      <Preview>Activa tu acceso a TEAcoge antes de 24 horas</Preview>
+      <Preview>Activa tu acceso a TEAcoge antes de 7 días</Preview>
       <Body style={main}>
         <Container style={container}>
           <Text style={brand}>TEAcoge</Text>
@@ -33,7 +33,7 @@ function AccessInvitation({
           <Text style={text}>{name}, te han invitado a acceder a {patientName}. Tu cuenta se creará únicamente cuando abras este enlace y establezcas tu contraseña.</Text>
           <Text style={details}>Correo invitado: {recipientEmail}<br />Persona: {patientName}<br />Perfil: {profileLabel}<br />Permiso: {accessLevel}<br />Código: {invitationCode}</Text>
           <Button href={activationUrl} style={button}>Crear contraseña y activar cuenta</Button>
-          <Text style={notice}>Este enlace es válido durante 24 horas. La cuenta permanecerá inactiva hasta que abras el enlace y establezcas tu contraseña inicial.</Text>
+          <Text style={notice}>Este enlace es válido durante 7 días. La cuenta permanecerá inactiva hasta que abras el enlace y establezcas tu contraseña inicial.</Text>
           <Text style={notice}>Este buzón se utiliza únicamente para enviar avisos y no recibe ni contesta correos.</Text>
         </Container>
       </Body>

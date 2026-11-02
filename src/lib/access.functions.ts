@@ -221,7 +221,7 @@ export const shareAccess = createServerFn({ method: "POST" })
       .ilike("email", email);
 
     // La invitación guarda el perfil otorgado y los permisos sobre la persona,
-    // y solo es válida durante 24 horas.
+    // y solo es válida durante 7 días.
     const { error } = await supabaseAdmin.from("patient_invites").insert({
       patient_id: data.patientId,
       code,

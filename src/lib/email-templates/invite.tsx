@@ -44,7 +44,7 @@ export const InviteEmail = ({
           Aceptar invitación y crear contraseña
         </Button>
         <Text style={text}>
-          <strong>Esta invitación solo es válida durante 24 horas</strong> desde
+          <strong>Esta invitación solo es válida durante 7 días</strong> desde
           el envío de este correo. Si caduca, pide una nueva a quien te invitó.
         </Text>
         <Text style={footer}>
