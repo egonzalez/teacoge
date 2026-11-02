@@ -70,10 +70,12 @@ export function AuthForm() {
           email: user.email ?? null,
           full_name: meta?.full_name ?? null,
           surname: meta?.surname ?? null,
-          role: (meta?.role as "FAMILY" | "THERAPIST" | "EDUCATOR" | "SUPPORT") ?? "FAMILY",
+          // Registro libre solo para madre/padre; el resto entra por invitación.
+          role: "FAMILY",
           relation: meta?.relation ?? null,
         },
-        { onConflict: "id" },
+        // No sobrescribe perfiles creados por invitación (docente, terapeuta, apoyo).
+        { onConflict: "id", ignoreDuplicates: true },
       );
       await savePendingAvatar(user.id, meta?.avatar_data);
     })().catch(() => toast.error("La cuenta está activa, pero no se pudo guardar la foto"));
