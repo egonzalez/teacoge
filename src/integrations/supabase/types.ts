@@ -129,6 +129,62 @@ export type Database = {
           },
         ]
       }
+      illness_logs: {
+        Row: {
+          created_at: string
+          created_by: string
+          fever: number | null
+          id: string
+          illness: string
+          illness_end: string | null
+          illness_start: string
+          latitude: number | null
+          longitude: number | null
+          medication: string | null
+          notes: string | null
+          patient_id: string
+          symptoms: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          fever?: number | null
+          id?: string
+          illness: string
+          illness_end?: string | null
+          illness_start: string
+          latitude?: number | null
+          longitude?: number | null
+          medication?: string | null
+          notes?: string | null
+          patient_id: string
+          symptoms?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          fever?: number | null
+          id?: string
+          illness?: string
+          illness_end?: string | null
+          illness_start?: string
+          latitude?: number | null
+          longitude?: number | null
+          medication?: string | null
+          notes?: string | null
+          patient_id?: string
+          symptoms?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "illness_logs_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       meal_logs: {
         Row: {
           amount_eaten_percentage: number | null
@@ -237,6 +293,7 @@ export type Database = {
       }
       medication_plan: {
         Row: {
+          administration_route: string | null
           created_at: string
           created_by: string
           dose: string | null
@@ -251,6 +308,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          administration_route?: string | null
           created_at?: string
           created_by?: string
           dose?: string | null
@@ -265,6 +323,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          administration_route?: string | null
           created_at?: string
           created_by?: string
           dose?: string | null
@@ -506,8 +565,10 @@ export type Database = {
           id: string
           latitude: number | null
           longitude: number | null
+          mood: string | null
           notes: string | null
           pain: number | null
+          pain_medication: string | null
           patient_id: string
           period_end: string | null
           period_start: string
@@ -520,8 +581,10 @@ export type Database = {
           id?: string
           latitude?: number | null
           longitude?: number | null
+          mood?: string | null
           notes?: string | null
           pain?: number | null
+          pain_medication?: string | null
           patient_id: string
           period_end?: string | null
           period_start?: string
@@ -534,8 +597,10 @@ export type Database = {
           id?: string
           latitude?: number | null
           longitude?: number | null
+          mood?: string | null
           notes?: string | null
           pain?: number | null
+          pain_medication?: string | null
           patient_id?: string
           period_end?: string | null
           period_start?: string
