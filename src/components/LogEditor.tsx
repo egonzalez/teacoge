@@ -31,6 +31,15 @@ const FIELDS: Record<LogKind, Field[]> = {
     { name: "medication", label: "Medicación administrada", type: "text" },
     { name: "notes", label: "Notas", type: "textarea" },
   ],
+  ILLNESS: [
+    { name: "illness", label: "Enfermedad (resfriado, gastroenteritis…)", type: "text", required: true },
+    { name: "illness_start", label: "Día de inicio", type: "datetime", required: true },
+    { name: "illness_end", label: "Día final (si ya ha terminado)", type: "datetime" },
+    { name: "fever", label: "Fiebre (ºC)", type: "number", min: 30, max: 45 },
+    { name: "symptoms", label: "Síntomas", type: "textarea" },
+    { name: "medication", label: "Medicamentos tomados", type: "textarea" },
+    { name: "notes", label: "Notas", type: "textarea" },
+  ],
   ABC: [
     { name: "timestamp", label: "Fecha y hora", type: "datetime", required: true },
     {
@@ -145,6 +154,21 @@ const FIELDS: Record<LogKind, Field[]> = {
       ],
     },
     { name: "pain", label: "Dolor (0-5)", type: "number", min: 0, max: 5 },
+    {
+      name: "mood",
+      label: "Estado de ánimo",
+      type: "select",
+      options: [
+        { value: "", label: "Sin indicar" },
+        { value: "Tranquila", label: "Tranquila" },
+        { value: "Contenta", label: "Contenta" },
+        { value: "Triste", label: "Triste" },
+        { value: "Irritable", label: "Irritable" },
+        { value: "Ansiosa", label: "Ansiosa" },
+        { value: "Cansada", label: "Cansada" },
+      ],
+    },
+    { name: "pain_medication", label: "Medicamento para el dolor", type: "text" },
     { name: "notes", label: "Notas", type: "textarea" },
   ],
 };
@@ -156,7 +180,7 @@ function initialValues(kind: LogKind, entry?: TimelineEntry) {
     if (field.type === "datetime") {
       values[field.name] = entry
         ? toInputValue(raw)
-        : field.name === "sleep_end" || field.name === "period_end"
+        : field.name === "sleep_end" || field.name === "period_end" || field.name === "illness_end"
           ? ""
           : toInputValue(new Date().toISOString());
     } else if (raw === null || raw === undefined) {

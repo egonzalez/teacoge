@@ -166,6 +166,12 @@ export const CHARTS: Record<
     desc: "Fiebre máxima registrada cada día.",
     type: "line",
   },
+  ILLNESS: {
+    series: (e) => countSeries(e, "ILLNESS"),
+    unit: "Registros",
+    desc: "Número de enfermedades registradas por día de inicio.",
+    type: "bar",
+  },
   PICTOGRAM: {
     series: (e) => countSeries(e, "PICTOGRAM"),
     unit: "Selecciones",

@@ -20,6 +20,7 @@ const TABLES = [
   "sphincter_logs",
   "period_logs",
   "health_logs",
+  "illness_logs",
   "wellbeing_logs",
 ];
 

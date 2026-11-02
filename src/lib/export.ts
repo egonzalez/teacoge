@@ -86,6 +86,8 @@ export function buildSheets(entries: TimelineEntry[]): Sheet[] {
         Fin: dateTime(str(e.row["period_end"])),
         Sangrado: PERIOD_FLOW[str(e.row["flow"])] ?? "",
         Dolor: val(e.row["pain"]),
+        "Estado de ánimo": str(e.row["mood"]),
+        "Medicamento para el dolor": str(e.row["pain_medication"]),
         Notas: str(e.row["notes"]),
       })),
     },
@@ -95,6 +97,18 @@ export function buildSheets(entries: TimelineEntry[]): Sheet[] {
         "Fecha y hora": dateTime(e.at),
         "Fiebre (ºC)": val(e.row["fever"]),
         "Medicación administrada": str(e.row["medication"]),
+        Notas: str(e.row["notes"]),
+      })),
+    },
+    {
+      kind: "ILLNESS",
+      rows: of("ILLNESS").map((e) => ({
+        Enfermedad: str(e.row["illness"]),
+        Inicio: dateTime(str(e.row["illness_start"])),
+        Fin: dateTime(str(e.row["illness_end"])),
+        "Fiebre (ºC)": val(e.row["fever"]),
+        Síntomas: str(e.row["symptoms"]),
+        "Medicamentos tomados": str(e.row["medication"]),
         Notas: str(e.row["notes"]),
       })),
     },
@@ -111,12 +125,20 @@ export function buildSheets(entries: TimelineEntry[]): Sheet[] {
   return sheets.filter((s) => s.rows.length > 0);
 }
 
+type XLSXModule = typeof import("xlsx");
+/** Hoja con el nombre de la persona arriba y la tabla debajo. */
+function withTitle(XLSX: XLSXModule, title: string, rows: Record<string, string>[]) {
+  const ws = XLSX.utils.aoa_to_sheet([[title], [`Generado el ${new Date().toLocaleDateString("es-ES")}`], []]);
+  XLSX.utils.sheet_add_json(ws, rows, { origin: "A4" });
+  return ws;
+}
+
 export function fileBase(patientName: string) {
   const day = new Date().toISOString().slice(0, 10);
   return `TEAcoge-${patientName.replace(/\s+/g, "-")}-${day}`;
 }
 
-async function buildExcelBlob(entries: TimelineEntry[]) {
+async function buildExcelBlob(patientName: string, entries: TimelineEntry[]) {
   const sheets = buildSheets(entries);
   if (!sheets.length) throw new Error("No hay registros que exportar");
   const XLSX = await import("xlsx");
@@ -124,7 +146,7 @@ async function buildExcelBlob(entries: TimelineEntry[]) {
   for (const sheet of sheets) {
     XLSX.utils.book_append_sheet(
       book,
-      XLSX.utils.json_to_sheet(sheet.rows),
+      withTitle(XLSX, `${patientName} · ${KIND_LABEL[sheet.kind]}`, sheet.rows),
       KIND_LABEL[sheet.kind].slice(0, 31),
     );
   }
@@ -184,7 +206,7 @@ export async function buildExportFile(
   entries: TimelineEntry[],
 ) {
   const blob =
-    format === "excel" ? await buildExcelBlob(entries) : await buildPdfBlob(patientName, entries);
+    format === "excel" ? await buildExcelBlob(patientName, entries) : await buildPdfBlob(patientName, entries);
   const name = `${fileBase(patientName)}.${format === "excel" ? "xlsx" : "pdf"}`;
   return { blob, name };
 }
@@ -223,6 +245,7 @@ type MedPlanRow = {
   medication_name: string;
   dose: string | null;
   schedule_time: string | null;
+  administration_route?: string | null;
   start_date: string | null;
   end_date: string | null;
   side_effects: string | null;
@@ -234,6 +257,7 @@ const planRows = (rows: MedPlanRow[]) =>
     Medicamento: r.medication_name,
     Cantidad: r.dose ?? "",
     Hora: r.schedule_time ?? "",
+    "Cómo se administra": r.administration_route ?? "",
     Alta: r.start_date ? new Date(`${r.start_date}T12:00:00`).toLocaleDateString("es-ES") : "",
     Retirada: r.end_date ? new Date(`${r.end_date}T12:00:00`).toLocaleDateString("es-ES") : "",
     "Efectos secundarios": r.side_effects ?? "",
@@ -265,8 +289,12 @@ export async function exportMedicationPlan(
   if (format === "excel") {
     const XLSX = await import("xlsx");
     const book = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet([head, ...body]), "Cuadrante");
-    XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(planRows(rows)), "Detalle");
+    XLSX.utils.book_append_sheet(
+      book,
+      XLSX.utils.aoa_to_sheet([[`Medicación · ${patientName}`], [`Generado el ${new Date().toLocaleDateString("es-ES")}`], [], head, ...body]),
+      "Cuadrante",
+    );
+    XLSX.utils.book_append_sheet(book, withTitle(XLSX, `Medicación · ${patientName}`, planRows(rows)), "Detalle");
     const data = XLSX.write(book, { type: "array", bookType: "xlsx" }) as ArrayBuffer;
     download(
       new Blob([data], {
@@ -322,7 +350,7 @@ export async function exportMedicationPlan(
     y += 14;
     doc.setFont("helvetica", "normal");
     doc.setFontSize(9);
-    const detail = `Cantidad: ${row.Cantidad || "—"} · Hora: ${row.Hora || "—"} · Alta: ${row.Alta || "—"} · Retirada: ${row.Retirada || "—"} · Efectos: ${row["Efectos secundarios"] || "—"} · Notas: ${row.Notas || "—"}`;
+    const detail = `Cantidad: ${row.Cantidad || "—"} · Hora: ${row.Hora || "—"} · Vía: ${row["Cómo se administra"] || "—"} · Alta: ${row.Alta || "—"} · Retirada: ${row.Retirada || "—"} · Efectos: ${row["Efectos secundarios"] || "—"} · Notas: ${row.Notas || "—"}`;
     for (const part of doc.splitTextToSize(detail, pageWidth - margin * 2) as string[]) {
       doc.text(part, margin, y);
       y += 12;
