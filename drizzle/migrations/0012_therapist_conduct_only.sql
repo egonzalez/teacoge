@@ -1,0 +1,8 @@
+CREATE OR REPLACE FUNCTION public.is_therapist_profile() RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$ SELECT EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'THERAPIST'::public.app_role); $$;
+REVOKE ALL ON FUNCTION public.is_therapist_profile() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.is_therapist_profile() TO authenticated, service_role;
+DO $$ DECLARE t text; BEGIN FOREACH t IN ARRAY ARRAY['sleep_logs','meal_logs','sphincter_logs','medication_logs','period_logs','pictogram_logs','health_logs','illness_logs','wellbeing_logs','medication_plan','reminders','patient_pictograms','visual_supports'] LOOP EXECUTE format('CREATE POLICY therapist_conduct_only ON public.%I AS RESTRICTIVE FOR ALL TO authenticated USING (NOT public.is_therapist_profile()) WITH CHECK (NOT public.is_therapist_profile())', t); END LOOP; END $$;
+CREATE POLICY illness_shared_read ON public.illness_logs FOR SELECT TO authenticated USING (private.can_read_patient(patient_id));
+CREATE POLICY medication_plan_shared_read ON public.medication_plan FOR SELECT TO authenticated USING (private.can_read_patient(patient_id));
+CREATE POLICY abc_therapist_update ON public.abc_events FOR UPDATE TO authenticated USING (public.is_therapist_profile() AND private.can_write_patient(patient_id)) WITH CHECK (public.is_therapist_profile() AND private.can_write_patient(patient_id));
+CREATE POLICY therapist_patient_read_only ON public.patients AS RESTRICTIVE FOR UPDATE TO authenticated USING (NOT public.is_therapist_profile()) WITH CHECK (NOT public.is_therapist_profile());

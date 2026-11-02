@@ -191,6 +191,9 @@ export const processVoice = createServerFn({ method: "POST" })
       .parse(data),
   )
   .handler(async ({ data, context }) => {
+    const { data: profile, error: profileError } = await context.supabase.from("profiles").select("role").eq("id", context.userId).maybeSingle();
+    if (profileError) throw new Error(profileError.message);
+    const behaviorOnly = data.schoolMode || profile?.role === "THERAPIST";
     const names = data.patients.map((p) => p.name).filter(Boolean);
     const roster = names.length
       ? `\nPersonas registrables: ${names.join(", ")}. Si la frase menciona a una de ellas, añade el campo "person" con ese nombre exacto.`
@@ -213,7 +216,7 @@ export const processVoice = createServerFn({ method: "POST" })
     }
 
     const arr = (key: string) =>
-      (Array.isArray(parsed[key]) ? (parsed[key] as Record<string, unknown>[]) : []).slice(0, 5);
+      behaviorOnly && key !== "abc_events" ? [] : (Array.isArray(parsed[key]) ? (parsed[key] as Record<string, unknown>[]) : []).slice(0, 5);
 
     const supabase = context.supabase;
     const spoken = text(parsed["person"]);

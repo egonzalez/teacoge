@@ -150,17 +150,10 @@ export function patientKinds(
     sex?: string | null;
     enabled_kinds?: string[] | null;
   },
-  opts?: { isFamily?: boolean },
+  opts?: { isFamily?: boolean; isTherapist?: boolean },
 ): LogKind[] {
-  const female = patient?.sex === "FEMALE";
-  const chosen = patient?.enabled_kinds;
-  const base: LogKind[] = opts?.isFamily ? [...ALL_KINDS, "ILLNESS"] : ALL_KINDS;
-  return base.filter((kind) => {
-    if (kind === "ILLNESS") return true;
-    if (kind === "PERIOD" && !female) return false;
-    if (chosen && chosen.length > 0) return chosen.includes(kind);
-    return true;
-  });
+  void patient;
+  return opts?.isTherapist ? ["ABC"] : [...ALL_KINDS, "ILLNESS"];
 }
 
 export const SPHINCTER_TYPE: Record<string, string> = { URINE: "Pipí", FECES: "Caca" };

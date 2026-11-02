@@ -2,6 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
 import { buildTimeline, type TimelineEntry } from "@/lib/logs";
+import { useAuth } from "@/hooks/useAuth";
+import { useProfileIdentity } from "@/hooks/useRole";
 
 export type HistoryEntry = TimelineEntry & { patientId: string };
 
@@ -20,12 +22,14 @@ const TABLES = [
 type Row = Record<string, unknown>;
 
 export function useAllLogs(enabled: boolean) {
+  const { user } = useAuth();
+  const { role, loading: roleLoading } = useProfileIdentity(user?.id);
   return useQuery({
-    queryKey: ["history"],
-    enabled,
+    queryKey: ["history", role],
+    enabled: enabled && !roleLoading,
     queryFn: async (): Promise<HistoryEntry[]> => {
       const results = await Promise.all(
-        TABLES.map((t) => supabase.from(t).select("*").limit(2000)),
+        TABLES.map((t) => role === "THERAPIST" && t !== "abc_events" ? Promise.resolve({ data: [], error: null }) : supabase.from(t).select("*").limit(2000)),
       );
       for (const res of results) if (res.error) throw new Error(res.error.message);
 

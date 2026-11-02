@@ -16,3 +16,4 @@
 - PictogramBoard is shared by the visual-supports section and the existing pictogram URL so both preserve the same patient selection and editing behavior.
 - Person selection from the user menu navigates to the home route with a validated patient search parameter; AppShell resolves it only against accessible patients so selection survives route changes without opening an unrelated person.
 - Dated reminders reuse the existing reminders store and browser alarm loop; a scheduled date makes an alert one-time while null dates preserve existing recurring medication reminders. Closed-app push delivery is not implemented.
+- Therapist category access is enforced by restrictive database policies and authenticated voice role checks; log caches are role-keyed and therapist mode filters exports so hidden records cannot be reused from earlier views.

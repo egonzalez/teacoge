@@ -124,11 +124,12 @@ export function UserMenu({
 
             <div className="mt-4 grid gap-2">
               <button
-                onClick={() => setMode(schoolMode ? "complete" : "school")}
+                onClick={() => setMode(schoolMode ? "complete" : "therapist")}
+                disabled={role === "THERAPIST"}
                 className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-left text-[14px] font-bold"
               >
                 <School className="size-4 text-mint" />
-                {schoolMode ? "Salir del modo colegio" : "Entrar en modo colegio"}
+                {role === "THERAPIST" ? "Modo terapeuta" : schoolMode ? "Salir del modo terapeuta" : "Entrar en modo terapeuta"}
               </button>
 
               <Link
@@ -140,23 +141,23 @@ export function UserMenu({
                 Familias
               </Link>
 
-              <Link
+              {role !== "THERAPIST" && <Link
                 to="/apoyos"
                 onClick={() => setOpen(false)}
                 className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-[14px] font-bold"
               >
                 <Clock className="size-4 text-coral" />
                 Apoyos visuales
-              </Link>
+              </Link>}
 
-              <Link
+              {role !== "THERAPIST" && <Link
                 to="/recordatorios"
                 onClick={() => setOpen(false)}
                 className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-[14px] font-bold"
               >
                 <Clock className="size-4 text-mint" />
                 Recordatorios
-              </Link>
+              </Link>}
 
               <Link
                 to="/perfil"

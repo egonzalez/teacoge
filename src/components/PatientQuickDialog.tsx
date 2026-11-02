@@ -20,6 +20,7 @@ import { RemindersDialog } from "@/components/Reminders";
 import { PictogramsDialog } from "@/components/Pictograms";
 
 import type { Patient } from "@/hooks/usePatientData";
+import { useProfileIdentity } from "@/hooks/useRole";
 
 export function PatientQuickDialog({
   patient,
@@ -49,6 +50,8 @@ export function PatientQuickDialog({
   const [sharing, setSharing] = useState(false);
   const [alerts, setAlerts] = useState(false);
   const [board, setBoard] = useState(false);
+  const { role } = useProfileIdentity(currentUserId ?? undefined);
+  const therapist = role === "THERAPIST";
   // Quien creó a la persona y los administradores pueden dar accesos.
   const owner = patient.created_by === currentUserId || isAdmin;
 
@@ -88,10 +91,10 @@ export function PatientQuickDialog({
                 onClick={() => setEditing(true)}
                 className="flex items-center justify-center gap-1.5 rounded-xl bg-cream px-2 py-2.5 text-[13px] font-bold"
               >
-                {canWrite ? <Pencil className="size-3.5" /> : <Eye className="size-3.5" />}
-                {canWrite ? "Editar" : "Ver ficha"}
+                {canWrite && !therapist ? <Pencil className="size-3.5" /> : <Eye className="size-3.5" />}
+                {canWrite && !therapist ? "Editar" : "Ver ficha"}
               </button>
-              {canManage && !schoolMode && (
+              {!therapist && !schoolMode && (
                 <button
                   type="button"
                   onClick={() => setMeds(true)}
@@ -101,7 +104,7 @@ export function PatientQuickDialog({
                   Medicación
                 </button>
               )}
-              {!schoolMode && <button
+              {<button
                 type="button"
                 onClick={() => setHistory(true)}
                 className="flex items-center justify-center gap-1.5 rounded-xl bg-cream px-2 py-2.5 text-[13px] font-bold"
@@ -109,22 +112,22 @@ export function PatientQuickDialog({
                 <HistoryIcon className="size-3.5" />
                 Historial
               </button>}
-              <button
+              {!therapist && <button
                 type="button"
                 onClick={() => setAlerts(true)}
                 className="flex items-center justify-center gap-1.5 rounded-xl bg-cream px-2 py-2.5 text-[13px] font-bold"
               >
                 <BellRing className="size-3.5" />
                 Recordatorios
-              </button>
-              <button
+              </button>}
+              {!therapist && <button
                 type="button"
                 onClick={() => setBoard(true)}
                 className="flex items-center justify-center gap-1.5 rounded-xl bg-cream px-2 py-2.5 text-[13px] font-bold"
               >
                 <Grid2x2 className="size-3.5" />
                 Pictogramas
-              </button>
+              </button>}
               {canManage && owner ? (
                 <button
                   type="button"
@@ -148,7 +151,7 @@ export function PatientQuickDialog({
         <PatientForm
           patient={patient}
           canDelete={false}
-          readOnly={!canWrite}
+          readOnly={!canWrite || therapist}
           lockIdentity={!canManage}
           onClose={() => setEditing(false)}
           onSelect={onSelect}

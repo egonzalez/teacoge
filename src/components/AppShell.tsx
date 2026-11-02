@@ -102,7 +102,7 @@ export function AppShell({
   return (
     <ExportProvider
       value={
-        patient ? { patientName: patient.first_name, entries: logs.data?.entries ?? [] } : null
+        patient ? { patientName: patient.first_name, entries: (logs.data?.entries ?? []).filter((entry) => !schoolMode || entry.kind === "ABC") } : null
       }
     >
     <div className={contrast ? "tea-contrast min-h-dvh" : "min-h-dvh"}>

@@ -57,7 +57,7 @@ function LogsPage() {
   const { isGuardian } = useIsGuardian(user?.id);
   const { role } = useProfileIdentity(user?.id);
   const { schoolMode } = useAppMode();
-  const canEditExisting = isAdmin || isGuardian;
+  const canEditExisting = isAdmin || isGuardian || role === "THERAPIST";
   const showFamilyFilter = canOpenAdminPanel;
   const [term, setTerm] = useState("");
   const [editing, setEditing] = useState<{ kind: LogKind; entry?: TimelineEntry } | null>(null);
@@ -80,8 +80,8 @@ function LogsPage() {
   return (
     <AppShell requestedPatientId={requestedPatientId}>
       {({ patient, patients, logs, loading, selectPatient, canWrite, familyFilter, familyPatients, onFamilyChange }) => {
-        const entries = logs?.entries ?? [];
-        const KINDS = patientKinds(patient, { isFamily: role === "FAMILY" }).filter((kind) => !schoolMode || ["ABC", "SLEEP", "PERIOD"].includes(kind));
+        const entries = (logs?.entries ?? []).filter((entry) => !schoolMode || entry.kind === "ABC");
+        const KINDS = patientKinds(patient, { isFamily: role === "FAMILY", isTherapist: schoolMode });
         const visiblePatients =
           familyFilter === "all" || !familyPatients
             ? patients
@@ -160,7 +160,7 @@ function LogsPage() {
                   const monthEntries = entries.filter(
                     (e) =>
                       new Date(e.at).getTime() >= from &&
-                      ["ABC", "SLEEP", "PERIOD"].includes(e.kind),
+                      e.kind === "ABC",
                   );
                   setReporting(true);
                   try {
@@ -325,7 +325,7 @@ function LogsPage() {
               <PatientQuickDialog
                 patient={patient}
                 currentUserId={user?.id ?? null}
-                canManage={canEditExisting}
+                canManage={isAdmin || isGuardian}
                 canWrite={canWrite}
                 schoolMode={schoolMode}
                 isAdmin={isAdmin}

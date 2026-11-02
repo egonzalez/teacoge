@@ -3,6 +3,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
 import { buildTimeline, type TimelineEntry } from "@/lib/logs";
+import { useAuth } from "@/hooks/useAuth";
+import { useProfileIdentity } from "@/hooks/useRole";
 
 export type Patient = {
   id: string;
@@ -58,13 +60,16 @@ export type PatientLogs = {
 
 export function usePatientLogs(patientId: string | undefined) {
   const queryClient = useQueryClient();
+  const { user } = useAuth();
+  const { role, loading: roleLoading } = useProfileIdentity(user?.id);
+  const therapist = role === "THERAPIST";
 
   const query = useQuery({
-    queryKey: ["logs", patientId],
-    enabled: Boolean(patientId),
+    queryKey: ["logs", patientId, role],
+    enabled: Boolean(patientId) && !roleLoading,
     queryFn: async (): Promise<PatientLogs> => {
       const pick = (table: (typeof LOG_TABLES)[number]) =>
-        supabase.from(table).select("*").eq("patient_id", patientId ?? "").limit(500);
+        therapist && table !== "abc_events" ? Promise.resolve({ data: [], error: null }) : supabase.from(table).select("*").eq("patient_id", patientId ?? "").limit(500);
 
       const [abc, sph, meals, sleep, meds, period, pictograms, health, illness] = await Promise.all([
         pick("abc_events"),

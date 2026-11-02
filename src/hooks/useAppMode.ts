@@ -1,14 +1,21 @@
 import { useEffect, useState } from "react";
+import { useAuth } from "@/hooks/useAuth";
+import { useProfileIdentity } from "@/hooks/useRole";
 
-export type AppMode = "complete" | "school";
+export type AppMode = "complete" | "therapist";
 const KEY = "teacoge-app-mode";
 const EVENT = "teacoge-mode-change";
 
 export function useAppMode() {
+  const { user } = useAuth();
+  const { role } = useProfileIdentity(user?.id);
   const [mode, setMode] = useState<AppMode>("complete");
 
   useEffect(() => {
-    const read = () => setMode(window.localStorage.getItem(KEY) === "school" ? "school" : "complete");
+    const read = () => {
+      const saved = window.localStorage.getItem(KEY);
+      setMode(saved === "school" || saved === "therapist" ? "therapist" : "complete");
+    };
     read();
     window.addEventListener(EVENT, read);
     return () => window.removeEventListener(EVENT, read);
@@ -20,5 +27,6 @@ export function useAppMode() {
     window.dispatchEvent(new Event(EVENT));
   };
 
-  return { mode, setMode: update, schoolMode: mode === "school" };
+  const therapistMode = role === "THERAPIST" || mode === "therapist";
+  return { mode, setMode: update, therapistMode, schoolMode: therapistMode };
 }
