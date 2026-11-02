@@ -1,5 +1,7 @@
 # Tareas
 
+- [ ] Sustituir Rutinas por Recordatorios con fecha, hora, texto y aviso.
+
 - [x] Al pulsar el nombre en Personas, abrir la pantalla principal con los registros de esa persona.
 
 - [x] Añadir temporizador por casillas que se tachan según transcurre el tiempo establecido.

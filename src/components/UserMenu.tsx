@@ -150,12 +150,12 @@ export function UserMenu({
               </Link>
 
               <Link
-                to="/rutinas"
+                to="/recordatorios"
                 onClick={() => setOpen(false)}
                 className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-[14px] font-bold"
               >
                 <Clock className="size-4 text-mint" />
-                Rutinas diarias
+                Recordatorios
               </Link>
 
               <Link
