@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildTimeline } from "./logs";
-import { sphincterChartBucket, sphincterChartSeries } from "./sphincterChart";
+import { sphincterChartBucket, sphincterChartKey, sphincterChartSeries } from "./sphincterChart";
 
 describe("sphincter chart groups", () => {
   it("counts urine and fecal escapes together, including either accident marker", () => {
@@ -21,9 +21,15 @@ describe("sphincter chart groups", () => {
       { id: "3", timestamp: "2026-11-02T11:00:00", type: "FECES", location: "TOILET" },
       { id: "4", timestamp: "2026-11-03T09:00:00", type: "URINE", location: "TOILET" },
     ] });
-    expect(sphincterChartSeries(entries).map(({ day, escape, normal }) => ({ day, escape, normal }))).toEqual([
-      { day: "2026-11-02", escape: 2, normal: 1 },
-      { day: "2026-11-03", escape: 0, normal: 1 },
+    expect(sphincterChartSeries(entries).map(({ label, ...point }) => { void label; return point; })).toEqual([
+      { day: "2026-11-02", urineEscape: 1, fecesEscape: 1, urineNormal: 0, fecesNormal: 1 },
+      { day: "2026-11-03", urineEscape: 0, fecesEscape: 0, urineNormal: 1, fecesNormal: 0 },
     ]);
+  });
+  it("separates urine and feces in both accident groups", () => {
+    expect(sphincterChartKey({ type: "URINE", location: "ACCIDENT" })).toBe("urineEscape");
+    expect(sphincterChartKey({ type: "URINE", location: "TOILET" })).toBe("urineNormal");
+    expect(sphincterChartKey({ type: "FECES", initiative: "ACCIDENT" })).toBe("fecesEscape");
+    expect(sphincterChartKey({ type: "FECES", location: "TOILET" })).toBe("fecesNormal");
   });
 });
