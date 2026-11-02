@@ -5,13 +5,15 @@ import { toast } from "sonner";
 import { findPatterns } from "@/lib/patterns";
 import { exportSummaryPdf } from "@/lib/report";
 import { ExportDialog } from "@/components/ExportDialog";
-import { KindChart } from "@/components/KindChart";
+import { CombinedChart, KindChart } from "@/components/KindChart";
 import { LocationButton } from "@/components/LocationButton";
 import { ModalPortal } from "@/components/ModalPortal";
 import { SpanishDateInput } from "@/components/SpanishDateTimeInput";
 import { useAllLogs } from "@/hooks/useAllLogs";
 import { usePatients } from "@/hooks/usePatientData";
-import { KIND_ACCENT, KIND_LABEL, formatDay, formatTime, patientKinds, type LogKind } from "@/lib/logs";
+import { SPHINCTER_TONE_TILE, sphincterTone, KIND_ACCENT, KIND_LABEL, formatDay, formatTime, patientKinds, type LogKind } from "@/lib/logs";
+
+const HISTORY_KINDS: LogKind[] = ["PERIOD", "ABC", "SPHINCTER", "ILLNESS"];
 
 const PERIODS: { key: string; label: string; days: number | null }[] = [
   { key: "7", label: "7 días", days: 7 },
@@ -42,9 +44,8 @@ export function PatientHistoryDialog({
   const patients = usePatients(true);
   const KINDS = patientKinds((patients.data ?? []).find((p) => p.id === patientId), {
     isFamily,
-  }).filter(
-    (kind) => !schoolMode || ["ABC", "SLEEP", "PERIOD"].includes(kind),
-  );
+  }).filter((kind) => HISTORY_KINDS.includes(kind) && (!schoolMode || (kind !== "SPHINCTER" && kind !== "ILLNESS")));
+  const [combined, setCombined] = useState(false);
   const [period, setPeriod] = useState("30");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
@@ -97,6 +98,7 @@ export function PatientHistoryDialog({
 
   const open = (kind: LogKind, mode: "list" | "chart") => {
     setDay(null);
+    setCombined(false);
     if (openKind === kind && view === mode) {
       setOpenKind(null);
       return;
@@ -252,6 +254,24 @@ export function PatientHistoryDialog({
               })}
             </div>
 
+            {KINDS.length > 1 && (
+              <button
+                type="button"
+                onClick={() => { setCombined((c) => !c); setOpenKind(null); }}
+                className={`mt-2 flex w-full items-center justify-center gap-2 rounded-2xl py-2.5 text-[14px] font-bold ${combined ? "bg-coral text-coral-ink" : "bg-cream"}`}
+              >
+                <ChartIcon className="size-4" />
+                {combined ? "Ocultar gráfico conjunto" : `Ver ${KINDS.map((k) => KIND_LABEL[k]).join(", ")} en un mismo gráfico`}
+              </button>
+            )}
+
+            {combined && (
+              <div className="mt-3 rounded-2xl bg-canvas p-3">
+                <p className="text-[15px] font-extrabold">Gráfico conjunto</p>
+                <CombinedChart kinds={KINDS} entries={rows.filter((e) => KINDS.includes(e.kind))} />
+              </div>
+            )}
+
             {openKind && (
               <div className="mt-3 rounded-2xl bg-canvas p-3">
                 <p className="text-[15px] font-extrabold">
@@ -298,7 +318,7 @@ export function PatientHistoryDialog({
                                   className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2 rounded-xl bg-cream p-2.5"
                                 >
                                   <span
-                                    className={`grid size-9 place-items-center rounded-xl font-display text-sm font-semibold ${KIND_ACCENT[e.kind].tile}`}
+                                    className={`grid size-9 place-items-center rounded-xl font-display text-sm font-semibold ${e.kind === "SPHINCTER" ? SPHINCTER_TONE_TILE[sphincterTone(e.row)] : KIND_ACCENT[e.kind].tile}`}
                                   >
                                     {KIND_LABEL[e.kind][0]}
                                   </span>
@@ -321,7 +341,7 @@ export function PatientHistoryDialog({
               </div>
             )}
 
-            {!openKind && !logs.isLoading && (
+            {!openKind && !combined && !logs.isLoading && (
               <p className="mt-3 rounded-2xl bg-canvas p-4 text-[14px] text-ink-soft">
                 Elige una tarjeta para ver sus registros o su gráfico.
               </p>

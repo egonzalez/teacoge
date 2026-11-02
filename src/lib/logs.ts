@@ -163,6 +163,19 @@ export const SPHINCTER_INITIATIVE: Record<string, string> = {
   ACCIDENT: "accidente",
 };
 
+/** Color de un registro de esfínteres: escape de pipí rojo, pipí normal verde, caca marrón claro. */
+export function sphincterTone(row: Record<string, unknown>): "escape" | "normal" | "feces" {
+  if (row["type"] === "FECES") return "feces";
+  if (row["location"] === "ACCIDENT" || row["initiative"] === "ACCIDENT") return "escape";
+  return "normal";
+}
+
+export const SPHINCTER_TONE_TILE: Record<"escape" | "normal" | "feces", string> = {
+  escape: "bg-berry/20 text-berry",
+  normal: "bg-mint/20 text-mint",
+  feces: "bg-clay/25 text-clay",
+};
+
 export function formatTime(iso: string) {
   return new Date(iso).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
 }

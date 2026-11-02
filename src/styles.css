@@ -172,6 +172,7 @@
   --color-butter-ink: oklch(0.88 0.14 84);
   --color-mint: oklch(0.74 0.19 150);
   --color-sky: oklch(0.72 0.13 235);
+  --color-clay: oklch(0.68 0.09 60);
 }
 
 /* Modo claro: sobrescribe los tokens de color en el elemento raíz */
@@ -188,6 +189,7 @@ html.theme-light {
   --color-butter-ink: oklch(0.55 0.13 70);
   --color-mint: oklch(0.7 0.19 150);
   --color-sky: oklch(0.66 0.14 235);
+  --color-clay: oklch(0.66 0.09 60);
 }
 
 @layer base {
