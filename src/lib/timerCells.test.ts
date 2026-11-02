@@ -1,7 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { timerCells } from "./timerCells";
+import { timerCells, TIMER_PRESET_SECONDS } from "./timerCells";
 
 describe("temporizador de casillas", () => {
+  it("incluye 30 segundos en los tiempos rápidos", () => {
+    expect(TIMER_PRESET_SECONDS).toContain(30);
+    expect(timerCells(30, 30)).toHaveLength(6);
+  });
+  it("elimina el tiempo rápido de 15 minutos", () => {
+    expect(TIMER_PRESET_SECONDS).not.toContain(900);
+  });
+  it("elimina el tiempo rápido de 30 minutos", () => {
+    expect(TIMER_PRESET_SECONDS).not.toContain(1800);
+  });
   it("crea una casilla por cada 5 segundos establecidos", () => {
     expect(timerCells(60, 60)).toHaveLength(12);
     expect(timerCells(300, 300)).toHaveLength(60);

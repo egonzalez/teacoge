@@ -21,7 +21,7 @@ import { toast } from "sonner";
 
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
-import { timerCells } from "@/lib/timerCells";
+import { timerCells, TIMER_PRESET_SECONDS } from "@/lib/timerCells";
 import { speakPictogram } from "@/lib/pictogramSpeech";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -520,8 +520,6 @@ function SupportEditor({
   );
 }
 
-const PRESETS = [1, 2, 5, 10, 15, 30];
-
 export function VisualTimer() {
   const [display, setDisplay] = useState<"CIRCLE" | "CELLS">("CIRCLE");
   const [total, setTotal] = useState(5 * 60);
@@ -596,10 +594,10 @@ export function VisualTimer() {
         </button>
       </div>
       <div className="flex flex-wrap justify-center gap-1.5">
-        {PRESETS.map((m) => (
-          <button key={m} type="button" onClick={() => set(m)} className={total === m * 60 ? "chip-filter chip-filter-active" : "chip-filter"}>
-            {m} min
-          </button>
+        {TIMER_PRESET_SECONDS.map((seconds) => (
+          <Button key={seconds} type="button" variant="ghost" size="sm" onClick={() => set(seconds / 60)} aria-pressed={total === seconds} className={total === seconds ? "chip-filter chip-filter-active" : "chip-filter"}>
+            {seconds < 60 ? `${seconds} s` : `${seconds / 60} min`}
+          </Button>
         ))}
       </div>
       <div className="flex items-center gap-2">
