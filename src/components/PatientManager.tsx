@@ -151,7 +151,7 @@ export function PatientsDialog({
               {visiblePatients.map((p) => {
                 const on = p.id === selectedId;
                 const owner = p.created_by === currentUserId;
-                const canEdit = canWriteFor(p);
+                const canEdit = role !== "THERAPIST" && canWriteFor(p);
                 const areas = parseSensory(p.sensory_difficulties);
                 const behaviors = parseBehaviors(p.behaviors);
                 return (
@@ -292,7 +292,7 @@ export function PatientsDialog({
         <PatientForm
           patient={editing === "new" ? null : editing}
           canDelete={editing !== "new" && (editing.created_by === currentUserId || canManage)}
-          readOnly={editing !== "new" && !canWriteFor(editing)}
+              readOnly={editing !== "new" && (role === "THERAPIST" || !canWriteFor(editing))}
           lockIdentity={editing !== "new" && !canManage}
           onClose={() => setEditing(null)}
           onSelect={onSelect}

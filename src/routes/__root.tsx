@@ -178,7 +178,7 @@ function RootComponent() {
       queryClient,
       persister,
       maxAge: 1000 * 60 * 60 * 24 * 7,
-      buster: "teacoge-v3",
+      buster: "teacoge-v4-therapist",
     });
     const online = () => {
       toast.success("Conexión recuperada · sincronizando");
