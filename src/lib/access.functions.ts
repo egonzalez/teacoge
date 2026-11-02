@@ -233,7 +233,7 @@ export const shareAccess = createServerFn({ method: "POST" })
       can_write: data.canWrite,
       can_view_analytics: false,
       created_by: context.userId,
-      expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+      expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
     });
     if (error) throw new Error(error.message);
 

@@ -43,6 +43,13 @@
       "when": 1791907949980,
       "tag": "0005_supports_sequences_stories",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1793655954386,
+      "tag": "0006_realtime_access_invites",
+      "breakpoints": true
     }
   ]
 }
