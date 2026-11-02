@@ -246,7 +246,11 @@ export function UserMenu({
           currentUserId={currentUserId}
           canCreate={isGuardian || isAdmin}
           canManage={isGuardian || isAdmin}
-          onSelect={(id) => onSelectPatient?.(id)}
+          onSelect={(id) => {
+            onSelectPatient?.(id);
+            setPeople(false);
+            void navigate({ to: "/", search: { patient: id } });
+          }}
           onClose={() => setPeople(false)}
         />
       )}
