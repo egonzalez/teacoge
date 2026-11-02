@@ -131,13 +131,13 @@ function Supports({
         <h1 className="text-2xl font-bold sm:text-3xl">Apoyos visuales</h1>
         <p className="text-[13px] text-ink-soft">Para {patientName}. Se sincronizan con toda la familia.</p>
       </div>
-      <div className="flex gap-1.5 overflow-x-auto rounded-full bg-cream p-1">
+      <div className="flex flex-col gap-1.5 rounded-2xl bg-cream p-1">
         {tabs.map((t) => (
           <button
             key={t.id}
             type="button"
             onClick={() => setTab(t.id)}
-            className={`flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-[13px] font-bold transition ${
+            className={`flex w-full items-center justify-start gap-2 rounded-xl px-4 py-2.5 text-[14px] font-bold transition ${
               tab === t.id ? "bg-card shadow-sm" : "text-ink-soft"
             }`}
           >
@@ -381,6 +381,24 @@ function SupportEditor({
   const [steps, setSteps] = useState<Step[]>(initial.steps);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const [pickIdx, setPickIdx] = useState<number | null>(null);
+  const [q, setQ] = useState("");
+  const [results, setResults] = useState<number[]>([]);
+  const [searching, setSearching] = useState(false);
+
+  const searchPictos = async (term: string) => {
+    const t = term.trim();
+    if (!t) return;
+    setSearching(true);
+    try {
+      const r = await fetch(`https://api.arasaac.org/v1/pictograms/es/search/${encodeURIComponent(t)}`);
+      const data = r.ok ? ((await r.json()) as { _id: number }[]) : [];
+      setResults(data.slice(0, 36).map((d) => d._id));
+    } catch {
+      setResults([]);
+    }
+    setSearching(false);
+  };
 
   const add = async () => {
     const t = text.trim();
@@ -424,7 +442,15 @@ function SupportEditor({
           {steps.map((st, i) => (
             <li key={i} className="flex items-center gap-2 rounded-xl bg-cream p-2">
               <span className="w-5 text-center text-[12px] font-bold text-ink-soft">{i + 1}</span>
-              {picto(st.arasaac_id) ? <img src={picto(st.arasaac_id)!} alt="" className="size-10 object-contain" /> : <div className="size-10" />}
+              <button
+                type="button"
+                onClick={() => { setPickIdx(i); setQ(st.text); void searchPictos(st.text); }}
+                aria-label="Cambiar pictograma"
+                title="Cambiar pictograma"
+                className="size-10 shrink-0 rounded-lg border border-dashed border-border bg-card"
+              >
+                {picto(st.arasaac_id) ? <img src={picto(st.arasaac_id)!} alt="" className="size-full object-contain" /> : <Plus className="mx-auto size-4 text-ink-soft" />}
+              </button>
               <input
                 value={st.text}
                 onChange={(e) => setSteps((s) => s.map((x, k) => (k === i ? { ...x, text: e.target.value } : x)))}
@@ -448,7 +474,46 @@ function SupportEditor({
             {busy ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}
           </button>
         </div>
-        <p className="text-[12px] text-ink-soft">El pictograma de ARASAAC se busca automáticamente.</p>
+        <p className="text-[12px] text-ink-soft">El pictograma de ARASAAC se busca automáticamente. Pulsa sobre él para cambiarlo.</p>
+        {pickIdx !== null && (
+          <div className="space-y-2 rounded-2xl border border-border bg-card p-3">
+            <div className="flex items-center justify-between">
+              <p className="text-[13px] font-bold">Elegir pictograma para el paso {pickIdx + 1}</p>
+              <button type="button" onClick={() => setPickIdx(null)} className="text-[12px] font-bold text-ink-soft">Cerrar</button>
+            </div>
+            <div className="flex gap-2">
+              <input
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && void searchPictos(q)}
+                placeholder="Buscar en ARASAAC"
+                className="min-w-0 flex-1 rounded-xl border border-border bg-background px-3 py-2 text-[14px]"
+              />
+              <button type="button" onClick={() => void searchPictos(q)} className="rounded-xl bg-cream px-3 text-[13px] font-bold">
+                {searching ? <Loader2 className="size-4 animate-spin" /> : "Buscar"}
+              </button>
+            </div>
+            {results.length === 0 && !searching ? (
+              <p className="text-[12px] text-ink-soft">Sin resultados.</p>
+            ) : (
+              <div className="grid max-h-64 grid-cols-4 gap-2 overflow-y-auto sm:grid-cols-6">
+                {results.map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => {
+                      setSteps((s) => s.map((x, k) => (k === pickIdx ? { ...x, arasaac_id: id } : x)));
+                      setPickIdx(null);
+                    }}
+                    className="rounded-xl border border-border bg-background p-1 hover:border-coral"
+                  >
+                    <img src={picto(id)!} alt="" loading="lazy" className="aspect-square w-full object-contain" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
         <button type="button" onClick={() => void save()} disabled={busy} className="w-full rounded-2xl bg-coral py-3 text-[14px] font-bold text-coral-ink">
           Guardar
         </button>
