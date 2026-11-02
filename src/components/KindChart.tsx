@@ -193,6 +193,7 @@ export function KindChart({
   useEffect(() => setReady(true), []);
 
   const chart = CHARTS[kind];
+  if (kind === "PERIOD") return <PeriodChart entries={entries} onSelectDay={onSelectDay} />;
   const data = chart.series(entries);
 
   const handlePoint = (payload: unknown) => {
@@ -295,6 +296,104 @@ export function KindChart({
           </ResponsiveContainer>
         )}
       </div>
+    </div>
+  );
+}
+
+const MOOD_EMOJI: Record<string, string> = {
+  Tranquila: "😌",
+  Contenta: "😊",
+  Triste: "😢",
+  Irritable: "😠",
+  Ansiosa: "😟",
+  Cansada: "😴",
+};
+const FLOW_CLASS: Record<string, string> = {
+  LIGHT: "bg-berry/25",
+  MEDIUM: "bg-berry/55",
+  HEAVY: "bg-berry text-card",
+};
+const FLOW_TEXT: Record<string, string> = { LIGHT: "Leve", MEDIUM: "Moderado", HEAVY: "Abundante" };
+
+function PeriodChart({
+  entries,
+  onSelectDay,
+}: {
+  entries: TimelineEntry[];
+  onSelectDay?: (day: string) => void;
+}) {
+  const periods = entries
+    .filter((e) => e.kind === "PERIOD" && typeof e.row["period_start"] === "string")
+    .map((e) => {
+      const start = new Date(String(e.row["period_start"]));
+      const endRaw = typeof e.row["period_end"] === "string" ? new Date(String(e.row["period_end"])) : null;
+      const limit = new Date(start.getTime() + 14 * 86400000);
+      const today = new Date();
+      const end = endRaw ?? (today < limit ? today : limit);
+      const days: string[] = [];
+      const d = new Date(start.getFullYear(), start.getMonth(), start.getDate(), 12);
+      const last = new Date(end.getFullYear(), end.getMonth(), end.getDate(), 12);
+      while (d <= last && days.length < 31) {
+        days.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`);
+        d.setDate(d.getDate() + 1);
+      }
+      return {
+        id: e.id,
+        days,
+        ended: Boolean(endRaw),
+        flow: String(e.row["flow"] ?? ""),
+        mood: String(e.row["mood"] ?? ""),
+        pain: e.row["pain"],
+      };
+    })
+    .sort((a, b) => (a.days[0]! < b.days[0]! ? 1 : -1));
+
+  if (periods.length === 0)
+    return <p className="mt-2 text-[13px] text-ink-soft">Todavía no hay datos de menstruación para el gráfico.</p>;
+
+  return (
+    <div className="mt-2 space-y-3">
+      <p className="text-[13px] text-ink-soft">Cada casilla es un día de menstruación. Pulsa un día para ver sus registros.</p>
+      <div className="flex flex-wrap gap-3 text-[11px] font-bold text-ink-soft">
+        <span className="flex items-center gap-1"><span className="size-3 rounded ring-2 ring-mint" /> Inicio</span>
+        <span className="flex items-center gap-1"><span className="size-3 rounded ring-2 ring-sky" /> Final</span>
+        <span className="flex items-center gap-1"><span className="size-3 rounded bg-berry/25" /> Leve</span>
+        <span className="flex items-center gap-1"><span className="size-3 rounded bg-berry/55" /> Moderado</span>
+        <span className="flex items-center gap-1"><span className="size-3 rounded bg-berry" /> Abundante</span>
+        <span className="flex items-center gap-1"><span className="size-3 rounded border border-dashed border-border" /> Sin indicar</span>
+      </div>
+      {periods.map((p) => (
+        <div key={p.id} className="rounded-2xl bg-cream p-2">
+          <div className="mb-1.5 flex flex-wrap items-center gap-2 text-[12px] font-bold">
+            <span>{dayLabel(p.days[0]!)}{p.ended ? ` – ${dayLabel(p.days[p.days.length - 1]!)}` : " · en curso"}</span>
+            <span className="text-ink-soft">{p.days.length} días</span>
+            {FLOW_TEXT[p.flow] && <span className="text-ink-soft">· {FLOW_TEXT[p.flow]}</span>}
+            {p.mood && <span>· {MOOD_EMOJI[p.mood] ?? ""} {p.mood}</span>}
+            {typeof p.pain === "number" && <span className="text-ink-soft">· dolor {p.pain}/5</span>}
+          </div>
+          <div className="flex gap-1 overflow-x-auto pb-1">
+            {p.days.map((day, i) => {
+              const isStart = i === 0;
+              const isEnd = p.ended && i === p.days.length - 1;
+              return (
+                <button
+                  key={day}
+                  type="button"
+                  onClick={() => onSelectDay?.(day)}
+                  title={`${dayLabel(day)}${isStart ? " · Inicio" : ""}${isEnd ? " · Final" : ""}${FLOW_TEXT[p.flow] ? ` · ${FLOW_TEXT[p.flow]}` : ""}${p.mood ? ` · ${p.mood}` : ""}`}
+                  className={`flex w-11 shrink-0 flex-col items-center rounded-lg py-1 text-[11px] font-bold ${
+                    FLOW_CLASS[p.flow] ?? "border border-dashed border-border"
+                  } ${isStart ? "ring-2 ring-mint" : isEnd ? "ring-2 ring-sky" : ""}`}
+                >
+                  <span>{dayLabel(day)}</span>
+                  <span className="text-[13px] leading-tight">{p.mood ? (MOOD_EMOJI[p.mood] ?? "•") : ""}</span>
+                  <span className="text-[9px] uppercase">{isStart ? "Inicio" : isEnd ? "Final" : ""}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
