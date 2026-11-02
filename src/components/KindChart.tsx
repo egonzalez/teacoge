@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   Bar,
+  ComposedChart,
   Legend,
   BarChart,
   CartesianGrid,
@@ -492,30 +493,25 @@ export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: T
   }
   const data = [...byDay.values()].sort((a, b) => (a.day < b.day ? -1 : 1));
   if (!data.length) return <p className="mt-2 text-[13px] text-ink-soft">Todavía no hay datos para el gráfico.</p>;
-  const lines: { key: "ABC" | "SPHINCTER" | "PERIOD" | "ILLNESS"; name: string; color: string }[] = [
-    { key: "ABC", name: "Conductas (nº)", color: "var(--color-coral)" },
-    { key: "SPHINCTER", name: "Esfínteres (nº)", color: "var(--color-clay)" },
-    { key: "PERIOD", name: "Menstruación (sangrado 1-3)", color: "var(--color-berry)" },
-    { key: "ILLNESS", name: "Enfermedad (grados sobre 36 ºC)", color: "var(--color-sky)" },
-  ];
   return (
     <div className="mt-2">
       <p className="text-[13px] text-ink-soft">Número de conductas y de registros de esfínteres por día, junto al nivel de sangrado (1 leve, 2 moderado, 3 abundante).</p>
       <div className="mt-2 h-72 w-full">
         {ready && (
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={data} margin={{ top: 8, right: 12, bottom: 4, left: -18 }}>
+            <ComposedChart data={data} margin={{ top: 8, right: 12, bottom: 4, left: -18 }}>
               <CartesianGrid strokeDasharray="4 4" stroke="currentColor" opacity={0.15} />
               <XAxis dataKey="label" tick={{ fontSize: 11 }} />
               <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
               <Tooltip labelFormatter={(l: string) => `Día ${l}`} />
               <Legend wrapperStyle={{ fontSize: 12 }} />
-              {lines
-                .filter((l) => kinds.includes(l.key))
-                .map((l) => (
-                  <Line key={l.key} type="monotone" dataKey={l.key} name={l.name} stroke={l.color} strokeWidth={3} connectNulls dot={{ r: 3 }} />
-                ))}
-            </LineChart>
+              {kinds.includes("ILLNESS") && <Bar dataKey="ILLNESS" name="Enfermedad (grados sobre 36 ºC)" fill="var(--color-sky)" radius={[3, 3, 0, 0]} />}
+              {kinds.includes("SPHINCTER") && <Bar dataKey="SPHINCTER" name="Esfínteres (nº)" fill="var(--color-mint)" radius={[3, 3, 0, 0]} />}
+              {kinds.includes("ABC") && <Bar dataKey="ABC" name="Conductas (nº)" fill="var(--color-berry)" radius={[3, 3, 0, 0]} />}
+              {kinds.includes("PERIOD") && (
+                <Line type="monotone" dataKey="PERIOD" name="Menstruación (sangrado 1-3)" stroke="var(--color-berry)" strokeOpacity={0.45} strokeWidth={3} connectNulls dot={{ r: 3, fill: "var(--color-berry)", fillOpacity: 0.45 }} />
+              )}
+            </ComposedChart>
           </ResponsiveContainer>
         )}
       </div>
