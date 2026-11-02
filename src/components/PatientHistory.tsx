@@ -11,7 +11,8 @@ import { ModalPortal } from "@/components/ModalPortal";
 import { SpanishDateInput } from "@/components/SpanishDateTimeInput";
 import { useAllLogs } from "@/hooks/useAllLogs";
 import { useAppMode } from "@/hooks/useAppMode";
-import { SPHINCTER_TONE_TILE, sphincterTone, KIND_ACCENT, KIND_LABEL, formatDay, formatTime, type LogKind } from "@/lib/logs";
+import { KIND_ACCENT, KIND_LABEL, formatDay, formatTime, type LogKind } from "@/lib/logs";
+import { SPHINCTER_RECORD_TILE, sphincterChartKey } from "@/lib/sphincterChart";
 import { historyCategories } from "@/lib/historyCategories";
 import { Button } from "@/components/ui/button";
 
@@ -303,7 +304,7 @@ export function PatientHistoryDialog({
                                   className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2 rounded-xl bg-cream p-2.5"
                                 >
                                   <span
-                                    className={`grid size-9 place-items-center rounded-xl font-display text-sm font-semibold ${e.kind === "SPHINCTER" ? SPHINCTER_TONE_TILE[sphincterTone(e.row)] : KIND_ACCENT[e.kind].tile}`}
+                                    className={`grid size-9 place-items-center rounded-xl font-display text-sm font-semibold ${e.kind === "SPHINCTER" ? SPHINCTER_RECORD_TILE[sphincterChartKey(e.row)] : KIND_ACCENT[e.kind].tile}`}
                                   >
                                     {KIND_LABEL[e.kind][0]}
                                   </span>

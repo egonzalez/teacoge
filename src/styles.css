@@ -173,6 +173,10 @@
   --color-mint: oklch(0.74 0.19 150);
   --color-sky: oklch(0.72 0.13 235);
   --color-clay: oklch(0.68 0.09 60);
+  --color-sph-urine-normal: oklch(0.87 0.07 150);
+  --color-sph-urine-escape: oklch(0.66 0.07 150);
+  --color-sph-feces-escape: oklch(0.72 0.06 60);
+  --color-sph-feces-normal: oklch(0.84 0.085 60);
 }
 
 /* Modo claro: sobrescribe los tokens de color en el elemento raíz */
@@ -181,15 +185,15 @@ html.theme-light {
   --color-cream: oklch(1 0 0);
   --color-ink: oklch(0.2 0.005 286);
   --color-ink-soft: oklch(0.55 0.01 286);
-  --color-coral: oklch(0.6 0.2 256);
-  --color-coral-ink: oklch(0.99 0 0);
-  --color-mic: oklch(0.7 0.19 150);
-  --color-berry: oklch(0.63 0.22 25);
-  --color-butter: oklch(0.84 0.16 84);
+  --color-coral: oklch(0.82 0.075 256);
+  --color-coral-ink: oklch(0.25 0.035 256);
+  --color-mic: oklch(0.83 0.075 150);
+  --color-berry: oklch(0.79 0.10 25);
+  --color-butter: oklch(0.9 0.08 84);
   --color-butter-ink: oklch(0.55 0.13 70);
-  --color-mint: oklch(0.7 0.19 150);
-  --color-sky: oklch(0.66 0.14 235);
-  --color-clay: oklch(0.66 0.09 60);
+  --color-mint: oklch(0.83 0.075 150);
+  --color-sky: oklch(0.82 0.065 235);
+  --color-clay: oklch(0.72 0.06 60);
 }
 
 @layer base {
