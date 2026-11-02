@@ -44,7 +44,15 @@ async function assertCanManage(context: Ctx, patientId: string) {
   if (!patient) throw new Error("No se encuentra esa persona.");
   if (patient.created_by === context.userId) return patient;
   if (await isPlatformAdmin(context)) return patient;
-  throw new Error("Solo quien creó a esta persona puede gestionar sus accesos.");
+  // Cualquier madre o padre con acceso a la persona puede invitar.
+  const { data: mine } = await context.supabase
+    .from("patient_access")
+    .select("role")
+    .eq("patient_id", patientId)
+    .eq("user_id", context.userId)
+    .maybeSingle();
+  if (mine?.role === "FAMILY") return patient;
+  throw new Error("Solo la madre o el padre pueden invitar y gestionar accesos.");
 }
 
 const displayName = (p: { full_name: string | null; surname: string | null; email: string | null }) =>

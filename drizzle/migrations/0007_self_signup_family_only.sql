@@ -1,0 +1,1 @@
+CREATE POLICY profiles_insert_family_only ON public.profiles AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK (role = 'FAMILY'::app_role);

@@ -50,6 +50,13 @@
       "when": 1793655954386,
       "tag": "0006_realtime_access_invites",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1793656221085,
+      "tag": "0007_self_signup_family_only",
+      "breakpoints": true
     }
   ]
 }

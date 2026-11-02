@@ -70,7 +70,8 @@ export function AuthForm() {
           email: user.email ?? null,
           full_name: meta?.full_name ?? null,
           surname: meta?.surname ?? null,
-          role: (meta?.role as "FAMILY" | "THERAPIST" | "EDUCATOR" | "SUPPORT") ?? "FAMILY",
+          // Registro libre solo para madre/padre; el resto entra por invitación.
+          role: "FAMILY",
           relation: meta?.relation ?? null,
         },
         { onConflict: "id" },
