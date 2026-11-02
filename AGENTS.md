@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Both detailed and summary PDF exports use the same vector chart renderer so charts are included regardless of which export action is selected.
+- Pictograms and visual supports share the browser-safe pictogramSpeech helper so Spanish speech settings stay consistent across playback actions.

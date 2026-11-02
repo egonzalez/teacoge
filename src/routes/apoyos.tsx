@@ -20,6 +20,7 @@ import {
 import { toast } from "sonner";
 
 import { AppShell } from "@/components/AppShell";
+import { speakPictogram } from "@/lib/pictogramSpeech";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/apoyos")({
@@ -79,12 +80,7 @@ async function findPicto(text: string): Promise<number | null> {
 }
 
 function speak(text: string) {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = "es-ES";
-  u.rate = 0.9;
-  window.speechSynthesis.speak(u);
+  speakPictogram(text, 0.9);
 }
 
 const TEMPLATES: Record<"SEQUENCE" | "STORY", { title: string; steps: string[] }[]> = {
