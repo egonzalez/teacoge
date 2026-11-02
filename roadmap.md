@@ -1,5 +1,10 @@
 # Tareas
 
+- [x] Añadir temporizador por casillas que se tachan según transcurre el tiempo establecido.
+
+- [x] Invitación en un único correo: validar correo y código, después contraseña nueva, sin activación automática ni siquiera para cuentas existentes.
+- [ ] Verificar recepción y aceptación de una invitación real con código (requiere destinatario y persona autorizados para prueba).
+
 - [x] Administrador puede cambiar perfil, nombre, apellidos y condición de administrador al editar un usuario
 - [x] Usuario no administrador: en Perfil solo puede cambiar foto y contraseña
 - [x] Perfil muestra el perfil de la persona y un botón de cerrar que vuelve a la pantalla principal

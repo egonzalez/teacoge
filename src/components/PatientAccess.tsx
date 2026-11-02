@@ -109,13 +109,11 @@ export function PatientAccessDialog({
         toast.success("Acceso concedido");
       } else if (res.emailed) {
         toast.success("Invitación enviada por correo", {
-          description: "Recibirá un enlace para crear su contraseña y entrar.",
+          description: "Recibirá el código y el enlace para validar su correo y establecer una contraseña.",
         });
       } else if (res.link) {
-        const url = `${PUBLIC_APP_ORIGIN}${res.link}`;
-        await navigator.clipboard?.writeText(url).catch(() => undefined);
-        toast.success("Enlace de acceso copiado", {
-          description: "No se pudo enviar el correo: envíale el enlace copiado.",
+        toast.error("No se pudo enviar el correo de invitación", {
+          description: "La invitación sigue pendiente. Vuelve a enviarla; el enlace por sí solo no permite activar el acceso.",
         });
       }
     } catch (err) {

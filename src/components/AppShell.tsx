@@ -1,8 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
-
-import { claimMyInvites } from "@/lib/invites.functions";
 import { toast } from "sonner";
 
 import { FamilySearch } from "@/components/FamilySearch";
@@ -41,7 +38,6 @@ export function AppShell({
   contrast?: boolean;
 }) {
   const { user, loading: authLoading } = useAuth();
-  const claim = useServerFn(claimMyInvites);
   const { schoolMode } = useAppMode();
   const { isGuardian } = useIsGuardian(user?.id);
   const { isAdmin, canOpenAdminPanel, loading: adminLoading } = useIsAdmin(user?.id);
@@ -65,22 +61,6 @@ export function AppShell({
     allReminders.data ?? [],
     (id) => list.find((p) => p.id === id)?.first_name ?? "",
   );
-
-  // Al entrar, aplica cualquier invitación pendiente de este correo para que la
-  // persona invitada vea sus personas asignadas aunque no venga del enlace.
-  useEffect(() => {
-    if (!user) return;
-    let active = true;
-    void claim({})
-      .then((res) => {
-        if (active && res && res.granted > 0) void patients.refetch();
-      })
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id]);
 
   useEffect(() => {
     if (typeof window === "undefined" || adminLoading) return;

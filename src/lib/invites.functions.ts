@@ -2,16 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-
-const ROLES = ["FAMILY", "THERAPIST", "EDUCATOR", "SUPPORT", "PATIENT_TEA"] as const;
-
-function makeCode() {
-  let out = "";
-  const bytes = new Uint8Array(6);
-  crypto.getRandomValues(bytes);
-  for (const b of bytes) out += String(b % 10);
-  return out;
-}
+import { hashInvitationSecret, invitationActivation, invitationCredentials, invitationToken, randomInvitationToken } from "./invitationSecurity";
 
 export type InviteGroup = {
   code: string;
@@ -85,57 +76,12 @@ export const listInvites = createServerFn({ method: "GET" })
     return list;
   });
 
+// Legacy creation cannot issue invitations without the email challenge.
 export const createInvite = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data) =>
-    z
-      .object({
-        targets: z
-          .array(z.object({ patientId: z.string().uuid(), canWrite: z.boolean() }))
-          .min(1, "Selecciona al menos una persona"),
-        email: z.string().email("Escribe un correo válido"),
-        role: z.enum(ROLES).default("FAMILY"),
-      })
-      .parse(data),
-  )
-  .handler(async ({ data, context }) => {
-    const code = makeCode();
-    const email = data.email.trim().toLowerCase();
-
-    const { data: adminRow } = await context.supabase
-      .from("user_roles")
-      .select("id")
-      .eq("user_id", context.userId)
-      .eq("role", "ADMIN")
-      .maybeSingle();
-    const isAdmin = Boolean(adminRow);
-
-    if (!isAdmin) {
-      const { data: owned, error: ownedError } = await context.supabase
-        .from("patients")
-        .select("id")
-        .in(
-          "id",
-          data.targets.map((t) => t.patientId),
-        )
-        .eq("created_by", context.userId);
-      if (ownedError) throw new Error(ownedError.message);
-      if ((owned?.length ?? 0) !== data.targets.length)
-        throw new Error("Solo puedes compartir el acceso de las personas que has creado.");
-    }
-    const { error } = await context.supabase.from("patient_invites").insert(
-      data.targets.map((t) => ({
-        patient_id: t.patientId,
-        code,
-        email,
-        role: data.role,
-        can_read: true,
-        can_write: t.canWrite,
-        can_view_analytics: false,
-      })),
-    );
-    if (error) throw new Error(error.message);
-    return { code };
+  .inputValidator((data: unknown) => data)
+  .handler(async () => {
+    throw new Error("Envía la invitación desde los accesos de la persona.");
   });
 
 export const revokeInvite = createServerFn({ method: "POST" })
@@ -145,136 +91,36 @@ export const revokeInvite = createServerFn({ method: "POST" })
     const { error } = await context.supabase
       .from("patient_invites")
       .delete()
-      .eq("code", data.code.trim().toUpperCase());
+      .eq("code", data.code.trim());
     if (error) throw new Error(error.message);
     return { ok: true };
   });
 
+// Legacy acceptance paths must never bypass email-code/password verification.
 export const redeemInvite = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data) => z.object({ code: z.string().min(4) }).parse(data))
-  .handler(async ({ data, context }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const code = data.code.trim().toUpperCase();
-
-    const { data: invites, error } = await supabaseAdmin
-      .from("patient_invites")
-      .select("*")
-      .eq("code", code);
-    if (error) throw new Error(error.message);
-    if (!invites || invites.length === 0) throw new Error("La invitación no existe o ya se usó.");
-
-    const first = invites[0]!;
-    if (invites.every((i) => i.accepted_at)) throw new Error("Esa invitación ya se ha utilizado.");
-    if (new Date(first.expires_at).getTime() < Date.now())
-      throw new Error("La invitación ha caducado. Pide una nueva.");
-
-    const { data: authUser, error: authUserError } = await supabaseAdmin.auth.admin.getUserById(
-      context.userId,
-    );
-    if (authUserError || !authUser.user) throw new Error("No se pudo comprobar la cuenta invitada.");
-    if ((authUser.user.email ?? "").toLowerCase() !== (first.email ?? "").toLowerCase())
-      throw new Error("Esta invitación pertenece a otro correo.");
-    if (authUser.user.user_metadata?.["password_set"] !== true)
-      throw new Error("Primero debes crear y confirmar tu contraseña inicial.");
-
-    const { error: accessError } = await supabaseAdmin.from("patient_access").upsert(
-      invites.map((invite) => ({
-        patient_id: invite.patient_id,
-        user_id: context.userId,
-        can_read: invite.can_read,
-        can_write: invite.can_write,
-        can_view_analytics: invite.can_view_analytics,
-        role: invite.role,
-      })),
-      { onConflict: "patient_id,user_id" },
-    );
-    if (accessError) throw new Error(accessError.message);
-
-    // Garantiza que el nivel guardado en la invitación sea el que queda,
-    // incluso si ya existía una fila de acceso previa.
-    for (const invite of invites) {
-      const { error: levelError } = await supabaseAdmin
-        .from("patient_access")
-        .update({
-          can_read: invite.can_read,
-          can_write: invite.can_write,
-          can_view_analytics: invite.can_view_analytics,
-          role: invite.role,
-        })
-        .eq("patient_id", invite.patient_id)
-        .eq("user_id", context.userId);
-      if (levelError) throw new Error(levelError.message);
-    }
-
-    const acceptedAt = new Date().toISOString();
-    const { error: acceptedError } = await supabaseAdmin
-      .from("patient_invites")
-      .update({ accepted_at: acceptedAt, accepted_by: context.userId })
-      .eq("code", code);
-    if (acceptedError) throw new Error(acceptedError.message);
-
-    const { error: activationError } = await supabaseAdmin
-      .from("profiles")
-      .update({ activated_at: acceptedAt })
-      .eq("id", context.userId);
-    if (activationError) throw new Error(activationError.message);
-
-    return { patientId: first.patient_id, count: invites.length };
+  .inputValidator((data) => z.object({ code: z.string().max(64) }).parse(data))
+  .handler(async () => {
+    throw new Error("Abre el enlace del correo, valida el código y establece una contraseña.");
   });
 
-/**
- * Aplica todas las invitaciones pendientes del correo de la cuenta que entra.
- * No necesita código: sirve tanto al abrir el enlace como al entrar luego
- * normalmente, para que la persona invitada nunca se quede sin sus personas.
- */
 export const claimMyInvites = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
+  .handler(async () => ({ granted: 0 }));
+
+export const verifyInviteEmail = createServerFn({ method: "POST" })
+  .inputValidator((data) => invitationCredentials.parse(data))
+  .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-    const { data: authUser } = await supabaseAdmin.auth.admin.getUserById(context.userId);
-    const email = (authUser?.user?.email ?? "").toLowerCase();
-    if (!email) return { granted: 0 };
-
-    const { data: invites, error } = await supabaseAdmin
-      .from("patient_invites")
-      .select("*")
-      .ilike("email", email);
-    if (error) throw new Error(error.message);
-
-    const pending = (invites ?? []).filter(
-      (i) => new Date(i.expires_at).getTime() >= Date.now(),
-    );
-    if (pending.length === 0) return { granted: 0 };
-
-    const { error: accessError } = await supabaseAdmin.from("patient_access").upsert(
-      pending.map((invite) => ({
-        patient_id: invite.patient_id,
-        user_id: context.userId,
-        can_read: invite.can_read,
-        can_write: invite.can_write,
-        can_view_analytics: invite.can_view_analytics,
-        role: invite.role,
-      })),
-      { onConflict: "patient_id,user_id" },
-    );
-    if (accessError) throw new Error(accessError.message);
-
-    const now = new Date().toISOString();
-    for (const invite of pending) {
-      await supabaseAdmin
-        .from("patient_invites")
-        .update({ accepted_at: invite.accepted_at ?? now, accepted_by: context.userId })
-        .eq("id", invite.id);
-    }
-    await supabaseAdmin
-      .from("profiles")
-      .update({ activated_at: now })
-      .eq("id", context.userId)
-      .is("activated_at", null);
-
-    return { granted: pending.length };
+    const proof = randomInvitationToken();
+    const { data: valid, error } = await supabaseAdmin.rpc("verify_invitation_code", {
+      p_token: data.code,
+      p_email: data.email,
+      p_code_hash: await hashInvitationSecret(`${data.code}:${data.verificationCode}`),
+      p_proof_hash: await hashInvitationSecret(proof),
+    });
+    if (error || !valid) throw new Error("Correo o código incorrectos, o invitación bloqueada/caducada. Tras 5 errores, pide una nueva invitación.");
+    return { proof };
   });
 
 /**
@@ -283,14 +129,7 @@ export const claimMyInvites = createServerFn({ method: "POST" })
  * Antes de esto no existe ninguna cuenta.
  */
 export const activateInvite = createServerFn({ method: "POST" })
-  .inputValidator((data) =>
-    z
-      .object({
-        code: z.string().min(4),
-        password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres"),
-      })
-      .parse(data),
-  )
+  .inputValidator((data) => invitationActivation.parse(data))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const code = data.code.trim();
@@ -302,7 +141,8 @@ export const activateInvite = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     if (!invites || invites.length === 0) throw new Error("La invitación no existe.");
 
-    const first = invites[0]!;
+    const first = invites[0];
+    if (!first) throw new Error("La invitación no existe.");
     if (invites.every((i) => i.accepted_at)) throw new Error("Esa invitación ya se ha utilizado.");
     if (new Date(first.expires_at).getTime() < Date.now())
       throw new Error("La invitación ha caducado. Pide una nueva.");
@@ -310,6 +150,13 @@ export const activateInvite = createServerFn({ method: "POST" })
     const email = (first.email ?? "").toLowerCase();
     if (!email) throw new Error("La invitación no tiene correo.");
 
+    const { data: verified, error: verificationError } = await supabaseAdmin.rpc("consume_invitation_verification", {
+      p_token: code,
+      p_proof_hash: await hashInvitationSecret(data.proof),
+    });
+    if (verificationError || !verified) throw new Error("Valida de nuevo el correo y el código antes de establecer la contraseña.");
+
+    try {
     const metadata = {
       full_name: first.full_name ?? null,
       surname: first.surname ?? null,
@@ -345,64 +192,36 @@ export const activateInvite = createServerFn({ method: "POST" })
       userId = created.user.id;
     }
 
-    const now = new Date().toISOString();
-    const { error: profileError } = await supabaseAdmin.from("profiles").upsert(
-      {
-        id: userId,
-        email,
-        full_name: first.full_name,
-        surname: first.surname,
-        role: first.role,
-        activated_at: now,
-      },
-      { onConflict: "id" },
-    );
-    if (profileError) throw new Error(profileError.message);
-
-    // Los permisos guardados en la invitación quedan listos al instante.
-    const { error: accessError } = await supabaseAdmin.from("patient_access").upsert(
-      invites.map((invite) => ({
-        patient_id: invite.patient_id,
-        user_id: userId!,
-        can_read: invite.can_read,
-        can_write: invite.can_write,
-        can_view_analytics: invite.can_view_analytics,
-        role: invite.role,
-      })),
-      { onConflict: "patient_id,user_id" },
-    );
-    if (accessError) throw new Error(accessError.message);
-    for (const invite of invites) {
-      await supabaseAdmin
-        .from("patient_access")
-        .update({
-          can_read: invite.can_read,
-          can_write: invite.can_write,
-          can_view_analytics: invite.can_view_analytics,
-          role: invite.role,
-        })
-        .eq("patient_id", invite.patient_id)
-        .eq("user_id", userId);
+    if (!userId) throw new Error("No se pudo preparar la cuenta.");
+    const { data: existingProfile } = await supabaseAdmin.from("profiles").select("id").eq("id", userId).maybeSingle();
+    // Existing accounts retain their identity and global profile; the invitation role is per patient.
+    if (!existingProfile) {
+      const { error: profileError } = await supabaseAdmin.from("profiles").insert({
+        id: userId, email, full_name: first.full_name, surname: first.surname, role: first.role,
+      });
+      if (profileError) throw new Error(profileError.message);
     }
-
-    await supabaseAdmin
-      .from("patient_invites")
-      .update({ accepted_at: now, accepted_by: userId })
-      .eq("code", code);
-
-    return { email, people: invites.length };
+    const { data: count, error: accessError } = await supabaseAdmin.rpc("complete_verified_invitation", { p_token: code, p_user_id: userId });
+    if (accessError) throw new Error(accessError.message);
+    return { email, people: count ?? 0 };
+    } catch (error) {
+      // A failed activation permits a fresh code check, but never reuses its proof.
+      await supabaseAdmin.from("invitation_verifications").update({ activation_started_at: null }).eq("token", code);
+      throw error;
+    }
   });
 
 export const peekInvite = createServerFn({ method: "POST" })
-  .inputValidator((data) => z.object({ code: z.string().min(4) }).parse(data))
+  .inputValidator((data) => z.object({ code: invitationToken }).parse(data))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: invites } = await supabaseAdmin
       .from("patient_invites")
       .select("can_write, accepted_at, expires_at, email, full_name, surname, patients(first_name)")
-      .eq("code", data.code.trim().toUpperCase());
+      .eq("code", data.code.trim());
     if (!invites || invites.length === 0) return null;
-    const first = invites[0]!;
+    const first = invites[0];
+    if (!first) throw new Error("La invitación no existe.");
     return {
       used: invites.every((i) => Boolean(i.accepted_at)),
       expired: new Date(first.expires_at).getTime() < Date.now(),

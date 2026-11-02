@@ -185,6 +185,33 @@ export type Database = {
           },
         ]
       }
+      invitation_verifications: {
+        Row: {
+          activation_started_at: string | null
+          attempts: number
+          code_hash: string
+          proof_hash: string | null
+          token: string
+          verified_until: string | null
+        }
+        Insert: {
+          activation_started_at?: string | null
+          attempts?: number
+          code_hash: string
+          proof_hash?: string | null
+          token: string
+          verified_until?: string | null
+        }
+        Update: {
+          activation_started_at?: string | null
+          attempts?: number
+          code_hash?: string
+          proof_hash?: string | null
+          token?: string
+          verified_until?: string | null
+        }
+        Relationships: []
+      }
       meal_logs: {
         Row: {
           amount_eaten_percentage: number | null
@@ -960,7 +987,23 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      complete_verified_invitation: {
+        Args: { p_token: string; p_user_id: string }
+        Returns: number
+      }
+      consume_invitation_verification: {
+        Args: { p_proof_hash: string; p_token: string }
+        Returns: boolean
+      }
+      verify_invitation_code: {
+        Args: {
+          p_code_hash: string
+          p_email: string
+          p_proof_hash: string
+          p_token: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role:

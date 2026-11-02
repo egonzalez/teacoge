@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { hashInvitationSecret, randomInvitationToken, randomVerificationCode } from "./invitationSecurity";
 
 export type AccessEntry = {
   userId: string;
@@ -188,37 +189,8 @@ export const shareAccess = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const email = data.email.trim().toLowerCase();
 
-    const { data: profile } = await supabaseAdmin
-      .from("profiles")
-      .select("id, activated_at")
-      .ilike("email", email)
-      .maybeSingle();
-
-
-
-    // Solo se concede el acceso al momento si la cuenta ya está activada.
-    // Si aún no lo está, se crea una invitación que guarda el perfil y el
-    // permiso elegidos, y que se aplican al aceptarla.
-    if (profile?.id && profile.activated_at) {
-      const { error } = await supabaseAdmin.from("patient_access").upsert(
-        {
-          patient_id: data.patientId,
-          user_id: profile.id,
-          can_read: true,
-          can_write: data.canWrite,
-          can_view_analytics: false,
-          role: data.role,
-        },
-        { onConflict: "patient_id,user_id" },
-      );
-      if (error) throw new Error(error.message);
-      return { granted: true as const, link: null, emailed: false as const };
-    }
-
-    const bytes = new Uint8Array(6);
-    crypto.getRandomValues(bytes);
-    let code = "";
-    for (const b of bytes) code += String(b % 10);
+    const code = randomInvitationToken();
+    const verificationCode = randomVerificationCode();
 
     // Se retiran invitaciones anteriores del mismo correo para esta persona,
     // de forma que reenviar siempre deje una sola invitación válida.
@@ -245,6 +217,12 @@ export const shareAccess = createServerFn({ method: "POST" })
     });
     if (error) throw new Error(error.message);
 
+    const { error: verificationError } = await supabaseAdmin.from("invitation_verifications").insert({
+      token: code,
+      code_hash: await hashInvitationSecret(`${code}:${verificationCode}`),
+    });
+    if (verificationError) throw new Error("No se pudo preparar la verificación de la invitación.");
+
     const link = `/invitacion?code=${code}`;
     let emailed = false;
     {
@@ -268,7 +246,7 @@ export const shareAccess = createServerFn({ method: "POST" })
             accessLevel: data.canWrite ? "Edición" : "Solo ver",
             profileLabel: ACCESS_ROLE_LABEL[data.role] ?? data.role,
             recipientEmail: email,
-            invitationCode: code,
+            invitationCode: verificationCode,
           },
           idempotencyKey: `access-invitation-${data.patientId}-${code}`,
         });
