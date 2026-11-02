@@ -264,9 +264,21 @@ const planRows = (rows: MedPlanRow[]) =>
     Notas: r.notes ?? "",
   }));
 
+const SLOT_ORDER = ["Mañana", "Mediodía", "Tarde", "Media tarde", "Noche"];
+/** Ordena franjas (Mañana, Mediodía…) y horas concretas en orden del día. */
+export function compareSlots(a: string, b: string) {
+  const rank = (t: string) => {
+    const i = SLOT_ORDER.indexOf(t);
+    if (i >= 0) return [8, 13, 16, 18, 21][i]! * 60;
+    const m = /^(\d{1,2}):(\d{2})/.exec(t);
+    return m ? Number(m[1]) * 60 + Number(m[2]) : 9999;
+  };
+  return rank(a) - rank(b) || a.localeCompare(b);
+}
+
 function planGrid(rows: MedPlanRow[]) {
   const medicines = [...new Set(rows.map((r) => r.medication_name))];
-  const times = [...new Set(rows.map((r) => r.schedule_time).filter((t): t is string => Boolean(t)))].sort();
+  const times = [...new Set(rows.map((r) => r.schedule_time).filter((t): t is string => Boolean(t)))].sort(compareSlots);
   const head = ["Hora", ...medicines];
   const body = times.map((time) => [
     time,

@@ -8,6 +8,7 @@ export type PlanRow = {
   medication_name: string;
   dose: string | null;
   schedule_time: string | null;
+  administration_route: string | null;
   start_date: string | null;
   end_date: string | null;
   side_effects: string | null;

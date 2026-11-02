@@ -105,7 +105,7 @@ export function RemindersDialog({
   };
 
   const fromPlan = async () => {
-    const times = (plan.data ?? []).filter((p) => p.schedule_time);
+    const times = (plan.data ?? []).filter((p) => /^\d{1,2}:\d{2}/.test(p.schedule_time ?? ""));
     if (!times.length) {
       toast.error("No hay medicación con hora en la pauta");
       return;
