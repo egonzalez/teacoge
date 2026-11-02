@@ -732,6 +732,7 @@ export type Database = {
           kind: string
           note: string | null
           patient_id: string
+          scheduled_date: string | null
           time_of_day: string
           title: string
           updated_at: string
@@ -745,6 +746,7 @@ export type Database = {
           kind?: string
           note?: string | null
           patient_id: string
+          scheduled_date?: string | null
           time_of_day: string
           title: string
           updated_at?: string
@@ -758,6 +760,7 @@ export type Database = {
           kind?: string
           note?: string | null
           patient_id?: string
+          scheduled_date?: string | null
           time_of_day?: string
           title?: string
           updated_at?: string
