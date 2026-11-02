@@ -595,7 +595,7 @@ export function VisualTimer() {
       </div>
       <div className="flex flex-wrap justify-center gap-1.5">
         {TIMER_PRESET_SECONDS.map((seconds) => (
-          <Button key={seconds} type="button" variant="ghost" size="sm" onClick={() => set(seconds / 60)} aria-pressed={total === seconds} className={total === seconds ? "chip-filter chip-filter-active" : "chip-filter"}>
+          <Button key={seconds} type="button" variant={total === seconds ? "default" : "outline"} size="sm" onClick={() => set(seconds / 60)} aria-pressed={total === seconds} className={`min-w-12 border-2 font-bold ${total === seconds ? "border-coral bg-coral text-coral-ink hover:bg-coral/90" : "border-border bg-card text-ink hover:bg-canvas"}`}>
             {seconds < 60 ? `${seconds} s` : `${seconds / 60} min`}
           </Button>
         ))}
