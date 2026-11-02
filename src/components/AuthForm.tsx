@@ -74,7 +74,8 @@ export function AuthForm() {
           role: "FAMILY",
           relation: meta?.relation ?? null,
         },
-        { onConflict: "id" },
+        // No sobrescribe perfiles creados por invitación (docente, terapeuta, apoyo).
+        { onConflict: "id", ignoreDuplicates: true },
       );
       await savePendingAvatar(user.id, meta?.avatar_data);
     })().catch(() => toast.error("La cuenta está activa, pero no se pudo guardar la foto"));
