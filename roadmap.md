@@ -1,7 +1,7 @@
 # Tareas
 
-- [ ] Mostrar todas las fichas del historial y patrones solo con el gráfico conjunto, conservando sus categorías.
-- [ ] Diferenciar pis y caca en ambos gráficos, conservando escapes marrones y sin escapes verdes.
+- [x] Mostrar todas las fichas del historial y patrones solo con el gráfico conjunto, conservando sus categorías.
+- [x] Diferenciar pis y caca en ambos gráficos, conservando escapes marrones y sin escapes verdes.
 
 - [x] Separar escapes marrones y sin escapes verdes en columnas distintas en el gráfico global y el de Esfínteres; comprobar con registros reales.
 

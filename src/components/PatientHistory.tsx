@@ -334,6 +334,7 @@ export function PatientHistoryDialog({
 
             {combined && <Button
               type="button"
+              variant="secondary"
               onClick={() => setPatterns((v) => !v)}
               className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-canvas py-3 text-[15px] font-bold"
             >
