@@ -1,5 +1,7 @@
 # Tareas
 
+- [x] Separar escapes marrones y sin escapes verdes en columnas distintas en el gráfico global y el de Esfínteres; comprobar con registros reales.
+
 - [x] Sustituir Modo colegio por Modo terapeuta; todas las categorías para el resto y solo Conducta para Terapeuta, también en permisos y voz.
 - [ ] Verificar edición con una cuenta real de Terapeuta (no existe actualmente ningún perfil Terapeuta para la prueba).
 

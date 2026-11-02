@@ -13,6 +13,8 @@ export const Route = createFileRoute("/auth")({
           "Accede a TEAcoge con tu correo para registrar por voz descanso, alimentación, esfínteres y conductas ABC.",
       },
       { property: "og:title", content: "Entrar · TEAcoge" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       {
         property: "og:description",
         content:
