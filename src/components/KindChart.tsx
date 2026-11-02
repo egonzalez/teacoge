@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   Bar,
+  Legend,
   BarChart,
   CartesianGrid,
   Line,
@@ -11,7 +12,7 @@ import {
   YAxis,
 } from "recharts";
 
-import { KIND_LABEL, type LogKind, type TimelineEntry } from "@/lib/logs";
+import { KIND_LABEL, sphincterTone, type LogKind, type TimelineEntry } from "@/lib/logs";
 
 type SeriesPoint = { day: string; label: string; total: number; count?: number };
 
@@ -193,6 +194,7 @@ export function KindChart({
   useEffect(() => setReady(true), []);
 
   const chart = CHARTS[kind];
+  if (kind === "SPHINCTER") return <SphincterChart entries={entries} onSelectDay={onSelectDay} />;
   if (kind === "PERIOD") return <PeriodChart entries={entries} onSelectDay={onSelectDay} />;
   const data = chart.series(entries);
 
@@ -404,6 +406,110 @@ function PeriodChart({
               />
               <Tooltip content={tooltip} />
               <Line type="monotone" dataKey="level" stroke="var(--color-berry, #c2417a)" strokeWidth={3} dot={<PhaseDot />} activeDot={false} />
+            </LineChart>
+          </ResponsiveContainer>
+        )}
+      </div>
+    </div>
+  );
+}
+
+type SphPoint = { day: string; label: string; normal: number; escape: number; feces: number };
+
+function SphincterChart({
+  entries,
+  onSelectDay,
+}: {
+  entries: TimelineEntry[];
+  onSelectDay?: ((day: string) => void) | undefined;
+}) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  const byDay = new Map<string, SphPoint>();
+  for (const e of entries) {
+    if (e.kind !== "SPHINCTER") continue;
+    const day = e.at.slice(0, 10);
+    const p = byDay.get(day) ?? { day, label: dayLabel(day), normal: 0, escape: 0, feces: 0 };
+    p[sphincterTone(e.row)] += 1;
+    byDay.set(day, p);
+  }
+  const data = [...byDay.values()].sort((a, b) => (a.day < b.day ? -1 : 1));
+  if (!data.length)
+    return <p className="mt-2 text-[13px] text-ink-soft">Todavía no hay datos de esfínteres para el gráfico.</p>;
+  return (
+    <div className="mt-2">
+      <p className="text-[13px] text-ink-soft">Registros por día: pipí normal en verde, escapes de pipí en rojo y caca en marrón. Pulsa un día para ver sus registros.</p>
+      <div className="mt-2 h-64 w-full">
+        {ready && (
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart
+              data={data}
+              margin={{ top: 8, right: 12, bottom: 4, left: -18 }}
+              onClick={(payload: unknown) => {
+                const day = (payload as { activePayload?: { payload?: SphPoint }[] })?.activePayload?.[0]?.payload?.day;
+                if (day) onSelectDay?.(day);
+              }}
+            >
+              <CartesianGrid strokeDasharray="4 4" stroke="currentColor" opacity={0.15} />
+              <XAxis dataKey="label" tick={{ fontSize: 11 }} />
+              <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+              <Tooltip labelFormatter={(l: string) => `Día ${l}`} />
+              <Legend wrapperStyle={{ fontSize: 12 }} />
+              <Bar dataKey="normal" name="Pipí normal" stackId="s" fill="var(--color-mint)" cursor="pointer" />
+              <Bar dataKey="escape" name="Escape de pipí" stackId="s" fill="var(--color-berry)" cursor="pointer" />
+              <Bar dataKey="feces" name="Caca" stackId="s" fill="var(--color-clay)" radius={[4, 4, 0, 0]} cursor="pointer" />
+            </BarChart>
+          </ResponsiveContainer>
+        )}
+      </div>
+    </div>
+  );
+}
+
+type CombinedPoint = { day: string; label: string; ABC?: number; SPHINCTER?: number; PERIOD?: number };
+
+export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: TimelineEntry[] }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  const byDay = new Map<string, CombinedPoint>();
+  const get = (day: string) => {
+    const p = byDay.get(day) ?? { day, label: dayLabel(day) };
+    byDay.set(day, p);
+    return p;
+  };
+  for (const e of entries) {
+    const p = get(e.at.slice(0, 10));
+    if (e.kind === "ABC") p.ABC = (p.ABC ?? 0) + 1;
+    if (e.kind === "SPHINCTER") p.SPHINCTER = (p.SPHINCTER ?? 0) + 1;
+    if (e.kind === "PERIOD") {
+      const level = FLOW_LEVEL[String(e.row["flow"] ?? "")] ?? 0;
+      p.PERIOD = Math.max(p.PERIOD ?? 0, level);
+    }
+  }
+  const data = [...byDay.values()].sort((a, b) => (a.day < b.day ? -1 : 1));
+  if (!data.length) return <p className="mt-2 text-[13px] text-ink-soft">Todavía no hay datos para el gráfico.</p>;
+  const lines: { key: "ABC" | "SPHINCTER" | "PERIOD"; name: string; color: string }[] = [
+    { key: "ABC", name: "Conductas (nº)", color: "var(--color-coral)" },
+    { key: "SPHINCTER", name: "Esfínteres (nº)", color: "var(--color-clay)" },
+    { key: "PERIOD", name: "Menstruación (sangrado 1-3)", color: "var(--color-berry)" },
+  ];
+  return (
+    <div className="mt-2">
+      <p className="text-[13px] text-ink-soft">Número de conductas y de registros de esfínteres por día, junto al nivel de sangrado (1 leve, 2 moderado, 3 abundante).</p>
+      <div className="mt-2 h-72 w-full">
+        {ready && (
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={data} margin={{ top: 8, right: 12, bottom: 4, left: -18 }}>
+              <CartesianGrid strokeDasharray="4 4" stroke="currentColor" opacity={0.15} />
+              <XAxis dataKey="label" tick={{ fontSize: 11 }} />
+              <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+              <Tooltip labelFormatter={(l: string) => `Día ${l}`} />
+              <Legend wrapperStyle={{ fontSize: 12 }} />
+              {lines
+                .filter((l) => kinds.includes(l.key))
+                .map((l) => (
+                  <Line key={l.key} type="monotone" dataKey={l.key} name={l.name} stroke={l.color} strokeWidth={3} connectNulls dot={{ r: 3 }} />
+                ))}
             </LineChart>
           </ResponsiveContainer>
         )}
