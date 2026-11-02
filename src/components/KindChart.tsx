@@ -303,7 +303,7 @@ const FLOW_TEXT: Record<string, string> = { LIGHT: "Leve", MEDIUM: "Moderado", H
 const PHASE_TEXT: Record<string, string> = { START: "Inicio", MIDDLE: "Día del medio", END: "Final" };
 const PHASE_COLOR: Record<string, string> = {
   START: "var(--color-mint, #2fae7a)",
-  MIDDLE: "var(--color-berry, #c2417a)",
+  MIDDLE: "var(--color-period-flow)",
   END: "var(--color-sky, #3a8fd8)",
 };
 
@@ -339,7 +339,7 @@ function PeriodChart({
   const PhaseDot = (props: { cx?: number; cy?: number; payload?: PeriodPoint }) => {
     const { cx, cy, payload } = props;
     if (cx === undefined || cy === undefined || !payload) return <g />;
-    const color = PHASE_COLOR[payload.phase] ?? "var(--color-berry, #c2417a)";
+    const color = PHASE_COLOR[payload.phase] ?? "var(--color-period-flow)";
     const big = payload.phase === "START" || payload.phase === "END";
     return (
       <g style={{ cursor: "pointer" }}>
@@ -380,7 +380,7 @@ function PeriodChart({
       )}
       <div className="mt-2 flex flex-wrap gap-3 text-[11px] font-bold text-ink-soft">
         <span className="flex items-center gap-1"><span className="size-3 rounded-full bg-mint" /> Inicio</span>
-        <span className="flex items-center gap-1"><span className="size-3 rounded-full bg-berry" /> Día del medio</span>
+        <span className="flex items-center gap-1"><span className="size-3 rounded-full bg-period-flow" /> Día del medio</span>
         <span className="flex items-center gap-1"><span className="size-3 rounded-full bg-sky" /> Final</span>
       </div>
       <div className="mt-2 h-64 w-full">
@@ -404,7 +404,7 @@ function PeriodChart({
                 tickFormatter={(v: number) => ["Sin indicar", "Leve", "Moderado", "Abundante"][v] ?? ""}
               />
               <Tooltip content={tooltip} />
-              <Line type="monotone" dataKey="level" stroke="var(--color-berry, #c2417a)" strokeWidth={3} dot={<PhaseDot />} activeDot={false} />
+              <Line type="monotone" dataKey="level" stroke="var(--color-period-flow)" strokeWidth={3} dot={<PhaseDot />} activeDot={false} />
             </LineChart>
           </ResponsiveContainer>
         )}
@@ -504,7 +504,7 @@ export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: T
               ))}
               {kinds.includes("ABC") && <Bar dataKey="ABC" name="Conductas (nº)" fill="var(--color-berry)" radius={[3, 3, 0, 0]} />}
               {kinds.includes("PERIOD") && (
-                <Line type="monotone" dataKey="PERIOD" name="Menstruación (sangrado 1-3)" stroke="var(--color-berry)" strokeOpacity={0.45} strokeWidth={3} connectNulls dot={{ r: 3, fill: "var(--color-berry)", fillOpacity: 0.45 }} />
+                <Line type="monotone" dataKey="PERIOD" name="Menstruación (sangrado 1-3)" stroke="var(--color-period-flow)" strokeWidth={3} connectNulls dot={{ r: 3, fill: "var(--color-period-flow)" }} />
               )}
             </ComposedChart>
           </ResponsiveContainer>
