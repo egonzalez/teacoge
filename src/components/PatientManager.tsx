@@ -211,7 +211,7 @@ export function PatientsDialog({
                     )}
 
                     <div className="mt-2 grid grid-cols-2 gap-1.5">
-                      {canManage && (
+                      {role !== "THERAPIST" && (
                         <button
                           type="button"
                           onClick={() => setMeds(p)}
