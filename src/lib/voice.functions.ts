@@ -338,7 +338,20 @@ export const processVoice = createServerFn({ method: "POST" })
       notes: text(e["notes"]) ?? raw_audio_transcription,
     }));
     if (period.length) {
-      const { error } = await supabase.from("period_logs").insert(period);
+      const { data: last } = await supabase
+        .from("period_logs")
+        .select("phase")
+        .eq("patient_id", patient_id)
+        .order("period_start", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      const inCycle = last?.phase === "START" || last?.phase === "MIDDLE";
+      const withPhase = period.map((p) => ({
+        ...p,
+        phase: inCycle ? (p.period_end ? "END" : "MIDDLE") : "START",
+        period_end: null,
+      }));
+      const { error } = await supabase.from("period_logs").insert(withPhase);
       if (error) throw new Error(error.message);
       created.push(`${period.length} menstruación`);
     }
