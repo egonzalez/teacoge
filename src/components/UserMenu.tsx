@@ -6,7 +6,6 @@ import {
   Eye,
   FileDown,
   FileText,
-  Grid2x2,
   KeyRound,
   LogOut,
   School,
@@ -147,7 +146,7 @@ export function UserMenu({
                 className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-[14px] font-bold"
               >
                 <Clock className="size-4 text-coral" />
-                Secuencias, historias y temporizador
+                Apoyos visuales
               </Link>
 
               <Link
@@ -157,15 +156,6 @@ export function UserMenu({
               >
                 <Clock className="size-4 text-mint" />
                 Rutinas diarias
-              </Link>
-
-              <Link
-                to="/pictogramas"
-                onClick={() => setOpen(false)}
-                className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-[14px] font-bold"
-              >
-                <Grid2x2 className="size-4 text-butter" />
-                Pictogramas del tablero
               </Link>
 
               <Link

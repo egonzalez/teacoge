@@ -13,3 +13,4 @@
 - Pictograms and visual supports share the browser-safe pictogramSpeech helper so Spanish speech settings stay consistent across playback actions.
 - Invitation activation is the sole access-grant path: service-only database functions atomically limit code attempts, consume short-lived hashed verification proofs, and complete patient access after password setup; legacy auto-claim paths cannot grant access.
 - Both timer displays use one countdown state and the timerCells helper derives crossed interval cells from elapsed seconds, so changing display does not restart or drift the timer.
+- PictogramBoard is shared by the visual-supports section and the existing pictogram URL so both preserve the same patient selection and editing behavior.

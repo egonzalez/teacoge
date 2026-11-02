@@ -6,6 +6,7 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  Grid2x2,
   ListOrdered,
   Loader2,
   Pause,
@@ -21,6 +22,7 @@ import { toast } from "sonner";
 
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
+import { PictogramBoard } from "@/components/PictogramBoard";
 import { timerCells, TIMER_PRESET_SECONDS } from "@/lib/timerCells";
 import { speakPictogram } from "@/lib/pictogramSpeech";
 import { supabase } from "@/integrations/supabase/client";
@@ -29,13 +31,13 @@ export const Route = createFileRoute("/apoyos")({
   staticData: { sitemap: false },
   head: () => ({
     meta: [
-      { title: "Secuencias, historias sociales y temporizador · TEAcoge" },
+      { title: "Apoyos visuales · TEAcoge" },
       {
         name: "description",
         content:
-          "Agendas visuales paso a paso, historias sociales con pictogramas y lectura en voz alta, y temporizador visual para anticipar transiciones.",
+          "Pictogramas de comunicación, secuencias paso a paso, historias sociales y temporizadores visuales para personas con TEA.",
       },
-      { property: "og:title", content: "Secuencias, historias sociales y temporizador · TEAcoge" },
+      { property: "og:title", content: "Apoyos visuales · TEAcoge" },
       {
         property: "og:description",
         content: "Apoyos visuales para anticipar y acompañar a personas con TEA.",
@@ -55,7 +57,7 @@ type Support = {
   title: string;
   steps: Step[];
 };
-type Tab = "SEQUENCE" | "STORY" | "TIMER";
+type Tab = "SEQUENCE" | "STORY" | "TIMER" | "PICTOGRAMS";
 
 const picto = (id: number | null) =>
   id ? `https://static.arasaac.org/pictograms/${id}/${id}_300.png` : null;
@@ -119,6 +121,7 @@ function Supports({
 }) {
   const [tab, setTab] = useState<Tab>("SEQUENCE");
   const tabs: { id: Tab; label: string; icon: typeof Timer }[] = [
+    { id: "PICTOGRAMS", label: "Pictogramas", icon: Grid2x2 },
     { id: "SEQUENCE", label: "Secuencias", icon: ListOrdered },
     { id: "STORY", label: "Historias sociales", icon: BookOpen },
     { id: "TIMER", label: "Temporizador", icon: Timer },
@@ -131,20 +134,24 @@ function Supports({
       </div>
       <div className="flex flex-col gap-1.5 rounded-2xl bg-cream p-1">
         {tabs.map((t) => (
-          <button
+          <Button
             key={t.id}
             type="button"
             onClick={() => setTab(t.id)}
+            variant="ghost"
+            aria-pressed={tab === t.id}
             className={`flex w-full items-center justify-start gap-2 rounded-xl px-4 py-2.5 text-[14px] font-bold transition ${
               tab === t.id ? "bg-card shadow-sm" : "text-ink-soft"
             }`}
           >
             <t.icon className="size-4" />
             {t.label}
-          </button>
+          </Button>
         ))}
       </div>
-      {tab === "TIMER" ? (
+      {tab === "PICTOGRAMS" ? (
+        <PictogramBoard key={patientId} patientId={patientId} patientName={patientName} canWrite={canWrite} embedded />
+      ) : tab === "TIMER" ? (
         <VisualTimer />
       ) : (
         <SupportList key={tab} kind={tab} patientId={patientId} canWrite={canWrite} />
