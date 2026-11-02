@@ -141,9 +141,9 @@ export function patientKinds(
 ): LogKind[] {
   const female = patient?.sex === "FEMALE";
   const chosen = patient?.enabled_kinds;
-  const base: LogKind[] = opts?.isFamily ? [...ALL_KINDS, "HEALTH", "ILLNESS"] : ALL_KINDS;
+  const base: LogKind[] = opts?.isFamily ? [...ALL_KINDS, "ILLNESS"] : ALL_KINDS;
   return base.filter((kind) => {
-    if (kind === "HEALTH" || kind === "ILLNESS") return true;
+    if (kind === "ILLNESS") return true;
     if (kind === "PERIOD" && !female) return false;
     if (chosen && chosen.length > 0) return chosen.includes(kind);
     return true;
