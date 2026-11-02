@@ -13,7 +13,8 @@ import {
   YAxis,
 } from "recharts";
 
-import { KIND_LABEL, periodCycles, sphincterTone, type LogKind, type TimelineEntry } from "@/lib/logs";
+import { KIND_LABEL, periodCycles, type LogKind, type TimelineEntry } from "@/lib/logs";
+import { sphincterChartBucket, sphincterChartSeries, type SphincterChartPoint } from "@/lib/sphincterChart";
 
 type SeriesPoint = { day: string; label: string; total: number; count?: number };
 
@@ -426,7 +427,7 @@ function PeriodChart({
   );
 }
 
-type SphPoint = { day: string; label: string; normal: number; escape: number; feces: number };
+type SphPoint = SphincterChartPoint;
 
 function SphincterChart({
   entries,
@@ -437,20 +438,12 @@ function SphincterChart({
 }) {
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
-  const byDay = new Map<string, SphPoint>();
-  for (const e of entries) {
-    if (e.kind !== "SPHINCTER") continue;
-    const day = e.at.slice(0, 10);
-    const p = byDay.get(day) ?? { day, label: dayLabel(day), normal: 0, escape: 0, feces: 0 };
-    p[sphincterTone(e.row)] += 1;
-    byDay.set(day, p);
-  }
-  const data = [...byDay.values()].sort((a, b) => (a.day < b.day ? -1 : 1));
+  const data = sphincterChartSeries(entries);
   if (!data.length)
     return <p className="mt-2 text-[13px] text-ink-soft">Todavía no hay datos de esfínteres para el gráfico.</p>;
   return (
     <div className="mt-2">
-      <p className="text-[13px] text-ink-soft">Registros por día: pipí normal en verde, escapes de pipí en rojo y caca en marrón. Pulsa un día para ver sus registros.</p>
+      <p className="text-[13px] text-ink-soft">Registros por día: escapes y sin escapes.</p>
       <div className="mt-2 h-64 w-full">
         {ready && (
           <ResponsiveContainer width="100%" height="100%">
@@ -467,9 +460,8 @@ function SphincterChart({
               <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
               <Tooltip labelFormatter={(l: string) => `Día ${l}`} />
               <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Bar dataKey="normal" name="Pipí normal" stackId="s" fill="var(--color-mint)" cursor="pointer" />
-              <Bar dataKey="escape" name="Escape de pipí" stackId="s" fill="var(--color-berry)" cursor="pointer" />
-              <Bar dataKey="feces" name="Caca" stackId="s" fill="var(--color-clay)" radius={[4, 4, 0, 0]} cursor="pointer" />
+              <Bar dataKey="escape" name="Escapes" fill="var(--color-clay)" radius={[4, 4, 0, 0]} cursor="pointer" />
+              <Bar dataKey="normal" name="Sin escapes" fill="var(--color-mint)" radius={[4, 4, 0, 0]} cursor="pointer" />
             </BarChart>
           </ResponsiveContainer>
         )}
@@ -478,7 +470,7 @@ function SphincterChart({
   );
 }
 
-type CombinedPoint = { day: string; label: string; ABC?: number; SPHINCTER?: number; PERIOD?: number; ILLNESS?: number };
+type CombinedPoint = { day: string; label: string; ABC?: number; escape?: number; normal?: number; PERIOD?: number; ILLNESS?: number };
 
 export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: TimelineEntry[] }) {
   const [ready, setReady] = useState(false);
@@ -492,7 +484,10 @@ export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: T
   for (const e of entries) {
     const p = get(e.at.slice(0, 10));
     if (e.kind === "ABC") p.ABC = (p.ABC ?? 0) + 1;
-    if (e.kind === "SPHINCTER") p.SPHINCTER = (p.SPHINCTER ?? 0) + 1;
+    if (e.kind === "SPHINCTER") {
+      const bucket = sphincterChartBucket(e.row);
+      p[bucket] = (p[bucket] ?? 0) + 1;
+    }
     if (e.kind === "ILLNESS") {
       const f = Number(e.row["fever"]);
       p.ILLNESS = Number.isFinite(f) && f > 0 ? Math.max(p.ILLNESS ?? 0, Number((f - 36).toFixed(1))) : Math.max(p.ILLNESS ?? 0, 1);
@@ -517,7 +512,8 @@ export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: T
               <Tooltip labelFormatter={(l: string) => `Día ${l}`} />
               <Legend wrapperStyle={{ fontSize: 12 }} />
               {kinds.includes("ILLNESS") && <Bar dataKey="ILLNESS" name="Enfermedad (grados sobre 36 ºC)" fill="var(--color-sky)" radius={[3, 3, 0, 0]} />}
-              {kinds.includes("SPHINCTER") && <Bar dataKey="SPHINCTER" name="Esfínteres (nº)" fill="var(--color-mint)" radius={[3, 3, 0, 0]} />}
+              {kinds.includes("SPHINCTER") && <Bar dataKey="escape" name="Esfínteres: escapes" fill="var(--color-clay)" radius={[3, 3, 0, 0]} />}
+              {kinds.includes("SPHINCTER") && <Bar dataKey="normal" name="Esfínteres: sin escapes" fill="var(--color-mint)" radius={[3, 3, 0, 0]} />}
               {kinds.includes("ABC") && <Bar dataKey="ABC" name="Conductas (nº)" fill="var(--color-berry)" radius={[3, 3, 0, 0]} />}
               {kinds.includes("PERIOD") && (
                 <Line type="monotone" dataKey="PERIOD" name="Menstruación (sangrado 1-3)" stroke="var(--color-berry)" strokeOpacity={0.45} strokeWidth={3} connectNulls dot={{ r: 3, fill: "var(--color-berry)", fillOpacity: 0.45 }} />
