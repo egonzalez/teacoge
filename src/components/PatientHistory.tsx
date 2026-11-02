@@ -13,7 +13,7 @@ import { useAllLogs } from "@/hooks/useAllLogs";
 import { usePatients } from "@/hooks/usePatientData";
 import { SPHINCTER_TONE_TILE, sphincterTone, KIND_ACCENT, KIND_LABEL, formatDay, formatTime, patientKinds, type LogKind } from "@/lib/logs";
 
-const HISTORY_KINDS: LogKind[] = ["PERIOD", "ABC", "SPHINCTER"];
+const HISTORY_KINDS: LogKind[] = ["PERIOD", "ABC", "SPHINCTER", "ILLNESS"];
 
 const PERIODS: { key: string; label: string; days: number | null }[] = [
   { key: "7", label: "7 días", days: 7 },
@@ -44,7 +44,7 @@ export function PatientHistoryDialog({
   const patients = usePatients(true);
   const KINDS = patientKinds((patients.data ?? []).find((p) => p.id === patientId), {
     isFamily,
-  }).filter((kind) => HISTORY_KINDS.includes(kind) && (!schoolMode || kind !== "SPHINCTER"));
+  }).filter((kind) => HISTORY_KINDS.includes(kind) && (!schoolMode || (kind !== "SPHINCTER" && kind !== "ILLNESS")));
   const [combined, setCombined] = useState(false);
   const [period, setPeriod] = useState("30");
   const [from, setFrom] = useState("");

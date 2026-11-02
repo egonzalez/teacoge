@@ -466,7 +466,7 @@ function SphincterChart({
   );
 }
 
-type CombinedPoint = { day: string; label: string; ABC?: number; SPHINCTER?: number; PERIOD?: number };
+type CombinedPoint = { day: string; label: string; ABC?: number; SPHINCTER?: number; PERIOD?: number; ILLNESS?: number };
 
 export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: TimelineEntry[] }) {
   const [ready, setReady] = useState(false);
@@ -481,6 +481,10 @@ export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: T
     const p = get(e.at.slice(0, 10));
     if (e.kind === "ABC") p.ABC = (p.ABC ?? 0) + 1;
     if (e.kind === "SPHINCTER") p.SPHINCTER = (p.SPHINCTER ?? 0) + 1;
+    if (e.kind === "ILLNESS") {
+      const f = Number(e.row["fever"]);
+      p.ILLNESS = Number.isFinite(f) && f > 0 ? Math.max(p.ILLNESS ?? 0, Number((f - 36).toFixed(1))) : Math.max(p.ILLNESS ?? 0, 1);
+    }
     if (e.kind === "PERIOD") {
       const level = FLOW_LEVEL[String(e.row["flow"] ?? "")] ?? 0;
       p.PERIOD = Math.max(p.PERIOD ?? 0, level);
@@ -488,10 +492,11 @@ export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: T
   }
   const data = [...byDay.values()].sort((a, b) => (a.day < b.day ? -1 : 1));
   if (!data.length) return <p className="mt-2 text-[13px] text-ink-soft">Todavía no hay datos para el gráfico.</p>;
-  const lines: { key: "ABC" | "SPHINCTER" | "PERIOD"; name: string; color: string }[] = [
+  const lines: { key: "ABC" | "SPHINCTER" | "PERIOD" | "ILLNESS"; name: string; color: string }[] = [
     { key: "ABC", name: "Conductas (nº)", color: "var(--color-coral)" },
     { key: "SPHINCTER", name: "Esfínteres (nº)", color: "var(--color-clay)" },
     { key: "PERIOD", name: "Menstruación (sangrado 1-3)", color: "var(--color-berry)" },
+    { key: "ILLNESS", name: "Enfermedad (grados sobre 36 ºC)", color: "var(--color-sky)" },
   ];
   return (
     <div className="mt-2">
