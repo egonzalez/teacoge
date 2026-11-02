@@ -10,11 +10,10 @@ import { LocationButton } from "@/components/LocationButton";
 import { ModalPortal } from "@/components/ModalPortal";
 import { SpanishDateInput } from "@/components/SpanishDateTimeInput";
 import { useAllLogs } from "@/hooks/useAllLogs";
-import { usePatients } from "@/hooks/usePatientData";
 import { useAppMode } from "@/hooks/useAppMode";
-import { SPHINCTER_TONE_TILE, sphincterTone, KIND_ACCENT, KIND_LABEL, formatDay, formatTime, patientKinds, type LogKind } from "@/lib/logs";
-
-const HISTORY_KINDS: LogKind[] = ["PERIOD", "ABC", "SPHINCTER", "ILLNESS"];
+import { SPHINCTER_TONE_TILE, sphincterTone, KIND_ACCENT, KIND_LABEL, formatDay, formatTime, type LogKind } from "@/lib/logs";
+import { historyCategories } from "@/lib/historyCategories";
+import { Button } from "@/components/ui/button";
 
 const PERIODS: { key: string; label: string; days: number | null }[] = [
   { key: "7", label: "7 días", days: 7 },
@@ -30,7 +29,6 @@ export function PatientHistoryDialog({
   canWrite = true,
   initialKind,
   schoolMode = false,
-  isFamily = false,
   onClose,
 }: {
   patientId: string;
@@ -42,13 +40,9 @@ export function PatientHistoryDialog({
   onClose: () => void;
 }) {
   const logs = useAllLogs(true);
-  const patients = usePatients(true);
   const { therapistMode } = useAppMode();
   const behaviorOnly = therapistMode || schoolMode;
-  const KINDS = patientKinds((patients.data ?? []).find((p) => p.id === patientId), {
-    isFamily,
-    isTherapist: behaviorOnly,
-  }).filter((kind) => HISTORY_KINDS.includes(kind));
+  const { kinds: KINDS, combinedKinds } = historyCategories(behaviorOnly);
   const [combined, setCombined] = useState(false);
   const [period, setPeriod] = useState("30");
   const [from, setFrom] = useState("");
@@ -103,6 +97,7 @@ export function PatientHistoryDialog({
   const open = (kind: LogKind, mode: "list" | "chart") => {
     setDay(null);
     setCombined(false);
+    setPatterns(false);
     if (openKind === kind && view === mode) {
       setOpenKind(null);
       return;
@@ -244,21 +239,21 @@ export function PatientHistoryDialog({
               })}
             </div>
 
-            {KINDS.length > 1 && (
+            {combinedKinds.length > 1 && (
               <button
                 type="button"
-                onClick={() => { setCombined((c) => !c); setOpenKind(null); }}
+                onClick={() => { setCombined((c) => !c); setOpenKind(null); setPatterns(false); }}
                 className={`mt-2 flex w-full items-center justify-center gap-2 rounded-2xl py-2.5 text-[14px] font-bold ${combined ? "bg-coral text-coral-ink" : "bg-cream"}`}
               >
                 <ChartIcon className="size-4" />
-                {combined ? "Ocultar gráfico conjunto" : `Ver ${KINDS.map((k) => KIND_LABEL[k]).join(", ")} en un mismo gráfico`}
+                {combined ? "Ocultar gráfico conjunto" : `Ver ${combinedKinds.map((k) => KIND_LABEL[k]).join(", ")} en un mismo gráfico`}
               </button>
             )}
 
             {combined && (
               <div className="mt-3 rounded-2xl bg-canvas p-3">
                 <p className="text-[15px] font-extrabold">Gráfico conjunto</p>
-                <CombinedChart kinds={KINDS} entries={rows.filter((e) => KINDS.includes(e.kind))} />
+                <CombinedChart kinds={combinedKinds} entries={rows.filter((e) => combinedKinds.includes(e.kind))} />
               </div>
             )}
 
@@ -337,16 +332,16 @@ export function PatientHistoryDialog({
               </p>
             )}
 
-            <button
+            {combined && <Button
               type="button"
               onClick={() => setPatterns((v) => !v)}
               className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-canvas py-3 text-[15px] font-bold"
             >
               <Sparkles className="size-4" />
               {patterns ? "Ocultar patrones" : "Ver patrones automáticos"}
-            </button>
+            </Button>}
 
-            {patterns && (
+            {combined && patterns && (
               <ul className="mt-2 grid gap-2 rounded-2xl bg-canvas p-3">
                 {findPatterns(rows).map((line) => (
                   <li key={line} className="text-[14px] leading-snug">
