@@ -1,11 +1,18 @@
 import type { TimelineEntry } from "./logs";
 
 export const SPHINCTER_CHART_SERIES = [
-  { key: "urineEscape", name: "Pis: escape", color: "var(--color-clay)", opacity: 1 },
-  { key: "urineNormal", name: "Pis: sin escape", color: "var(--color-mint)", opacity: 1 },
-  { key: "fecesEscape", name: "Caca: escape", color: "var(--color-clay)", opacity: 0.65 },
-  { key: "fecesNormal", name: "Caca: sin escape", color: "var(--color-mint)", opacity: 0.65 },
+  { key: "urineEscape", name: "Pis: escape", color: "var(--color-sph-urine-escape)", opacity: 1 },
+  { key: "urineNormal", name: "Pis: sin escape", color: "var(--color-sph-urine-normal)", opacity: 1 },
+  { key: "fecesEscape", name: "Caca: escape", color: "var(--color-sph-feces-escape)", opacity: 1 },
+  { key: "fecesNormal", name: "Caca: sin escape", color: "var(--color-sph-feces-normal)", opacity: 1 },
 ] as const;
+
+export const SPHINCTER_RECORD_TILE = {
+  urineEscape: "bg-sph-urine-escape text-ink",
+  urineNormal: "bg-sph-urine-normal text-ink",
+  fecesEscape: "bg-sph-feces-escape text-ink",
+  fecesNormal: "bg-sph-feces-normal text-ink",
+} as const;
 
 export type SphincterChartKey = typeof SPHINCTER_CHART_SERIES[number]["key"];
 export type SphincterChartPoint = { day: string; label: string } & Record<SphincterChartKey, number>;
