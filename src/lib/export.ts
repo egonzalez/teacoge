@@ -221,7 +221,7 @@ async function buildPdfBlob(patientName: string, entries: TimelineEntry[]) {
 type Pdf = InstanceType<typeof import("jspdf").jsPDF>;
 
 /** Gráfico conjunto: barras azules enfermedad, verdes esfínteres, rojas conducta y línea roja clara menstruación. */
-function drawCombinedChart(doc: Pdf, entries: TimelineEntry[], x: number, y: number, width: number) {
+export function drawCombinedChart(doc: Pdf, entries: TimelineEntry[], x: number, y: number, width: number) {
   const byDay = new Map<string, { ABC: number; SPHINCTER: number; ILLNESS: number; PERIOD: number | null }>();
   const flowLevel: Record<string, number> = { LIGHT: 1, MEDIUM: 2, HEAVY: 3 };
   for (const e of entries) {
@@ -235,7 +235,7 @@ function drawCombinedChart(doc: Pdf, entries: TimelineEntry[], x: number, y: num
   const days = [...byDay.keys()].sort().slice(-40);
   if (!days.length) return y;
   const height = 150;
-  const max = Math.max(3, ...days.map((d) => { const p = byDay.get(d)!; return Math.max(p.ABC, p.SPHINCTER, p.ILLNESS); }));
+  const max = Math.max(3, ...days.map((d) => { const p = byDay.get(d); return p ? Math.max(p.ABC, p.SPHINCTER, p.ILLNESS) : 0; }));
   doc.setFont("helvetica", "bold");
   doc.setFontSize(14);
   doc.text("Gráfico de registros", x, y);
@@ -261,7 +261,8 @@ function drawCombinedChart(doc: Pdf, entries: TimelineEntry[], x: number, y: num
   ];
   const linePts: [number, number][] = [];
   days.forEach((d, i) => {
-    const p = byDay.get(d)!;
+    const p = byDay.get(d);
+    if (!p) return;
     const sx = plotX + i * slot + slot * 0.1;
     colors.forEach(([k, rgb], j) => {
       const v = p[k as "ABC"];
@@ -280,7 +281,11 @@ function drawCombinedChart(doc: Pdf, entries: TimelineEntry[], x: number, y: num
   });
   doc.setDrawColor(235, 140, 145);
   doc.setLineWidth(2);
-  for (let i = 1; i < linePts.length; i++) doc.line(linePts[i - 1]![0], linePts[i - 1]![1], linePts[i]![0], linePts[i]![1]);
+  for (let i = 1; i < linePts.length; i++) {
+    const previous = linePts[i - 1];
+    const current = linePts[i];
+    if (previous && current) doc.line(previous[0], previous[1], current[0], current[1]);
+  }
   doc.setFillColor(235, 140, 145);
   for (const [px, py] of linePts) doc.circle(px, py, 2, "F");
   doc.setLineWidth(0.5);

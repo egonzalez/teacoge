@@ -5,6 +5,7 @@ import {
   type LogKind,
   type TimelineEntry,
 } from "@/lib/logs";
+import { drawCombinedChart } from "@/lib/export";
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 const num = (v: unknown) => (typeof v === "number" ? v : null);
@@ -195,6 +196,8 @@ export async function exportSummaryPdf(
   line(`Periodo: ${periodLabel}`, 11);
   line(`Generado el ${new Date().toLocaleDateString("es-ES")} con TEAcoge`, 10);
   y += 10;
+
+  y = drawCombinedChart(doc, entries, margin, y, width);
 
   for (const block of blocks) {
     y += 8;
