@@ -240,7 +240,9 @@ export function LogEditor({
   }, []);
 
   const logs = usePatientLogs(kind === "PERIOD" ? patientId : undefined);
-  const periodStartIso = fromInputValue(values["period_start"] ?? "") as string | null;
+  const periodStartIso = (() => {
+    try { return fromInputValue(values["period_start"] ?? ""); } catch { return null; }
+  })();
   const previousPhase =
     kind === "PERIOD"
       ? ((logs.data?.entries ?? [])
