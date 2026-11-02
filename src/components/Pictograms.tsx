@@ -4,6 +4,7 @@ import { Loader2, Pencil, Plus, Save, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { ModalPortal } from "@/components/ModalPortal";
+import { speakPictogram as speak } from "@/lib/pictogramSpeech";
 import { supabase } from "@/integrations/supabase/client";
 import agua from "@/assets/pictograms/agua.png.asset.json";
 import comer from "@/assets/pictograms/comer.png.asset.json";
@@ -48,19 +49,6 @@ export const CATALOG: Picto[] = [
 ];
 
 const ESSENTIAL_IDS = new Set([32464, 6929, 16643, 2367]);
-
-function speak(text: string) {
-  try {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "es-ES";
-    u.rate = 0.95;
-    window.speechSynthesis.speak(u);
-  } catch {
-    /* el dispositivo puede no tener voz */
-  }
-}
 
 export function PictogramsDialog({
   patientId,
