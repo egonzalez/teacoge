@@ -7,12 +7,16 @@ import { ModalPortal } from "@/components/ModalPortal";
 import { SpanishDateInput, Time24Input } from "@/components/SpanishDateTimeInput";
 import { useMedicationPlan, type PlanRow } from "@/hooks/useMedicationPlan";
 import { supabase } from "@/integrations/supabase/client";
-import { exportMedicationPlan, type ExportFormat } from "@/lib/export";
+import { compareSlots, exportMedicationPlan, type ExportFormat } from "@/lib/export";
+
+const SLOTS = ["Mañana", "Mediodía", "Tarde", "Media tarde", "Noche"];
+const ROUTES = ["Oral (por boca)", "Sublingual", "Jarabe / gotas orales", "Tópica (en la piel)", "Inhalada", "Nasal", "Ocular", "Ótica", "Rectal", "Inyectable", "Parche"];
 
 const empty = {
   medication_name: "",
   dose: "",
   schedule_time: "",
+  administration_route: "",
   start_date: "",
   end_date: "",
   side_effects: "",
@@ -38,7 +42,7 @@ export function MedicationPlanDialog({
   const [editing, setEditing] = useState<PlanRow | "new" | null>(null);
   const rows = plan.data ?? [];
   const medicines = [...new Set(rows.map((row) => row.medication_name))];
-  const times = [...new Set(rows.map((row) => row.schedule_time).filter((time): time is string => Boolean(time)))].sort();
+  const times = [...new Set(rows.map((row) => row.schedule_time).filter((time): time is string => Boolean(time)))].sort(compareSlots);
   const now = new Date().toTimeString().slice(0, 5);
   const nextTime = times.find((time) => time >= now) ?? times[0] ?? null;
   const [exporting, setExporting] = useState<ExportFormat | null>(null);
@@ -199,12 +203,14 @@ function PlanForm({
     medication_name: row?.medication_name ?? "",
     dose: row?.dose ?? "",
     schedule_time: row?.schedule_time ?? "",
+    administration_route: row?.administration_route ?? "",
     start_date: row?.start_date ?? "",
     end_date: row?.end_date ?? "",
     side_effects: row?.side_effects ?? "",
     notes: row?.notes ?? "",
   });
   const [busy, setBusy] = useState(false);
+  const [otherOpen, setOtherOpen] = useState(false);
   const queryClient = useQueryClient();
 
   const refresh = () =>
@@ -220,6 +226,7 @@ function PlanForm({
       medication_name: draft.medication_name.trim(),
       dose: draft.dose.trim() || null,
       schedule_time: draft.schedule_time.trim() || null,
+      administration_route: draft.administration_route.trim() || null,
       start_date: draft.start_date || null,
       end_date: draft.end_date || null,
       side_effects: draft.side_effects.trim() || null,
@@ -310,7 +317,50 @@ function PlanForm({
           <div className="mt-3 grid gap-3">
             {field("medication_name", "Medicamento")}
             {field("dose", "Dosis")}
-            {field("schedule_time", "Hora de administración", "time")}
+            <div className="grid gap-1.5">
+              <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">Hora de administración</span>
+              <div className="grid grid-cols-3 gap-1.5">
+                {[...SLOTS, "Otro"].map((s) => {
+                  const isOther = !SLOTS.includes(draft.schedule_time) && (s === "Otro") && (otherOpen || draft.schedule_time !== "");
+                  const active = s === "Otro" ? isOther : draft.schedule_time === s;
+                  return (
+                    <button
+                      key={s}
+                      type="button"
+                      disabled={readOnly}
+                      onClick={() => {
+                        if (s === "Otro") { setOtherOpen(true); if (SLOTS.includes(draft.schedule_time)) set("schedule_time", ""); }
+                        else { setOtherOpen(false); set("schedule_time", s); }
+                      }}
+                      className={`rounded-xl px-2 py-2 text-[13px] font-bold ${active ? "bg-coral text-coral-ink" : "bg-canvas"}`}
+                    >
+                      {s}
+                    </button>
+                  );
+                })}
+              </div>
+              {!SLOTS.includes(draft.schedule_time) && (otherOpen || draft.schedule_time !== "") && (
+                <Time24Input
+                  value={draft.schedule_time}
+                  onChange={(value) => set("schedule_time", value)}
+                  className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+                />
+              )}
+            </div>
+            <label className="grid gap-1.5">
+              <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">Cómo se administra</span>
+              <select
+                disabled={readOnly}
+                value={draft.administration_route}
+                onChange={(e) => set("administration_route", e.target.value)}
+                className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+              >
+                <option value="">Sin indicar</option>
+                {[...ROUTES, ...(draft.administration_route && !ROUTES.includes(draft.administration_route) ? [draft.administration_route] : [])].map((r) => (
+                  <option key={r} value={r}>{r}</option>
+                ))}
+              </select>
+            </label>
             {field("start_date", "Fecha de inicio", "date")}
             {field("end_date", "Fecha de retirada", "date")}
             {field("side_effects", "Efectos secundarios observados", "textarea")}
@@ -340,6 +390,7 @@ function PlanForm({
           </div>}
           {readOnly && row && (
             <div className="mt-4 grid gap-2 rounded-md bg-canvas p-3 text-[13px]">
+              <p><strong>Cómo se administra:</strong> {row.administration_route || "—"}</p>
               <p><strong>Alta:</strong> {fmt(row.start_date)}</p>
               <p><strong>Retirada:</strong> {fmt(row.end_date)}</p>
               <p><strong>Efectos secundarios:</strong> {row.side_effects || "—"}</p>

@@ -6,7 +6,8 @@ export type LogKind =
   | "MEDICATION"
   | "PERIOD"
   | "PICTOGRAM"
-  | "HEALTH";
+  | "HEALTH"
+  | "ILLNESS";
 
 export type LogTable =
   | "sleep_logs"
@@ -16,7 +17,8 @@ export type LogTable =
   | "medication_logs"
   | "period_logs"
   | "pictogram_logs"
-  | "health_logs";
+  | "health_logs"
+  | "illness_logs";
 
 export type TimelineEntry = {
   id: string;
@@ -47,6 +49,7 @@ export const KIND_LABEL: Record<LogKind, string> = {
   PERIOD: "Menstruación",
   PICTOGRAM: "Comunicación",
   HEALTH: "Salud",
+  ILLNESS: "Enfermedad",
 };
 
 export const KIND_TABLE: Record<LogKind, LogTable> = {
@@ -58,6 +61,7 @@ export const KIND_TABLE: Record<LogKind, LogTable> = {
   PERIOD: "period_logs",
   PICTOGRAM: "pictogram_logs",
   HEALTH: "health_logs",
+  ILLNESS: "illness_logs",
 };
 
 export const KIND_ACCENT: Record<LogKind, { dot: string; tile: string; chip: string }> = {
@@ -73,6 +77,7 @@ export const KIND_ACCENT: Record<LogKind, { dot: string; tile: string; chip: str
   PERIOD: { dot: "bg-berry", tile: "bg-berry/25 text-berry", chip: "bg-berry/25 text-berry" },
   PICTOGRAM: { dot: "bg-mint", tile: "bg-mint/15 text-mint", chip: "bg-mint/15 text-mint" },
   HEALTH: { dot: "bg-coral", tile: "bg-coral/15 text-coral", chip: "bg-coral/15 text-coral" },
+  ILLNESS: { dot: "bg-sky", tile: "bg-sky/15 text-sky", chip: "bg-sky/15 text-sky" },
 };
 
 export const FUNCTION_LABEL: Record<string, string> = {
@@ -124,9 +129,9 @@ export function patientKinds(
 ): LogKind[] {
   const female = patient?.sex === "FEMALE";
   const chosen = patient?.enabled_kinds;
-  const base: LogKind[] = opts?.isFamily ? [...ALL_KINDS, "HEALTH"] : ALL_KINDS;
+  const base: LogKind[] = opts?.isFamily ? [...ALL_KINDS, "HEALTH", "ILLNESS"] : ALL_KINDS;
   return base.filter((kind) => {
-    if (kind === "HEALTH") return true;
+    if (kind === "HEALTH" || kind === "ILLNESS") return true;
     if (kind === "PERIOD" && !female) return false;
     if (chosen && chosen.length > 0) return chosen.includes(kind);
     return true;
@@ -171,6 +176,7 @@ export function buildTimeline(data: {
   period?: Row[];
   pictograms?: Row[];
   health?: Row[];
+  illness?: Row[];
 }): TimelineEntry[] {
   const entries: TimelineEntry[] = [];
 
@@ -285,6 +291,8 @@ export function buildTimeline(data: {
       title: end ? "Menstruación (con fin registrado)" : "Menstruación",
       subtitle: `${PERIOD_FLOW[str(r["flow"])] ?? "Sin indicar"}${
         num(r["pain"]) ? ` · dolor ${num(r["pain"])}/5` : ""
+      }${str(r["mood"]) ? ` · ánimo: ${str(r["mood"])}` : ""}${
+        str(r["pain_medication"]) ? ` · ${str(r["pain_medication"])}` : ""
       }`,
       initial: "P",
       keywords: `periodo menstruacion regla ${str(r["notes"])}`,
@@ -320,6 +328,30 @@ export function buildTimeline(data: {
       subtitle: [med ? `Medicación: ${med}` : "", str(r["notes"])].filter(Boolean).join(" · ") || "Sin detalles",
       initial: "S",
       keywords: `salud fiebre temperatura medicacion ${med} ${str(r["notes"])}`,
+    });
+  }
+
+  for (const r of data.illness ?? []) {
+    const fever = num(r["fever"]);
+    const end = str(r["illness_end"]);
+    entries.push({
+      id: `illness-${str(r["id"])}`,
+      rowId: str(r["id"]),
+      table: "illness_logs",
+      row: r,
+      kind: "ILLNESS",
+      at: str(r["illness_start"]),
+      title: `${str(r["illness"]) || "Enfermedad"}${end ? "" : " (en curso)"}`,
+      subtitle:
+        [
+          fever !== null ? `Fiebre ${fever} ºC` : "",
+          str(r["symptoms"]),
+          str(r["medication"]) ? `Medicación: ${str(r["medication"])}` : "",
+        ]
+          .filter(Boolean)
+          .join(" · ") || "Sin detalles",
+      initial: "E",
+      keywords: `enfermedad resfriado gastroenteritis sintomas fiebre ${str(r["illness"])} ${str(r["symptoms"])} ${str(r["medication"])}`,
     });
   }
 
