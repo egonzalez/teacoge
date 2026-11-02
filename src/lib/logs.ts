@@ -123,6 +123,19 @@ export function allowedPeriodPhases(previous: string | null | undefined): string
   return ["START"];
 }
 
+/** Inicios de menstruación ordenados con los días transcurridos desde el inicio anterior. */
+export function periodCycles(entries: { kind: LogKind; at: string; row: Record<string, unknown> }[]) {
+  const starts = entries
+    .filter((e) => e.kind === "PERIOD" && e.row["phase"] === "START" && e.at)
+    .map((e) => e.at)
+    .sort();
+  return starts.map((at, i) => {
+    const prev = starts[i - 1];
+    const day = (iso: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));
+    return { at, daysSincePrevious: prev ? Math.round((day(at) - day(prev)) / 86400000) : null };
+  });
+}
+
 export const PERIOD_FLOW: Record<string, string> = {
   LIGHT: "Sangrado leve",
   MEDIUM: "Sangrado moderado",

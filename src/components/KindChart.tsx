@@ -13,7 +13,7 @@ import {
   YAxis,
 } from "recharts";
 
-import { KIND_LABEL, sphincterTone, type LogKind, type TimelineEntry } from "@/lib/logs";
+import { KIND_LABEL, periodCycles, sphincterTone, type LogKind, type TimelineEntry } from "@/lib/logs";
 
 type SeriesPoint = { day: string; label: string; total: number; count?: number };
 
@@ -380,6 +380,17 @@ function PeriodChart({
   return (
     <div className="mt-2">
       <p className="text-[13px] text-ink-soft">Nivel de sangrado de cada registro, con la fase y el estado de ánimo. Pulsa un día para ver sus registros.</p>
+      {periodCycles(entries).some((c) => c.daysSincePrevious != null) && (
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {periodCycles(entries)
+            .filter((c) => c.daysSincePrevious != null)
+            .map((c) => (
+              <span key={c.at} className="rounded-full bg-cream px-2.5 py-1 text-[12px] font-bold">
+                {new Date(c.at).toLocaleDateString("es-ES")}: {c.daysSincePrevious} días desde la anterior
+              </span>
+            ))}
+        </div>
+      )}
       <div className="mt-2 flex flex-wrap gap-3 text-[11px] font-bold text-ink-soft">
         <span className="flex items-center gap-1"><span className="size-3 rounded-full bg-mint" /> Inicio</span>
         <span className="flex items-center gap-1"><span className="size-3 rounded-full bg-berry" /> Día del medio</span>
