@@ -33,9 +33,11 @@ type ShellRender = (args: {
 export function AppShell({
   children,
   contrast = false,
+  requestedPatientId,
 }: {
   children: ShellRender;
   contrast?: boolean;
+  requestedPatientId?: string | undefined;
 }) {
   const { user, loading: authLoading } = useAuth();
   const { schoolMode } = useAppMode();
@@ -48,7 +50,9 @@ export function AppShell({
   const list = patients.data ?? [];
   // Los administradores empiezan sin ninguna persona abierta.
   const patient =
-    list.find((p) => p.id === selectedId) ?? (canOpenAdminPanel ? undefined : list[0]);
+    list.find((p) => p.id === selectedId) ??
+    list.find((p) => p.id === requestedPatientId) ??
+    (canOpenAdminPanel ? undefined : list[0]);
   const logs = usePatientLogs(patient?.id);
   const { canWrite } = useCanWritePatient(patient?.id, user?.id, patient?.created_by);
 
@@ -77,6 +81,12 @@ export function AppShell({
     if (typeof window !== "undefined" && !canOpenAdminPanel)
       window.localStorage.setItem(STORE_KEY, id);
   };
+
+  useEffect(() => {
+    if (!requestedPatientId || !list.some((p) => p.id === requestedPatientId)) return;
+    setSelectedId(requestedPatientId);
+    if (!canOpenAdminPanel) window.localStorage.setItem(STORE_KEY, requestedPatientId);
+  }, [requestedPatientId, list, canOpenAdminPanel]);
 
   const onFamilyChange = (ownerId: string, patientIds: Set<string> | null) => {
     setFamilyFilter(ownerId);

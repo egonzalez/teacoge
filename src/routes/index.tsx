@@ -27,6 +27,8 @@ import {
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
+  validateSearch: (search: Record<string, unknown>): { patient?: string } =>
+    typeof search["patient"] === "string" ? { patient: search["patient"] } : {},
   head: () => ({
     meta: [
       { title: "TEAcoge · Registros bioconductuales por voz para TEA" },
@@ -49,6 +51,7 @@ export const Route = createFileRoute("/")({
 });
 
 function LogsPage() {
+  const { patient: requestedPatientId } = Route.useSearch();
   const { user, loading } = useAuth();
   const { isAdmin, canOpenAdminPanel } = useIsAdmin(user?.id);
   const { isGuardian } = useIsGuardian(user?.id);
@@ -75,7 +78,7 @@ function LogsPage() {
   if (!user) return <AuthForm />;
 
   return (
-    <AppShell>
+    <AppShell requestedPatientId={requestedPatientId}>
       {({ patient, patients, logs, loading, selectPatient, canWrite, familyFilter, familyPatients, onFamilyChange }) => {
         const entries = logs?.entries ?? [];
         const KINDS = patientKinds(patient, { isFamily: role === "FAMILY" }).filter((kind) => !schoolMode || ["ABC", "SLEEP", "PERIOD"].includes(kind));

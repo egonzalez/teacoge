@@ -1,5 +1,7 @@
 # Tareas
 
+- [x] Al pulsar el nombre en Personas, abrir la pantalla principal con los registros de esa persona.
+
 - [x] Añadir temporizador por casillas que se tachan según transcurre el tiempo establecido.
 
 - [x] Invitación en un único correo: validar correo y código, después contraseña nueva, sin activación automática ni siquiera para cuentas existentes.
