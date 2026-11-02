@@ -53,7 +53,7 @@ export function PatientHistoryDialog({
   const [view, setView] = useState<"list" | "chart">("list");
   const [day, setDay] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
-  const [q, setQ] = useState("");
+  const q = "";
   const [patterns, setPatterns] = useState(false);
 
   useEffect(() => {
@@ -140,20 +140,6 @@ export function PatientHistoryDialog({
             </div>
 
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
-              <label className="grid gap-1.5 sm:col-span-2">
-                <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
-                  Buscar
-                </span>
-                <input
-                  value={q}
-                  onChange={(e) => {
-                    setQ(e.target.value);
-                    setDay(null);
-                  }}
-                  placeholder="Buscar en los registros"
-                  className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
-                />
-              </label>
               <label className="grid gap-1.5">
                 <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
                   Periodo
