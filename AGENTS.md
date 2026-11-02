@@ -12,4 +12,4 @@
 - Both detailed and summary PDF exports use the same vector chart renderer so charts are included regardless of which export action is selected.
 - Pictograms and visual supports share the browser-safe pictogramSpeech helper so Spanish speech settings stay consistent across playback actions.
 - Invitation activation is the sole access-grant path: service-only database functions atomically limit code attempts, consume short-lived hashed verification proofs, and complete patient access after password setup; legacy auto-claim paths cannot grant access.
-- Both timer displays use one countdown state and the timerCells helper derives crossed minute cells from elapsed seconds, so changing display does not restart or drift the timer.
+- Both timer displays use one countdown state and the timerCells helper derives crossed interval cells from elapsed seconds, so changing display does not restart or drift the timer.

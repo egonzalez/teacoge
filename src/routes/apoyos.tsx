@@ -567,9 +567,9 @@ export function VisualTimer() {
       {display === "CELLS" ? (
         <div className="w-full max-w-lg" role="timer" aria-label={`Quedan ${mm}:${ss}`}>
           <p className="mb-4 text-center font-display text-5xl font-bold tabular-nums">{mm}:{ss}</p>
-          <ol className="grid max-h-80 grid-cols-5 gap-2 overflow-y-auto sm:grid-cols-8" aria-label="Minutos del temporizador">
+          <ol className="grid max-h-80 grid-cols-5 gap-2 overflow-y-auto sm:grid-cols-8" aria-label="Intervalos de 5 segundos del temporizador">
             {timerCells(total, left).map((cell) => (
-              <li key={cell.number} aria-label={`Minuto ${cell.number}: ${cell.crossed ? "transcurrido" : "pendiente"}`} className={`relative grid aspect-square place-items-center rounded-lg border-2 text-lg font-bold tabular-nums ${cell.crossed ? "border-mint bg-mint/15 text-ink-soft" : "border-border bg-canvas text-ink"}`}>
+              <li key={cell.number} aria-label={`Intervalo ${cell.number} de 5 segundos: ${cell.crossed ? "transcurrido" : "pendiente"}`} className={`relative grid aspect-square place-items-center rounded-lg border-2 text-lg font-bold tabular-nums ${cell.crossed ? "border-mint bg-mint/15 text-ink-soft" : "border-border bg-canvas text-ink"}`}>
                 <span className={cell.crossed ? "line-through opacity-60" : ""}>{cell.number}</span>
                 {cell.crossed && <X aria-hidden="true" className="absolute inset-0 m-auto size-full p-1 text-mint" />}
               </li>
