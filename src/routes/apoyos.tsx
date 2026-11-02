@@ -20,6 +20,8 @@ import {
 import { toast } from "sonner";
 
 import { AppShell } from "@/components/AppShell";
+import { Button } from "@/components/ui/button";
+import { timerCells } from "@/lib/timerCells";
 import { speakPictogram } from "@/lib/pictogramSpeech";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -520,7 +522,8 @@ function SupportEditor({
 
 const PRESETS = [1, 2, 5, 10, 15, 30];
 
-function VisualTimer() {
+export function VisualTimer() {
+  const [display, setDisplay] = useState<"CIRCLE" | "CELLS">("CIRCLE");
   const [total, setTotal] = useState(5 * 60);
   const [left, setLeft] = useState(5 * 60);
   const [running, setRunning] = useState(false);
@@ -557,7 +560,23 @@ function VisualTimer() {
 
   return (
     <div className="card-note flex flex-col items-center gap-4 p-5">
-      <div
+      <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Tipo de temporizador">
+        <Button variant={display === "CIRCLE" ? "default" : "secondary"} aria-pressed={display === "CIRCLE"} onClick={() => setDisplay("CIRCLE")}><Timer />Circular</Button>
+        <Button variant={display === "CELLS" ? "default" : "secondary"} aria-pressed={display === "CELLS"} onClick={() => setDisplay("CELLS")}><ListOrdered />Casillas</Button>
+      </div>
+      {display === "CELLS" ? (
+        <div className="w-full max-w-lg" role="timer" aria-label={`Quedan ${mm}:${ss}`}>
+          <p className="mb-4 text-center font-display text-5xl font-bold tabular-nums">{mm}:{ss}</p>
+          <ol className="grid max-h-80 grid-cols-5 gap-2 overflow-y-auto sm:grid-cols-8" aria-label="Minutos del temporizador">
+            {timerCells(total, left).map((cell) => (
+              <li key={cell.number} aria-label={`Minuto ${cell.number}: ${cell.crossed ? "transcurrido" : "pendiente"}`} className={`relative grid aspect-square place-items-center rounded-lg border-2 text-lg font-bold tabular-nums ${cell.crossed ? "border-mint bg-mint/15 text-ink-soft" : "border-border bg-canvas text-ink"}`}>
+                <span className={cell.crossed ? "line-through opacity-60" : ""}>{cell.number}</span>
+                {cell.crossed && <X aria-hidden="true" className="absolute inset-0 m-auto size-full p-1 text-mint" />}
+              </li>
+            ))}
+          </ol>
+        </div>
+      ) : <div
         className="relative grid size-64 place-items-center rounded-full sm:size-72"
         style={{ background: `conic-gradient(${color} ${angle}deg, var(--color-cream) ${angle}deg)` }}
         role="timer"
@@ -566,7 +585,7 @@ function VisualTimer() {
         <div className="grid size-40 place-items-center rounded-full bg-card shadow-inner sm:size-44">
           <span className="font-display text-5xl font-bold tabular-nums">{mm}:{ss}</span>
         </div>
-      </div>
+      </div>}
       {left === 0 && <p className="text-lg font-bold">¡Tiempo terminado!</p>}
       <div className="flex gap-2">
         <button type="button" onClick={() => left > 0 && setRunning((r) => !r)} className="flex items-center gap-2 rounded-full bg-coral px-6 py-3 text-[15px] font-bold text-coral-ink">
