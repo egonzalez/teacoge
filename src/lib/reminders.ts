@@ -7,6 +7,7 @@ export type Reminder = {
   weekdays: number[];
   note: string | null;
   enabled: boolean;
+  scheduled_date?: string | null;
 };
 
 export const REMINDER_KIND: Record<string, string> = {
@@ -46,7 +47,11 @@ export function nextOccurrence(reminder: Reminder, from = new Date()): Date | nu
   const [hs, ms] = reminder.time_of_day.split(":");
   const h = Number(hs);
   const m = Number(ms);
-  if (Number.isNaN(h) || Number.isNaN(m)) return null;
+  if (!Number.isInteger(h) || !Number.isInteger(m) || h < 0 || h > 23 || m < 0 || m > 59) return null;
+  if (reminder.scheduled_date) {
+    const at = new Date(`${reminder.scheduled_date}T${reminder.time_of_day.slice(0, 5)}:00`);
+    return Number.isFinite(at.getTime()) && at.getTime() > from.getTime() ? at : null;
+  }
   const days = reminder.weekdays.length ? reminder.weekdays : [0, 1, 2, 3, 4, 5, 6];
   for (let i = 0; i < 8; i += 1) {
     const d = new Date(from);
@@ -110,12 +115,12 @@ export function dueReminders(reminders: Reminder[], patientName: (id: string) =>
   for (const r of reminders) {
     if (!r.enabled || !r.time_of_day) continue;
     const days = r.weekdays.length ? r.weekdays : [0, 1, 2, 3, 4, 5, 6];
-    if (!days.includes(now.getDay())) continue;
+    if (!r.scheduled_date && !days.includes(now.getDay())) continue;
     const [hs, ms] = r.time_of_day.split(":");
     const h = Number(hs);
     const m = Number(ms);
     if (Number.isNaN(h) || Number.isNaN(m)) continue;
-    const at = new Date(now);
+    const at = r.scheduled_date ? new Date(`${r.scheduled_date}T00:00:00`) : new Date(now);
     at.setHours(h, m, 0, 0);
     const diff = now.getTime() - at.getTime();
     if (diff < 0 || diff > 10 * 60000) continue;

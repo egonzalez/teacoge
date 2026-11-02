@@ -1,0 +1,2 @@
+ALTER TABLE public.reminders ADD COLUMN IF NOT EXISTS scheduled_date date;
+COMMENT ON COLUMN public.reminders.scheduled_date IS 'Specific local calendar date for one-time reminders; null preserves recurring reminders.';

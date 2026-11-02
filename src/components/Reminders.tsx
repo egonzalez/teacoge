@@ -179,8 +179,7 @@ export function RemindersDialog({
           )}
           {permission === "granted" && (
             <p className="mt-3 rounded-2xl bg-canvas p-3 text-[13px] text-ink-soft">
-              Avisos activados. Para recibirlos con la app cerrada, instálala en la pantalla de
-              inicio y mantenla abierta en segundo plano.
+              Avisos activados mientras la aplicación esté abierta. No están disponibles con la aplicación cerrada.
             </p>
           )}
 
@@ -202,7 +201,7 @@ export function RemindersDialog({
                       {r.time_of_day} · {r.title}
                     </p>
                     <p className="text-[12px] text-ink-soft">
-                      {REMINDER_KIND[r.kind] ?? "Rutina"} · {weekdaysLabel(r.weekdays)} ·{" "}
+                      {REMINDER_KIND[r.kind] ?? "Recordatorio"} · {r.scheduled_date ? r.scheduled_date.split("-").reverse().join("/") : weekdaysLabel(r.weekdays)} ·{" "}
                       {r.enabled ? formatNext(next) : "desactivado"}
                     </p>
                     {r.note && <p className="text-[12px] text-ink-soft">{r.note}</p>}
