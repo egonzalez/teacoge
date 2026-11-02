@@ -210,7 +210,6 @@ function PlanForm({
     notes: row?.notes ?? "",
   });
   const [busy, setBusy] = useState(false);
-  const [otherOpen, setOtherOpen] = useState(false);
   const queryClient = useQueryClient();
 
   const refresh = () =>
@@ -221,6 +220,11 @@ function PlanForm({
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!draft.medication_name.trim()) return;
+    const t = draft.schedule_time.trim();
+    if (t && !SLOTS.includes(t) && !/^([01]\d|2[0-3]):[0-5]\d$/.test(t)) {
+      toast.error("Escribe la hora como hh:mm, por ejemplo 18:30");
+      return;
+    }
     setBusy(true);
     const values = {
       medication_name: draft.medication_name.trim(),
@@ -320,32 +324,33 @@ function PlanForm({
             <div className="grid gap-1.5">
               <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">Hora de administración</span>
               <div className="grid grid-cols-3 gap-1.5">
-                {[...SLOTS, "Otro"].map((s) => {
-                  const isOther = !SLOTS.includes(draft.schedule_time) && (s === "Otro") && (otherOpen || draft.schedule_time !== "");
-                  const active = s === "Otro" ? isOther : draft.schedule_time === s;
-                  return (
-                    <button
-                      key={s}
-                      type="button"
-                      disabled={readOnly}
-                      onClick={() => {
-                        if (s === "Otro") { setOtherOpen(true); if (SLOTS.includes(draft.schedule_time)) set("schedule_time", ""); }
-                        else { setOtherOpen(false); set("schedule_time", s); }
-                      }}
-                      className={`rounded-xl px-2 py-2 text-[13px] font-bold ${active ? "bg-coral text-coral-ink" : "bg-canvas"}`}
-                    >
-                      {s}
-                    </button>
-                  );
-                })}
-              </div>
-              {!SLOTS.includes(draft.schedule_time) && (otherOpen || draft.schedule_time !== "") && (
-                <Time24Input
-                  value={draft.schedule_time}
-                  onChange={(value) => set("schedule_time", value)}
-                  className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+                {SLOTS.map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    disabled={readOnly}
+                    onClick={() => set("schedule_time", s)}
+                    className={`rounded-xl px-2 py-2 text-[13px] font-bold ${draft.schedule_time === s ? "bg-coral text-coral-ink" : "bg-canvas"}`}
+                  >
+                    {s}
+                  </button>
+                ))}
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={5}
+                  disabled={readOnly}
+                  aria-label="Otra hora (hh:mm)"
+                  placeholder="Otro hh:mm"
+                  value={SLOTS.includes(draft.schedule_time) ? "" : draft.schedule_time}
+                  onFocus={() => { if (SLOTS.includes(draft.schedule_time)) set("schedule_time", ""); }}
+                  onChange={(e) => {
+                    const d = e.target.value.replace(/\D/g, "").slice(0, 4);
+                    set("schedule_time", d.length > 2 ? `${d.slice(0, 2)}:${d.slice(2)}` : d);
+                  }}
+                  className={`min-w-0 rounded-xl px-2 py-2 text-center text-[13px] font-bold outline-none placeholder:text-ink-soft ${!SLOTS.includes(draft.schedule_time) && draft.schedule_time ? "bg-coral text-coral-ink" : "bg-canvas"}`}
                 />
-              )}
+              </div>
             </div>
             <label className="grid gap-1.5">
               <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">Cómo se administra</span>
