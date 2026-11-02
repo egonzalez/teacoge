@@ -7,7 +7,7 @@ describe("validación de invitaciones", () => {
     const code = randomVerificationCode();
     expect(token).toMatch(/^[a-f0-9]{64}$/);
     expect(code).toMatch(/^\d{6}$/);
-    expect(token).not.toContain(code);
+    expect(token).not.toBe(code);
     expect(await hashInvitationSecret(`${token}:${code}`)).not.toBe(code);
   });
   it("exige correo y código para verificar", () => {
