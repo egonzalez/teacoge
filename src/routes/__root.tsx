@@ -12,7 +12,8 @@ import { useEffect, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
 import { persistQueryClient } from "@tanstack/react-query-persist-client";
-import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
+import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
+import { get as idbGet, set as idbSet, del as idbDel } from "idb-keyval";
 
 const OFFLINE_KEY = "teacoge-offline-cache";
 
@@ -148,6 +149,7 @@ function RootComponent() {
         queryClient.clear();
         try {
           window.localStorage.removeItem(OFFLINE_KEY);
+          void idbDel(OFFLINE_KEY);
         } catch {
           /* ignore */
         }
@@ -158,12 +160,25 @@ function RootComponent() {
 
   // Guarda los datos en el móvil para abrir la app sin cobertura.
   useEffect(() => {
-    const persister = createSyncStoragePersister({ storage: window.localStorage, key: OFFLINE_KEY });
+    // Memoria interna del dispositivo (IndexedDB): fichas, registros y pictogramas sin conexión.
+    try {
+      window.localStorage.removeItem(OFFLINE_KEY);
+    } catch {
+      /* ignore */
+    }
+    const persister = createAsyncStoragePersister({
+      key: OFFLINE_KEY,
+      storage: {
+        getItem: (k) => idbGet<string>(k).then((v) => v ?? null),
+        setItem: (k, v) => idbSet(k, v),
+        removeItem: (k) => idbDel(k),
+      },
+    });
     const [unsubscribe] = persistQueryClient({
       queryClient,
       persister,
       maxAge: 1000 * 60 * 60 * 24 * 7,
-      buster: "teacoge-v2",
+      buster: "teacoge-v3",
     });
     const online = () => {
       toast.success("Conexión recuperada · sincronizando");
