@@ -1,6 +1,7 @@
 # Tareas
 
-- [ ] Sustituir Modo colegio por Modo terapeuta; todas las categorías para el resto y solo Conducta para Terapeuta, también en permisos y voz.
+- [x] Sustituir Modo colegio por Modo terapeuta; todas las categorías para el resto y solo Conducta para Terapeuta, también en permisos y voz.
+- [ ] Verificar edición con una cuenta real de Terapeuta (no existe actualmente ningún perfil Terapeuta para la prueba).
 
 - [x] Sustituir Rutinas por Recordatorios con fecha, hora, texto y aviso.
 
