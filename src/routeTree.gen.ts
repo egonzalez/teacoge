@@ -21,6 +21,7 @@ import { Route as InvitacionRouteImport } from './routes/invitacion'
 import { Route as NuevaContrasenaRouteImport } from './routes/nueva-contrasena'
 import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as PictogramasRouteImport } from './routes/pictogramas'
+import { Route as RecordatoriosRouteImport } from './routes/recordatorios'
 import { Route as RutinasRouteImport } from './routes/rutinas'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
@@ -87,6 +88,11 @@ const PictogramasRoute = PictogramasRouteImport.update({
   path: '/pictogramas',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RecordatoriosRoute = RecordatoriosRouteImport.update({
+  id: '/recordatorios',
+  path: '/recordatorios',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RutinasRoute = RutinasRouteImport.update({
   id: '/rutinas',
   path: '/rutinas',
@@ -127,6 +133,7 @@ export interface FileRoutesByFullPath {
   '/nueva-contrasena': typeof NuevaContrasenaRoute
   '/perfil': typeof PerfilRoute
   '/pictogramas': typeof PictogramasRoute
+  '/recordatorios': typeof RecordatoriosRoute
   '/rutinas': typeof RutinasRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -146,6 +153,7 @@ export interface FileRoutesByTo {
   '/nueva-contrasena': typeof NuevaContrasenaRoute
   '/perfil': typeof PerfilRoute
   '/pictogramas': typeof PictogramasRoute
+  '/recordatorios': typeof RecordatoriosRoute
   '/rutinas': typeof RutinasRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -166,6 +174,7 @@ export interface FileRoutesById {
   '/nueva-contrasena': typeof NuevaContrasenaRoute
   '/perfil': typeof PerfilRoute
   '/pictogramas': typeof PictogramasRoute
+  '/recordatorios': typeof RecordatoriosRoute
   '/rutinas': typeof RutinasRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -187,6 +196,7 @@ export interface FileRouteTypes {
     | '/nueva-contrasena'
     | '/perfil'
     | '/pictogramas'
+    | '/recordatorios'
     | '/rutinas'
     | '/sitemap.xml'
     | '/lovable/email/auth/preview'
@@ -206,6 +216,7 @@ export interface FileRouteTypes {
     | '/nueva-contrasena'
     | '/perfil'
     | '/pictogramas'
+    | '/recordatorios'
     | '/rutinas'
     | '/sitemap.xml'
     | '/lovable/email/auth/preview'
@@ -225,6 +236,7 @@ export interface FileRouteTypes {
     | '/nueva-contrasena'
     | '/perfil'
     | '/pictogramas'
+    | '/recordatorios'
     | '/rutinas'
     | '/sitemap.xml'
     | '/lovable/email/auth/preview'
@@ -245,6 +257,7 @@ export interface RootRouteChildren {
   NuevaContrasenaRoute: typeof NuevaContrasenaRoute
   PerfilRoute: typeof PerfilRoute
   PictogramasRoute: typeof PictogramasRoute
+  RecordatoriosRoute: typeof RecordatoriosRoute
   RutinasRoute: typeof RutinasRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
@@ -338,6 +351,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PictogramasRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/recordatorios': {
+      id: '/recordatorios'
+      path: '/recordatorios'
+      fullPath: '/recordatorios'
+      preLoaderRoute: typeof RecordatoriosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/rutinas': {
       id: '/rutinas'
       path: '/rutinas'
@@ -389,6 +409,7 @@ const rootRouteChildren: RootRouteChildren = {
   NuevaContrasenaRoute: NuevaContrasenaRoute,
   PerfilRoute: PerfilRoute,
   PictogramasRoute: PictogramasRoute,
+  RecordatoriosRoute: RecordatoriosRoute,
   RutinasRoute: RutinasRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
