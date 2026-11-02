@@ -3,6 +3,7 @@ import {
   FUNCTION_LABEL,
   KIND_LABEL,
   PERIOD_FLOW,
+  PERIOD_PHASE,
   SPHINCTER_INITIATIVE,
   SPHINCTER_LOCATION,
   SPHINCTER_TYPE,
@@ -82,8 +83,8 @@ export function buildSheets(entries: TimelineEntry[]): Sheet[] {
     {
       kind: "PERIOD",
       rows: of("PERIOD").map((e) => ({
-        Inicio: dateTime(str(e.row["period_start"])),
-        Fin: dateTime(str(e.row["period_end"])),
+        "Fecha y hora": dateTime(str(e.row["period_start"])),
+        Fase: PERIOD_PHASE[str(e.row["phase"])] ?? "",
         Sangrado: PERIOD_FLOW[str(e.row["flow"])] ?? "",
         Dolor: val(e.row["pain"]),
         "Estado de ánimo": str(e.row["mood"]),

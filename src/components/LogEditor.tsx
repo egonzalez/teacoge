@@ -6,8 +6,9 @@ import { toast } from "sonner";
 import { ModalPortal } from "@/components/ModalPortal";
 import { SpanishDateTimeInput } from "@/components/SpanishDateTimeInput";
 
-import { BEHAVIOR_CHOICES, KIND_LABEL, KIND_TABLE, type LogKind, type TimelineEntry } from "@/lib/logs";
+import { PERIOD_PHASE, allowedPeriodPhases, BEHAVIOR_CHOICES, KIND_LABEL, KIND_TABLE, type LogKind, type TimelineEntry } from "@/lib/logs";
 import { useMedicationPlan } from "@/hooks/useMedicationPlan";
+import { usePatientLogs } from "@/hooks/usePatientData";
 import { deleteLog, fromInputValue, insertLog, toInputValue, updateLog } from "@/lib/logCrud";
 import { currentPosition, type Coords } from "@/lib/geo";
 import { useAuth } from "@/hooks/useAuth";
@@ -140,8 +141,8 @@ const FIELDS: Record<LogKind, Field[]> = {
     { name: "side_effects", label: "Efectos secundarios", type: "textarea" },
   ],
   PERIOD: [
-    { name: "period_start", label: "Inicio", type: "datetime", required: true },
-    { name: "period_end", label: "Fin (si ya ha terminado)", type: "datetime" },
+    { name: "period_start", label: "Fecha y hora", type: "datetime", required: true },
+    { name: "phase", label: "Día de la menstruación", type: "select", required: true, options: [] },
     {
       name: "flow",
       label: "Sangrado",
@@ -238,7 +239,31 @@ export function LogEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const logs = usePatientLogs(kind === "PERIOD" ? patientId : undefined);
+  const periodStartIso = (() => {
+    try { return fromInputValue(values["period_start"] ?? ""); } catch { return null; }
+  })();
+  const previousPhase =
+    kind === "PERIOD"
+      ? ((logs.data?.entries ?? [])
+          .filter(
+            (e) =>
+              e.kind === "PERIOD" &&
+              e.rowId !== entry?.rowId &&
+              (!periodStartIso || new Date(e.at).getTime() < new Date(periodStartIso).getTime()),
+          )
+          .sort((a, b) => (a.at < b.at ? 1 : -1))[0]?.row["phase"] as string | undefined)
+      : undefined;
+  const allowedPhases = allowedPeriodPhases(previousPhase);
+  useEffect(() => {
+    if (kind !== "PERIOD") return;
+    if (!allowedPhases.includes(values["phase"] ?? "")) setValues((v) => ({ ...v, phase: allowedPhases[0]! }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [kind, allowedPhases.join(","), values["phase"]]);
+
   const fields: Field[] = FIELDS[kind].map((field) => {
+    if (kind === "PERIOD" && field.name === "phase")
+      return { ...field, options: allowedPhases.map((p) => ({ value: p, label: PERIOD_PHASE[p]! })) };
     if (kind !== "MEDICATION" || planRows.length === 0) return field;
     if (field.name === "medication_name") {
       const names = [...new Set(planRows.map((r) => r.medication_name))];

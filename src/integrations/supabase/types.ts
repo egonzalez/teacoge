@@ -572,6 +572,7 @@ export type Database = {
           patient_id: string
           period_end: string | null
           period_start: string
+          phase: string | null
           updated_at: string
         }
         Insert: {
@@ -588,6 +589,7 @@ export type Database = {
           patient_id: string
           period_end?: string | null
           period_start?: string
+          phase?: string | null
           updated_at?: string
         }
         Update: {
@@ -604,6 +606,7 @@ export type Database = {
           patient_id?: string
           period_end?: string | null
           period_start?: string
+          phase?: string | null
           updated_at?: string
         }
         Relationships: [

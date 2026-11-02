@@ -111,6 +111,18 @@ export const BEHAVIOR_CHOICES = [
   "Estimulación con la voz",
 ] as const;
 
+export const PERIOD_PHASE: Record<string, string> = {
+  START: "Inicio",
+  MIDDLE: "Día del medio",
+  END: "Final",
+};
+
+/** Fases permitidas según el registro anterior: Inicio → Medio/Final, Medio → Medio/Final, Final → Inicio. */
+export function allowedPeriodPhases(previous: string | null | undefined): string[] {
+  if (previous === "START" || previous === "MIDDLE") return ["MIDDLE", "END"];
+  return ["START"];
+}
+
 export const PERIOD_FLOW: Record<string, string> = {
   LIGHT: "Sangrado leve",
   MEDIUM: "Sangrado moderado",
@@ -288,7 +300,7 @@ export function buildTimeline(data: {
       row: r,
       kind: "PERIOD",
       at: start,
-      title: end ? "Menstruación (con fin registrado)" : "Menstruación",
+      title: PERIOD_PHASE[str(r["phase"])] ? `Menstruación · ${PERIOD_PHASE[str(r["phase"])]}` : end ? "Menstruación (con fin registrado)" : "Menstruación",
       subtitle: `${PERIOD_FLOW[str(r["flow"])] ?? "Sin indicar"}${
         num(r["pain"]) ? ` · dolor ${num(r["pain"])}/5` : ""
       }${str(r["mood"]) ? ` · ánimo: ${str(r["mood"])}` : ""}${
