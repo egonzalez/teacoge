@@ -49,7 +49,7 @@ export function UserMenu({
   const { isAdmin, canOpenAdminPanel } = useIsAdmin(currentUserId ?? undefined);
   const { isGuardian } = useIsGuardian(currentUserId ?? undefined);
   const [exporting, setExporting] = useState(false);
-  const { theme, toggle } = useTheme();
+  useTheme();
   const { schoolMode, setMode } = useAppMode();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -132,17 +132,6 @@ export function UserMenu({
               >
                 <School className="size-4 text-mint" />
                 {schoolMode ? "Salir del modo colegio" : "Entrar en modo colegio"}
-              </button>
-              <button
-                onClick={toggle}
-                className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-left text-[14px] font-bold"
-              >
-                {theme === "dark" ? (
-                  <Sun className="size-4 text-butter" />
-                ) : (
-                  <Moon className="size-4 text-sky" />
-                )}
-                {theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
               </button>
 
               <Link
