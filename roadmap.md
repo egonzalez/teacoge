@@ -1,5 +1,7 @@
 # Tareas
 
+- [ ] Añadir temporizador por casillas que se tachan según transcurre el tiempo establecido.
+
 - [ ] Invitación en un único correo: validar correo y código, después contraseña nueva, sin activación automática ni siquiera para cuentas existentes.
 
 - [x] Administrador puede cambiar perfil, nombre, apellidos y condición de administrador al editar un usuario
