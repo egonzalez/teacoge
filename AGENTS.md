@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Both detailed and summary PDF exports use the same vector chart renderer so charts are included regardless of which export action is selected.
