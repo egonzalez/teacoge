@@ -5,7 +5,7 @@ import {
   type LogKind,
   type TimelineEntry,
 } from "@/lib/logs";
-import { drawCombinedChart } from "@/lib/export";
+import { drawCombinedChart, pdfTable, periodSpans } from "@/lib/export";
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 const num = (v: unknown) => (typeof v === "number" ? v : null);
@@ -15,6 +15,7 @@ export type SummaryBlock = { title: string; lines: string[] };
 /** Resumen para llevar al médico o al centro educativo. */
 export function buildSummary(entries: TimelineEntry[]): SummaryBlock[] {
   const of = (kind: LogKind) => entries.filter((e) => e.kind === kind);
+  entries = entries.filter((e) => e.kind !== "PICTOGRAM");
   const days = new Set(entries.map((e) => e.at.slice(0, 10)));
   const dayCount = Math.max(days.size, 1);
   const blocks: SummaryBlock[] = [];
@@ -138,19 +139,6 @@ export function buildSummary(entries: TimelineEntry[]): SummaryBlock[] {
     });
   }
 
-  const pictograms = of("PICTOGRAM");
-  if (pictograms.length) {
-    const choices = new Map<string, number>();
-    for (const e of pictograms) {
-      const label = str(e.row["label"]) || "Sin nombre";
-      choices.set(label, (choices.get(label) ?? 0) + 1);
-    }
-    blocks.push({
-      title: "Comunicación con pictogramas",
-      lines: [...choices.entries()].sort((a, b) => b[1] - a[1]).map(([label, count]) => `${label}: ${count}`),
-    });
-  }
-
   if (!blocks.length) return [];
 
   const counts = ([...new Set(entries.map((e) => e.kind))] as LogKind[])
@@ -200,18 +188,28 @@ export async function exportSummaryPdf(
   y = drawCombinedChart(doc, entries, margin, y, width);
 
   for (const block of blocks) {
-    y += 8;
-    line(block.title, 14, true);
-    for (const l of block.lines) line(`• ${l}`, 11);
+    y = await pdfTable(doc, y, block.title, ["Dato"], block.lines.map((l) => [l]));
   }
 
-  y += 12;
-  line("Registros reales del periodo", 14, true);
-  for (const entry of [...entries].sort((a, b) => (a.at < b.at ? -1 : 1))) {
+  const spans = periodSpans(entries);
+  if (spans.length)
+    y = await pdfTable(doc, y, "Reglas: inicio y fin", ["Inicio", "Fin"], spans.map((sp) => [
+      new Date(sp.start).toLocaleDateString("es-ES"),
+      sp.end ? new Date(sp.end).toLocaleDateString("es-ES") : "En curso",
+    ]));
+
+  const real = [...entries].filter((e) => e.kind !== "PICTOGRAM").sort((a, b) => (a.at < b.at ? -1 : 1));
+  y = await pdfTable(doc, y, "Registros del periodo", ["Fecha", "Hora", "Ficha", "Registro", "Detalle"], real.map((entry) => {
     const date = new Date(entry.at);
-    const when = `${date.toLocaleDateString("es-ES")} ${date.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}`;
-    line(`• ${when} · ${KIND_LABEL[entry.kind]} · ${entry.title}${entry.subtitle ? ` · ${entry.subtitle}` : ""}`, 10);
-  }
+    return [
+      date.toLocaleDateString("es-ES"),
+      date.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }),
+      KIND_LABEL[entry.kind],
+      entry.title,
+      entry.subtitle ?? "",
+    ];
+  }));
+  void y;
 
   const name = `TEAcoge-informe-${patientName.replace(/\s+/g, "-")}-${new Date().toISOString().slice(0, 10)}.pdf`;
   const blob = doc.output("blob") as Blob;
