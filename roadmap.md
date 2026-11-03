@@ -1,4 +1,5 @@
 # Tareas
+- [x] Gráfico conjunto estilo referencia, pantalla completa en horizontal, Enfermedad opcional por persona, inicio/fin de regla y enfermedad, PDF en tablas sin pictogramas.
 
 - [x] Mostrar suma de niveles y total diario de conductas en dos rojos pastel.
 - [x] Oscurecer el rojo del sangrado en la gráfica de Menstruación y en la conjunta.
