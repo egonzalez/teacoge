@@ -457,7 +457,7 @@ function SphincterChart({
   );
 }
 
-type CombinedPoint = { day: string; label: string; ABC?: number; PERIOD?: number; ILLNESS?: number } & Partial<Record<SphincterChartKey, number>>;
+type CombinedPoint = { day: string; label: string; ABC?: number; ABC_LEVEL?: number; PERIOD?: number; ILLNESS?: number } & Partial<Record<SphincterChartKey, number>>;
 
 export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: TimelineEntry[] }) {
   const [ready, setReady] = useState(false);
@@ -468,9 +468,13 @@ export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: T
     byDay.set(day, p);
     return p;
   };
+  for (const b of behaviorChartSeries(entries)) {
+    const p = get(b.day);
+    p.ABC_LEVEL = b.total;
+    p.ABC = b.count;
+  }
   for (const e of entries) {
     const p = get(e.at.slice(0, 10));
-    if (e.kind === "ABC") p.ABC = (p.ABC ?? 0) + 1;
     if (e.kind === "SPHINCTER") {
       const bucket = sphincterChartKey(e.row);
       p[bucket] = (p[bucket] ?? 0) + 1;
@@ -488,7 +492,7 @@ export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: T
   if (!data.length) return <p className="mt-2 text-[13px] text-ink-soft">Todavía no hay datos para el gráfico.</p>;
   return (
     <div className="mt-2">
-      <p className="text-[13px] text-ink-soft">Número de conductas y de registros de esfínteres por día, junto al nivel de sangrado (1 leve, 2 moderado, 3 abundante).</p>
+      <p className="text-[13px] text-ink-soft">Suma de niveles y total de conductas, registros de esfínteres por día, junto al nivel de sangrado (1 leve, 2 moderado, 3 abundante).</p>
       <div className="mt-2 h-72 w-full">
         {ready && (
           <ResponsiveContainer width="100%" height="100%">
@@ -502,7 +506,8 @@ export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: T
               {kinds.includes("SPHINCTER") && SPHINCTER_CHART_SERIES.map((series) => (
                 <Bar key={series.key} dataKey={series.key} name={series.name} fill={series.color} fillOpacity={series.opacity} radius={[3, 3, 0, 0]} />
               ))}
-              {kinds.includes("ABC") && <Bar dataKey="ABC" name="Conductas (nº)" fill="var(--color-berry)" radius={[3, 3, 0, 0]} />}
+              {kinds.includes("ABC") && <Bar dataKey="ABC_LEVEL" name="Conducta: suma de niveles" fill="var(--color-behavior-level)" radius={[3, 3, 0, 0]} />}
+              {kinds.includes("ABC") && <Bar dataKey="ABC" name="Conducta: total" fill="var(--color-behavior-count)" radius={[3, 3, 0, 0]} />}
               {kinds.includes("PERIOD") && (
                 <Line type="monotone" dataKey="PERIOD" name="Menstruación (sangrado 1-3)" stroke="var(--color-period-flow)" strokeWidth={3} connectNulls dot={{ r: 3, fill: "var(--color-period-flow)" }} />
               )}
