@@ -21,6 +21,57 @@ function dateTime(iso: string) {
   return `${new Date(iso).toLocaleDateString("es-ES")} ${formatTime(iso)}`;
 }
 
+function durationDays(start: string, end: string) {
+  if (!start || !end) return "";
+  const d = (iso: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));
+  return String(Math.round((d(end) - d(start)) / 86400000) + 1);
+}
+
+/** Inicio y fin de cada regla según las fases registradas. */
+export function periodSpans(entries: TimelineEntry[]) {
+  const rows = entries.filter((e) => e.kind === "PERIOD" && e.at).sort((a, b) => (a.at < b.at ? -1 : 1));
+  const out: { start: string; end: string | null; records: number }[] = [];
+  let cur: { start: string; end: string | null; records: number } | null = null;
+  for (const e of rows) {
+    if (e.row["phase"] === "START" || !cur) {
+      cur = { start: e.at, end: null, records: 0 };
+      out.push(cur);
+    }
+    cur.records += 1;
+    if (e.row["phase"] === "END") {
+      cur.end = e.at;
+      cur = null;
+    }
+  }
+  return out;
+}
+
+const PDF_HEAD: [number, number, number] = [245, 225, 215];
+type PdfDoc = InstanceType<typeof import("jspdf").jsPDF>;
+/** Tabla legible con cabecera pastel; devuelve la nueva posición vertical. */
+export async function pdfTable(doc: PdfDoc, y: number, title: string, head: string[], body: string[][]) {
+  const { default: autoTable } = await import("jspdf-autotable");
+  const pageH = doc.internal.pageSize.getHeight();
+  if (y > pageH - 90) {
+    doc.addPage();
+    y = 40;
+  }
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(13);
+  doc.setTextColor(40);
+  doc.text(title, 40, y);
+  autoTable(doc, {
+    startY: y + 6,
+    head: [head],
+    body: body.map((r) => r.map((c) => c || "—")),
+    margin: { left: 40, right: 40 },
+    styles: { font: "helvetica", fontSize: 9, cellPadding: 4, textColor: 40, lineColor: 225, lineWidth: 0.5, overflow: "linebreak" },
+    headStyles: { fillColor: PDF_HEAD, textColor: 30, fontStyle: "bold" },
+    alternateRowStyles: { fillColor: [250, 248, 245] },
+  });
+  return ((doc as unknown as { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? y) + 22;
+}
+
 type Sheet = { kind: LogKind; rows: Record<string, string>[] };
 
 export function buildSheets(entries: TimelineEntry[]): Sheet[] {
@@ -110,19 +161,12 @@ export function buildSheets(entries: TimelineEntry[]): Sheet[] {
       rows: of("ILLNESS").map((e) => ({
         Enfermedad: str(e.row["illness"]),
         Inicio: dateTime(str(e.row["illness_start"])),
-        Fin: dateTime(str(e.row["illness_end"])),
+        Fin: str(e.row["illness_end"]) ? dateTime(str(e.row["illness_end"])) : "En curso",
+        "Duración (días)": durationDays(str(e.row["illness_start"]), str(e.row["illness_end"])),
         "Fiebre (ºC)": val(e.row["fever"]),
         Síntomas: str(e.row["symptoms"]),
         "Medicamentos tomados": str(e.row["medication"]),
         Notas: str(e.row["notes"]),
-      })),
-    },
-    {
-      kind: "PICTOGRAM",
-      rows: of("PICTOGRAM").map((e) => ({
-        "Fecha y hora": dateTime(e.at),
-        Pictograma: str(e.row["label"]),
-        Mensaje: str(e.row["phrase"]),
       })),
     },
   ];
@@ -170,49 +214,33 @@ async function buildPdfBlob(patientName: string, entries: TimelineEntry[]) {
   const width = doc.internal.pageSize.getWidth() - margin * 2;
   let y = margin;
 
-  const line = (text: string, size: number, bold = false) => {
-    doc.setFont("helvetica", bold ? "bold" : "normal");
-    doc.setFontSize(size);
-    for (const part of doc.splitTextToSize(text, width) as string[]) {
-      if (y > doc.internal.pageSize.getHeight() - margin) {
-        doc.addPage();
-        y = margin;
-      }
-      doc.text(part, margin, y);
-      y += size + 4;
-    }
-  };
-
-  line(`TEAcoge · ${patientName}`, 18, true);
-  line(`Informe generado el ${new Date().toLocaleDateString("es-ES")}`, 10);
-  y += 8;
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(18);
+  doc.text(`TEAcoge · ${patientName}`, margin, y);
+  y += 16;
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(10);
+  doc.text(`Informe generado el ${new Date().toLocaleDateString("es-ES")}`, margin, y);
+  y += 22;
 
   y = drawCombinedChart(doc, entries, margin, y, width);
 
-  const cyc = periodCycles(entries);
-  if (cyc.length) {
-    line("Días entre menstruaciones", 14, true);
-    for (const c of cyc)
-      line(
-        `• Inicio ${new Date(c.at).toLocaleDateString("es-ES")}: ${c.daysSincePrevious != null ? `${c.daysSincePrevious} días desde la anterior` : "primera registrada"}`,
-        10,
-      );
-    const gaps = cyc.map((c) => c.daysSincePrevious).filter((n): n is number => n != null);
-    if (gaps.length) line(`Media: ${Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length)} días`, 10, true);
-    y += 6;
+  const spans = periodSpans(entries);
+  if (spans.length) {
+    const cycles = new Map(periodCycles(entries).map((c) => [c.at, c.daysSincePrevious]));
+    y = await pdfTable(doc, y, "Reglas: inicio y fin", ["Inicio", "Fin", "Duración (días)", "Registros", "Días desde la anterior"],
+      spans.map((sp) => [
+        new Date(sp.start).toLocaleDateString("es-ES"),
+        sp.end ? new Date(sp.end).toLocaleDateString("es-ES") : "En curso",
+        sp.end ? durationDays(sp.start, sp.end) : "",
+        String(sp.records),
+        cycles.get(sp.start) != null ? String(cycles.get(sp.start)) : "",
+      ]));
   }
 
   for (const sheet of sheets) {
-    y += 6;
-    line(KIND_LABEL[sheet.kind], 14, true);
-    for (const row of sheet.rows) {
-      const text = Object.entries(row)
-        .filter(([, v]) => v !== "")
-        .map(([k, v]) => `${k}: ${v}`)
-        .join(" · ");
-      line(`• ${text}`, 10);
-    }
-    y += 4;
+    const cols = Object.keys(sheet.rows[0] ?? {}).filter((k) => sheet.rows.some((r) => r[k]));
+    y = await pdfTable(doc, y, KIND_LABEL[sheet.kind], cols, sheet.rows.map((r) => cols.map((c) => r[c] ?? "")));
   }
 
   return doc.output("blob") as Blob;
@@ -442,43 +470,11 @@ export async function exportMedicationPlan(
   doc.text(`Generado el ${new Date().toLocaleDateString("es-ES")}`, margin, y);
   y += 24;
 
-  const colWidth = (pageWidth - margin * 2) / head.length;
-  const cell = (text: string, col: number, bold: boolean) => {
-    doc.setFont("helvetica", bold ? "bold" : "normal");
-    doc.setFontSize(9);
-    doc.text(doc.splitTextToSize(text, colWidth - 6) as string[], margin + col * colWidth + 2, y);
-  };
-
-  head.forEach((h, i) => cell(h, i, true));
-  y += 18;
-  for (const line of body) {
-    if (y > doc.internal.pageSize.getHeight() - margin) {
-      doc.addPage();
-      y = margin;
-    }
-    line.forEach((value, i) => cell(value || "—", i, i === 0));
-    y += 16;
-  }
-
-  y += 18;
-  for (const row of planRows(rows)) {
-    if (y > doc.internal.pageSize.getHeight() - margin - 30) {
-      doc.addPage();
-      y = margin;
-    }
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(11);
-    doc.text(row.Medicamento, margin, y);
-    y += 14;
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(9);
-    const detail = `Cantidad: ${row.Cantidad || "—"} · Hora: ${row.Hora || "—"} · Vía: ${row["Cómo se administra"] || "—"} · Alta: ${row.Alta || "—"} · Retirada: ${row.Retirada || "—"} · Efectos: ${row["Efectos secundarios"] || "—"} · Notas: ${row.Notas || "—"}`;
-    for (const part of doc.splitTextToSize(detail, pageWidth - margin * 2) as string[]) {
-      doc.text(part, margin, y);
-      y += 12;
-    }
-    y += 6;
-  }
+  void pageWidth;
+  y = await pdfTable(doc, y, "Cuadrante", head, body);
+  const detail = planRows(rows);
+  const cols = Object.keys(detail[0] ?? {});
+  y = await pdfTable(doc, y, "Detalle", cols, detail.map((r) => cols.map((c) => (r as Record<string, string>)[c] ?? "")));
 
   download(doc.output("blob") as Blob, `${base}.pdf`);
   return `${base}.pdf`;

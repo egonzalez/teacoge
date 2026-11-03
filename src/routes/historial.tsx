@@ -44,7 +44,7 @@ const PERIODS: { key: string; label: string; days: number | null }[] = [
 
 function HistoryPage() {
   const { therapistMode } = useAppMode();
-  const KINDS: LogKind[] = therapistMode ? ["ABC"] : [...ALL_KINDS, "ILLNESS"];
+  const KINDS: LogKind[] = therapistMode ? ["ABC"] : ALL_KINDS;
   const { user } = useAuth();
   const logs = useAllLogs(Boolean(user));
   const [person, setPerson] = useState("all");
