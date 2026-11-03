@@ -468,6 +468,11 @@ export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: T
     byDay.set(day, p);
     return p;
   };
+  for (const b of behaviorChartSeries(entries)) {
+    const p = get(b.day);
+    p.ABC_LEVEL = b.total;
+    p.ABC = b.count;
+  }
   for (const e of entries) {
     const p = get(e.at.slice(0, 10));
     if (e.kind === "SPHINCTER") {
@@ -487,7 +492,7 @@ export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: T
   if (!data.length) return <p className="mt-2 text-[13px] text-ink-soft">Todavía no hay datos para el gráfico.</p>;
   return (
     <div className="mt-2">
-      <p className="text-[13px] text-ink-soft">Número de conductas y de registros de esfínteres por día, junto al nivel de sangrado (1 leve, 2 moderado, 3 abundante).</p>
+      <p className="text-[13px] text-ink-soft">Suma de niveles y total de conductas, registros de esfínteres por día, junto al nivel de sangrado (1 leve, 2 moderado, 3 abundante).</p>
       <div className="mt-2 h-72 w-full">
         {ready && (
           <ResponsiveContainer width="100%" height="100%">
