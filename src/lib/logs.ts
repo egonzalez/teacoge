@@ -143,7 +143,7 @@ export const PERIOD_FLOW: Record<string, string> = {
 };
 
 /** Tarjetas de registro disponibles para una persona. */
-export const ALL_KINDS: LogKind[] = ["ABC", "SLEEP", "MEAL", "SPHINCTER", "MEDICATION", "PERIOD"];
+export const ALL_KINDS: LogKind[] = ["ABC", "SLEEP", "MEAL", "SPHINCTER", "MEDICATION", "PERIOD", "ILLNESS"];
 
 export function patientKinds(
   patient?: {
@@ -152,8 +152,11 @@ export function patientKinds(
   },
   opts?: { isFamily?: boolean; isTherapist?: boolean },
 ): LogKind[] {
-  void patient;
-  return opts?.isTherapist ? ["ABC"] : [...ALL_KINDS, "ILLNESS"];
+  if (opts?.isTherapist) return ["ABC"];
+  // Enfermedad es opcional por persona: se oculta solo si la ficha guardada no la incluye.
+  const saved = patient?.enabled_kinds;
+  if (saved && saved.length > 0 && !saved.includes("ILLNESS")) return ALL_KINDS.filter((k) => k !== "ILLNESS");
+  return [...ALL_KINDS];
 }
 
 export const SPHINCTER_TYPE: Record<string, string> = { URINE: "Pipí", FECES: "Caca" };
