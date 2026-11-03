@@ -7,6 +7,8 @@ import {
   CartesianGrid,
   Line,
   LineChart,
+  ReferenceArea,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -459,6 +461,51 @@ function SphincterChart({
 
 type CombinedPoint = { day: string; label: string; ABC?: number; ABC_LEVEL?: number; PERIOD?: number; ILLNESS?: number } & Partial<Record<SphincterChartKey, number>>;
 
+const DAY_MS = 86400000;
+const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T12:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
+
+/** Tramos de inicio a fin de cada regla y enfermedad (los abiertos llegan hasta el último día con datos). */
+function combinedSpans(entries: TimelineEntry[], lastDay: string) {
+  const spans: { kind: "PERIOD" | "ILLNESS"; start: string; end: string; open: boolean; name: string }[] = [];
+  const period = entries.filter((e) => e.kind === "PERIOD" && e.at).sort((a, b) => (a.at < b.at ? -1 : 1));
+  let start: string | null = null;
+  let last: string | null = null;
+  for (const e of period) {
+    const d = e.at.slice(0, 10);
+    const phase = String(e.row["phase"] ?? "");
+    if (phase === "START" || start === null) start = d;
+    last = d;
+    if (phase === "END") {
+      spans.push({ kind: "PERIOD", start, end: d, open: false, name: "Regla" });
+      start = null;
+    }
+  }
+  if (start && last) spans.push({ kind: "PERIOD", start, end: last, open: true, name: "Regla" });
+  for (const e of entries) {
+    if (e.kind !== "ILLNESS" || !e.at) continue;
+    const s = e.at.slice(0, 10);
+    const endRaw = String(e.row["illness_end"] ?? "");
+    const end = endRaw ? endRaw.slice(0, 10) : lastDay > s ? lastDay : s;
+    spans.push({ kind: "ILLNESS", start: s, end, open: !endRaw, name: String(e.row["illness"] ?? "") || "Enfermedad" });
+  }
+  return spans;
+}
+
+function CombinedTooltip(props: { active?: boolean; label?: string; payload?: { name?: string; value?: number; color?: string }[] }) {
+  if (!props.active || !props.payload?.length) return null;
+  return (
+    <div className="rounded-xl bg-ink px-3 py-2 text-[12px] text-card shadow-xl">
+      <div className="mb-1 font-bold">{`Día ${props.label}`}</div>
+      {props.payload.filter((p) => p.value != null).map((p) => (
+        <div key={p.name} className="flex items-center gap-1.5">
+          <span className="size-2.5 rounded-sm" style={{ background: p.color }} />
+          {p.name}: {p.value}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: TimelineEntry[] }) {
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
@@ -468,12 +515,14 @@ export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: T
     byDay.set(day, p);
     return p;
   };
-  for (const b of behaviorChartSeries(entries)) {
-    const p = get(b.day);
-    p.ABC_LEVEL = b.total;
-    p.ABC = b.count;
-  }
+  if (kinds.includes("ABC"))
+    for (const b of behaviorChartSeries(entries)) {
+      const p = get(b.day);
+      p.ABC_LEVEL = b.total;
+      p.ABC = b.count;
+    }
   for (const e of entries) {
+    if (!kinds.includes(e.kind) || !e.at) continue;
     const p = get(e.at.slice(0, 10));
     if (e.kind === "SPHINCTER") {
       const bucket = sphincterChartKey(e.row);
@@ -488,28 +537,61 @@ export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: T
       p.PERIOD = Math.max(p.PERIOD ?? 0, level);
     }
   }
+  const sortedDays = [...byDay.keys()].sort();
+  const lastDay = sortedDays[sortedDays.length - 1] ?? "";
+  const spans = combinedSpans(entries.filter((e) => kinds.includes(e.kind)), lastDay);
+  // Rellena los días de cada tramo para que el inicio y el fin se vean en su sitio.
+  for (const sp of spans) for (let d = sp.start; d <= sp.end && d <= lastDay; d = addDays(d, 1)) get(d);
   const data = [...byDay.values()].sort((a, b) => (a.day < b.day ? -1 : 1));
   if (!data.length) return <p className="mt-2 text-[13px] text-ink-soft">Todavía no hay datos para el gráfico.</p>;
+  const label = (d: string) => dayLabel(d);
   return (
-    <div className="mt-2">
-      <p className="text-[13px] text-ink-soft">Suma de niveles y total de conductas, registros de esfínteres por día, junto al nivel de sangrado (1 leve, 2 moderado, 3 abundante).</p>
-      <div className="mt-2 h-72 w-full">
+    <div className="chart-landscape mt-2">
+      <p className="text-[13px] text-ink-soft">Barras: registros del día. Líneas: suma de niveles de conducta y sangrado. Franjas: de inicio a fin de la regla (rosa) y de cada enfermedad (azul). Gira el móvil para verlo a pantalla completa.</p>
+      {spans.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {spans.map((sp) => (
+            <span key={`${sp.kind}-${sp.start}`} className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${sp.kind === "PERIOD" ? "bg-period-flow/15" : "bg-sky/15"}`}>
+              {sp.name}: inicio {new Date(`${sp.start}T12:00:00`).toLocaleDateString("es-ES")} · {sp.open ? "en curso" : `fin ${new Date(`${sp.end}T12:00:00`).toLocaleDateString("es-ES")}`}
+            </span>
+          ))}
+        </div>
+      )}
+      <div className="chart-landscape-plot mt-2 h-80 w-full">
         {ready && (
           <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart data={data} margin={{ top: 8, right: 12, bottom: 4, left: -18 }}>
-              <CartesianGrid strokeDasharray="4 4" stroke="currentColor" opacity={0.15} />
-              <XAxis dataKey="label" tick={{ fontSize: 11 }} />
-              <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-              <Tooltip labelFormatter={(l: string) => `Día ${l}`} />
-              <Legend wrapperStyle={{ fontSize: 12 }} formatter={(value: string) => <span className="text-ink">{value}</span>} />
-              {kinds.includes("ILLNESS") && <Bar dataKey="ILLNESS" name="Enfermedad (grados sobre 36 ºC)" fill="var(--color-sky)" radius={[3, 3, 0, 0]} />}
-              {kinds.includes("SPHINCTER") && SPHINCTER_CHART_SERIES.map((series) => (
-                <Bar key={series.key} dataKey={series.key} name={series.name} fill={series.color} fillOpacity={series.opacity} radius={[3, 3, 0, 0]} />
+            <ComposedChart data={data} margin={{ top: 22, right: 12, bottom: 4, left: -8 }}>
+              <CartesianGrid vertical={false} stroke="currentColor" opacity={0.12} />
+              <XAxis dataKey="label" tick={{ fontSize: 11 }} tickLine={false} axisLine={{ opacity: 0.3 }} />
+              <YAxis allowDecimals={false} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} label={{ value: "Cantidad / nivel", angle: -90, position: "insideLeft", offset: 16, fontSize: 11, opacity: 0.6 }} />
+              <Tooltip content={<CombinedTooltip />} cursor={{ fill: "currentColor", opacity: 0.05 }} />
+              <Legend wrapperStyle={{ fontSize: 12 }} iconType="circle" formatter={(value: string) => <span className="text-ink">{value}</span>} />
+              {spans.map((sp) => (
+                <ReferenceArea
+                  key={`area-${sp.kind}-${sp.start}`}
+                  x1={label(sp.start)}
+                  x2={label(sp.end <= lastDay ? sp.end : lastDay)}
+                  fill={sp.kind === "PERIOD" ? "var(--color-period-flow)" : "var(--color-sky)"}
+                  fillOpacity={0.1}
+                  ifOverflow="extendDomain"
+                />
               ))}
-              {kinds.includes("ABC") && <Bar dataKey="ABC_LEVEL" name="Conducta: suma de niveles" fill="var(--color-behavior-level)" radius={[3, 3, 0, 0]} />}
-              {kinds.includes("ABC") && <Bar dataKey="ABC" name="Conducta: total" fill="var(--color-behavior-count)" radius={[3, 3, 0, 0]} />}
+              {spans.map((sp) => (
+                <ReferenceLine key={`s-${sp.kind}-${sp.start}`} x={label(sp.start)} stroke={sp.kind === "PERIOD" ? "var(--color-period-flow)" : "var(--color-sky)"} strokeWidth={2} label={{ value: "Inicio", position: "top", fontSize: 10, fontWeight: 700 }} />
+              ))}
+              {spans.filter((sp) => !sp.open).map((sp) => (
+                <ReferenceLine key={`e-${sp.kind}-${sp.start}`} x={label(sp.end)} stroke={sp.kind === "PERIOD" ? "var(--color-period-flow)" : "var(--color-sky)"} strokeWidth={2} strokeDasharray="4 3" label={{ value: "Fin", position: "top", fontSize: 10, fontWeight: 700 }} />
+              ))}
+              {kinds.includes("ILLNESS") && <Bar dataKey="ILLNESS" name="Enfermedad (grados sobre 36 ºC)" fill="var(--color-sky)" fillOpacity={0.55} stroke="var(--color-sky)" radius={[6, 6, 0, 0]} />}
+              {kinds.includes("SPHINCTER") && SPHINCTER_CHART_SERIES.map((series) => (
+                <Bar key={series.key} dataKey={series.key} name={series.name} fill={series.color} fillOpacity={series.opacity} stroke={series.color} radius={[6, 6, 0, 0]} />
+              ))}
+              {kinds.includes("ABC") && <Bar dataKey="ABC" name="Conducta: total" fill="var(--color-behavior-count)" fillOpacity={0.6} stroke="var(--color-behavior-count)" radius={[6, 6, 0, 0]} />}
+              {kinds.includes("ABC") && (
+                <Line type="monotone" dataKey="ABC_LEVEL" name="Conducta: suma de niveles" stroke="var(--color-behavior-level)" strokeWidth={3} connectNulls dot={{ r: 5, fill: "var(--color-behavior-level)", stroke: "white", strokeWidth: 2 }} />
+              )}
               {kinds.includes("PERIOD") && (
-                <Line type="monotone" dataKey="PERIOD" name="Menstruación (sangrado 1-3)" stroke="var(--color-period-flow)" strokeWidth={3} connectNulls dot={{ r: 3, fill: "var(--color-period-flow)" }} />
+                <Line type="monotone" dataKey="PERIOD" name="Menstruación (sangrado 1-3)" stroke="var(--color-period-flow)" strokeWidth={3} strokeDasharray="6 4" connectNulls dot={(p: { cx?: number; cy?: number; index?: number; value?: number }) => p.cx == null || p.cy == null || p.value == null ? <g key={p.index} /> : <rect key={p.index} x={p.cx - 5} y={p.cy - 5} width={10} height={10} fill="var(--color-period-flow)" stroke="white" strokeWidth={1.5} />} />
               )}
             </ComposedChart>
           </ResponsiveContainer>
