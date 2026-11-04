@@ -350,7 +350,7 @@ export function PatientForm({
   const [sex, setSex] = useState(patient?.sex ?? "");
   const [kinds, setKinds] = useState<LogKind[]>(() => {
     const saved = patient?.enabled_kinds;
-    if (saved && saved.length > 0) return ALL_KINDS.filter((k) => saved.includes(k));
+    if (saved != null) return ALL_KINDS.filter((k) => saved.includes(k));
     return ALL_KINDS;
   });
   const [notes, setNotes] = useState(patient?.sensory_notes ?? "");

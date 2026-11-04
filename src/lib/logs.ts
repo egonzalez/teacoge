@@ -153,10 +153,13 @@ export function patientKinds(
   opts?: { isFamily?: boolean; isTherapist?: boolean },
 ): LogKind[] {
   if (opts?.isTherapist) return ["ABC"];
-  // Enfermedad es opcional por persona: se oculta solo si la ficha guardada no la incluye.
   const saved = patient?.enabled_kinds;
-  if (saved && saved.length > 0 && !saved.includes("ILLNESS")) return ALL_KINDS.filter((k) => k !== "ILLNESS");
-  return [...ALL_KINDS];
+  const base: LogKind[] = opts?.isFamily ? [...ALL_KINDS, "HEALTH"] : ALL_KINDS;
+  return base.filter((kind) => {
+    if (kind === "HEALTH") return true;
+    if (kind === "PERIOD" && patient?.sex !== "FEMALE") return false;
+    return saved == null || saved.includes(kind);
+  });
 }
 
 export const SPHINCTER_TYPE: Record<string, string> = { URINE: "Pipí", FECES: "Caca" };

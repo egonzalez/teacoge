@@ -12,6 +12,7 @@
 - Both detailed and summary PDF exports use the same vector chart renderer so charts are included regardless of which export action is selected.
 - Global and dedicated sphincter charts share sphincterChartKey and series definitions to split urine/feces by accident status consistently.
 - Patient history uses historyCategories to separate available record cards from the combined chart subset while preserving therapist restrictions.
+- Home cards use patientKinds for saved selections and sex eligibility; historyCategories uses the complete category list independently so disabling new tracking does not hide past records.
 - Behavior charts use behaviorChartSeries to compute daily intensity sums and event counts independently.
 - Pictograms and visual supports share the browser-safe pictogramSpeech helper so Spanish speech settings stay consistent across playback actions.
 - Invitation activation is the sole access-grant path: service-only database functions atomically limit code attempts, consume short-lived hashed verification proofs, and complete patient access after password setup; legacy auto-claim paths cannot grant access.
