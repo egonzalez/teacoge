@@ -6,6 +6,18 @@ const FLOW_TEXT = ["", "leve", "moderado", "abundante"];
 const HEAT_OPACITY = [0, 0.18, 0.34, 0.5, 0.7, 0.92];
 const WEEKDAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 
+const MARKS = [
+  { key: "period", label: "Menstruación", color: "var(--color-period-flow)" },
+  { key: "illness", label: "Enfermedad", color: "var(--color-sky)" },
+  { key: "urine", label: "Pis", color: "var(--color-sph-urine-normal)" },
+  { key: "feces", label: "Caca", color: "var(--color-sph-feces-normal)" },
+  { key: "escapes", label: "Escapes", color: "var(--color-sph-feces-escape)" },
+] as const;
+
+function Square({ color, title }: { color: string; title?: string }) {
+  return <span title={title} className="inline-block h-2.5 w-2.5 rounded-[3px] border border-border" style={{ background: color }} />;
+}
+
 /** Calendario mensual: intensidad de conducta y marcas de menstruación, enfermedad y esfínteres. */
 export function IntensityCalendar({ entries }: { entries: TimelineEntry[] }) {
   const months = behaviorCalendar(entries);
@@ -13,7 +25,12 @@ export function IntensityCalendar({ entries }: { entries: TimelineEntry[] }) {
   return (
     <div className="mt-4">
       <p className="text-[15px] font-extrabold">Calendario</p>
-      <p className="text-[13px] text-ink-soft">Conducta — S: suma de niveles, C: total (más oscuro, más intensidad). 🩸 menstruación · 🤒 enfermedad · 💧 pis · 💩 caca · ⚠️ escapes.</p>
+      <p className="text-[13px] text-ink-soft">Conducta — S: suma de niveles, C: total (más oscuro, más intensidad).</p>
+      <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[12px] text-ink-soft">
+        {MARKS.map((m) => (
+          <span key={m.key} className="inline-flex items-center gap-1"><Square color={m.color} />{m.label}</span>
+        ))}
+      </div>
       {months.map((m) => (
         <div key={m.key} className="mt-2 rounded-2xl border border-border bg-card p-2">
           <p className="px-1 text-[14px] font-extrabold">{m.title}</p>
@@ -30,12 +47,12 @@ export function IntensityCalendar({ entries }: { entries: TimelineEntry[] }) {
                 >
                   <div className="text-[12px] font-extrabold">{Number(c.day.slice(8))}</div>
                   {c.count > 0 && <div className="text-[9px] font-bold leading-tight">S:{c.total} C:{c.count}</div>}
-                  <div className="flex flex-wrap gap-x-1 text-[9px] font-bold leading-tight">
-                    {c.period > 0 && <span className="text-period-flow" title={`Sangrado ${FLOW_TEXT[c.period]}`}>🩸{c.period}</span>}
-                    {c.illness > 0 && <span title={ILLNESS_LEVELS[c.illness]}>🤒{ILLNESS_LEVELS[c.illness]?.charAt(0)}</span>}
-                    {c.urine > 0 && <span>💧{c.urine}</span>}
-                    {c.feces > 0 && <span>💩{c.feces}</span>}
-                    {c.escapes > 0 && <span>⚠️{c.escapes}</span>}
+                  <div className="mt-0.5 flex flex-wrap gap-0.5">
+                    {c.period > 0 && <Square color={MARKS[0].color} title={`Sangrado ${FLOW_TEXT[c.period]}`} />}
+                    {c.illness > 0 && <Square color={MARKS[1].color} title={ILLNESS_LEVELS[c.illness]} />}
+                    {c.urine > 0 && <Square color={MARKS[2].color} title={`Pis: ${c.urine}`} />}
+                    {c.feces > 0 && <Square color={MARKS[3].color} title={`Caca: ${c.feces}`} />}
+                    {c.escapes > 0 && <Square color={MARKS[4].color} title={`Escapes: ${c.escapes}`} />}
                   </div>
                 </div>
               ) : (
