@@ -1,0 +1,92 @@
+import type { TimelineEntry } from "./logs";
+import { behaviorChartSeries } from "./behaviorChart";
+
+const DAY_MS = 86400000;
+export const addDay = (day: string, n = 1) =>
+  new Date(Date.parse(`${day}T12:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
+export const shortDay = (day: string) => `${day.slice(8, 10)}/${day.slice(5, 7)}`;
+
+const FLOW: Record<string, number> = { LIGHT: 1, MEDIUM: 2, HEAVY: 3 };
+export const ILLNESS_LEVELS = ["Sin síntomas", "Leve", "Moderada", "Grave"] as const;
+
+/** Nivel de enfermedad según la fiebre: sin fiebre leve, desde 37,5 moderada, desde 38,5 grave. */
+export function illnessLevel(fever: unknown): 1 | 2 | 3 {
+  const f = typeof fever === "number" ? fever : Number(fever);
+  if (!Number.isFinite(f) || f <= 0) return 1;
+  return f >= 38.5 ? 3 : f >= 37.5 ? 2 : 1;
+}
+
+export type PanelPoint = { day: string; label: string; abcLevel: number | null; abcCount: number | null; period: number | null; illness: number | null };
+
+/** Serie diaria continua (sin huecos) compartida por los tres paneles alineados. */
+export function panelSeries(entries: TimelineEntry[]): PanelPoint[] {
+  const dated = entries.filter((e) => e.at && ["ABC", "PERIOD", "ILLNESS"].includes(e.kind));
+  if (!dated.length) return [];
+  const days = dated.map((e) => e.at.slice(0, 10)).sort();
+  const first = days[0]!;
+  let last = days[days.length - 1]!;
+  for (const e of dated) {
+    if (e.kind !== "ILLNESS") continue;
+    const end = String(e.row["illness_end"] ?? "").slice(0, 10);
+    if (end && end > last) last = end;
+  }
+  const map = new Map<string, PanelPoint>();
+  for (let d = first; d <= last && map.size < 400; d = addDay(d)) {
+    map.set(d, { day: d, label: shortDay(d), abcLevel: null, abcCount: null, period: null, illness: null });
+  }
+  for (const b of behaviorChartSeries(entries)) {
+    const p = map.get(b.day);
+    if (p) { p.abcLevel = b.total; p.abcCount = b.count; }
+  }
+  for (const e of dated) {
+    const d = e.at.slice(0, 10);
+    if (e.kind === "PERIOD") {
+      const p = map.get(d);
+      if (p) p.period = Math.max(p.period ?? 0, FLOW[String(e.row["flow"] ?? "")] ?? 0);
+    }
+    if (e.kind === "ILLNESS") {
+      const endRaw = String(e.row["illness_end"] ?? "").slice(0, 10);
+      const end = endRaw || last;
+      const level = illnessLevel(e.row["fever"]);
+      for (let x = d; x <= end; x = addDay(x)) {
+        const p = map.get(x);
+        if (p) p.illness = Math.max(p.illness ?? 0, level);
+      }
+    }
+  }
+  return [...map.values()];
+}
+
+export type CalendarCell = { day: string; total: number; count: number; level: number } | null;
+export type CalendarMonth = { key: string; title: string; weeks: CalendarCell[][] };
+
+/** Nivel de color 0-5 del calendario según la suma de niveles respecto al máximo. */
+export function heatLevel(total: number, max: number) {
+  if (total <= 0 || max <= 0) return 0;
+  return Math.min(5, Math.max(1, Math.ceil((total / max) * 5)));
+}
+
+/** Calendario mensual (semanas de lunes a domingo) con la suma de niveles y el total de conductas. */
+export function behaviorCalendar(entries: TimelineEntry[]): CalendarMonth[] {
+  const series = behaviorChartSeries(entries);
+  if (!series.length) return [];
+  const max = Math.max(...series.map((s) => s.total));
+  const byDay = new Map(series.map((s) => [s.day, s]));
+  const months = [...new Set(series.map((s) => s.day.slice(0, 7)))].sort();
+  return months.map((key) => {
+    const [y, m] = key.split("-").map(Number) as [number, number];
+    const daysIn = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const offset = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
+    const cells: CalendarCell[] = Array.from({ length: offset }, () => null);
+    for (let d = 1; d <= daysIn; d++) {
+      const day = `${key}-${String(d).padStart(2, "0")}`;
+      const s = byDay.get(day);
+      cells.push({ day, total: s?.total ?? 0, count: s?.count ?? 0, level: heatLevel(s?.total ?? 0, max) });
+    }
+    while (cells.length % 7) cells.push(null);
+    const weeks: CalendarCell[][] = [];
+    for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
+    const title = new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString("es-ES", { month: "long", year: "numeric", timeZone: "UTC" });
+    return { key, title: title.charAt(0).toUpperCase() + title.slice(1), weeks };
+  });
+}

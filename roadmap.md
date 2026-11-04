@@ -1,5 +1,6 @@
 # Tareas
 - [x] Mostrar opciones de gráficas modernas acordes con TEAcoge, sin cambiar aún las actuales.
+- [x] Aplicar gráfica combinada, panel por ficha y calendario de intensidad en la app y en los PDF.
 - [x] Corregir fichas de inicio según «Qué se registra» y sexo, conservando historial y restricción de Terapeuta.
 - [x] Gráfico conjunto estilo referencia, pantalla completa en horizontal, Enfermedad opcional por persona, inicio/fin de regla y enfermedad, PDF en tablas sin pictogramas.
 

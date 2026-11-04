@@ -547,7 +547,7 @@ export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: T
   const label = (d: string) => dayLabel(d);
   return (
     <div className="chart-landscape mt-2">
-      <p className="text-[13px] text-ink-soft">Barras: registros del día. Líneas: suma de niveles de conducta y sangrado. Franjas: de inicio a fin de la regla (rosa) y de cada enfermedad (azul). Gira el móvil para verlo a pantalla completa.</p>
+      <p className="text-[13px] text-ink-soft">Barras: registros del día (escala izquierda). Líneas rojas: suma de niveles y total de conductas (escala derecha). Línea discontinua oscura: sangrado. Franjas: de inicio a fin de la regla (rosa) y de cada enfermedad (azul). Gira el móvil para verlo a pantalla completa.</p>
       {spans.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1.5">
           {spans.map((sp) => (
@@ -560,10 +560,11 @@ export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: T
       <div className="chart-landscape-plot mt-2 h-80 w-full">
         {ready && (
           <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart data={data} margin={{ top: 22, right: 12, bottom: 4, left: -8 }}>
+            <ComposedChart data={data} margin={{ top: 22, right: 0, bottom: 4, left: -8 }}>
               <CartesianGrid vertical={false} stroke="currentColor" opacity={0.12} />
               <XAxis dataKey="label" tick={{ fontSize: 11 }} tickLine={false} axisLine={{ opacity: 0.3 }} />
-              <YAxis allowDecimals={false} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} label={{ value: "Cantidad / nivel", angle: -90, position: "insideLeft", offset: 16, fontSize: 11, opacity: 0.6 }} />
+              <YAxis allowDecimals={false} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} label={{ value: "Registros / nivel", angle: -90, position: "insideLeft", offset: 16, fontSize: 11, opacity: 0.6 }} />
+              {kinds.includes("ABC") && <YAxis yAxisId="abc" orientation="right" allowDecimals={false} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} label={{ value: "Conducta", angle: 90, position: "insideRight", offset: 16, fontSize: 11, opacity: 0.6 }} />}
               <Tooltip content={<CombinedTooltip />} cursor={{ fill: "currentColor", opacity: 0.05 }} />
               <Legend wrapperStyle={{ fontSize: 12 }} iconType="circle" formatter={(value: string) => <span className="text-ink">{value}</span>} />
               {spans.map((sp) => (
@@ -586,9 +587,9 @@ export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: T
               {kinds.includes("SPHINCTER") && SPHINCTER_CHART_SERIES.map((series) => (
                 <Bar key={series.key} dataKey={series.key} name={series.name} fill={series.color} fillOpacity={series.opacity} stroke={series.color} radius={[6, 6, 0, 0]} />
               ))}
-              {kinds.includes("ABC") && <Bar dataKey="ABC" name="Conducta: total" fill="var(--color-behavior-count)" fillOpacity={0.6} stroke="var(--color-behavior-count)" radius={[6, 6, 0, 0]} />}
+              {kinds.includes("ABC") && <Line yAxisId="abc" type="monotone" dataKey="ABC" name="Conducta: total" stroke="var(--color-behavior-count)" strokeWidth={2.5} strokeDasharray="6 4" connectNulls dot={{ r: 4.5, fill: "var(--color-card)", stroke: "var(--color-behavior-count)", strokeWidth: 2 }} />}
               {kinds.includes("ABC") && (
-                <Line type="monotone" dataKey="ABC_LEVEL" name="Conducta: suma de niveles" stroke="var(--color-behavior-level)" strokeWidth={3} connectNulls dot={{ r: 5, fill: "var(--color-behavior-level)", stroke: "white", strokeWidth: 2 }} />
+                <Line yAxisId="abc" type="monotone" dataKey="ABC_LEVEL" name="Conducta: suma de niveles" stroke="var(--color-behavior-level)" strokeWidth={3} connectNulls dot={{ r: 5, fill: "var(--color-behavior-level)", stroke: "white", strokeWidth: 2 }} />
               )}
               {kinds.includes("PERIOD") && (
                 <Line type="monotone" dataKey="PERIOD" name="Menstruación (sangrado 1-3)" stroke="var(--color-period-flow)" strokeWidth={3} strokeDasharray="6 4" connectNulls dot={(p: { cx?: number; cy?: number; index?: number; value?: number }) => p.cx == null || p.cy == null || p.value == null ? <g key={p.index} /> : <rect key={p.index} x={p.cx - 5} y={p.cy - 5} width={10} height={10} fill="var(--color-period-flow)" stroke="white" strokeWidth={1.5} />} />

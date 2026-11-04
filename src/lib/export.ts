@@ -1,3 +1,4 @@
+import { drawModernCharts } from "./pdfCharts";
 import {
   ENVIRONMENT_LABEL,
   FUNCTION_LABEL,
@@ -248,92 +249,9 @@ async function buildPdfBlob(patientName: string, entries: TimelineEntry[]) {
 
 type Pdf = InstanceType<typeof import("jspdf").jsPDF>;
 
-/** Gráfico conjunto: barras azules enfermedad, verdes esfínteres, rojas conducta y línea roja clara menstruación. */
+/** Gráficas del PDF: combinada, panel por ficha y calendario de intensidad. */
 export function drawCombinedChart(doc: Pdf, entries: TimelineEntry[], x: number, y: number, width: number) {
-  const byDay = new Map<string, { ABC: number; SPHINCTER: number; ILLNESS: number; PERIOD: number | null }>();
-  const flowLevel: Record<string, number> = { LIGHT: 1, MEDIUM: 2, HEAVY: 3 };
-  for (const e of entries) {
-    if (!["ABC", "SPHINCTER", "ILLNESS", "PERIOD"].includes(e.kind)) continue;
-    const d = e.at.slice(0, 10);
-    const p = byDay.get(d) ?? { ABC: 0, SPHINCTER: 0, ILLNESS: 0, PERIOD: null };
-    if (e.kind === "PERIOD") p.PERIOD = Math.max(p.PERIOD ?? 0, flowLevel[str(e.row["flow"])] ?? 0);
-    else p[e.kind as "ABC" | "SPHINCTER" | "ILLNESS"] += 1;
-    byDay.set(d, p);
-  }
-  const days = [...byDay.keys()].sort().slice(-40);
-  if (!days.length) return y;
-  const height = 150;
-  const max = Math.max(3, ...days.map((d) => { const p = byDay.get(d); return p ? Math.max(p.ABC, p.SPHINCTER, p.ILLNESS) : 0; }));
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(14);
-  doc.text("Gráfico de registros", x, y);
-  y += 12;
-  const top = y;
-  const bottom = top + height;
-  doc.setDrawColor(200);
-  doc.setLineWidth(0.5);
-  for (let i = 0; i <= max; i += Math.max(1, Math.ceil(max / 4))) {
-    const yy = bottom - (i / max) * height;
-    doc.line(x + 18, yy, x + width, yy);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(7);
-    doc.text(String(i), x, yy + 2);
-  }
-  const plotX = x + 22;
-  const slot = (width - 22) / days.length;
-  const bw = Math.max(1.5, (slot * 0.8) / 3);
-  const colors: [string, [number, number, number]][] = [
-    ["ILLNESS", [58, 143, 216]],
-    ["SPHINCTER", [47, 174, 122]],
-    ["ABC", [214, 64, 69]],
-  ];
-  const linePts: [number, number][] = [];
-  days.forEach((d, i) => {
-    const p = byDay.get(d);
-    if (!p) return;
-    const sx = plotX + i * slot + slot * 0.1;
-    colors.forEach(([k, rgb], j) => {
-      const v = p[k as "ABC"];
-      if (!v) return;
-      const h = (v / max) * height;
-      doc.setFillColor(...rgb);
-      doc.rect(sx + j * bw, bottom - h, bw, h, "F");
-    });
-    if (p.PERIOD != null) linePts.push([plotX + i * slot + slot / 2, bottom - (p.PERIOD / 3) * height]);
-    if (days.length <= 20 || i % Math.ceil(days.length / 20) === 0) {
-      doc.setFontSize(6);
-      doc.setTextColor(90);
-      doc.text(`${d.slice(8, 10)}/${d.slice(5, 7)}`, plotX + i * slot + slot / 2, bottom + 8, { align: "center" });
-      doc.setTextColor(0);
-    }
-  });
-  doc.setDrawColor(235, 140, 145);
-  doc.setLineWidth(2);
-  for (let i = 1; i < linePts.length; i++) {
-    const previous = linePts[i - 1];
-    const current = linePts[i];
-    if (previous && current) doc.line(previous[0], previous[1], current[0], current[1]);
-  }
-  doc.setFillColor(235, 140, 145);
-  for (const [px, py] of linePts) doc.circle(px, py, 2, "F");
-  doc.setLineWidth(0.5);
-  doc.setDrawColor(0);
-  y = bottom + 20;
-  const legend: [string, [number, number, number]][] = [
-    ["Enfermedad", [58, 143, 216]],
-    ["Esfínteres", [47, 174, 122]],
-    ["Conducta", [214, 64, 69]],
-    ["Menstruación (sangrado 1-3)", [235, 140, 145]],
-  ];
-  let lx = x;
-  doc.setFontSize(8);
-  for (const [label, rgb] of legend) {
-    doc.setFillColor(...rgb);
-    doc.rect(lx, y - 6, 8, 8, "F");
-    doc.text(label, lx + 11, y);
-    lx += doc.getTextWidth(label) + 26;
-  }
-  return y + 18;
+  return drawModernCharts(doc, entries, x, y, width);
 }
 
 export type ExportFormat = "excel" | "pdf";
