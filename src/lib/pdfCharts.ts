@@ -208,16 +208,33 @@ function calendar(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
         doc.setFont("helvetica", "normal");
         doc.setFontSize(6.5);
         if (c.count) doc.text(`S:${c.total} C:${c.count}`, cx0 + 3, cy0 + 16);
-        const marks = [c.period ? `M${c.period}` : "", c.illness ? `E:${ILLNESS_LEVELS[c.illness]?.charAt(0)}` : "", c.urine ? `P${c.urine}` : "", c.feces ? `K${c.feces}` : "", c.escapes ? `!${c.escapes}` : ""].filter(Boolean).join(" ");
-        if (marks) { doc.setTextColor(60, 30, 30); doc.setFont("helvetica", "bold"); doc.text(marks, cx0 + 3, cy0 + 23); doc.setFont("helvetica", "normal"); doc.setTextColor(0); }
+        const sq: [RGB, number, boolean][] = [];
+        if (c.period) sq.push([C.flow, c.periodN, c.periodStart || c.periodEnd]);
+        if (c.illness) sq.push([C.sky, c.illnessN, c.illnessStart || c.illnessEnd]);
+        if (c.urine) sq.push([C.urineNormal, c.urine, false]);
+        if (c.feces) sq.push([C.fecesNormal, c.feces, false]);
+        if (c.escapes) sq.push([C.fecesEscape, c.escapes, false]);
+        let sx = cx0 + 2;
+        for (const [col, n, big] of sq) {
+          const s = big ? 7.5 : 5.5;
+          doc.setFillColor(...col);
+          doc.setDrawColor(...(big ? ([60, 60, 70] as RGB) : ([200, 200, 205] as RGB)));
+          doc.setLineWidth(big ? 0.8 : 0.3);
+          doc.roundedRect(sx, cy0 + cellH - 2 - s, s, s, 0.8, 0.8, "FD");
+          if (n) { doc.setFont("helvetica", "bold"); doc.setFontSize(big ? 5.5 : 4.5); doc.setTextColor(30, 30, 40); doc.text(String(n), sx + s / 2, cy0 + cellH - 2 - s / 2 + 1.6, { align: "center" }); doc.setFont("helvetica", "normal"); doc.setTextColor(0); }
+          sx += s + 1;
+        }
+        doc.setLineWidth(0.2);
       });
     });
     y += rows * cellH + 10;
     doc.setFontSize(7.5);
     doc.setTextColor(...C.text);
-    const note = doc.splitTextToSize("Conducta S: suma de niveles, C: total (más oscuro = más intensidad) · M: menstruación (sangrado 1-3) · E: enfermedad (L leve, M moderada, G grave) · P: pis · K: caca · !: escapes", width) as string[];
+    const note = doc.splitTextToSize("Conducta S: suma de niveles, C: total (más oscuro = más intensidad). El número de cada cuadrado es la cantidad de registros; cuadrado grande con borde = inicio o fin.", width) as string[];
     doc.text(note, x, y);
-    y += (note.length - 1) * 9;
+    y += (note.length - 1) * 9 + 6;
+    legend(doc, [["Menstruación", C.flow, "box"], ["Enfermedad", C.sky, "box"], ["Pis", C.urineNormal, "box"], ["Caca", C.fecesNormal, "box"], ["Escapes", C.fecesEscape, "box"]], x, y, width);
+    y += 8;
     doc.setTextColor(0);
     y += 18;
   }

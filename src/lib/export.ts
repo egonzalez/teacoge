@@ -143,7 +143,7 @@ export function buildSheets(entries: TimelineEntry[]): Sheet[] {
     },
     {
       kind: "PERIOD",
-      rows: of("PERIOD").map((e) => ({
+      rows: [...of("PERIOD")].sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)).map((e) => ({
         "Fecha y hora": dateTime(str(e.row["period_start"])),
         Fase: PERIOD_PHASE[str(e.row["phase"])] ?? "",
         ...periodBounds(entries, e.at),

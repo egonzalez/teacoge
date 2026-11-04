@@ -57,7 +57,8 @@ export function panelSeries(entries: TimelineEntry[]): PanelPoint[] {
   return [...map.values()];
 }
 
-export type CalendarExtras = { period: number; illness: number; urine: number; feces: number; escapes: number };
+export type CalendarExtras = { period: number; illness: number; urine: number; feces: number; escapes: number; periodN: number; illnessN: number; periodStart: boolean; periodEnd: boolean; illnessStart: boolean; illnessEnd: boolean };
+const emptyExtras = (): CalendarExtras => ({ period: 0, illness: 0, urine: 0, feces: 0, escapes: 0, periodN: 0, illnessN: 0, periodStart: false, periodEnd: false, illnessStart: false, illnessEnd: false });
 export type CalendarCell = ({ day: string; total: number; count: number; level: number } & CalendarExtras) | null;
 export type CalendarMonth = { key: string; title: string; weeks: CalendarCell[][] };
 
@@ -73,11 +74,17 @@ export function behaviorCalendar(entries: TimelineEntry[]): CalendarMonth[] {
   const max = Math.max(0, ...series.map((s) => s.total));
   const byDay = new Map(series.map((s) => [s.day, s]));
   const extras = new Map<string, CalendarExtras>();
-  const ex = (d: string) => { const v = extras.get(d) ?? { period: 0, illness: 0, urine: 0, feces: 0, escapes: 0 }; extras.set(d, v); return v; };
+  const ex = (d: string) => { const v = extras.get(d) ?? emptyExtras(); extras.set(d, v); return v; };
   for (const e of entries) {
     if (!e.at) continue;
     const d = e.at.slice(0, 10);
-    if (e.kind === "PERIOD") ex(d).period = Math.max(ex(d).period, FLOW[String(e.row["flow"] ?? "")] ?? 1);
+    if (e.kind === "PERIOD") {
+      const v = ex(d);
+      v.period = Math.max(v.period, FLOW[String(e.row["flow"] ?? "")] ?? 1);
+      v.periodN += 1;
+      if (e.row["phase"] === "START") v.periodStart = true;
+      if (e.row["phase"] === "END") v.periodEnd = true;
+    }
     if (e.kind === "SPHINCTER") {
       const v = ex(d);
       if (e.row["type"] === "FECES") v.feces += 1; else v.urine += 1;
@@ -86,6 +93,9 @@ export function behaviorCalendar(entries: TimelineEntry[]): CalendarMonth[] {
     if (e.kind === "ILLNESS") {
       const end = String(e.row["illness_end"] ?? "").slice(0, 10) || d;
       const lvl = illnessLevel(e.row["fever"]);
+      ex(d).illnessN += 1;
+      ex(d).illnessStart = true;
+      if (e.row["illness_end"]) ex(end).illnessEnd = true;
       for (let x = d; x <= end; x = addDay(x)) ex(x).illness = Math.max(ex(x).illness, lvl);
     }
   }
@@ -99,7 +109,7 @@ export function behaviorCalendar(entries: TimelineEntry[]): CalendarMonth[] {
     for (let d = 1; d <= daysIn; d++) {
       const day = `${key}-${String(d).padStart(2, "0")}`;
       const s = byDay.get(day);
-      cells.push({ day, total: s?.total ?? 0, count: s?.count ?? 0, level: heatLevel(s?.total ?? 0, max), ...(extras.get(day) ?? { period: 0, illness: 0, urine: 0, feces: 0, escapes: 0 }) });
+      cells.push({ day, total: s?.total ?? 0, count: s?.count ?? 0, level: heatLevel(s?.total ?? 0, max), ...(extras.get(day) ?? emptyExtras()) });
     }
     while (cells.length % 7) cells.push(null);
     const weeks: CalendarCell[][] = [];

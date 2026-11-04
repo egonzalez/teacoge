@@ -14,8 +14,12 @@ const MARKS = [
   { key: "escapes", label: "Escapes", color: "var(--color-sph-feces-escape)" },
 ] as const;
 
-function Square({ color, title }: { color: string; title?: string | undefined }) {
-  return <span title={title} className="inline-block h-2.5 w-2.5 rounded-[3px] border border-border" style={{ background: color }} />;
+function Square({ color, title, n, big }: { color: string; title?: string | undefined; n?: number | undefined; big?: boolean | undefined }) {
+  return (
+    <span title={title} className={`inline-flex items-center justify-center rounded-[3px] border font-extrabold leading-none text-ink ${big ? "h-4 min-w-4 border-ink px-0.5 text-[9px]" : "h-3 min-w-3 border-border px-px text-[8px]"}`} style={{ background: color }}>
+      {n ?? ""}
+    </span>
+  );
 }
 
 /** Calendario mensual: intensidad de conducta y marcas de menstruación, enfermedad y esfínteres. */
@@ -25,11 +29,12 @@ export function IntensityCalendar({ entries }: { entries: TimelineEntry[] }) {
   return (
     <div className="mt-4">
       <p className="text-[15px] font-extrabold">Calendario</p>
-      <p className="text-[13px] text-ink-soft">Conducta — S: suma de niveles, C: total (más oscuro, más intensidad).</p>
+      <p className="text-[13px] text-ink-soft">Conducta — S: suma de niveles, C: total (más oscuro, más intensidad). El número de cada cuadrado es la cantidad de registros.</p>
       <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[12px] text-ink-soft">
         {MARKS.map((m) => (
           <span key={m.key} className="inline-flex items-center gap-1"><Square color={m.color} />{m.label}</span>
         ))}
+        <span className="inline-flex items-center gap-1"><Square color="var(--color-canvas)" big />Cuadrado grande: inicio o fin</span>
       </div>
       {months.map((m) => (
         <div key={m.key} className="mt-2 rounded-2xl border border-border bg-card p-2">
@@ -48,11 +53,11 @@ export function IntensityCalendar({ entries }: { entries: TimelineEntry[] }) {
                   <div className="text-[12px] font-extrabold">{Number(c.day.slice(8))}</div>
                   {c.count > 0 && <div className="text-[9px] font-bold leading-tight">S:{c.total} C:{c.count}</div>}
                   <div className="mt-0.5 flex flex-wrap gap-0.5">
-                    {c.period > 0 && <Square color={MARKS[0].color} title={`Sangrado ${FLOW_TEXT[c.period]}`} />}
-                    {c.illness > 0 && <Square color={MARKS[1].color} title={ILLNESS_LEVELS[c.illness]} />}
-                    {c.urine > 0 && <Square color={MARKS[2].color} title={`Pis: ${c.urine}`} />}
-                    {c.feces > 0 && <Square color={MARKS[3].color} title={`Caca: ${c.feces}`} />}
-                    {c.escapes > 0 && <Square color={MARKS[4].color} title={`Escapes: ${c.escapes}`} />}
+                    {c.period > 0 && <Square color={MARKS[0].color} n={c.periodN} big={c.periodStart || c.periodEnd} title={`Sangrado ${FLOW_TEXT[c.period]}${c.periodStart ? " · Inicio" : ""}${c.periodEnd ? " · Fin" : ""}`} />}
+                    {c.illness > 0 && <Square color={MARKS[1].color} n={c.illnessN || undefined} big={c.illnessStart || c.illnessEnd} title={`${ILLNESS_LEVELS[c.illness]}${c.illnessStart ? " · Inicio" : ""}${c.illnessEnd ? " · Fin" : ""}`} />}
+                    {c.urine > 0 && <Square color={MARKS[2].color} n={c.urine} title={`Pis: ${c.urine}`} />}
+                    {c.feces > 0 && <Square color={MARKS[3].color} n={c.feces} title={`Caca: ${c.feces}`} />}
+                    {c.escapes > 0 && <Square color={MARKS[4].color} n={c.escapes} title={`Escapes: ${c.escapes}`} />}
                   </div>
                 </div>
               ) : (
