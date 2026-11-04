@@ -112,7 +112,7 @@ export function usePatientLogs(patientId: string | undefined) {
 
   useEffect(() => {
     if (!patientId) return;
-    const channel = supabase.channel(`logs-${patientId}`);
+    const channel = supabase.channel(`logs-${patientId}-${Math.random().toString(36).slice(2)}`);
     for (const table of LOG_TABLES) {
       channel.on("postgres_changes", { event: "*", schema: "public", table }, () => {
         queryClient.invalidateQueries({ queryKey: ["logs", patientId] });
