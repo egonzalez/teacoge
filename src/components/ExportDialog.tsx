@@ -53,7 +53,6 @@ export function ExportDialog({
 
   const options: { id: ExportFormat; label: string; icon: typeof Sheet }[] = [
     { id: "excel", label: "Excel", icon: Sheet },
-    { id: "pdf", label: "PDF", icon: FileDown },
   ];
 
   return (
@@ -83,7 +82,7 @@ export function ExportDialog({
 
         <p className="mt-2 text-[13px] text-ink-soft">{patientName}</p>
 
-        <div className="mt-4 grid grid-cols-2 gap-2">
+        <div className="mt-4 grid grid-cols-1 gap-2">
           {options.map((o) => (
             <button
               key={o.id}

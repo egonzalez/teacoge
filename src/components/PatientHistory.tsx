@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
-import { FileDown, FileText, LineChart as ChartIcon, List, Sparkles, X } from "lucide-react";
+import { FileText, LineChart as ChartIcon, List, Sparkles, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { findPatterns } from "@/lib/patterns";
 import { exportSummaryPdf } from "@/lib/report";
-import { ExportDialog } from "@/components/ExportDialog";
 import { CombinedChart, KindChart } from "@/components/KindChart";
 import { IntensityCalendar } from "@/components/ChartViews";
 import { LocationButton } from "@/components/LocationButton";
@@ -52,17 +51,17 @@ export function PatientHistoryDialog({
   const [openKind, setOpenKind] = useState<LogKind | null>(initialKind ?? null);
   const [view, setView] = useState<"list" | "chart">("list");
   const [day, setDay] = useState<string | null>(null);
-  const [exporting, setExporting] = useState(false);
+
   const q = "";
   const [patterns, setPatterns] = useState(false);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !exporting) onClose();
+      if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [exporting, onClose]);
+  }, [onClose]);
 
   const custom = period === "custom";
   const days = PERIODS.find((p) => p.key === period)?.days ?? null;
@@ -120,16 +119,6 @@ export function PatientHistoryDialog({
                   {patientName} · {rows.length} registro{rows.length === 1 ? "" : "s"}
                 </p>
               </div>
-              {canWrite && (
-                <button
-                  type="button"
-                  onClick={() => setExporting(true)}
-                  aria-label="Exportar registros"
-                  className="grid size-9 shrink-0 place-items-center rounded-2xl bg-cream"
-                >
-                  <FileDown className="size-4" />
-                </button>
-              )}
               <button
                 type="button"
                 onClick={onClose}
@@ -360,14 +349,6 @@ export function PatientHistoryDialog({
               <div className="mt-3 grid gap-2">
                 <button
                   type="button"
-                  onClick={() => setExporting(true)}
-                  className="flex w-full items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-bold text-coral-ink"
-                >
-                  <FileDown className="size-4" />
-                  Exportar registros
-                </button>
-                <button
-                  type="button"
                   onClick={async () => {
                     const label = custom
                       ? `${from ? new Date(`${from}T12:00:00`).toLocaleDateString("es-ES") : "inicio"} — ${to ? new Date(`${to}T12:00:00`).toLocaleDateString("es-ES") : "hoy"}`
@@ -392,13 +373,6 @@ export function PatientHistoryDialog({
         </div>
       </ModalPortal>
 
-      {exporting && canWrite && (
-        <ExportDialog
-          patientName={patientName}
-          entries={rows}
-          onClose={() => setExporting(false)}
-        />
-      )}
     </>
   );
 }
