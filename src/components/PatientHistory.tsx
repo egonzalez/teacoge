@@ -6,7 +6,7 @@ import { findPatterns } from "@/lib/patterns";
 import { exportSummaryPdf } from "@/lib/report";
 import { ExportDialog } from "@/components/ExportDialog";
 import { CombinedChart, KindChart } from "@/components/KindChart";
-import { ChartPanels, IntensityCalendar } from "@/components/ChartViews";
+import { IntensityCalendar } from "@/components/ChartViews";
 import { LocationButton } from "@/components/LocationButton";
 import { ModalPortal } from "@/components/ModalPortal";
 import { SpanishDateInput } from "@/components/SpanishDateTimeInput";
@@ -256,8 +256,7 @@ export function PatientHistoryDialog({
               <div className="mt-3 rounded-2xl bg-canvas p-3">
                 <p className="text-[15px] font-extrabold">Gráfico conjunto</p>
                 <CombinedChart kinds={combinedKinds} entries={rows.filter((e) => combinedKinds.includes(e.kind))} />
-                <ChartPanels kinds={combinedKinds} entries={rows} />
-                {combinedKinds.includes("ABC") && <IntensityCalendar entries={rows} />}
+                <IntensityCalendar entries={rows} />
               </div>
             )}
 

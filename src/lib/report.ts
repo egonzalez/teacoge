@@ -5,7 +5,7 @@ import {
   type LogKind,
   type TimelineEntry,
 } from "@/lib/logs";
-import { drawCombinedChart, pdfTable, periodSpans } from "@/lib/export";
+import { drawCombinedChart, pdfTable } from "@/lib/export";
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 const num = (v: unknown) => (typeof v === "number" ? v : null);
@@ -190,13 +190,6 @@ export async function exportSummaryPdf(
   for (const block of blocks) {
     y = await pdfTable(doc, y, block.title, ["Dato"], block.lines.map((l) => [l]));
   }
-
-  const spans = periodSpans(entries);
-  if (spans.length)
-    y = await pdfTable(doc, y, "Reglas: inicio y fin", ["Inicio", "Fin"], spans.map((sp) => [
-      new Date(sp.start).toLocaleDateString("es-ES"),
-      sp.end ? new Date(sp.end).toLocaleDateString("es-ES") : "En curso",
-    ]));
 
   const real = [...entries].filter((e) => e.kind !== "PICTOGRAM").sort((a, b) => (a.at < b.at ? -1 : 1));
   y = await pdfTable(doc, y, "Registros del periodo", ["Fecha", "Hora", "Ficha", "Registro", "Detalle"], real.map((entry) => {

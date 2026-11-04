@@ -47,6 +47,13 @@ export function periodSpans(entries: TimelineEntry[]) {
   return out;
 }
 
+/** Inicio y fin de la regla a la que pertenece un registro. */
+function periodBounds(entries: TimelineEntry[], at: string) {
+  const sp = periodSpans(entries).find((x) => at >= x.start && (!x.end || at <= x.end));
+  const f = (d: string) => new Date(d).toLocaleDateString("es-ES");
+  return { "Inicio de la regla": sp ? f(sp.start) : "", "Fin de la regla": sp ? (sp.end ? f(sp.end) : "En curso") : "" };
+}
+
 const PDF_HEAD: [number, number, number] = [245, 225, 215];
 type PdfDoc = InstanceType<typeof import("jspdf").jsPDF>;
 /** Tabla legible con cabecera pastel; devuelve la nueva posición vertical. */
@@ -139,6 +146,7 @@ export function buildSheets(entries: TimelineEntry[]): Sheet[] {
       rows: of("PERIOD").map((e) => ({
         "Fecha y hora": dateTime(str(e.row["period_start"])),
         Fase: PERIOD_PHASE[str(e.row["phase"])] ?? "",
+        ...periodBounds(entries, e.at),
         "Días desde la menstruación anterior":
           e.row["phase"] === "START" && cycles.get(e.at) != null ? String(cycles.get(e.at)) : "",
         Sangrado: PERIOD_FLOW[str(e.row["flow"])] ?? "",
@@ -225,19 +233,6 @@ async function buildPdfBlob(patientName: string, entries: TimelineEntry[]) {
   y += 22;
 
   y = drawCombinedChart(doc, entries, margin, y, width);
-
-  const spans = periodSpans(entries);
-  if (spans.length) {
-    const cycles = new Map(periodCycles(entries).map((c) => [c.at, c.daysSincePrevious]));
-    y = await pdfTable(doc, y, "Reglas: inicio y fin", ["Inicio", "Fin", "Duración (días)", "Registros", "Días desde la anterior"],
-      spans.map((sp) => [
-        new Date(sp.start).toLocaleDateString("es-ES"),
-        sp.end ? new Date(sp.end).toLocaleDateString("es-ES") : "En curso",
-        sp.end ? durationDays(sp.start, sp.end) : "",
-        String(sp.records),
-        cycles.get(sp.start) != null ? String(cycles.get(sp.start)) : "",
-      ]));
-  }
 
   for (const sheet of sheets) {
     const cols = Object.keys(sheet.rows[0] ?? {}).filter((k) => sheet.rows.some((r) => r[k]));

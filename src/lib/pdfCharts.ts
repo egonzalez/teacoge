@@ -1,7 +1,7 @@
 import type { TimelineEntry } from "./logs";
 import { behaviorChartSeries } from "./behaviorChart";
 import { sphincterChartSeries, type SphincterChartKey } from "./sphincterChart";
-import { behaviorCalendar, ILLNESS_LEVELS, panelSeries, shortDay } from "./chartViews";
+import { behaviorCalendar, ILLNESS_LEVELS, shortDay } from "./chartViews";
 
 type Pdf = InstanceType<typeof import("jspdf").jsPDF>;
 type RGB = [number, number, number];
@@ -175,61 +175,6 @@ function combined(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
   return y + h + 62 + 18;
 }
 
-/** Opción 2: tres paneles alineados por fecha. */
-function panels(doc: Pdf, entries: TimelineEntry[], x: number, y: number, width: number) {
-  const data = panelSeries(entries).slice(-31);
-  if (!data.length) return y;
-  const has = { abc: data.some((p) => p.abcCount), period: data.some((p) => p.period != null), illness: data.some((p) => p.illness != null) };
-  const list = [has.abc && "abc", has.period && "period", has.illness && "illness"].filter(Boolean) as ("abc" | "period" | "illness")[];
-  if (!list.length) return y;
-  y = ensure(doc, y, 175);
-  title(doc, "Panel por ficha", x, y);
-  y += 8;
-  const gap = 8;
-  const w = (width - gap * (list.length - 1)) / list.length;
-  const h = 150;
-  const days = data.map((p) => p.day);
-  list.forEach((k, idx) => {
-    const cx0 = x + idx * (w + gap);
-    const head = k === "abc" ? { text: "Conducta", rgb: C.count } : k === "period" ? { text: "Menstruación", rgb: C.flow } : { text: "Enfermedad", rgb: C.sky };
-    card(doc, cx0, y, w, h, head);
-    const left = k === "illness" ? 40 : 18;
-    const px = cx0 + left;
-    const pw = w - left - 8;
-    const top = y + 24;
-    const ph = h - 58;
-    const slot = pw / days.length;
-    const at = (i: number) => px + i * slot + slot / 2;
-    if (k === "abc") {
-      const max = Math.ceil(Math.max(4, ...data.map((p) => Math.max(p.abcLevel ?? 0, p.abcCount ?? 0))) / 4) * 4;
-      grid(doc, px, top, pw, ph, max);
-      polyline(doc, data.map((p, i) => (p.abcLevel != null ? [at(i), top + ph - (p.abcLevel / max) * ph] : null)), C.level, 1.6);
-      polyline(doc, data.map((p, i) => (p.abcCount != null ? [at(i), top + ph - (p.abcCount / max) * ph] : null)), C.count, 1.2, [3, 2], "ring");
-      legend(doc, [["Suma de niveles", C.level, "line"], ["Total", C.count, "dash"]], cx0 + 8, y + h - 8, w - 16);
-    } else if (k === "period") {
-      grid(doc, px, top, pw, ph, 3, undefined, 3);
-      doc.setDrawColor(...C.flow);
-      doc.setLineWidth(1.6);
-      let prev: [number, number] | null = null;
-      data.forEach((p, i) => {
-        const yy = top + ph - ((p.period ?? 0) / 3) * ph;
-        const x1 = px + i * slot;
-        if (prev) doc.line(prev[0], prev[1], x1, prev[1]), doc.line(x1, prev[1], x1, yy);
-        doc.line(x1, yy, x1 + slot, yy);
-        prev = [x1 + slot, yy];
-      });
-      doc.setLineWidth(0.5);
-      legend(doc, [["Sangrado (nivel)", C.flow, "line"]], cx0 + 8, y + h - 8, w - 16);
-    } else {
-      grid(doc, px, top, pw, ph, 3, (v) => ILLNESS_LEVELS[v] ?? "", 3);
-      polyline(doc, data.map((p, i) => (p.illness != null ? [at(i), top + ph - (p.illness / 3) * ph] : null)), C.sky, 1.6);
-      legend(doc, [["Estado de enfermedad", C.sky, "line"]], cx0 + 8, y + h - 8, w - 16);
-    }
-    xLabels(doc, days, px, slot, top + ph + 9, list.length === 1 ? 14 : 5);
-  });
-  return y + h + 18;
-}
-
 /** Opción 3: calendario mensual de intensidad de conducta. */
 function calendar(doc: Pdf, entries: TimelineEntry[], x: number, y: number, width: number) {
   const months = behaviorCalendar(entries).slice(-3);
@@ -237,7 +182,7 @@ function calendar(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
     const rows = m.weeks.length;
     const cellH = 26;
     y = ensure(doc, y, 44 + rows * cellH);
-    title(doc, `Calendario de intensidad · ${m.title}`, x, y);
+    title(doc, `Calendario · ${m.title}`, x, y);
     y += 8;
     const cw = width / 7;
     doc.setFillColor(236, 238, 243);
@@ -261,13 +206,18 @@ function calendar(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
         doc.setFontSize(8.5);
         doc.text(String(Number(c.day.slice(8))), cx0 + 3, cy0 + 9);
         doc.setFont("helvetica", "normal");
-        if (c.count) { doc.setFontSize(7); doc.text(`S: ${c.total}  C: ${c.count}`, cx0 + 3, cy0 + 20); }
+        doc.setFontSize(6.5);
+        if (c.count) doc.text(`S:${c.total} C:${c.count}`, cx0 + 3, cy0 + 16);
+        const marks = [c.period ? `M${c.period}` : "", c.illness ? `E:${ILLNESS_LEVELS[c.illness]?.charAt(0)}` : "", c.urine ? `P${c.urine}` : "", c.feces ? `K${c.feces}` : "", c.escapes ? `!${c.escapes}` : ""].filter(Boolean).join(" ");
+        if (marks) { doc.setTextColor(60, 30, 30); doc.setFont("helvetica", "bold"); doc.text(marks, cx0 + 3, cy0 + 23); doc.setFont("helvetica", "normal"); doc.setTextColor(0); }
       });
     });
     y += rows * cellH + 10;
     doc.setFontSize(7.5);
     doc.setTextColor(...C.text);
-    doc.text("S: suma de niveles · C: total de conductas · más oscuro = más intensidad", x, y);
+    const note = doc.splitTextToSize("Conducta S: suma de niveles, C: total (más oscuro = más intensidad) · M: menstruación (sangrado 1-3) · E: enfermedad (L leve, M moderada, G grave) · P: pis · K: caca · !: escapes", width) as string[];
+    doc.text(note, x, y);
+    y += (note.length - 1) * 9;
     doc.setTextColor(0);
     y += 18;
   }
@@ -277,7 +227,6 @@ function calendar(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
 /** Las tres vistas modernas de gráficas para los informes en PDF. */
 export function drawModernCharts(doc: Pdf, entries: TimelineEntry[], x: number, y: number, width: number) {
   y = combined(doc, entries, x, y, width);
-  y = panels(doc, entries, x, y, width);
   y = calendar(doc, entries, x, y, width);
   return y;
 }
