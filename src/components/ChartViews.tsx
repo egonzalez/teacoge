@@ -14,7 +14,7 @@ const MARKS = [
   { key: "escapes", label: "Escapes", color: "var(--color-sph-feces-escape)" },
 ] as const;
 
-function Square({ color, title }: { color: string; title?: string }) {
+function Square({ color, title }: { color: string; title?: string | undefined }) {
   return <span title={title} className="inline-block h-2.5 w-2.5 rounded-[3px] border border-border" style={{ background: color }} />;
 }
 
