@@ -1,3 +1,4 @@
+import { clinicalSeries } from "./clinicalCharts";
 import type { TimelineEntry } from "./logs";
 import { behaviorChartSeries } from "./behaviorChart";
 import { sphincterChartSeries, type SphincterChartKey } from "./sphincterChart";
@@ -90,16 +91,24 @@ function polyline(doc: Pdf, pts: ([number, number] | null)[], rgb: RGB, width: n
   doc.setLineWidth(width);
   if (dash) doc.setLineDashPattern(dash, 0);
   const real = pts.filter((p): p is [number, number] => p !== null);
-  if (smooth && real.length > 2) {
+  const firstPoint = real[0];
+  if (smooth && real.length > 2 && firstPoint) {
+    const slopes = real.slice(1).map((p, i) => { const prev = real[i]; return prev ? (p[1] - prev[1]) / (p[0] - prev[0]) : 0; });
+    const tangents = real.map((_, i) => {
+      if (i === 0) return slopes[0] ?? 0;
+      if (i === real.length - 1) return slopes[i - 1] ?? 0;
+      const left = slopes[i - 1] ?? 0, right = slopes[i] ?? 0;
+      return left * right <= 0 ? 0 : 2 * left * right / (left + right);
+    });
     const segs: number[][] = [];
     for (let i = 1; i < real.length; i++) {
-      const p0 = real[i - 2] ?? real[i - 1]!, p1 = real[i - 1]!, p2 = real[i]!, p3 = real[i + 1] ?? p2;
-      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
-      const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-      segs.push([c1[0]! - p1[0], c1[1]! - p1[1], c2[0]! - p1[0], c2[1]! - p1[1], p2[0] - p1[0], p2[1] - p1[1]]);
+      const prev = real[i - 1], next = real[i];
+      if (!prev || !next) continue;
+      const dx = (next[0] - prev[0]) / 3;
+      segs.push([dx, dx * (tangents[i - 1] ?? 0), 2 * dx, next[1] - prev[1] - dx * (tangents[i] ?? 0), next[0] - prev[0], next[1] - prev[1]]);
     }
-    doc.lines(segs, real[0]![0], real[0]![1], [1, 1], "S", false);
-  } else for (let i = 1; i < real.length; i++) doc.line(real[i - 1]![0], real[i - 1]![1], real[i]![0], real[i]![1]);
+    doc.lines(segs, firstPoint[0], firstPoint[1], [1, 1], "S", false);
+  } else for (let i = 1; i < real.length; i++) { const prev = real[i - 1], next = real[i]; if (prev && next) doc.line(prev[0], prev[1], next[0], next[1]); }
   doc.setLineDashPattern([], 0);
   for (const [px, py] of real) {
     if (marker === "none") continue;
@@ -161,18 +170,8 @@ function spansOf(entries: TimelineEntry[], lastDay: string) {
 function combined(doc: Pdf, entries: TimelineEntry[], x: number, y: number, width: number) {
   const sph = new Map(sphincterChartSeries(entries).map((p) => [p.day, p]));
   const abc = new Map(behaviorChartSeries(entries).map((p) => [p.day, p]));
-  const flow: Record<string, number> = { LIGHT: 1, MEDIUM: 2, HEAVY: 3 };
-  const period = new Map<string, number>();
-  const illness = new Map<string, number>();
-  for (const e of entries) {
-    if (!e.at) continue;
-    const d = e.at.slice(0, 10);
-    if (e.kind === "PERIOD") period.set(d, Math.max(period.get(d) ?? 0, flow[String(e.row["flow"] ?? "")] ?? 0));
-    if (e.kind === "ILLNESS") {
-      const f = Number(e.row["fever"]);
-      illness.set(d, Math.max(illness.get(d) ?? 0, Number.isFinite(f) && f > 0 ? Number((f - 36).toFixed(1)) : 1));
-    }
-  }
+  const period = new Map(clinicalSeries(entries, "PERIOD").map((p) => [p.day, p.level]));
+  const illness = new Map(clinicalSeries(entries, "ILLNESS").map((p) => [p.day, p.level]));
   let all = [...new Set([...sph.keys(), ...abc.keys(), ...period.keys(), ...illness.keys()])].sort();
   if (!all.length) return y;
   const lastDay = all[all.length - 1]!;
@@ -188,7 +187,7 @@ function combined(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
   y += 12;
   doc.setFontSize(7.5);
   doc.setTextColor(...C.text);
-  const desc = doc.splitTextToSize("Barras: registros del día (escala izquierda). Líneas rojas: suma de niveles y total de conductas (escala derecha). Línea discontinua oscura: sangrado. Franjas: de inicio a fin de la regla (rosa) y de cada enfermedad (azul).", width) as string[];
+  const desc = doc.splitTextToSize("Barras: esfínteres. Curva roja oscura: sangrado. Curva azul: fiebre medida en ºC. Líneas de conducta: suma de niveles y total. I: inicio · F: fin.", width) as string[];
   doc.text(desc, x, y);
   y += desc.length * 9;
   doc.setTextColor(0);
@@ -213,11 +212,14 @@ function combined(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
   const h = 160;
   card(doc, x, y, width, h + 72);
   const px = x + 28;
-  const pw = width - 56;
+  const pw = width - 92;
   const top = y + 20;
-  const leftMax = Math.max(3, ...days.map((d) => { const p = sph.get(d); return p ? Math.max(p.urineNormal, p.urineEscape, p.fecesNormal, p.fecesEscape) : 0; }), ...days.map((d) => Math.max(period.get(d) ?? 0, illness.get(d) ?? 0)));
+  const leftMax = Math.max(3, ...days.map((d) => { const p = sph.get(d); return p ? Math.max(p.urineNormal, p.urineEscape, p.fecesNormal, p.fecesEscape) : 0; }), ...days.map((d) => period.get(d) ?? 0));
   const leftTop = Math.ceil(leftMax / 4) * 4;
   const rightMax = Math.ceil(Math.max(4, ...days.map((d) => { const p = abc.get(d); return p ? Math.max(p.total, p.count) : 0; })) / 4) * 4;
+  const feverMin = (illness.size ? Math.min(...illness.values()) : 36) - 0.5;
+  const feverMax = (illness.size ? Math.max(...illness.values()) : 37) + 0.5;
+  const feverY = (v: number) => top + h - (v - feverMin) / (feverMax - feverMin) * h;
   const slot = pw / days.length;
   const cx = (i: number) => px + i * slot + slot / 2;
   const idx = (d: string) => (d < first ? 0 : Math.max(0, days.indexOf(d > lastDay ? lastDay : d)));
@@ -270,10 +272,25 @@ function combined(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
   polyline(doc, days.map((d, i) => (abc.has(d) ? [cx(i), top + h - (abc.get(d)!.count / rightMax) * h] : null)), C.count, 1.4, [4, 2.5], "ring");
   polyline(doc, days.map((d, i) => (abc.has(d) ? [cx(i), top + h - (abc.get(d)!.total / rightMax) * h] : null)), C.level, 1.8, undefined, "dot");
   polyline(doc, days.map((d, i) => (period.has(d) ? [cx(i), top + h - (period.get(d)! / leftTop) * h] : null)), C.flow, 1.6, [4, 2.5], "square", true);
-  polyline(doc, days.map((d, i) => (illness.has(d) ? [cx(i), top + h - (illness.get(d)! / leftTop) * h] : null)), C.sky, 1.8, undefined, "dot", true);
+  polyline(doc, days.map((d, i) => (illness.has(d) ? [cx(i), feverY(illness.get(d) ?? feverMin)] : null)), C.sky, 1.8, undefined, "dot", true);
+  for (const kind of ["PERIOD", "ILLNESS"] as const) {
+    for (const p of clinicalSeries(entries, kind)) {
+      if ((!p.start && !p.end) || !days.includes(p.day)) continue;
+      const xx = cx(days.indexOf(p.day));
+      const yy = kind === "PERIOD" ? top + h - p.level / leftTop * h : feverY(p.level);
+      doc.setFillColor(...(kind === "PERIOD" ? C.flow : C.sky));
+      doc.rect(xx - 5, yy - 5, 10, 10, "F");
+      doc.setFontSize(7); doc.setTextColor(20);
+      doc.text(p.start && p.end ? "I/F" : p.start ? "I" : "F", xx, yy + 2, { align: "center" });
+    }
+  }
+  if (illness.size) {
+    doc.setFontSize(6);
+    for (let i = 0; i <= 4; i++) doc.text(`${(feverMin + (feverMax - feverMin) * i / 4).toFixed(1)} ºC`, px + pw + 30, top + h - i / 4 * h + 2);
+  }
   xLabels(doc, days, px, slot, top + h + 9, 16);
   const items: [string, RGB, "box" | "line" | "dash"][] = [];
-  if (illness.size) items.push(["Enfermedad (fiebre: grados sobre 36 ºC)", C.sky, "line"]);
+  if (illness.size) items.push(["Enfermedad: fiebre (ºC)", C.sky, "line"]);
   items.push(...SPH.map(([, n, rgb]) => [n, rgb, "box"] as [string, RGB, "box"]));
   items.push(["Conducta: total", C.count, "dash"], ["Conducta: suma de niveles", C.level, "line"]);
   if (period.size) items.push(["Menstruación (sangrado 1-3)", C.flow, "dash"]);

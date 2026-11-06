@@ -1,4 +1,5 @@
 import { drawModernCharts } from "./pdfCharts";
+import { periodEpisodes } from "./clinicalCharts";
 import {
   ENVIRONMENT_LABEL,
   FUNCTION_LABEL,
@@ -30,26 +31,12 @@ function durationDays(start: string, end: string) {
 
 /** Inicio y fin de cada regla según las fases registradas. */
 export function periodSpans(entries: TimelineEntry[]) {
-  const rows = entries.filter((e) => e.kind === "PERIOD" && e.at).sort((a, b) => (a.at < b.at ? -1 : 1));
-  const out: { start: string; end: string | null; records: number }[] = [];
-  let cur: { start: string; end: string | null; records: number } | null = null;
-  for (const e of rows) {
-    if (e.row["phase"] === "START" || !cur) {
-      cur = { start: e.at, end: null, records: 0 };
-      out.push(cur);
-    }
-    cur.records += 1;
-    if (e.row["phase"] === "END") {
-      cur.end = e.at;
-      cur = null;
-    }
-  }
-  return out;
+  return periodEpisodes(entries);
 }
 
 /** Inicio y fin de la regla a la que pertenece un registro. */
 function periodBounds(entries: TimelineEntry[], at: string) {
-  const sp = periodSpans(entries).find((x) => at >= x.start && (!x.end || at <= x.end));
+  const sp = periodSpans(entries).find((x) => at >= x.start && at <= (x.end ?? x.last));
   const f = (d: string) => new Date(d).toLocaleDateString("es-ES");
   return { "Inicio de la regla": sp ? f(sp.start) : "", "Fin de la regla": sp ? (sp.end ? f(sp.end) : "En curso") : "" };
 }
@@ -70,6 +57,7 @@ export async function pdfTable(doc: PdfDoc, y: number, title: string, head: stri
   doc.text(title, 40, y);
   autoTable(doc, {
     startY: y + 6,
+    rowPageBreak: "avoid",
     head: [head],
     body: body.map((r) => r.map((c) => c || "—")),
     margin: { left: 40, right: 40 },
@@ -144,7 +132,7 @@ export function buildSheets(entries: TimelineEntry[]): Sheet[] {
     {
       kind: "PERIOD",
       rows: [...of("PERIOD")].sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)).map((e) => ({
-        "Fecha y hora": dateTime(str(e.row["period_start"])),
+        "Fecha y hora": dateTime(e.at),
         Fase: PERIOD_PHASE[str(e.row["phase"])] ?? "",
         ...periodBounds(entries, e.at),
         "Días desde la menstruación anterior":

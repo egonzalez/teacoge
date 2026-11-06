@@ -17,6 +17,8 @@ import {
 
 import { KIND_LABEL, periodCycles, type LogKind, type TimelineEntry } from "@/lib/logs";
 import { behaviorChartSeries } from "@/lib/behaviorChart";
+import { clinicalSeries } from "@/lib/clinicalCharts";
+import { ClinicalChart, ClinicalDot } from "@/components/ClinicalChart";
 import { SPHINCTER_CHART_SERIES, sphincterChartKey, sphincterChartSeries, type SphincterChartKey, type SphincterChartPoint } from "@/lib/sphincterChart";
 
 type SeriesPoint = { day: string; label: string; total: number; count?: number };
@@ -182,7 +184,7 @@ export function KindChart({
 
   const chart = CHARTS[kind];
   if (kind === "SPHINCTER") return <SphincterChart entries={entries} onSelectDay={onSelectDay} />;
-  if (kind === "PERIOD") return <PeriodChart entries={entries} onSelectDay={onSelectDay} />;
+  if (kind === "PERIOD" || kind === "ILLNESS") return <ClinicalChart kind={kind} entries={entries} onSelectDay={onSelectDay} />;
   const data = chart.series(entries);
 
   const handlePoint = (payload: unknown) => {
@@ -459,7 +461,7 @@ function SphincterChart({
   );
 }
 
-type CombinedPoint = { day: string; label: string; ABC?: number; ABC_LEVEL?: number; PERIOD?: number; ILLNESS?: number } & Partial<Record<SphincterChartKey, number>>;
+type CombinedPoint = { day: string; label: string; ABC?: number; ABC_LEVEL?: number; PERIOD?: number; ILLNESS?: number; periodStart?: boolean; periodEnd?: boolean; illnessStart?: boolean; illnessEnd?: boolean } & Partial<Record<SphincterChartKey, number>>;
 
 const DAY_MS = 86400000;
 const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T12:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
@@ -528,13 +530,14 @@ export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: T
       const bucket = sphincterChartKey(e.row);
       p[bucket] = (p[bucket] ?? 0) + 1;
     }
-    if (e.kind === "ILLNESS") {
-      const f = Number(e.row["fever"]);
-      p.ILLNESS = Number.isFinite(f) && f > 0 ? Math.max(p.ILLNESS ?? 0, Number((f - 36).toFixed(1))) : Math.max(p.ILLNESS ?? 0, 1);
-    }
-    if (e.kind === "PERIOD") {
-      const level = FLOW_LEVEL[String(e.row["flow"] ?? "")] ?? 0;
-      p.PERIOD = Math.max(p.PERIOD ?? 0, level);
+  }
+  for (const kind of ["PERIOD", "ILLNESS"] as const) {
+    if (!kinds.includes(kind)) continue;
+    for (const measurement of clinicalSeries(entries, kind)) {
+      const p = get(measurement.day);
+      p[kind] = measurement.level;
+      if (kind === "PERIOD") { p.periodStart = measurement.start; p.periodEnd = measurement.end; }
+      else { p.illnessStart = measurement.start; p.illnessEnd = measurement.end; }
     }
   }
   const sortedDays = [...byDay.keys()].sort();
@@ -547,7 +550,7 @@ export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: T
   const label = (d: string) => dayLabel(d);
   return (
     <div className="chart-landscape mt-2">
-      <p className="text-[13px] text-ink-soft">Barras: registros del día (escala izquierda). Líneas rojas: suma de niveles y total de conductas (escala derecha). Línea discontinua oscura: sangrado. Franjas: de inicio a fin de la regla (rosa) y de cada enfermedad (azul). Gira el móvil para verlo a pantalla completa.</p>
+      <p className="text-[13px] text-ink-soft">Barras: esfínteres. Curva roja oscura: sangrado. Curva azul: fiebre medida en ºC. Líneas de conducta: suma de niveles y total. I: inicio · F: fin.</p>
       {spans.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1.5">
           {spans.map((sp) => (
@@ -557,7 +560,8 @@ export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: T
           ))}
         </div>
       )}
-      <div className="chart-landscape-plot mt-2 h-80 w-full">
+      <div className="mt-2 overflow-x-auto">
+      <div className="chart-landscape-plot h-80 w-full min-w-[440px]">
         {ready && (
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={data} margin={{ top: 22, right: 0, bottom: 4, left: -8 }}>
@@ -565,6 +569,7 @@ export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: T
               <XAxis dataKey="label" tick={{ fontSize: 11 }} tickLine={false} axisLine={{ opacity: 0.3 }} />
               <YAxis allowDecimals={false} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} label={{ value: "Registros / nivel", angle: -90, position: "insideLeft", offset: 16, fontSize: 11, opacity: 0.6 }} />
               {kinds.includes("ABC") && <YAxis yAxisId="abc" orientation="right" allowDecimals={false} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} label={{ value: "Conducta", angle: 90, position: "insideRight", offset: 16, fontSize: 11, opacity: 0.6 }} />}
+              {kinds.includes("ILLNESS") && <YAxis yAxisId="fever" orientation="right" domain={["dataMin - 0.5", "dataMax + 0.5"]} tick={{ fontSize: 10 }} unit=" ºC" width={54} />}
               <Tooltip content={<CombinedTooltip />} cursor={{ fill: "currentColor", opacity: 0.05 }} />
               <Legend wrapperStyle={{ fontSize: 12 }} iconType="circle" formatter={(value: string) => <span className="text-ink">{value}</span>} />
               {spans.map((sp) => (
@@ -583,7 +588,7 @@ export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: T
               {spans.filter((sp) => !sp.open).map((sp) => (
                 <ReferenceLine key={`e-${sp.kind}-${sp.start}`} x={label(sp.end)} stroke={sp.kind === "PERIOD" ? "var(--color-period-flow)" : "var(--color-sky)"} strokeWidth={2} strokeDasharray="4 3" label={{ value: "Fin", position: "top", fontSize: 10, fontWeight: 700 }} />
               ))}
-              {kinds.includes("ILLNESS") && <Line type="monotone" dataKey="ILLNESS" name="Enfermedad (fiebre: grados sobre 36 ºC)" stroke="var(--color-sky)" strokeWidth={3} connectNulls dot={{ r: 4, fill: "var(--color-sky)", stroke: "white", strokeWidth: 1.5 }} />}
+              {kinds.includes("ILLNESS") && <Line type="monotone" dataKey="ILLNESS" yAxisId="fever" name="Enfermedad: fiebre (ºC)" stroke="var(--color-sky)" strokeWidth={3} connectNulls isAnimationActive={false} dot={(p: { cx?: number; cy?: number; payload?: CombinedPoint }) => <ClinicalDot cx={p.cx} cy={p.cy} color="var(--color-sky)" payload={p.payload?.ILLNESS == null ? undefined : { day: p.payload.day, level: p.payload.ILLNESS, start: p.payload.illnessStart ?? false, end: p.payload.illnessEnd ?? false }} />} />}
               {kinds.includes("SPHINCTER") && SPHINCTER_CHART_SERIES.map((series) => (
                 <Bar key={series.key} dataKey={series.key} name={series.name} fill={series.color} fillOpacity={series.opacity} stroke={series.color} radius={[6, 6, 0, 0]} />
               ))}
@@ -592,11 +597,12 @@ export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: T
                 <Line yAxisId="abc" type="monotone" dataKey="ABC_LEVEL" name="Conducta: suma de niveles" stroke="var(--color-behavior-level)" strokeWidth={3} connectNulls dot={{ r: 5, fill: "var(--color-behavior-level)", stroke: "white", strokeWidth: 2 }} />
               )}
               {kinds.includes("PERIOD") && (
-                <Line type="monotone" dataKey="PERIOD" name="Menstruación (sangrado 1-3)" stroke="var(--color-period-flow)" strokeWidth={3} strokeDasharray="6 4" connectNulls dot={(p: { cx?: number; cy?: number; index?: number; value?: number }) => p.cx == null || p.cy == null || p.value == null ? <g key={p.index} /> : <rect key={p.index} x={p.cx - 5} y={p.cy - 5} width={10} height={10} fill="var(--color-period-flow)" stroke="white" strokeWidth={1.5} />} />
+                <Line type="monotone" dataKey="PERIOD" name="Menstruación (sangrado 1-3)" stroke="var(--color-period-flow)" strokeWidth={3} strokeDasharray="6 4" connectNulls isAnimationActive={false} dot={(p: { cx?: number; cy?: number; payload?: CombinedPoint }) => <ClinicalDot cx={p.cx} cy={p.cy} color="var(--color-period-flow)" payload={p.payload?.PERIOD == null ? undefined : { day: p.payload.day, level: p.payload.PERIOD, start: p.payload.periodStart ?? false, end: p.payload.periodEnd ?? false }} />} />
               )}
             </ComposedChart>
           </ResponsiveContainer>
         )}
+      </div>
       </div>
     </div>
   );

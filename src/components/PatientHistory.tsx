@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { findPatterns } from "@/lib/patterns";
 import { exportSummaryPdf } from "@/lib/report";
 import { CombinedChart, KindChart } from "@/components/KindChart";
+import { PeriodEpisodes } from "@/components/PeriodEpisodes";
 import { IntensityCalendar } from "@/components/ChartViews";
 import { LocationButton } from "@/components/LocationButton";
 import { ModalPortal } from "@/components/ModalPortal";
@@ -344,6 +345,8 @@ export function PatientHistoryDialog({
                 ))}
               </ul>
             )}
+
+            {!behaviorOnly && <PeriodEpisodes entries={(logs.data ?? []).filter((e) => e.patientId === patientId)} />}
 
             {canWrite && (
               <div className="mt-3 grid gap-2">

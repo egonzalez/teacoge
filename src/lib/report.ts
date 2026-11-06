@@ -5,7 +5,7 @@ import {
   type LogKind,
   type TimelineEntry,
 } from "@/lib/logs";
-import { drawCombinedChart, pdfTable } from "@/lib/export";
+import { drawCombinedChart, pdfTable, buildSheets } from "@/lib/export";
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 const num = (v: unknown) => (typeof v === "number" ? v : null);
@@ -189,6 +189,12 @@ export async function exportSummaryPdf(
 
   for (const block of blocks) {
     y = await pdfTable(doc, y, block.title, ["Dato"], block.lines.map((l) => [l]));
+  }
+
+  const menstruation = buildSheets(entries).find((s) => s.kind === "PERIOD");
+  if (menstruation?.rows.length) {
+    const headings = Object.keys(menstruation.rows[0] ?? {});
+    y = await pdfTable(doc, y, "Menstruación · registros", headings, menstruation.rows.map((row) => headings.map((key) => row[key] ?? "")));
   }
 
   const real = [...entries].filter((e) => e.kind !== "PICTOGRAM").sort((a, b) => (a.at < b.at ? -1 : 1));

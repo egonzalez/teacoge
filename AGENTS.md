@@ -22,3 +22,5 @@
 - Dated reminders reuse the existing reminders store and browser alarm loop; a scheduled date makes an alert one-time while null dates preserve existing recurring medication reminders. Closed-app push delivery is not implemented.
 - Therapist category access is enforced by restrictive database policies and authenticated voice role checks; log caches are role-keyed and therapist mode filters exports so hidden records cannot be reused from earlier views.
 - The combined chart and the calendar (behavior intensity plus period, illness and sphincter marks) share chartViews data helpers; the PDF draws the same views in pdfCharts so app and reports stay consistent.
+
+- Dedicated clinical charts and PDF/app combined charts share clinicalSeries for measured daily fever maxima and bleeding; periodEpisodes supplies all episode bounds so no temperatures are inferred.

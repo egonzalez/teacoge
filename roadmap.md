@@ -1,4 +1,7 @@
 # Tareas
+- [x] Corregir curva de fiebre en gráfica conjunta sin barras de enfermedad.
+- [x] Añadir panel de reglas con inicio, fin y fiebre y curvas por ficha en Historial.
+- [x] Exportar PDF con registros reales y contrastar gráfica, calendario y menstruación.
 - [x] Mostrar opciones de gráficas modernas acordes con TEAcoge, sin cambiar aún las actuales.
 - [x] Aplicar gráfica combinada, panel por ficha y calendario de intensidad en la app y en los PDF.
 - [x] Corregir fichas de inicio según «Qué se registra» y sexo, conservando historial y restricción de Terapeuta.

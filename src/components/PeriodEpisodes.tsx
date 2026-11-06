@@ -1,0 +1,7 @@
+import { episodeFever, periodEpisodes } from "@/lib/clinicalCharts";
+import type { TimelineEntry } from "@/lib/logs";
+export function PeriodEpisodes({ entries }: { entries: TimelineEntry[] }) {
+  const episodes = periodEpisodes(entries);
+  const date = (value: string) => new Date(value).toLocaleDateString("es-ES");
+  return <section className="mt-4 border-t border-border pt-3"><h3 className="text-base font-bold">Todas las menstruaciones</h3>{!episodes.length ? <p className="mt-2 text-sm text-ink-soft">No hay menstruaciones registradas.</p> : <div className="mt-2 overflow-x-auto"><table className="w-full text-left text-xs"><thead className="bg-canvas"><tr>{["Inicio", "Fin", "Fiebre máxima (ºC)", "Registros"].map((h) => <th key={h} className="px-2 py-2 font-bold">{h}</th>)}</tr></thead><tbody>{episodes.map((e) => { const fever = episodeFever(entries, e.start, e.end); return <tr key={e.start} className="border-b border-border"><td className="whitespace-nowrap px-2 py-2">{date(e.start)}</td><td className="whitespace-nowrap px-2 py-2">{e.end ? date(e.end) : "En curso"}</td><td className="px-2 py-2">{fever ?? "Sin registrar"}</td><td className="px-2 py-2">{e.records}</td></tr>; })}</tbody></table></div>}</section>;
+}
