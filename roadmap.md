@@ -1,4 +1,5 @@
 # Tareas
+- [x] Aclarar rellenos clínicos, mezclar los solapes y mostrar azul bajo una fiebre aislada en app y PDF.
 - [x] Eliminar líneas de inicio/fin y franjas; rellenar solo bajo las curvas clínicas en app y PDF y comprobarlas.
 - [x] Corregir curva de fiebre en gráfica conjunta sin barras de enfermedad.
 - [x] Añadir panel de reglas con inicio, fin y fiebre y curvas por ficha en Historial.

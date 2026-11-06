@@ -1,4 +1,5 @@
 import { clinicalSeries } from "./clinicalCharts";
+import { GState } from "jspdf";
 import type { TimelineEntry } from "./logs";
 import { behaviorChartSeries } from "./behaviorChart";
 import { sphincterChartSeries, type SphincterChartKey } from "./sphincterChart";
@@ -17,6 +18,8 @@ const C = {
   count: [196, 96, 94] as RGB,
   flow: [178, 40, 48] as RGB,
   sky: [120, 180, 228] as RGB,
+  flowFill: [228, 189, 184] as RGB,
+  illnessFill: [168, 209, 226] as RGB,
   grid: [228, 228, 232] as RGB,
   text: [70, 70, 80] as RGB,
 };
@@ -86,12 +89,19 @@ function xLabels(doc: Pdf, days: string[], x: number, slot: number, y: number, m
   doc.setTextColor(0);
 }
 
-function polyline(doc: Pdf, pts: ([number, number] | null)[], rgb: RGB, width: number, dash?: number[], marker: "dot" | "ring" | "square" | "none" = "dot", smooth = false, baseline?: number) {
+function polyline(doc: Pdf, pts: ([number, number] | null)[], rgb: RGB, width: number, dash?: number[], marker: "dot" | "ring" | "square" | "none" = "dot", smooth = false, baseline?: number, fillRgb: RGB = rgb) {
   doc.setDrawColor(...rgb);
   doc.setLineWidth(width);
   if (dash) doc.setLineDashPattern(dash, 0);
   const real = pts.filter((p): p is [number, number] => p !== null);
   const firstPoint = real[0];
+  if (baseline !== undefined && real.length === 1 && firstPoint) {
+    doc.saveGraphicsState();
+    doc.setGState(new GState({ opacity: 0.3 }));
+    doc.setFillColor(...fillRgb);
+    doc.rect(firstPoint[0] - 2.2, firstPoint[1], 4.4, Math.max(0, baseline - firstPoint[1]), "F");
+    doc.restoreGraphicsState();
+  }
   if (smooth && real.length >= 2 && firstPoint) {
     const slopes = real.slice(1).map((p, i) => { const prev = real[i]; return prev ? (p[1] - prev[1]) / (p[0] - prev[0]) : 0; });
     const tangents = real.map((_, i) => {
@@ -109,8 +119,11 @@ function polyline(doc: Pdf, pts: ([number, number] | null)[], rgb: RGB, width: n
     }
     const lastPoint = real[real.length - 1];
     if (baseline !== undefined && lastPoint) {
-      doc.setFillColor(...(rgb.map((v) => Math.round(v * 0.15 + 255 * 0.85)) as RGB));
+      doc.saveGraphicsState();
+      doc.setGState(new GState({ opacity: 0.3 }));
+      doc.setFillColor(...fillRgb);
       doc.lines([...segs, [0, baseline - lastPoint[1]], [firstPoint[0] - lastPoint[0], 0]], firstPoint[0], firstPoint[1], [1, 1], "F", true);
+      doc.restoreGraphicsState();
     }
     doc.lines(segs, firstPoint[0], firstPoint[1], [1, 1], "S", false);
   } else for (let i = 1; i < real.length; i++) { const prev = real[i - 1], next = real[i]; if (prev && next) doc.line(prev[0], prev[1], next[0], next[1]); }
@@ -229,8 +242,8 @@ function combined(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
   const cx = (i: number) => px + i * slot + slot / 2;
   const periodPoints = days.map((d, i): [number, number] | null => { const v = period.get(d); return v === undefined ? null : [cx(i), top + h - v / leftTop * h]; });
   const illnessPoints = days.map((d, i): [number, number] | null => { const v = illness.get(d); return v === undefined ? null : [cx(i), feverY(v)]; });
-  polyline(doc, periodPoints, C.flow, 1.6, undefined, "none", true, top + h);
-  polyline(doc, illnessPoints, C.sky, 1.8, undefined, "none", true, top + h);
+  polyline(doc, periodPoints, C.flow, 1.6, undefined, "none", true, top + h, C.flowFill);
+  polyline(doc, illnessPoints, C.sky, 1.8, undefined, "none", true, top + h, C.illnessFill);
   grid(doc, px, top, pw, h, leftTop);
   doc.setFontSize(6.5);
   doc.setTextColor(...C.count);

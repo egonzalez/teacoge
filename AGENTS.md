@@ -25,3 +25,4 @@
 
 - Dedicated clinical charts and PDF/app combined charts share clinicalSeries for measured daily fever maxima and bleeding; periodEpisodes supplies all episode bounds so no temperatures are inferred.
 - PDF clinical fills and strokes reuse the same cubic path in the vector renderer so the shading follows the measured curve exactly.
+- ClinicalSingleFill shades only the marker footprint for isolated measurements; PDF uses the same fallback and transparent graphics states to blend overlapping clinical fills.

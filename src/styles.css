@@ -180,6 +180,8 @@
   --color-behavior-level: oklch(0.84 0.085 25);
   --color-behavior-count: oklch(0.64 0.105 25);
   --color-period-flow: oklch(0.52 0.17 25);
+  --color-period-fill: oklch(0.84 0.06 25);
+  --color-illness-fill: oklch(0.84 0.06 235);
 }
 
 /* Modo claro: sobrescribe los tokens de color en el elemento raíz */
