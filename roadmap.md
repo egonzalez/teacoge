@@ -1,4 +1,5 @@
 # Tareas
+- [x] Eliminar líneas de inicio/fin y franjas; rellenar solo bajo las curvas clínicas en app y PDF y comprobarlas.
 - [x] Corregir curva de fiebre en gráfica conjunta sin barras de enfermedad.
 - [x] Añadir panel de reglas con inicio, fin y fiebre y curvas por ficha en Historial.
 - [x] Exportar PDF con registros reales y contrastar gráfica, calendario y menstruación.

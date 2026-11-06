@@ -86,13 +86,13 @@ function xLabels(doc: Pdf, days: string[], x: number, slot: number, y: number, m
   doc.setTextColor(0);
 }
 
-function polyline(doc: Pdf, pts: ([number, number] | null)[], rgb: RGB, width: number, dash?: number[], marker: "dot" | "ring" | "square" | "none" = "dot", smooth = false) {
+function polyline(doc: Pdf, pts: ([number, number] | null)[], rgb: RGB, width: number, dash?: number[], marker: "dot" | "ring" | "square" | "none" = "dot", smooth = false, baseline?: number) {
   doc.setDrawColor(...rgb);
   doc.setLineWidth(width);
   if (dash) doc.setLineDashPattern(dash, 0);
   const real = pts.filter((p): p is [number, number] => p !== null);
   const firstPoint = real[0];
-  if (smooth && real.length > 2 && firstPoint) {
+  if (smooth && real.length >= 2 && firstPoint) {
     const slopes = real.slice(1).map((p, i) => { const prev = real[i]; return prev ? (p[1] - prev[1]) / (p[0] - prev[0]) : 0; });
     const tangents = real.map((_, i) => {
       if (i === 0) return slopes[0] ?? 0;
@@ -106,6 +106,11 @@ function polyline(doc: Pdf, pts: ([number, number] | null)[], rgb: RGB, width: n
       if (!prev || !next) continue;
       const dx = (next[0] - prev[0]) / 3;
       segs.push([dx, dx * (tangents[i - 1] ?? 0), 2 * dx, next[1] - prev[1] - dx * (tangents[i] ?? 0), next[0] - prev[0], next[1] - prev[1]]);
+    }
+    const lastPoint = real[real.length - 1];
+    if (baseline !== undefined && lastPoint) {
+      doc.setFillColor(...(rgb.map((v) => Math.round(v * 0.15 + 255 * 0.85)) as RGB));
+      doc.lines([...segs, [0, baseline - lastPoint[1]], [firstPoint[0] - lastPoint[0], 0]], firstPoint[0], firstPoint[1], [1, 1], "F", true);
     }
     doc.lines(segs, firstPoint[0], firstPoint[1], [1, 1], "S", false);
   } else for (let i = 1; i < real.length; i++) { const prev = real[i - 1], next = real[i]; if (prev && next) doc.line(prev[0], prev[1], next[0], next[1]); }
@@ -166,7 +171,7 @@ function spansOf(entries: TimelineEntry[], lastDay: string) {
   return spans;
 }
 
-/** Gráfica conjunta: mismo formato que en la app (barras, líneas de conducta, sangrado y franjas de inicio a fin). */
+/** Gráfica conjunta: mismo formato que en la app (barras, líneas de conducta, curvas clínicas con relleno inferior). */
 function combined(doc: Pdf, entries: TimelineEntry[], x: number, y: number, width: number) {
   const sph = new Map(sphincterChartSeries(entries).map((p) => [p.day, p]));
   const abc = new Map(behaviorChartSeries(entries).map((p) => [p.day, p]));
@@ -222,40 +227,15 @@ function combined(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
   const feverY = (v: number) => top + h - (v - feverMin) / (feverMax - feverMin) * h;
   const slot = pw / days.length;
   const cx = (i: number) => px + i * slot + slot / 2;
-  const idx = (d: string) => (d < first ? 0 : Math.max(0, days.indexOf(d > lastDay ? lastDay : d)));
-  // Franjas.
-  for (const sp of visible) {
-    const rgb = sp.kind === "PERIOD" ? C.flow : C.sky;
-    const i1 = idx(sp.start);
-    const i2 = idx(sp.end);
-    doc.setFillColor(...(rgb.map((v) => Math.round(v * 0.1 + 255 * 0.9)) as RGB));
-    doc.rect(cx(i1), top, Math.max(1, cx(i2) - cx(i1)), h, "F");
-  }
+  const periodPoints = days.map((d, i): [number, number] | null => { const v = period.get(d); return v === undefined ? null : [cx(i), top + h - v / leftTop * h]; });
+  const illnessPoints = days.map((d, i): [number, number] | null => { const v = illness.get(d); return v === undefined ? null : [cx(i), feverY(v)]; });
+  polyline(doc, periodPoints, C.flow, 1.6, undefined, "none", true, top + h);
+  polyline(doc, illnessPoints, C.sky, 1.8, undefined, "none", true, top + h);
   grid(doc, px, top, pw, h, leftTop);
   doc.setFontSize(6.5);
   doc.setTextColor(...C.count);
   for (let i = 0; i <= 4; i++) doc.text(String(Math.round((rightMax / 4) * i)), px + pw + 3, top + h - (i / 4) * h + 2);
   doc.setTextColor(0);
-  for (const sp of visible) {
-    const rgb = sp.kind === "PERIOD" ? C.flow : C.sky;
-    const marks: [string, string][] = [];
-    if (sp.start >= first) marks.push([sp.start, "Inicio"]);
-    if (!sp.open) marks.push([sp.end, "Fin"]);
-    for (const [d, t] of marks) {
-      const xx = cx(idx(d));
-      doc.setDrawColor(...rgb);
-      doc.setLineWidth(1.4);
-      if (t === "Fin") doc.setLineDashPattern([3, 2], 0);
-      doc.line(xx, top, xx, top + h);
-      doc.setLineDashPattern([], 0);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(6.5);
-      doc.setTextColor(40);
-      doc.text(t, xx, top - 3, { align: "center" });
-      doc.setFont("helvetica", "normal");
-      doc.setTextColor(0);
-    }
-  }
   const nBars = 4;
   const bw = Math.min(9, (slot * 0.8) / nBars);
   days.forEach((d, i) => {
@@ -271,8 +251,8 @@ function combined(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
   });
   polyline(doc, days.map((d, i) => (abc.has(d) ? [cx(i), top + h - (abc.get(d)!.count / rightMax) * h] : null)), C.count, 1.4, [4, 2.5], "ring");
   polyline(doc, days.map((d, i) => (abc.has(d) ? [cx(i), top + h - (abc.get(d)!.total / rightMax) * h] : null)), C.level, 1.8, undefined, "dot");
-  polyline(doc, days.map((d, i) => (period.has(d) ? [cx(i), top + h - (period.get(d)! / leftTop) * h] : null)), C.flow, 1.6, [4, 2.5], "square", true);
-  polyline(doc, days.map((d, i) => (illness.has(d) ? [cx(i), feverY(illness.get(d) ?? feverMin)] : null)), C.sky, 1.8, undefined, "dot", true);
+  polyline(doc, periodPoints, C.flow, 1.6, undefined, "square", true);
+  polyline(doc, illnessPoints, C.sky, 1.8, undefined, "square", true);
   for (const kind of ["PERIOD", "ILLNESS"] as const) {
     for (const p of clinicalSeries(entries, kind)) {
       if ((!p.start && !p.end) || !days.includes(p.day)) continue;
@@ -293,7 +273,7 @@ function combined(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
   if (illness.size) items.push(["Enfermedad: fiebre (ºC)", C.sky, "line"]);
   items.push(...SPH.map(([, n, rgb]) => [n, rgb, "box"] as [string, RGB, "box"]));
   items.push(["Conducta: total", C.count, "dash"], ["Conducta: suma de niveles", C.level, "line"]);
-  if (period.size) items.push(["Menstruación (sangrado 1-3)", C.flow, "dash"]);
+  if (period.size) items.push(["Menstruación (sangrado 1-3)", C.flow, "line"]);
   legend(doc, items, x + 10, top + h + 24, width - 20);
   return y + h + 72 + 18;
 }

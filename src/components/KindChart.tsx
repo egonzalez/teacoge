@@ -7,8 +7,7 @@ import {
   CartesianGrid,
   Line,
   LineChart,
-  ReferenceArea,
-  ReferenceLine,
+  Area,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -547,7 +546,6 @@ export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: T
   for (const sp of spans) for (let d = sp.start; d <= sp.end && d <= lastDay; d = addDays(d, 1)) get(d);
   const data = [...byDay.values()].sort((a, b) => (a.day < b.day ? -1 : 1));
   if (!data.length) return <p className="mt-2 text-[13px] text-ink-soft">Todavía no hay datos para el gráfico.</p>;
-  const label = (d: string) => dayLabel(d);
   return (
     <div className="chart-landscape mt-2">
       <p className="text-[13px] text-ink-soft">Barras: esfínteres. Curva roja oscura: sangrado. Curva azul: fiebre medida en ºC. Líneas de conducta: suma de niveles y total. I: inicio · F: fin.</p>
@@ -572,23 +570,7 @@ export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: T
               {kinds.includes("ILLNESS") && <YAxis yAxisId="fever" orientation="right" domain={["dataMin - 0.5", "dataMax + 0.5"]} tick={{ fontSize: 10 }} unit=" ºC" width={54} />}
               <Tooltip content={<CombinedTooltip />} cursor={{ fill: "currentColor", opacity: 0.05 }} />
               <Legend wrapperStyle={{ fontSize: 12 }} iconType="circle" formatter={(value: string) => <span className="text-ink">{value}</span>} />
-              {spans.map((sp) => (
-                <ReferenceArea
-                  key={`area-${sp.kind}-${sp.start}`}
-                  x1={label(sp.start)}
-                  x2={label(sp.end <= lastDay ? sp.end : lastDay)}
-                  fill={sp.kind === "PERIOD" ? "var(--color-period-flow)" : "var(--color-sky)"}
-                  fillOpacity={0.1}
-                  ifOverflow="extendDomain"
-                />
-              ))}
-              {spans.map((sp) => (
-                <ReferenceLine key={`s-${sp.kind}-${sp.start}`} x={label(sp.start)} stroke={sp.kind === "PERIOD" ? "var(--color-period-flow)" : "var(--color-sky)"} strokeWidth={2} label={{ value: "Inicio", position: "top", fontSize: 10, fontWeight: 700 }} />
-              ))}
-              {spans.filter((sp) => !sp.open).map((sp) => (
-                <ReferenceLine key={`e-${sp.kind}-${sp.start}`} x={label(sp.end)} stroke={sp.kind === "PERIOD" ? "var(--color-period-flow)" : "var(--color-sky)"} strokeWidth={2} strokeDasharray="4 3" label={{ value: "Fin", position: "top", fontSize: 10, fontWeight: 700 }} />
-              ))}
-              {kinds.includes("ILLNESS") && <Line type="monotone" dataKey="ILLNESS" yAxisId="fever" name="Enfermedad: fiebre (ºC)" stroke="var(--color-sky)" strokeWidth={3} connectNulls isAnimationActive={false} dot={(p: { cx?: number; cy?: number; payload?: CombinedPoint }) => <ClinicalDot cx={p.cx} cy={p.cy} color="var(--color-sky)" payload={p.payload?.ILLNESS == null ? undefined : { day: p.payload.day, level: p.payload.ILLNESS, start: p.payload.illnessStart ?? false, end: p.payload.illnessEnd ?? false }} />} />}
+              {kinds.includes("ILLNESS") && <Area type="monotone" fill="var(--color-sky)" fillOpacity={0.15} baseValue="dataMin" dataKey="ILLNESS" yAxisId="fever" name="Enfermedad: fiebre (ºC)" stroke="var(--color-sky)" strokeWidth={3} connectNulls isAnimationActive={false} dot={(p: { cx?: number; cy?: number; payload?: CombinedPoint }) => <ClinicalDot cx={p.cx} cy={p.cy} color="var(--color-sky)" payload={p.payload?.ILLNESS == null ? undefined : { day: p.payload.day, level: p.payload.ILLNESS, start: p.payload.illnessStart ?? false, end: p.payload.illnessEnd ?? false }} />} />}
               {kinds.includes("SPHINCTER") && SPHINCTER_CHART_SERIES.map((series) => (
                 <Bar key={series.key} dataKey={series.key} name={series.name} fill={series.color} fillOpacity={series.opacity} stroke={series.color} radius={[6, 6, 0, 0]} />
               ))}
@@ -597,7 +579,7 @@ export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: T
                 <Line yAxisId="abc" type="monotone" dataKey="ABC_LEVEL" name="Conducta: suma de niveles" stroke="var(--color-behavior-level)" strokeWidth={3} connectNulls dot={{ r: 5, fill: "var(--color-behavior-level)", stroke: "white", strokeWidth: 2 }} />
               )}
               {kinds.includes("PERIOD") && (
-                <Line type="monotone" dataKey="PERIOD" name="Menstruación (sangrado 1-3)" stroke="var(--color-period-flow)" strokeWidth={3} strokeDasharray="6 4" connectNulls isAnimationActive={false} dot={(p: { cx?: number; cy?: number; payload?: CombinedPoint }) => <ClinicalDot cx={p.cx} cy={p.cy} color="var(--color-period-flow)" payload={p.payload?.PERIOD == null ? undefined : { day: p.payload.day, level: p.payload.PERIOD, start: p.payload.periodStart ?? false, end: p.payload.periodEnd ?? false }} />} />
+                <Area type="monotone" fill="var(--color-period-flow)" fillOpacity={0.15} baseValue={0} dataKey="PERIOD" name="Menstruación (sangrado 1-3)" stroke="var(--color-period-flow)" strokeWidth={3} connectNulls isAnimationActive={false} dot={(p: { cx?: number; cy?: number; payload?: CombinedPoint }) => <ClinicalDot cx={p.cx} cy={p.cy} color="var(--color-period-flow)" payload={p.payload?.PERIOD == null ? undefined : { day: p.payload.day, level: p.payload.PERIOD, start: p.payload.periodStart ?? false, end: p.payload.periodEnd ?? false }} />} />
               )}
             </ComposedChart>
           </ResponsiveContainer>

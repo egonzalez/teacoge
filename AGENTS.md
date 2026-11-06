@@ -24,3 +24,4 @@
 - The combined chart and the calendar (behavior intensity plus period, illness and sphincter marks) share chartViews data helpers; the PDF draws the same views in pdfCharts so app and reports stay consistent.
 
 - Dedicated clinical charts and PDF/app combined charts share clinicalSeries for measured daily fever maxima and bleeding; periodEpisodes supplies all episode bounds so no temperatures are inferred.
+- PDF clinical fills and strokes reuse the same cubic path in the vector renderer so the shading follows the measured curve exactly.
