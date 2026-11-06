@@ -583,7 +583,7 @@ export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: T
               {spans.filter((sp) => !sp.open).map((sp) => (
                 <ReferenceLine key={`e-${sp.kind}-${sp.start}`} x={label(sp.end)} stroke={sp.kind === "PERIOD" ? "var(--color-period-flow)" : "var(--color-sky)"} strokeWidth={2} strokeDasharray="4 3" label={{ value: "Fin", position: "top", fontSize: 10, fontWeight: 700 }} />
               ))}
-              {kinds.includes("ILLNESS") && <Bar dataKey="ILLNESS" name="Enfermedad (grados sobre 36 ºC)" fill="var(--color-sky)" fillOpacity={0.55} stroke="var(--color-sky)" radius={[6, 6, 0, 0]} />}
+              {kinds.includes("ILLNESS") && <Line type="monotone" dataKey="ILLNESS" name="Enfermedad (fiebre: grados sobre 36 ºC)" stroke="var(--color-sky)" strokeWidth={3} connectNulls dot={{ r: 4, fill: "var(--color-sky)", stroke: "white", strokeWidth: 1.5 }} />}
               {kinds.includes("SPHINCTER") && SPHINCTER_CHART_SERIES.map((series) => (
                 <Bar key={series.key} dataKey={series.key} name={series.name} fill={series.color} fillOpacity={series.opacity} stroke={series.color} radius={[6, 6, 0, 0]} />
               ))}

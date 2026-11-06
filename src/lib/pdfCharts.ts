@@ -85,12 +85,21 @@ function xLabels(doc: Pdf, days: string[], x: number, slot: number, y: number, m
   doc.setTextColor(0);
 }
 
-function polyline(doc: Pdf, pts: ([number, number] | null)[], rgb: RGB, width: number, dash?: number[], marker: "dot" | "ring" | "square" | "none" = "dot") {
+function polyline(doc: Pdf, pts: ([number, number] | null)[], rgb: RGB, width: number, dash?: number[], marker: "dot" | "ring" | "square" | "none" = "dot", smooth = false) {
   doc.setDrawColor(...rgb);
   doc.setLineWidth(width);
   if (dash) doc.setLineDashPattern(dash, 0);
   const real = pts.filter((p): p is [number, number] => p !== null);
-  for (let i = 1; i < real.length; i++) doc.line(real[i - 1]![0], real[i - 1]![1], real[i]![0], real[i]![1]);
+  if (smooth && real.length > 2) {
+    const segs: number[][] = [];
+    for (let i = 1; i < real.length; i++) {
+      const p0 = real[i - 2] ?? real[i - 1]!, p1 = real[i - 1]!, p2 = real[i]!, p3 = real[i + 1] ?? p2;
+      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+      const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      segs.push([c1[0]! - p1[0], c1[1]! - p1[1], c2[0]! - p1[0], c2[1]! - p1[1], p2[0] - p1[0], p2[1] - p1[1]]);
+    }
+    doc.lines(segs, real[0]![0], real[0]![1], [1, 1], "S", false);
+  } else for (let i = 1; i < real.length; i++) doc.line(real[i - 1]![0], real[i - 1]![1], real[i]![0], real[i]![1]);
   doc.setLineDashPattern([], 0);
   for (const [px, py] of real) {
     if (marker === "none") continue;
@@ -245,12 +254,12 @@ function combined(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
       doc.setTextColor(0);
     }
   }
-  const nBars = 5;
+  const nBars = 4;
   const bw = Math.min(9, (slot * 0.8) / nBars);
   days.forEach((d, i) => {
     const p = sph.get(d);
     const start = px + i * slot + (slot - bw * nBars) / 2;
-    const vals: [number, RGB][] = [[illness.get(d) ?? 0, C.sky], ...SPH.map(([k, , rgb]) => [p ? p[k] : 0, rgb] as [number, RGB])];
+    const vals: [number, RGB][] = [...SPH.map(([k, , rgb]) => [p ? p[k] : 0, rgb] as [number, RGB])];
     vals.forEach(([v, rgb], j) => {
       if (!v) return;
       const bh = (v / leftTop) * h;
@@ -260,10 +269,11 @@ function combined(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
   });
   polyline(doc, days.map((d, i) => (abc.has(d) ? [cx(i), top + h - (abc.get(d)!.count / rightMax) * h] : null)), C.count, 1.4, [4, 2.5], "ring");
   polyline(doc, days.map((d, i) => (abc.has(d) ? [cx(i), top + h - (abc.get(d)!.total / rightMax) * h] : null)), C.level, 1.8, undefined, "dot");
-  polyline(doc, days.map((d, i) => (period.has(d) ? [cx(i), top + h - (period.get(d)! / leftTop) * h] : null)), C.flow, 1.6, [4, 2.5], "square");
+  polyline(doc, days.map((d, i) => (period.has(d) ? [cx(i), top + h - (period.get(d)! / leftTop) * h] : null)), C.flow, 1.6, [4, 2.5], "square", true);
+  polyline(doc, days.map((d, i) => (illness.has(d) ? [cx(i), top + h - (illness.get(d)! / leftTop) * h] : null)), C.sky, 1.8, undefined, "dot", true);
   xLabels(doc, days, px, slot, top + h + 9, 16);
   const items: [string, RGB, "box" | "line" | "dash"][] = [];
-  if (illness.size) items.push(["Enfermedad (grados sobre 36 ºC)", C.sky, "box"]);
+  if (illness.size) items.push(["Enfermedad (fiebre: grados sobre 36 ºC)", C.sky, "line"]);
   items.push(...SPH.map(([, n, rgb]) => [n, rgb, "box"] as [string, RGB, "box"]));
   items.push(["Conducta: total", C.count, "dash"], ["Conducta: suma de niveles", C.level, "line"]);
   if (period.size) items.push(["Menstruación (sangrado 1-3)", C.flow, "dash"]);
@@ -304,9 +314,9 @@ function calendar(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
         doc.setFont("helvetica", "normal");
         doc.setFontSize(6.5);
         if (c.count) doc.text(`S:${c.total} C:${c.count}`, cx0 + 3, cy0 + 16);
-        const sq: [RGB, number, boolean][] = [];
-        if (c.period) sq.push([C.flow, c.periodN, c.periodStart || c.periodEnd]);
-        if (c.illness) sq.push([C.sky, c.illnessN, c.illnessStart || c.illnessEnd]);
+        const sq: [RGB, number | string, boolean][] = [];
+        if (c.period) sq.push([C.flow, c.periodStart ? "I" : c.periodEnd ? "F" : c.periodN, c.periodStart || c.periodEnd]);
+        if (c.illness) sq.push([C.sky, c.illnessStart ? "I" : c.illnessEnd ? "F" : c.illnessN, c.illnessStart || c.illnessEnd]);
         if (c.urine) sq.push([C.urineNormal, c.urine, false]);
         if (c.feces) sq.push([C.fecesNormal, c.feces, false]);
         if (c.escapes) sq.push([C.fecesEscape, c.escapes, false]);
