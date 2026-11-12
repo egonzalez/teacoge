@@ -1,4 +1,5 @@
 # Tareas
+- [x] Mostrar casillas o círculo en la cuenta atrás en primer plano y comprobar avance y cierre.
 - [x] Añadir días inicial, intermedio y final a Enfermedad y comprobar guardado y gráficas.
 - [x] Mostrar el temporizador en primer plano con solo cuenta atrás y cerrar.
 - [x] Recuperar fechas I/F de enfermedad sin inventar fiebre, evitar unir episodios separados y comprobar app/PDF.

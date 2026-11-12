@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BookOpen,
@@ -528,6 +528,43 @@ function SupportEditor({
   );
 }
 
+function TimerDisplay({ display, total, left, fullscreen = false }: {
+  display: "CIRCLE" | "CELLS";
+  total: number;
+  left: number;
+  fullscreen?: boolean;
+}) {
+  const frac = total > 0 ? left / total : 0;
+  const angle = frac * 360;
+  const mm = String(Math.floor(left / 60)).padStart(2, "0");
+  const ss = String(left % 60).padStart(2, "0");
+  const color = frac > 0.5 ? "var(--color-mint)" : frac > 0.2 ? "var(--color-butter)" : "var(--color-coral)";
+
+  return display === "CELLS" ? (
+    <div className="w-full max-w-lg" role="timer" aria-label={`Quedan ${mm}:${ss}`}>
+      <p className="mb-4 text-center font-display text-5xl font-bold tabular-nums">{mm}:{ss}</p>
+      <ol className={`mx-auto grid w-full max-w-xs grid-cols-10 gap-1 overflow-y-auto ${fullscreen ? "max-h-[calc(100dvh-12rem)]" : "max-h-80"}`} aria-label="Intervalos de 5 segundos del temporizador">
+        {timerCells(total, left).map((cell) => (
+          <li key={cell.number} aria-label={`Intervalo ${cell.number} de 5 segundos: ${cell.crossed ? "transcurrido" : "pendiente"}`} className={`relative grid min-w-0 aspect-square place-items-center rounded border ${cell.crossed ? "border-mint bg-mint/15" : "border-border bg-canvas"}`}>
+            {cell.crossed && <X aria-hidden="true" className="absolute inset-0 m-auto size-full p-0.5 text-mint" />}
+          </li>
+        ))}
+      </ol>
+    </div>
+  ) : (
+    <div
+      className="relative grid size-[min(18rem,calc(100dvh-7rem),calc(100vw-2rem))] shrink-0 place-items-center rounded-full"
+      style={{ background: `conic-gradient(${color} ${angle}deg, var(--color-cream) ${angle}deg)` }}
+      role="timer"
+      aria-label={`Quedan ${mm}:${ss}`}
+    >
+      <div className="grid h-3/5 w-3/5 place-items-center rounded-full bg-card shadow-inner">
+        <span className="font-display text-4xl font-bold tabular-nums sm:text-5xl">{mm}:{ss}</span>
+      </div>
+    </div>
+  );
+}
+
 export function VisualTimer() {
   const [display, setDisplay] = useState<"CIRCLE" | "CELLS">("CIRCLE");
   const [total, setTotal] = useState(5 * 60);
@@ -559,45 +596,20 @@ export function VisualTimer() {
     setTotal(min * 60);
     setLeft(min * 60);
   };
-  const frac = total > 0 ? left / total : 0;
-  const angle = frac * 360;
-  const mm = String(Math.floor(left / 60)).padStart(2, "0");
-  const ss = String(left % 60).padStart(2, "0");
-  const color = useMemo(() => (frac > 0.5 ? "var(--color-mint)" : frac > 0.2 ? "var(--color-butter)" : "var(--color-coral)"), [frac]);
 
   return (
     <div className="card-note flex flex-col items-center gap-4 p-5">
       <Dialog open={foreground} onOpenChange={(open) => { setForeground(open); if (!open) setRunning(false); }}>
         <DialogContent aria-describedby={undefined} className="left-0 top-0 z-[200] flex h-dvh w-screen max-w-none translate-x-0 translate-y-0 items-center justify-center rounded-none border-0 bg-background p-4 sm:rounded-none [&>button]:right-5 [&>button]:top-5 [&>button]:p-3">
           <DialogTitle className="sr-only">Temporizador</DialogTitle>
-          <div role="timer" aria-label={`Quedan ${mm}:${ss}`} className="font-display text-7xl font-bold tabular-nums text-foreground sm:text-9xl">{mm}:{ss}</div>
+          <TimerDisplay display={display} total={total} left={left} fullscreen />
         </DialogContent>
       </Dialog>
       <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Tipo de temporizador">
         <Button variant={display === "CIRCLE" ? "default" : "secondary"} aria-pressed={display === "CIRCLE"} onClick={() => setDisplay("CIRCLE")}><Timer />Circular</Button>
         <Button variant={display === "CELLS" ? "default" : "secondary"} aria-pressed={display === "CELLS"} onClick={() => setDisplay("CELLS")}><ListOrdered />Casillas</Button>
       </div>
-      {display === "CELLS" ? (
-        <div className="w-full max-w-lg" role="timer" aria-label={`Quedan ${mm}:${ss}`}>
-          <p className="mb-4 text-center font-display text-5xl font-bold tabular-nums">{mm}:{ss}</p>
-          <ol className="mx-auto grid w-full max-w-xs max-h-80 grid-cols-10 gap-1 overflow-y-auto" aria-label="Intervalos de 5 segundos del temporizador">
-            {timerCells(total, left).map((cell) => (
-              <li key={cell.number} aria-label={`Intervalo ${cell.number} de 5 segundos: ${cell.crossed ? "transcurrido" : "pendiente"}`} className={`relative grid min-w-0 aspect-square place-items-center rounded border ${cell.crossed ? "border-mint bg-mint/15" : "border-border bg-canvas"}`}>
-                {cell.crossed && <X aria-hidden="true" className="absolute inset-0 m-auto size-full p-0.5 text-mint" />}
-              </li>
-            ))}
-          </ol>
-        </div>
-      ) : <div
-        className="relative grid size-64 place-items-center rounded-full sm:size-72"
-        style={{ background: `conic-gradient(${color} ${angle}deg, var(--color-cream) ${angle}deg)` }}
-        role="timer"
-        aria-label={`Quedan ${mm}:${ss}`}
-      >
-        <div className="grid size-40 place-items-center rounded-full bg-card shadow-inner sm:size-44">
-          <span className="font-display text-5xl font-bold tabular-nums">{mm}:{ss}</span>
-        </div>
-      </div>}
+      <TimerDisplay display={display} total={total} left={left} />
       {left === 0 && <p className="text-lg font-bold">¡Tiempo terminado!</p>}
       <div className="flex gap-2">
         <Button type="button" onClick={() => { if (left > 0) { setRunning(true); setForeground(true); } }} className="flex h-auto items-center gap-2 rounded-full bg-coral px-6 py-3 text-[15px] font-bold text-coral-ink">

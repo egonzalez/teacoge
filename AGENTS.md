@@ -16,7 +16,7 @@
 - Behavior charts use behaviorChartSeries to compute daily intensity sums and event counts independently.
 - Pictograms and visual supports share the browser-safe pictogramSpeech helper so Spanish speech settings stay consistent across playback actions.
 - Invitation activation is the sole access-grant path: service-only database functions atomically limit code attempts, consume short-lived hashed verification proofs, and complete patient access after password setup; legacy auto-claim paths cannot grant access.
-- Timer setup displays share one countdown state; starting opens an opaque fullscreen dialog with only remaining time and close, which pauses the timer without resetting it.
+- Timer setup and fullscreen share TimerDisplay and one countdown state so the selected circle or five-second cells keep progressing consistently; closing the opaque fullscreen dialog pauses without resetting.
 - PictogramBoard is shared by the visual-supports section and the existing pictogram URL so both preserve the same patient selection and editing behavior.
 - Person selection from the user menu navigates to the home route with a validated patient search parameter; AppShell resolves it only against accessible patients so selection survives route changes without opening an unrelated person.
 - Dated reminders reuse the existing reminders store and browser alarm loop; a scheduled date makes an alert one-time while null dates preserve existing recurring medication reminders. Closed-app push delivery is not implemented.
