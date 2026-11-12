@@ -2,6 +2,16 @@ import type { TimelineEntry } from "./logs";
 
 const FLOW: Record<string, number> = { LIGHT: 1, MEDIUM: 2, HEAVY: 3 };
 export type ClinicalPoint = { day: string; level: number; start: boolean; end: boolean };
+/** Episode dates are independent of temperature measurements. Never extend a fever to the end date. */
+export function illnessChartEpisodes(entries: TimelineEntry[]) {
+  return entries.filter((e) => e.kind === "ILLNESS" && e.at).map((e, index) => {
+    const start = e.at.slice(0, 10);
+    const rawEnd = String(e.row["illness_end"] ?? "").slice(0, 10);
+    const end = rawEnd && rawEnd >= start ? rawEnd : null;
+    const level = recordedFever(e.row["fever"]);
+    return { key: `illness${index}`, start, end, name: String(e.row["illness"] ?? "") || "Enfermedad", points: level == null ? [] : [{ day: start, level, start: false, end: false }] };
+  }).sort((a, b) => a.start.localeCompare(b.start));
+}
 export function recordedFever(value: unknown): number | null {
   if (value == null || value === "") return null;
   const n = Number(value);

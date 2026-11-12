@@ -17,8 +17,8 @@ import {
 
 import { KIND_LABEL, periodCycles, type LogKind, type TimelineEntry } from "@/lib/logs";
 import { behaviorChartSeries } from "@/lib/behaviorChart";
-import { clinicalSeries } from "@/lib/clinicalCharts";
-import { ClinicalChart, ClinicalDot, ClinicalSingleFill } from "@/components/ClinicalChart";
+import { clinicalSeries, illnessChartEpisodes } from "@/lib/clinicalCharts";
+import { ClinicalChart, ClinicalDot, ClinicalSingleFill, IllnessDateMarkers } from "@/components/ClinicalChart";
 import { SPHINCTER_CHART_SERIES, sphincterChartKey, sphincterChartSeries, type SphincterChartKey, type SphincterChartPoint } from "@/lib/sphincterChart";
 
 type SeriesPoint = { day: string; label: string; total: number; count?: number };
@@ -511,6 +511,7 @@ function CombinedTooltip(props: { active?: boolean; label?: string; payload?: { 
 export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: TimelineEntry[] }) {
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
+  const illnessEpisodes = kinds.includes("ILLNESS") ? illnessChartEpisodes(entries) : [];
   const byDay = new Map<string, CombinedPoint>();
   const get = (day: string) => {
     const p = byDay.get(day) ?? { day, label: dayLabel(day) };
@@ -540,14 +541,18 @@ export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: T
       else { p.illnessStart = measurement.start; p.illnessEnd = measurement.end; }
     }
   }
+  for (const episode of illnessEpisodes) {
+    get(episode.start);
+    if (episode.end) get(episode.end);
+    for (const point of episode.points) Object.assign(get(point.day), { [episode.key]: point.level });
+  }
   const sortedDays = [...byDay.keys()].sort();
   const lastDay = sortedDays[sortedDays.length - 1] ?? "";
   const spans = combinedSpans(entries.filter((e) => kinds.includes(e.kind)), lastDay);
   // Rellena los días de cada tramo para que el inicio y el fin se vean en su sitio.
   for (const sp of spans) for (let d = sp.start; d <= sp.end && d <= lastDay; d = addDays(d, 1)) get(d);
   const data = [...byDay.values()].sort((a, b) => (a.day < b.day ? -1 : 1));
-  const illnessMeasurements = data.filter((p) => p.ILLNESS != null);
-  const singleIllness = illnessMeasurements.length === 1 ? illnessMeasurements[0] : undefined;
+  const feverValues = illnessEpisodes.flatMap((e) => e.points.map((p) => p.level));
   if (!data.length) return <p className="mt-2 text-[13px] text-ink-soft">Todavía no hay datos para el gráfico.</p>;
   return (
     <div className="chart-landscape mt-2">
@@ -565,16 +570,17 @@ export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: T
       <div className="chart-landscape-plot h-80 w-full min-w-[440px]">
         {ready && (
           <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart data={data} margin={{ top: 22, right: 0, bottom: 4, left: -8 }}>
+            <ComposedChart data={data} margin={{ top: 22, right: 0, bottom: illnessEpisodes.length ? 78 : 4, left: -8 }}>
               <CartesianGrid vertical={false} stroke="currentColor" opacity={0.12} />
               <XAxis dataKey="label" tick={{ fontSize: 11 }} tickLine={false} axisLine={{ opacity: 0.3 }} />
               <YAxis allowDecimals={false} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} label={{ value: "Registros / nivel", angle: -90, position: "insideLeft", offset: 16, fontSize: 11, opacity: 0.6 }} />
               {kinds.includes("ABC") && <YAxis yAxisId="abc" orientation="right" allowDecimals={false} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} label={{ value: "Conducta", angle: 90, position: "insideRight", offset: 16, fontSize: 11, opacity: 0.6 }} />}
-              {kinds.includes("ILLNESS") && <YAxis yAxisId="fever" orientation="right" domain={["dataMin - 0.5", "dataMax + 0.5"]} tick={{ fontSize: 10 }} unit=" ºC" width={54} />}
+              {kinds.includes("ILLNESS") && <YAxis yAxisId="fever" orientation="right" domain={feverValues.length ? [Math.min(...feverValues) - 0.5, Math.max(...feverValues) + 0.5] : [36, 37]} tick={{ fontSize: 10 }} unit=" ºC" width={54} />}
               <Tooltip content={<CombinedTooltip />} cursor={{ fill: "currentColor", opacity: 0.05 }} />
               <Legend wrapperStyle={{ fontSize: 12 }} iconType="circle" formatter={(value: string) => <span className="text-ink">{value}</span>} />
-              {singleIllness?.ILLNESS != null && <Customized component={<ClinicalSingleFill day={singleIllness.label} level={singleIllness.ILLNESS} color="var(--color-illness-fill)" axisId="fever" />} />}
-              {kinds.includes("ILLNESS") && <Area type="monotone" fill="var(--color-illness-fill)" fillOpacity={0.3} baseValue="dataMin" dataKey="ILLNESS" yAxisId="fever" name="Enfermedad: fiebre (ºC)" stroke="var(--color-sky)" strokeWidth={3} connectNulls isAnimationActive={false} dot={(p: { cx?: number; cy?: number; payload?: CombinedPoint }) => <ClinicalDot cx={p.cx} cy={p.cy} color="var(--color-sky)" payload={p.payload?.ILLNESS == null ? undefined : { day: p.payload.day, level: p.payload.ILLNESS, start: p.payload.illnessStart ?? false, end: p.payload.illnessEnd ?? false }} />} />}
+              {illnessEpisodes.filter((episode) => episode.points.length > 0).map((episode) => <Area key={episode.key} type="monotone" fill="var(--color-illness-fill)" fillOpacity={0.3} baseValue="dataMin" dataKey={episode.key} yAxisId="fever" name={`${episode.name}: fiebre (ºC)`} stroke="var(--color-sky)" strokeWidth={3} isAnimationActive={false} dot={<ClinicalDot color="var(--color-sky)" />} />)}
+              {illnessEpisodes.flatMap((episode) => episode.points.map((point) => <Customized key={episode.key} component={<ClinicalSingleFill day={dayLabel(point.day)} level={point.level} color="var(--color-illness-fill)" axisId="fever" />} />))}
+              {illnessEpisodes.length > 0 && <Customized component={<IllnessDateMarkers entries={entries} label={dayLabel} />} />}
               {kinds.includes("SPHINCTER") && SPHINCTER_CHART_SERIES.map((series) => (
                 <Bar key={series.key} dataKey={series.key} name={series.name} fill={series.color} fillOpacity={series.opacity} stroke={series.color} radius={[6, 6, 0, 0]} />
               ))}

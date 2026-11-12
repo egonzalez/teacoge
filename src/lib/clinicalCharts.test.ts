@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clinicalSeries, periodEpisodes, episodeFever } from "./clinicalCharts";
+import { clinicalSeries, periodEpisodes, episodeFever, illnessChartEpisodes } from "./clinicalCharts";
 import type { TimelineEntry } from "./logs";
 const entry = (kind: TimelineEntry["kind"], day: string, row: Record<string, unknown>) => ({ kind, at: `${day}T12:00:00Z`, row }) as TimelineEntry;
 describe("clinical chart measurements", () => {
@@ -14,5 +14,22 @@ describe("clinical chart measurements", () => {
     const episodes = periodEpisodes(rows);
     expect(episodes[0]).toMatchObject({ start: "2026-11-01T12:00:00Z", end: "2026-11-02T12:00:00Z", records: 2 });
     expect(episodeFever(rows, episodes[0]?.start ?? "", episodes[0]?.end ?? null)).toBe(38.5);
+  });
+});
+describe("illness dates independent of fever", () => {
+  it("keeps a cold from 3–7 November without inventing temperatures", () => {
+    const [episode] = illnessChartEpisodes([entry("ILLNESS", "2026-11-03", { illness: "Resfriado", illness_end: "2026-11-07T12:00:00Z", fever: null })]);
+    expect(episode).toMatchObject({ start: "2026-11-03", end: "2026-11-07", points: [] });
+  });
+  it("retains the end date without copying the start temperature", () => {
+    const [episode] = illnessChartEpisodes([entry("ILLNESS", "2026-11-03", { illness_end: "2026-11-07T12:00:00Z", fever: 38.5 })]);
+    expect(episode?.end).toBe("2026-11-07");
+    expect(episode?.points).toEqual([{ day: "2026-11-03", level: 38.5, start: false, end: false }]);
+  });
+  it("does not join distinct illnesses into one fever curve", () => {
+    const episodes = illnessChartEpisodes([entry("ILLNESS", "2026-11-03", { fever: 38 }), entry("ILLNESS", "2026-11-10", { fever: 39 })]);
+    expect(episodes.map((e) => e.points.map((p) => p.level))).toEqual([[38], [39]]);
+    expect(new Set(episodes.map((e) => e.key)).size).toBe(2);
+    expect(episodes.every((e) => e.end === null)).toBe(true);
   });
 });

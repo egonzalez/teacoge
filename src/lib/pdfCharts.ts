@@ -1,4 +1,4 @@
-import { clinicalSeries } from "./clinicalCharts";
+import { clinicalSeries, illnessChartEpisodes } from "./clinicalCharts";
 import { GState } from "jspdf";
 import type { TimelineEntry } from "./logs";
 import { behaviorChartSeries } from "./behaviorChart";
@@ -190,15 +190,18 @@ function combined(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
   const abc = new Map(behaviorChartSeries(entries).map((p) => [p.day, p]));
   const period = new Map(clinicalSeries(entries, "PERIOD").map((p) => [p.day, p.level]));
   const illness = new Map(clinicalSeries(entries, "ILLNESS").map((p) => [p.day, p.level]));
-  let all = [...new Set([...sph.keys(), ...abc.keys(), ...period.keys(), ...illness.keys()])].sort();
+  const episodes = illnessChartEpisodes(entries);
+  let all = [...new Set([...sph.keys(), ...abc.keys(), ...period.keys(), ...illness.keys(), ...episodes.flatMap((e) => [e.start, ...(e.end ? [e.end] : [])])])].sort();
   if (!all.length) return y;
-  const lastDay = all[all.length - 1]!;
+  const lastDay = all[all.length - 1];
+  if (!lastDay) return y;
   const spans = spansOf(entries, lastDay);
   const set = new Set(all);
   for (const sp of spans) for (let d = sp.start; d <= sp.end && d <= lastDay; d = addDayPdf(d)) set.add(d);
   all = [...set].sort();
   const days = all.slice(-31);
-  const first = days[0]!;
+  const first = days[0];
+  if (!first) return y;
   const visible = spans.filter((sp) => sp.end >= first);
   y = ensure(doc, y, 260);
   title(doc, "Gráfica conjunta", x, y);
@@ -241,9 +244,9 @@ function combined(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
   const slot = pw / days.length;
   const cx = (i: number) => px + i * slot + slot / 2;
   const periodPoints = days.map((d, i): [number, number] | null => { const v = period.get(d); return v === undefined ? null : [cx(i), top + h - v / leftTop * h]; });
-  const illnessPoints = days.map((d, i): [number, number] | null => { const v = illness.get(d); return v === undefined ? null : [cx(i), feverY(v)]; });
+  const illnessPoints = episodes.map((e) => e.points.filter((p) => days.includes(p.day)).map((p): [number, number] => [cx(days.indexOf(p.day)), feverY(p.level)]));
   polyline(doc, periodPoints, C.flow, 1.6, undefined, "none", true, top + h, C.flowFill);
-  polyline(doc, illnessPoints, C.sky, 1.8, undefined, "none", true, top + h, C.illnessFill);
+  for (const points of illnessPoints) polyline(doc, points, C.sky, 1.8, undefined, "none", true, top + h, C.illnessFill);
   grid(doc, px, top, pw, h, leftTop);
   doc.setFontSize(6.5);
   doc.setTextColor(...C.count);
@@ -262,15 +265,15 @@ function combined(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
       doc.roundedRect(start + j * bw + 0.3, top + h - bh, bw - 0.6, bh, 1.5, 1.5, "F");
     });
   });
-  polyline(doc, days.map((d, i) => (abc.has(d) ? [cx(i), top + h - (abc.get(d)!.count / rightMax) * h] : null)), C.count, 1.4, [4, 2.5], "ring");
-  polyline(doc, days.map((d, i) => (abc.has(d) ? [cx(i), top + h - (abc.get(d)!.total / rightMax) * h] : null)), C.level, 1.8, undefined, "dot");
+  polyline(doc, days.map((d, i) => (abc.get(d) ? [cx(i), top + h - ((abc.get(d)?.count ?? 0) / rightMax) * h] : null)), C.count, 1.4, [4, 2.5], "ring");
+  polyline(doc, days.map((d, i) => (abc.get(d) ? [cx(i), top + h - ((abc.get(d)?.total ?? 0) / rightMax) * h] : null)), C.level, 1.8, undefined, "dot");
   polyline(doc, periodPoints, C.flow, 1.6, undefined, "square", true);
-  polyline(doc, illnessPoints, C.sky, 1.8, undefined, "square", true);
-  for (const kind of ["PERIOD", "ILLNESS"] as const) {
+  for (const points of illnessPoints) polyline(doc, points, C.sky, 1.8, undefined, "square", true);
+  for (const kind of ["PERIOD"] as const) {
     for (const p of clinicalSeries(entries, kind)) {
       if ((!p.start && !p.end) || !days.includes(p.day)) continue;
       const xx = cx(days.indexOf(p.day));
-      const yy = kind === "PERIOD" ? top + h - p.level / leftTop * h : feverY(p.level);
+      const yy = top + h - p.level / leftTop * h;
       doc.setFillColor(...(kind === "PERIOD" ? C.flow : C.sky));
       doc.rect(xx - 5, yy - 5, 10, 10, "F");
       doc.setFontSize(7); doc.setTextColor(20);
@@ -281,13 +284,25 @@ function combined(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
     doc.setFontSize(6);
     for (let i = 0; i <= 4; i++) doc.text(`${(feverMin + (feverMax - feverMin) * i / 4).toFixed(1)} ºC`, px + pw + 30, top + h - i / 4 * h + 2);
   }
+  for (const episode of episodes) {
+    const markers = episode.end === episode.start ? [[episode.start, "I/F"]] : [[episode.start, "I"], ...(episode.end ? [[episode.end, "F"]] : [])];
+    for (const [day, mark] of markers) {
+      if (!day || !mark || !days.includes(day)) continue;
+      const xx = cx(days.indexOf(day));
+      doc.setFillColor(...C.sky);
+      doc.rect(xx - 4, top + h + 15, 8, 8, "F");
+      doc.setTextColor(...C.text); doc.setFontSize(6);
+      doc.text(mark, xx, top + h + 20.5, { align: "center" });
+    }
+  }
   xLabels(doc, days, px, slot, top + h + 9, 16);
   const items: [string, RGB, "box" | "line" | "dash"][] = [];
-  if (illness.size) items.push(["Enfermedad: fiebre (ºC)", C.sky, "line"]);
+  if (episodes.length) items.push(["Enfermedad: fechas I/F", C.sky, "box"]);
+  if (illness.size) items.push(["Fiebre medida (ºC)", C.sky, "line"]);
   items.push(...SPH.map(([, n, rgb]) => [n, rgb, "box"] as [string, RGB, "box"]));
   items.push(["Conducta: total", C.count, "dash"], ["Conducta: suma de niveles", C.level, "line"]);
   if (period.size) items.push(["Menstruación (sangrado 1-3)", C.flow, "line"]);
-  legend(doc, items, x + 10, top + h + 24, width - 20);
+  legend(doc, items, x + 10, top + h + 36, width - 20);
   return y + h + 72 + 18;
 }
 
