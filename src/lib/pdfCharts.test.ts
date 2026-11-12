@@ -21,6 +21,6 @@ describe("PDF illness dates and measured geometry", () => {
     const rect = vi.spyOn(doc, "rect");
     drawModernCharts(doc, [illness("2026-11-03", { fever: 38 }), illness("2026-11-10", { fever: 39 })], 40, 40, 515);
     expect(lines.mock.calls.filter((call) => call[5] === false)).toHaveLength(0);
-    expect(rect.mock.calls.filter((call) => call[2] === 4.4 && call[3] > 0)).toHaveLength(2);
+    expect(rect.mock.calls.filter((call) => call[2] === 4.4 && call[3] > 4.4)).toHaveLength(2);
   });
 });
