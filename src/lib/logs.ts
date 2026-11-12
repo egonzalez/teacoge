@@ -154,9 +154,7 @@ export function patientKinds(
 ): LogKind[] {
   if (opts?.isTherapist) return ["ABC"];
   const saved = patient?.enabled_kinds;
-  const base: LogKind[] = opts?.isFamily ? [...ALL_KINDS, "HEALTH"] : ALL_KINDS;
-  return base.filter((kind) => {
-    if (kind === "HEALTH") return true;
+  return ALL_KINDS.filter((kind) => {
     if (kind === "PERIOD" && patient?.sex !== "FEMALE") return false;
     return saved == null || saved.includes(kind);
   });
