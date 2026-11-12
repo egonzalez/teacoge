@@ -34,7 +34,8 @@ const FIELDS: Record<LogKind, Field[]> = {
   ],
   ILLNESS: [
     { name: "illness", label: "Enfermedad (resfriado, gastroenteritis…)", type: "text", required: true },
-    { name: "illness_start", label: "Día de inicio", type: "datetime", required: true },
+    { name: "illness_start", label: "Fecha y hora", type: "datetime", required: true },
+    { name: "phase", label: "Día de la enfermedad", type: "select", required: true, options: Object.entries(PERIOD_PHASE).map(([value, label]) => ({ value, label })) },
     { name: "illness_end", label: "Día final (si ya ha terminado)", type: "datetime" },
     { name: "fever", label: "Fiebre (ºC)", type: "number", min: 30, max: 45 },
     { name: "symptoms", label: "Síntomas", type: "textarea" },
@@ -190,6 +191,7 @@ function initialValues(kind: LogKind, entry?: TimelineEntry) {
       values[field.name] = String(raw);
     }
   }
+  if (kind === "ILLNESS") values["phase"] = String(entry?.row["phase"] ?? "START");
   if (kind === "ABC" && entry) {
     const behavior = String(entry.row["behavior"] ?? "");
     const match = BEHAVIOR_CHOICES.find((b) => behavior.startsWith(b));
@@ -261,7 +263,7 @@ export function LogEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kind, allowedPhases.join(","), values["phase"]]);
 
-  const fields: Field[] = FIELDS[kind].map((field) => {
+  const fields: Field[] = FIELDS[kind].filter((field) => kind !== "ILLNESS" || field.name !== "illness_end" || (entry != null && entry.row["phase"] == null)).map((field) => {
     if (kind === "PERIOD" && field.name === "phase")
       return { ...field, options: allowedPhases.map((p) => ({ value: p, label: PERIOD_PHASE[p]! })) };
     if (kind !== "MEDICATION" || planRows.length === 0) return field;
@@ -313,6 +315,7 @@ export function LogEditor({
         else if (field.type === "select") payload[field.name] = value || null;
         else payload[field.name] = value.trim() || null;
       }
+      if (kind === "ILLNESS" && !(entry && entry.row["phase"] == null)) payload["illness_end"] = null;
       if (kind === "SLEEP" && payload["awakenings"] === null) payload["awakenings"] = 0;
       if (kind === "ABC") {
         const pick = (values["behavior_pick"] ?? "").trim();

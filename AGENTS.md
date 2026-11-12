@@ -16,7 +16,7 @@
 - Behavior charts use behaviorChartSeries to compute daily intensity sums and event counts independently.
 - Pictograms and visual supports share the browser-safe pictogramSpeech helper so Spanish speech settings stay consistent across playback actions.
 - Invitation activation is the sole access-grant path: service-only database functions atomically limit code attempts, consume short-lived hashed verification proofs, and complete patient access after password setup; legacy auto-claim paths cannot grant access.
-- Both timer displays use one countdown state and the timerCells helper derives crossed interval cells from elapsed seconds, so changing display does not restart or drift the timer.
+- Timer setup displays share one countdown state; starting opens an opaque fullscreen dialog with only remaining time and close, which pauses the timer without resetting it.
 - PictogramBoard is shared by the visual-supports section and the existing pictogram URL so both preserve the same patient selection and editing behavior.
 - Person selection from the user menu navigates to the home route with a validated patient search parameter; AppShell resolves it only against accessible patients so selection survives route changes without opening an unrelated person.
 - Dated reminders reuse the existing reminders store and browser alarm loop; a scheduled date makes an alert one-time while null dates preserve existing recurring medication reminders. Closed-app push delivery is not implemented.
@@ -25,5 +25,6 @@
 
 - Dedicated clinical charts and PDF/app combined charts share clinicalSeries for measured daily fever maxima and bleeding; periodEpisodes supplies all episode bounds so no temperatures are inferred.
 - Illness charts share illnessChartEpisodes for independent curves and a separate I/F date lane in app/PDF; dates without readings must remain visible without implying a temperature.
+- Illness daily phases group chronologically by normalized illness name in illnessChartEpisodes; nullable phases preserve legacy episode dates and only actual daily readings enter the curve.
 - PDF clinical fills and strokes reuse the same cubic path in the vector renderer so the shading follows the measured curve exactly.
 - ClinicalSingleFill shades only the marker footprint for isolated measurements; PDF uses the same fallback and transparent graphics states to blend overlapping clinical fills.

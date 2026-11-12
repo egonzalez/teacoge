@@ -1,4 +1,5 @@
 import type { TimelineEntry } from "./logs";
+import { illnessChartEpisodes } from "./clinicalCharts";
 import { behaviorChartSeries } from "./behaviorChart";
 
 const DAY_MS = 86400000;
@@ -94,9 +95,17 @@ export function behaviorCalendar(entries: TimelineEntry[]): CalendarMonth[] {
       const end = String(e.row["illness_end"] ?? "").slice(0, 10) || d;
       const lvl = illnessLevel(e.row["fever"]);
       ex(d).illnessN += 1;
-      ex(d).illnessStart = true;
-      if (e.row["illness_end"]) ex(end).illnessEnd = true;
+      if (!e.row["phase"] || e.row["phase"] === "START") ex(d).illnessStart = true;
+      if (e.row["phase"] === "END") ex(d).illnessEnd = true;
+      else if (e.row["illness_end"]) ex(end).illnessEnd = true;
       for (let x = d; x <= end; x = addDay(x)) ex(x).illness = Math.max(ex(x).illness, lvl);
+    }
+  }
+  for (const episode of illnessChartEpisodes(entries)) {
+    ex(episode.start).illnessStart = true;
+    if (episode.end) ex(episode.end).illnessEnd = true;
+    for (let d = episode.start; d <= (episode.end ?? episode.points.at(-1)?.day ?? episode.start); d = addDay(d)) {
+      ex(d).illness = Math.max(ex(d).illness, 1);
     }
   }
   const months = [...new Set([...series.map((s) => s.day), ...extras.keys()].map((d) => d.slice(0, 7)))].sort();

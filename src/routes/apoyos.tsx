@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { PictogramBoard } from "@/components/PictogramBoard";
@@ -532,6 +533,7 @@ export function VisualTimer() {
   const [total, setTotal] = useState(5 * 60);
   const [left, setLeft] = useState(5 * 60);
   const [running, setRunning] = useState(false);
+  const [foreground, setForeground] = useState(false);
   const [custom, setCustom] = useState("");
   const endRef = useRef<number | null>(null);
 
@@ -565,6 +567,12 @@ export function VisualTimer() {
 
   return (
     <div className="card-note flex flex-col items-center gap-4 p-5">
+      <Dialog open={foreground} onOpenChange={(open) => { setForeground(open); if (!open) setRunning(false); }}>
+        <DialogContent aria-describedby={undefined} className="left-0 top-0 z-[200] flex h-dvh w-screen max-w-none translate-x-0 translate-y-0 items-center justify-center rounded-none border-0 bg-background p-4 sm:rounded-none [&>button]:right-5 [&>button]:top-5 [&>button]:p-3">
+          <DialogTitle className="sr-only">Temporizador</DialogTitle>
+          <div role="timer" aria-label={`Quedan ${mm}:${ss}`} className="font-display text-7xl font-bold tabular-nums text-foreground sm:text-9xl">{mm}:{ss}</div>
+        </DialogContent>
+      </Dialog>
       <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Tipo de temporizador">
         <Button variant={display === "CIRCLE" ? "default" : "secondary"} aria-pressed={display === "CIRCLE"} onClick={() => setDisplay("CIRCLE")}><Timer />Circular</Button>
         <Button variant={display === "CELLS" ? "default" : "secondary"} aria-pressed={display === "CELLS"} onClick={() => setDisplay("CELLS")}><ListOrdered />Casillas</Button>
@@ -592,10 +600,10 @@ export function VisualTimer() {
       </div>}
       {left === 0 && <p className="text-lg font-bold">¡Tiempo terminado!</p>}
       <div className="flex gap-2">
-        <button type="button" onClick={() => left > 0 && setRunning((r) => !r)} className="flex items-center gap-2 rounded-full bg-coral px-6 py-3 text-[15px] font-bold text-coral-ink">
+        <Button type="button" onClick={() => { if (left > 0) { setRunning(true); setForeground(true); } }} className="flex h-auto items-center gap-2 rounded-full bg-coral px-6 py-3 text-[15px] font-bold text-coral-ink">
           {running ? <Pause className="size-5" /> : <Play className="size-5" />}
           {running ? "Pausar" : "Iniciar"}
-        </button>
+        </Button>
         <button type="button" onClick={() => set(total / 60)} className="flex items-center gap-2 rounded-full bg-cream px-4 py-3 text-[14px] font-bold">
           <RotateCcw className="size-4" /> Reiniciar
         </button>

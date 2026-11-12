@@ -1,4 +1,6 @@
 # Tareas
+- [x] Añadir días inicial, intermedio y final a Enfermedad y comprobar guardado y gráficas.
+- [x] Mostrar el temporizador en primer plano con solo cuenta atrás y cerrar.
 - [x] Recuperar fechas I/F de enfermedad sin inventar fiebre, evitar unir episodios separados y comprobar app/PDF.
 - [x] Aclarar rellenos clínicos, mezclar los solapes y mostrar azul bajo una fiebre aislada en app y PDF.
 - [x] Eliminar líneas de inicio/fin y franjas; rellenar solo bajo las curvas clínicas en app y PDF y comprobarlas.

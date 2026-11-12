@@ -157,8 +157,10 @@ export function buildSheets(entries: TimelineEntry[]): Sheet[] {
       kind: "ILLNESS",
       rows: of("ILLNESS").map((e) => ({
         Enfermedad: str(e.row["illness"]),
-        Inicio: dateTime(str(e.row["illness_start"])),
-        Fin: str(e.row["illness_end"]) ? dateTime(str(e.row["illness_end"])) : "En curso",
+        "Fecha y hora": dateTime(e.at),
+        "Día de la enfermedad": PERIOD_PHASE[str(e.row["phase"])] ?? "Episodio",
+        Inicio: e.row["phase"] && e.row["phase"] !== "START" ? "" : dateTime(str(e.row["illness_start"])),
+        Fin: e.row["phase"] === "END" ? dateTime(e.at) : str(e.row["illness_end"]) ? dateTime(str(e.row["illness_end"])) : "En curso",
         "Duración (días)": durationDays(str(e.row["illness_start"]), str(e.row["illness_end"])),
         "Fiebre (ºC)": val(e.row["fever"]),
         Síntomas: str(e.row["symptoms"]),

@@ -5,6 +5,17 @@ import type { TimelineEntry } from "./logs";
 const e = (kind: string, at: string, row: Record<string, unknown>) => ({ kind, at, row }) as unknown as TimelineEntry;
 
 describe("chartViews", () => {
+  it("marca solo inicio y final en enfermedad y cuenta cada día registrado", () => {
+    const calendar = behaviorCalendar([
+      e("ILLNESS", "2026-11-03T10:00:00Z", { illness: "Resfriado", phase: "START" }),
+      e("ILLNESS", "2026-11-04T10:00:00Z", { illness: "Resfriado", phase: "MIDDLE" }),
+      e("ILLNESS", "2026-11-07T10:00:00Z", { illness: "Resfriado", phase: "END" }),
+    ]);
+    const cells = calendar.flatMap((m) => m.weeks.flat());
+    expect(cells.find((c) => c?.day === "2026-11-03")).toMatchObject({ illnessStart: true, illnessEnd: false, illnessN: 1 });
+    expect(cells.find((c) => c?.day === "2026-11-04")).toMatchObject({ illnessStart: false, illnessEnd: false, illnessN: 1 });
+    expect(cells.find((c) => c?.day === "2026-11-07")).toMatchObject({ illnessStart: false, illnessEnd: true, illnessN: 1 });
+  });
   it("clasifica la enfermedad por fiebre", () => {
     expect(illnessLevel(null)).toBe(1);
     expect(illnessLevel(37.8)).toBe(2);

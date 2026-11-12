@@ -376,7 +376,7 @@ export function buildTimeline(data: {
       row: r,
       kind: "ILLNESS",
       at: str(r["illness_start"]),
-      title: `${str(r["illness"]) || "Enfermedad"}${end ? "" : " (en curso)"}`,
+      title: `${str(r["illness"]) || "Enfermedad"}${r["phase"] ? ` · ${PERIOD_PHASE[str(r["phase"])] ?? ""}` : end ? "" : " (en curso)"}`,
       subtitle:
         [
           fever !== null ? `Fiebre ${fever} ºC` : "",

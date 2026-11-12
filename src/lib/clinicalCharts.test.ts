@@ -17,6 +17,25 @@ describe("clinical chart measurements", () => {
   });
 });
 describe("illness dates independent of fever", () => {
+  it("groups initial, middle and final illness days with their actual fever readings", () => {
+    const episodes = illnessChartEpisodes([
+      entry("ILLNESS", "2026-11-05", { illness: "Resfriado", phase: "END", fever: 37 }),
+      entry("ILLNESS", "2026-11-03", { illness: "Resfriado", phase: "START", fever: 38.5 }),
+      entry("ILLNESS", "2026-11-04", { illness: "resfriado", phase: "MIDDLE", fever: 38 }),
+      entry("ILLNESS", "2026-11-10", { illness: "Resfriado", phase: "START", fever: null }),
+    ]);
+    expect(episodes).toHaveLength(2);
+    expect(episodes[0]).toMatchObject({ start: "2026-11-03", end: "2026-11-05" });
+    expect(episodes[0]?.points.map((p) => [p.day, p.level])).toEqual([["2026-11-03", 38.5], ["2026-11-04", 38], ["2026-11-05", 37]]);
+    expect(episodes[1]?.points).toEqual([]);
+  });
+  it("retains initial and final illness days without fever", () => {
+    expect(illnessChartEpisodes([
+      entry("ILLNESS", "2026-11-03", { illness: "Resfriado", phase: "START" }),
+      entry("ILLNESS", "2026-11-04", { illness: "Resfriado", phase: "MIDDLE" }),
+      entry("ILLNESS", "2026-11-07", { illness: "Resfriado", phase: "END" }),
+    ])[0]).toMatchObject({ start: "2026-11-03", end: "2026-11-07", points: [] });
+  });
   it("keeps a cold from 3–7 November without inventing temperatures", () => {
     const [episode] = illnessChartEpisodes([entry("ILLNESS", "2026-11-03", { illness: "Resfriado", illness_end: "2026-11-07T12:00:00Z", fever: null })]);
     expect(episode).toMatchObject({ start: "2026-11-03", end: "2026-11-07", points: [] });

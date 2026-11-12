@@ -4,13 +4,33 @@ const FLOW: Record<string, number> = { LIGHT: 1, MEDIUM: 2, HEAVY: 3 };
 export type ClinicalPoint = { day: string; level: number; start: boolean; end: boolean };
 /** Episode dates are independent of temperature measurements. Never extend a fever to the end date. */
 export function illnessChartEpisodes(entries: TimelineEntry[]) {
-  return entries.filter((e) => e.kind === "ILLNESS" && e.at).map((e, index) => {
-    const start = e.at.slice(0, 10);
-    const rawEnd = String(e.row["illness_end"] ?? "").slice(0, 10);
-    const end = rawEnd && rawEnd >= start ? rawEnd : null;
+  type Episode = { key: string; start: string; end: string | null; name: string; points: ClinicalPoint[] };
+  const episodes: Episode[] = [];
+  const active = new Map<string, Episode>();
+  const rows = entries.filter((e) => e.kind === "ILLNESS" && e.at).sort((a, b) => a.at.localeCompare(b.at));
+  for (const e of rows) {
+    const day = e.at.slice(0, 10);
+    const name = String(e.row["illness"] ?? "") || "Enfermedad";
+    const nameKey = name.trim().toLocaleLowerCase("es");
+    const phase = e.row["phase"];
+    let episode = phase && phase !== "START" ? active.get(nameKey) : undefined;
+    if (!episode) {
+      episode = { key: `illness${episodes.length}`, start: day, end: null, name, points: [] };
+      episodes.push(episode);
+    }
     const level = recordedFever(e.row["fever"]);
-    return { key: `illness${index}`, start, end, name: String(e.row["illness"] ?? "") || "Enfermedad", points: level == null ? [] : [{ day: start, level, start: false, end: false }] };
-  }).sort((a, b) => a.start.localeCompare(b.start));
+    if (level != null) {
+      const previous = episode.points.find((point) => point.day === day);
+      if (previous) previous.level = Math.max(previous.level, level);
+      else episode.points.push({ day, level, start: false, end: false });
+    }
+    const rawEnd = String(e.row["illness_end"] ?? "").slice(0, 10);
+    if (phase === "END") episode.end = day;
+    else if (rawEnd && rawEnd >= day) episode.end = rawEnd;
+    if (episode.end) active.delete(nameKey);
+    else active.set(nameKey, episode);
+  }
+  return episodes;
 }
 export function recordedFever(value: unknown): number | null {
   if (value == null || value === "") return null;

@@ -143,6 +143,7 @@ export type Database = {
           medication: string | null
           notes: string | null
           patient_id: string
+          phase: string | null
           symptoms: string | null
         }
         Insert: {
@@ -158,6 +159,7 @@ export type Database = {
           medication?: string | null
           notes?: string | null
           patient_id: string
+          phase?: string | null
           symptoms?: string | null
         }
         Update: {
@@ -173,6 +175,7 @@ export type Database = {
           medication?: string | null
           notes?: string | null
           patient_id?: string
+          phase?: string | null
           symptoms?: string | null
         }
         Relationships: [
