@@ -4,6 +4,7 @@ import { Loader2, Pencil, Plus, Save, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { ModalPortal } from "@/components/ModalPortal";
+import { PictogramImage } from "@/components/PictogramImage";
 import { speakPictogram as speak } from "@/lib/pictogramSpeech";
 import { supabase } from "@/integrations/supabase/client";
 import agua from "@/assets/pictograms/agua.png.asset.json";
@@ -25,7 +26,7 @@ import solo from "@/assets/pictograms/solo.png.asset.json";
 import pasear from "@/assets/pictograms/pasear.png.asset.json";
 import casa from "@/assets/pictograms/casa.png.asset.json";
 
-type Picto = { id?: string; label: string; phrase: string; arasaac_id: number; image: string };
+type Picto = { id?: string; label: string; phrase: string; arasaac_id: number | null; image: string | null; imagePath?: string | null };
 
 export const CATALOG: Picto[] = [
   { label: "Agua", phrase: "Quiero agua", arasaac_id: 32464, image: agua.url },
@@ -73,7 +74,7 @@ export function PictogramsDialog({
     queryFn: async () => {
       const { data, error } = await supabase
         .from("patient_pictograms")
-        .select("id, label, phrase, arasaac_id, position")
+        .select("id, label, phrase, arasaac_id, image_path, position")
         .eq("patient_id", patientId)
         .order("position");
       if (error) throw new Error(error.message);
@@ -82,10 +83,17 @@ export function PictogramsDialog({
   });
   const items: Picto[] = custom.data?.length
     ? custom.data.map((row) => {
-        const catalog = CATALOG.find((p) => p.arasaac_id === row.arasaac_id) ?? CATALOG[0];
-        return { id: row.id, label: row.label, phrase: row.phrase, arasaac_id: row.arasaac_id ?? 32464, image: catalog?.image ?? agua.url };
+        const catalog = row.arasaac_id ? CATALOG.find((p) => p.arasaac_id === row.arasaac_id) : undefined;
+        return {
+          id: row.id,
+          label: row.label,
+          phrase: row.phrase,
+          arasaac_id: row.arasaac_id,
+          image: row.image_path ? null : (catalog?.image ?? agua.url),
+          imagePath: row.image_path,
+        };
       })
-    : CATALOG.filter((p) => ESSENTIAL_IDS.has(p.arasaac_id));
+    : CATALOG.filter((p) => p.arasaac_id !== null && ESSENTIAL_IDS.has(p.arasaac_id));
 
   const choose = async (item: Picto) => {
     setPhrase(item.phrase);
@@ -173,13 +181,17 @@ export function PictogramsDialog({
 
           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
                   {items.map((item) => (
-                    <div key={`${item.id ?? "default"}-${item.arasaac_id}`} className="relative">
+                    <div key={item.id ?? `default-${item.arasaac_id}`} className="relative">
                     <button
                       type="button"
                       onClick={() => void choose(item)}
-                      className="grid h-32 w-full place-items-center gap-1 rounded-2xl bg-canvas px-2 py-2 text-center"
+                       className="grid h-32 w-full place-items-center gap-1 rounded-2xl bg-canvas px-2 py-2 text-center"
                     >
-                      <img src={item.image} alt="" className="h-20 w-24 object-contain" />
+                      {item.imagePath ? (
+                        <PictogramImage imagePath={item.imagePath} className="h-20 w-24 object-contain" />
+                      ) : (
+                        <img src={item.image ?? agua.url} alt="" className="h-20 w-24 object-contain" />
+                      )}
                       <span className="text-[13px] font-bold leading-tight">{item.label}</span>
                     </button>
                     {editing && item.id && <button type="button" onClick={() => void remove(item)} aria-label={`Quitar ${item.label}`} className="absolute right-1 top-1 grid size-7 place-items-center rounded-full bg-berry text-coral-ink"><Trash2 className="size-3.5" /></button>}
@@ -190,7 +202,7 @@ export function PictogramsDialog({
           {editing && (
             <div className="mt-3 grid gap-2 rounded-2xl bg-canvas p-3">
               <select value={selectedId} onChange={(e) => setSelectedId(Number(e.target.value))} className="rounded-xl bg-cream px-3 py-2.5 text-[14px] font-bold">
-                {CATALOG.map((item) => <option key={item.arasaac_id} value={item.arasaac_id}>{item.label}</option>)}
+                {CATALOG.map((item) => <option key={item.arasaac_id} value={item.arasaac_id ?? ""}>{item.label}</option>)}
               </select>
               <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Nombre personalizado (opcional)" className="rounded-xl bg-cream px-3 py-2.5 text-[14px] font-semibold outline-none" />
               <input value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Frase que dirá (opcional)" className="rounded-xl bg-cream px-3 py-2.5 text-[14px] font-semibold outline-none" />

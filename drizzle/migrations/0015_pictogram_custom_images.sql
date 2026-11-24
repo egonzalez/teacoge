@@ -1,0 +1,2 @@
+ALTER TABLE public.patient_pictograms ADD COLUMN image_path text;
+COMMENT ON COLUMN public.patient_pictograms.image_path IS 'Ruta en el bucket patient-photos de una imagen propia subida por la familia; cuando tiene valor sustituye al pictograma ARASAAC.';

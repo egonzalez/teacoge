@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Grid2x2,
+  ImagePlus,
   ListOrdered,
   Loader2,
   Pause,
@@ -24,6 +25,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { PictogramBoard } from "@/components/PictogramBoard";
+import { PictogramImage, arasaacUrl, uploadPictogramImage } from "@/components/PictogramImage";
 import { timerCells, TIMER_PRESET_SECONDS } from "@/lib/timerCells";
 import { speakPictogram } from "@/lib/pictogramSpeech";
 import { supabase } from "@/integrations/supabase/client";
@@ -50,7 +52,7 @@ export const Route = createFileRoute("/apoyos")({
   component: SupportsPage,
 });
 
-type Step = { text: string; arasaac_id: number | null };
+type Step = { text: string; arasaac_id: number | null; image_path?: string | null };
 type Support = {
   id: string;
   patient_id: string;
@@ -59,9 +61,6 @@ type Support = {
   steps: Step[];
 };
 type Tab = "SEQUENCE" | "STORY" | "TIMER" | "PICTOGRAMS";
-
-const picto = (id: number | null) =>
-  id ? `https://static.arasaac.org/pictograms/${id}/${id}_300.png` : null;
 
 async function findPicto(text: string): Promise<number | null> {
   const words = text
@@ -221,8 +220,8 @@ function SupportList({
           <div key={s.id} className="card-note flex items-center gap-3 p-3">
             <button type="button" onClick={() => setOpen(s)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
               <div className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-cream">
-                {picto(s.steps[0]?.arasaac_id ?? null) ? (
-                  <img src={picto(s.steps[0]!.arasaac_id)!} alt="" className="size-11 object-contain" />
+                {s.steps[0]?.arasaac_id || s.steps[0]?.image_path ? (
+                  <PictogramImage arasaacId={s.steps[0]!.arasaac_id} imagePath={s.steps[0]!.image_path} className="size-11 object-contain" />
                 ) : kind === "SEQUENCE" ? (
                   <ListOrdered className="size-5" />
                 ) : (
@@ -328,7 +327,7 @@ function SequencePlayer({ s, onClose }: { s: Support; onClose: () => void }) {
                 className={`relative flex w-full flex-col items-center gap-1 rounded-2xl border-2 p-2 transition ${ok ? "border-mint bg-mint/15 opacity-60" : "border-transparent bg-cream"}`}
               >
                 <span className="absolute left-2 top-1 text-[12px] font-bold text-ink-soft">{i + 1}</span>
-                {picto(st.arasaac_id) ? <img src={picto(st.arasaac_id)!} alt="" className="size-20 object-contain" /> : <div className="size-20" />}
+                {st.arasaac_id || st.image_path ? <PictogramImage arasaacId={st.arasaac_id} imagePath={st.image_path} className="size-20 object-contain" /> : <div className="size-20" />}
                 <span className="text-center text-[13px] font-bold">{st.text}</span>
                 {ok && <Check className="absolute right-2 top-2 size-5 text-mint" />}
               </button>
@@ -345,27 +344,34 @@ function SequencePlayer({ s, onClose }: { s: Support; onClose: () => void }) {
 }
 
 function StoryPlayer({ s, onClose }: { s: Support; onClose: () => void }) {
-  const [i, setI] = useState(0);
-  const st = s.steps[i];
-  if (!st) return null;
   return (
     <Overlay title={s.title} onClose={onClose}>
-      <div className="flex flex-col items-center gap-3 py-2">
-        {picto(st.arasaac_id) ? <img src={picto(st.arasaac_id)!} alt="" className="size-48 object-contain" /> : <BookOpen className="size-24 text-ink-soft" />}
-        <p className="text-center text-xl font-bold leading-snug">{st.text}</p>
-        <button type="button" onClick={() => speak(st.text)} className="flex items-center gap-1.5 rounded-full bg-cream px-4 py-2 text-[13px] font-bold">
-          <Volume2 className="size-4" /> Leer en voz alta
-        </button>
-        <div className="flex w-full items-center justify-between pt-2">
-          <button type="button" disabled={i === 0} onClick={() => setI(i - 1)} className="grid size-11 place-items-center rounded-full bg-cream disabled:opacity-30" aria-label="Anterior">
-            <ChevronLeft className="size-5" />
-          </button>
-          <span className="text-[13px] text-ink-soft">{i + 1} / {s.steps.length}</span>
-          <button type="button" disabled={i === s.steps.length - 1} onClick={() => { setI(i + 1); speak(s.steps[i + 1]!.text); }} className="grid size-11 place-items-center rounded-full bg-coral text-coral-ink disabled:opacity-30" aria-label="Siguiente">
-            <ChevronRight className="size-5" />
-          </button>
-        </div>
-      </div>
+      <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {s.steps.map((st, i) => (
+          <li key={i}>
+            <button
+              type="button"
+              onClick={() => speak(st.text)}
+              className="relative flex w-full flex-col items-center gap-1 rounded-2xl bg-cream p-2"
+            >
+              <span className="absolute left-2 top-1 text-[12px] font-bold text-ink-soft">{i + 1}</span>
+              {st.arasaac_id || st.image_path ? (
+                <PictogramImage arasaacId={st.arasaac_id} imagePath={st.image_path} className="size-20 object-contain" />
+              ) : (
+                <BookOpen className="size-16 text-ink-soft" />
+              )}
+              <span className="text-center text-[13px] font-bold leading-snug">{st.text}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      <button
+        type="button"
+        onClick={() => speak(s.steps.map((st) => st.text).join(" "))}
+        className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-2xl bg-coral py-3 text-[14px] font-bold text-coral-ink"
+      >
+        <Volume2 className="size-4" /> Leer toda la historia
+      </button>
     </Overlay>
   );
 }
@@ -391,6 +397,34 @@ function SupportEditor({
   const [q, setQ] = useState("");
   const [results, setResults] = useState<number[]>([]);
   const [searching, setSearching] = useState(false);
+  const ownFileRef = useRef<HTMLInputElement>(null);
+  const [uploadingOwn, setUploadingOwn] = useState(false);
+  const ownImages = useQuery({
+    queryKey: ["patient-pictograms", patientId],
+    queryFn: async (): Promise<{ id: string; label: string; image_path: string | null }[]> => {
+      const { data, error } = await supabase
+        .from("patient_pictograms")
+        .select("id, label, image_path")
+        .eq("patient_id", patientId)
+        .not("image_path", "is", null)
+        .order("position");
+      if (error) throw new Error(error.message);
+      return (data ?? []) as { id: string; label: string; image_path: string | null }[];
+    },
+  });
+
+  const uploadOwn = async (file: File) => {
+    if (pickIdx === null) return;
+    setUploadingOwn(true);
+    try {
+      const path = await uploadPictogramImage(patientId, file);
+      setSteps((s) => s.map((x, k) => (k === pickIdx ? { ...x, arasaac_id: null, image_path: path } : x)));
+      setPickIdx(null);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "No se pudo subir la imagen");
+    }
+    setUploadingOwn(false);
+  };
 
   const searchPictos = async (term: string) => {
     const t = term.trim();
@@ -455,7 +489,7 @@ function SupportEditor({
                 title="Cambiar pictograma"
                 className="size-10 shrink-0 rounded-lg border border-dashed border-border bg-card"
               >
-                {picto(st.arasaac_id) ? <img src={picto(st.arasaac_id)!} alt="" className="size-full object-contain" /> : <Plus className="mx-auto size-4 text-ink-soft" />}
+                {st.arasaac_id || st.image_path ? <PictogramImage arasaacId={st.arasaac_id} imagePath={st.image_path} className="size-full object-contain" /> : <Plus className="mx-auto size-4 text-ink-soft" />}
               </button>
               <input
                 value={st.text}
@@ -499,6 +533,45 @@ function SupportEditor({
                 {searching ? <Loader2 className="size-4 animate-spin" /> : "Buscar"}
               </button>
             </div>
+            <div className="space-y-1.5">
+              <p className="text-[12px] font-bold text-ink-soft">Imágenes propias</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  ref={ownFileRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) void uploadOwn(f);
+                    e.target.value = "";
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => ownFileRef.current?.click()}
+                  disabled={uploadingOwn}
+                  className="flex items-center gap-1.5 rounded-xl bg-cream px-3 py-2 text-[12px] font-bold"
+                >
+                  {uploadingOwn ? <Loader2 className="size-4 animate-spin" /> : <ImagePlus className="size-4" />}
+                  Subir imagen
+                </button>
+                {(ownImages.data ?? []).map((img) => (
+                  <button
+                    key={img.id}
+                    type="button"
+                    title={img.label}
+                    onClick={() => {
+                      setSteps((s) => s.map((x, k) => (k === pickIdx ? { ...x, arasaac_id: null, image_path: img.image_path } : x)));
+                      setPickIdx(null);
+                    }}
+                    className="rounded-xl border border-border bg-background p-1 hover:border-coral"
+                  >
+                    <PictogramImage imagePath={img.image_path} className="size-12 object-contain" />
+                  </button>
+                ))}
+              </div>
+            </div>
             {results.length === 0 && !searching ? (
               <p className="text-[12px] text-ink-soft">Sin resultados.</p>
             ) : (
@@ -513,7 +586,7 @@ function SupportEditor({
                     }}
                     className="rounded-xl border border-border bg-background p-1 hover:border-coral"
                   >
-                    <img src={picto(id)!} alt="" loading="lazy" className="aspect-square w-full object-contain" />
+                    <img src={arasaacUrl(id)!} alt="" loading="lazy" className="aspect-square w-full object-contain" />
                   </button>
                 ))}
               </div>

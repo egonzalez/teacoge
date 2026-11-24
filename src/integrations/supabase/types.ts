@@ -507,6 +507,7 @@ export type Database = {
           created_at: string
           created_by: string
           id: string
+          image_path: string | null
           label: string
           patient_id: string
           phrase: string
@@ -518,6 +519,7 @@ export type Database = {
           created_at?: string
           created_by?: string
           id?: string
+          image_path?: string | null
           label: string
           patient_id: string
           phrase: string
@@ -529,6 +531,7 @@ export type Database = {
           created_at?: string
           created_by?: string
           id?: string
+          image_path?: string | null
           label?: string
           patient_id?: string
           phrase?: string
