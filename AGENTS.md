@@ -28,3 +28,4 @@
 - Illness daily phases group chronologically by normalized illness name in illnessChartEpisodes; nullable phases preserve legacy episode dates and only actual daily readings enter the curve.
 - PDF clinical fills and strokes reuse the same cubic path in the vector renderer so the shading follows the measured curve exactly.
 - ClinicalSingleFill shades only the marker footprint for isolated measurements; PDF uses the same fallback and transparent graphics states to blend overlapping clinical fills.
+- The combined-history Excel export (combinedExcel) reuses buildSheets, behaviorCalendar, chart series and findPatterns, and its period-vs-behavior comparison uses live formulas over the Gráfica sheet so it matches the PDF and recalculates.

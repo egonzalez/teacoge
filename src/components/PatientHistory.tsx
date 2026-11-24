@@ -4,6 +4,7 @@ import { toast } from "sonner";
 
 import { findPatterns } from "@/lib/patterns";
 import { exportSummaryPdf } from "@/lib/report";
+import { exportCombinedExcel } from "@/lib/combinedExcel";
 import { CombinedChart, KindChart } from "@/components/KindChart";
 import { PeriodEpisodes } from "@/components/PeriodEpisodes";
 import { IntensityCalendar } from "@/components/ChartViews";
@@ -369,6 +370,24 @@ export function PatientHistoryDialog({
                 >
                   <FileText className="size-4" />
                   Informe resumen (PDF)
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const label = custom
+                      ? `${from ? new Date(`${from}T12:00:00`).toLocaleDateString("es-ES") : "inicio"} — ${to ? new Date(`${to}T12:00:00`).toLocaleDateString("es-ES") : "hoy"}`
+                      : (PERIODS.find((p) => p.key === period)?.label ?? "");
+                    try {
+                      await exportCombinedExcel(patientName, label, rows);
+                      toast.success("Excel del historial descargado");
+                    } catch (err) {
+                      toast.error(err instanceof Error ? err.message : "No se pudo crear el Excel");
+                    }
+                  }}
+                  className="flex w-full items-center justify-center gap-2 rounded-2xl bg-canvas py-3.5 text-[15px] font-bold"
+                >
+                  <FileText className="size-4" />
+                  Historial conjunto (Excel)
                 </button>
               </div>
             )}
