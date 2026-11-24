@@ -1,12 +1,11 @@
 # Tareas
 
 ## En curso
-- [ ] Activar recordatorios en Android con notificaciones push (bloqueado: falta que el usuario complete la conexión de Firebase con Include web push; instrucciones facilitadas).
+- [ ] Recordatorios Android sin servicios externos (pendiente: elegir avisos del calendario del teléfono o solo avisos con TEAcoge abierta; no conectar Firebase).
 
 ## Pendientes anteriores
 - [ ] Verificar edición con una cuenta real de Terapeuta (no existe actualmente ningún perfil Terapeuta para la prueba).
 - [ ] Verificar recepción y aceptación de una invitación real con código (requiere destinatario y persona autorizados para prueba).
-- [ ] Notificaciones reales con Firebase (recordatorios de rutinas y medicación con la app cerrada), empezando por el modo colegio.
 - [ ] Campaña Indiegogo: texto completo creado, falta publicarla (requiere cuenta de Indiegogo del usuario y vídeo).
 - [ ] Página "Apoya el proyecto" en la app con donaciones Stripe y enlace a la campaña.
 
