@@ -5,6 +5,7 @@ import {
   type LogKind,
   type TimelineEntry,
 } from "@/lib/logs";
+import { illnessChartEpisodes } from "@/lib/clinicalCharts";
 import { drawCombinedChart, pdfTable, buildSheets } from "@/lib/export";
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
@@ -136,6 +137,20 @@ export function buildSummary(entries: TimelineEntry[]): SummaryBlock[] {
           ? `Dolor medio ${(pain.reduce((a, b) => a + b, 0) / pain.length).toFixed(1)}/5`
           : "",
       ].filter(Boolean),
+    });
+  }
+
+  const illnesses = illnessChartEpisodes(entries);
+  if (illnesses.length) {
+    const fmt = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("es-ES");
+    const days = (a: string, b: string) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 86400000) + 1;
+    blocks.push({
+      title: "Enfermedad",
+      lines: illnesses.map((ep) => {
+        const max = ep.points.length ? Math.max(...ep.points.map((p) => p.level)) : null;
+        const peak = ep.points.find((p) => p.level === max);
+        return `${ep.name}: inicio ${fmt(ep.start)} · ${ep.end ? `fin ${fmt(ep.end)} · ${days(ep.start, ep.end)} día(s)` : "en curso"} · ${max != null && peak ? `fiebre máxima ${max} ºC el ${fmt(peak.day)}` : "sin fiebre registrada"}`;
+      }),
     });
   }
 

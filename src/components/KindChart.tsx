@@ -575,9 +575,9 @@ export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: T
               {kinds.includes("ABC") && <YAxis yAxisId="abc" orientation="right" allowDecimals={false} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} label={{ value: "Conducta", angle: 90, position: "insideRight", offset: 16, fontSize: 11, opacity: 0.6 }} />}
               {kinds.includes("ILLNESS") && <YAxis yAxisId="fever" orientation="right" domain={feverValues.length ? [Math.min(...feverValues) - 0.5, Math.max(...feverValues) + 0.5] : [36, 37]} tick={{ fontSize: 10 }} unit=" ºC" width={54} />}
               <Tooltip content={<CombinedTooltip />} cursor={{ fill: "currentColor", opacity: 0.05 }} />
-              <Legend wrapperStyle={{ fontSize: 12 }} iconType="circle" formatter={(value: string) => <span className="text-ink">{value}</span>} />
+              <Legend wrapperStyle={{ fontSize: 12, paddingTop: illnessEpisodes.length ? 52 : 0 }} iconType="circle" formatter={(value: string) => <span className="text-ink">{value}</span>} />
               {illnessEpisodes.filter((episode) => episode.points.length > 0).map((episode) => <Area key={episode.key} type="monotone" fill="var(--color-illness-fill)" fillOpacity={0.3} baseValue="dataMin" dataKey={episode.key} yAxisId="fever" name={`${episode.name}: fiebre (ºC)`} stroke="var(--color-sky)" strokeWidth={3} isAnimationActive={false} dot={<ClinicalDot color="var(--color-sky)" />} />)}
-              {illnessEpisodes.flatMap((episode) => episode.points.map((point) => <Customized key={episode.key} component={<ClinicalSingleFill day={dayLabel(point.day)} level={point.level} color="var(--color-illness-fill)" axisId="fever" />} />))}
+              {illnessEpisodes.flatMap((episode) => episode.points.map((point) => <Customized key={`${episode.key}-${point.day}`} component={<ClinicalSingleFill day={dayLabel(point.day)} level={point.level} color="var(--color-illness-fill)" axisId="fever" />} />))}
               {illnessEpisodes.length > 0 && <Customized component={<IllnessDateMarkers entries={entries} label={dayLabel} />} />}
               {kinds.includes("SPHINCTER") && SPHINCTER_CHART_SERIES.map((series) => (
                 <Bar key={series.key} dataKey={series.key} name={series.name} fill={series.color} fillOpacity={series.opacity} stroke={series.color} radius={[6, 6, 0, 0]} />

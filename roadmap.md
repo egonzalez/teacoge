@@ -66,3 +66,5 @@
 
 - [ ] Campaña Indiegogo: texto completo creado, falta publicarla (requiere cuenta de Indiegogo del usuario y vídeo)
 - [ ] Página "Apoya el proyecto" en la app con donaciones Stripe y enlace a la campaña
+
+- [x] Añadir a Julia 2 meses de registros en todas las fichas: 2 menstruaciones, 2 enfermedades y conducta más alta durante la regla.

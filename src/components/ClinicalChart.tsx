@@ -4,13 +4,19 @@ import { clinicalSeries, illnessChartEpisodes, type ClinicalPoint } from "@/lib/
 import type { TimelineEntry } from "@/lib/logs";
 
 /** A lone measurement has no curve width: shade only its marker footprint. */
+/** Centre of a category on the x axis; band scales (charts with bars) return the band start. */
+function axisX(xAxisMap: Record<string, { scale?: ((value: string) => number) & { bandwidth?: () => number } }> | undefined, day: string) {
+  const scale = xAxisMap?.["0"]?.scale;
+  const x = scale?.(day);
+  return x == null ? undefined : x + (scale?.bandwidth?.() ?? 0) / 2;
+}
 export function ClinicalSingleFill({ day, level, color, axisId = "0", xAxisMap, yAxisMap, offset }: {
   day: string; level: number; color: string; axisId?: string;
-  xAxisMap?: Record<string, { scale?: (value: string) => number }>;
+  xAxisMap?: Record<string, { scale?: ((value: string) => number) & { bandwidth?: () => number } }>;
   yAxisMap?: Record<string, { scale?: (value: number) => number }>;
   offset?: { top?: number; height?: number };
 }) {
-  const x = xAxisMap?.["0"]?.scale?.(day);
+  const x = axisX(xAxisMap, day);
   const y = yAxisMap?.[axisId]?.scale?.(level);
   if (x == null || y == null || offset?.top == null || offset.height == null) return null;
   return <rect x={x - 5} y={y} width={10} height={Math.max(0, offset.top + offset.height - y)} fill={color} fillOpacity={0.3} />;
@@ -25,7 +31,7 @@ export function ClinicalDot({ cx, cy, payload, color }: { cx?: number | undefine
 /** Date-only markers sit outside the temperature plot, so missing readings cannot imply zero fever. */
 export function IllnessDateMarkers({ entries, label = (day: string) => day, onSelectDay, xAxisMap, offset }: {
   entries: TimelineEntry[]; label?: (day: string) => string; onSelectDay?: ((day: string) => void) | undefined;
-  xAxisMap?: Record<string, { scale?: (value: string) => number }>;
+  xAxisMap?: Record<string, { scale?: ((value: string) => number) & { bandwidth?: () => number } }>;
   offset?: { top?: number; height?: number };
 }) {
   if (offset?.top == null || offset.height == null) return null;
@@ -33,7 +39,7 @@ export function IllnessDateMarkers({ entries, label = (day: string) => day, onSe
   return <g aria-label="Fechas de enfermedad">{illnessChartEpisodes(entries).flatMap((episode) => {
     const dates = episode.end === episode.start ? [{ day: episode.start, mark: "I/F" }] : [{ day: episode.start, mark: "I" }, ...(episode.end ? [{ day: episode.end, mark: "F" }] : [])];
     return dates.map(({ day, mark }) => {
-      const x = xAxisMap?.["0"]?.scale?.(label(day));
+      const x = axisX(xAxisMap, label(day));
       if (x == null || !Number.isFinite(x)) return null;
       return <g key={`${episode.key}-${mark}`} onClick={() => onSelectDay?.(day)}><title>{`${episode.name}: ${mark === "I" ? "inicio" : mark === "F" ? "fin" : "inicio y fin"} ${day}${episode.points.length ? "" : " · Sin fiebre registrada"}`}</title><rect x={x - 9} y={y - 9} width={18} height={18} fill="var(--color-sky)" /><text x={x} y={y} dominantBaseline="central" textAnchor="middle" fill="var(--color-ink)" fontSize={mark === "I/F" ? 8 : 11} fontWeight={700}>{mark}</text></g>;
     });
@@ -58,7 +64,7 @@ export function ClinicalChart({ kind, entries, onSelectDay }: { kind: "PERIOD" |
     {single && <Customized component={<ClinicalSingleFill day={single.day} level={single.level} color={fill} />} />}
     {kind === "PERIOD" && <Area type="monotone" dataKey="level" stroke={color} fill={fill} fillOpacity={0.3} baseValue="dataMin" strokeWidth={3} isAnimationActive={false} dot={<ClinicalDot color={color} />} activeDot={false} />}
     {episodes.filter((e) => e.points.length > 0).map((e) => <Area key={e.key} type="monotone" dataKey={e.key} name={`${e.name}: fiebre`} stroke={color} fill={fill} fillOpacity={0.3} baseValue="dataMin" strokeWidth={3} isAnimationActive={false} dot={<ClinicalDot color={color} />} activeDot={false} />)}
-    {episodes.flatMap((e) => e.points.map((p) => <Customized key={e.key} component={<ClinicalSingleFill day={p.day} level={p.level} color={fill} />} />))}
+    {episodes.flatMap((e) => e.points.map((p) => <Customized key={`${e.key}-${p.day}`} component={<ClinicalSingleFill day={p.day} level={p.level} color={fill} />} />))}
     {kind === "ILLNESS" && <Customized component={<IllnessDateMarkers entries={entries} onSelectDay={onSelectDay} />} />}
   </AreaChart></ResponsiveContainer>}</div>;
 }

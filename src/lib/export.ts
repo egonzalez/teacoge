@@ -166,7 +166,7 @@ export function buildSheets(entries: TimelineEntry[]): Sheet[] {
         "Fecha y hora": dateTime(e.at),
         "Día de la enfermedad": PERIOD_PHASE[str(e.row["phase"])] ?? "Episodio",
         Inicio: e.row["phase"] && e.row["phase"] !== "START" ? "" : dateTime(str(e.row["illness_start"])),
-        Fin: (() => { const ep = illnessEpisodeOf(e); return ep?.end ? dateTime(ep.end) : "En curso"; })(),
+        Fin: (() => { const ep = illnessEpisodeOf(e); return ep?.end ? new Date(`${ep.end}T12:00:00`).toLocaleDateString("es-ES") : "En curso"; })(),
         "Duración (días)": (() => { const ep = illnessEpisodeOf(e); return ep ? durationDays(ep.start, ep.end ?? "") : ""; })(),
         "Fiebre (ºC)": val(e.row["fever"]),
         Síntomas: str(e.row["symptoms"]),
