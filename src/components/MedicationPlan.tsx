@@ -10,6 +10,7 @@ import { useProfileIdentity } from "@/hooks/useRole";
 import { useMedicationPlan, type PlanRow } from "@/hooks/useMedicationPlan";
 import { supabase } from "@/integrations/supabase/client";
 import { compareSlots, exportMedicationPlan, type ExportFormat } from "@/lib/export";
+import { existingMedicationNames } from "@/lib/medicationNames";
 
 const SLOTS = ["Mañana", "Mediodía", "Tarde", "Media tarde", "Noche"];
 const ROUTES = ["Oral (por boca)", "Sublingual", "Jarabe / gotas orales", "Tópica (en la piel)", "Inhalada", "Nasal", "Ocular", "Ótica", "Rectal", "Inyectable", "Parche"];
@@ -48,6 +49,7 @@ export function MedicationPlanDialog({
   const [editing, setEditing] = useState<PlanRow | "new" | null>(null);
   const rows = plan.data ?? [];
   const medicines = [...new Set(rows.map((row) => row.medication_name))];
+  const medicineOptions = existingMedicationNames(rows.map((row) => row.medication_name));
   const times = [...new Set(rows.map((row) => row.schedule_time).filter((time): time is string => Boolean(time)))].sort(compareSlots);
   const now = new Date().toTimeString().slice(0, 5);
   const nextTime = times.find((time) => time >= now) ?? times[0] ?? null;
@@ -190,6 +192,7 @@ export function MedicationPlanDialog({
         <PlanForm
           patientId={patientId}
           row={editing === "new" ? null : editing}
+          existing={medicineOptions}
           readOnly={!canManage}
           onClose={() => setEditing(null)}
         />
@@ -201,11 +204,13 @@ export function MedicationPlanDialog({
 function PlanForm({
   patientId,
   row,
+  existing = [],
   readOnly = false,
   onClose,
 }: {
   patientId: string;
   row: PlanRow | null;
+  existing?: string[];
   readOnly?: boolean;
   onClose: () => void;
 }) {
@@ -329,7 +334,43 @@ function PlanForm({
           </div>
 
           <div className="mt-3 grid gap-3">
-            {field("medication_name", "Medicamento")}
+            <div className="grid gap-1.5">
+              <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">Medicamento</span>
+              {row === null && existing.length > 0 && (
+                <>
+                  <select
+                    disabled={readOnly}
+                    value=""
+                    aria-label="Elegir un medicamento que ya esté en la pauta"
+                    onChange={(e) => {
+                      if (e.target.value) set("medication_name", e.target.value);
+                    }}
+                    className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+                  >
+                    <option value="">Elegir uno que ya esté en la pauta…</option>
+                    {existing.map((name) => (
+                      <option key={name} value={name}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="text-[12px] text-ink-soft">o escribe el nombre de uno nuevo</span>
+                </>
+              )}
+              <input
+                disabled={readOnly}
+                list="medication-name-options"
+                value={draft.medication_name}
+                onChange={(e) => set("medication_name", e.target.value)}
+                placeholder="Nombre del medicamento"
+                className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
+              />
+              <datalist id="medication-name-options">
+                {existing.map((name) => (
+                  <option key={name} value={name} />
+                ))}
+              </datalist>
+            </div>
             {field("dose", "Dosis")}
             <div className="grid gap-1.5">
               <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">Hora de administración</span>
