@@ -9,7 +9,7 @@ type Pdf = InstanceType<typeof import("jspdf").jsPDF>;
 type RGB = [number, number, number];
 
 /** Equivalentes RGB de los tonos pastel de la aplicación. */
-const C = {
+export const PDF_COLORS = {
   urineNormal: [172, 218, 166] as RGB,
   urineEscape: [104, 160, 112] as RGB,
   fecesEscape: [176, 134, 102] as RGB,
@@ -23,6 +23,7 @@ const C = {
   grid: [228, 228, 232] as RGB,
   text: [70, 70, 80] as RGB,
 };
+const C = PDF_COLORS;
 const SPH: [SphincterChartKey, string, RGB][] = [
   ["urineNormal", "Pis sin escape", C.urineNormal],
   ["urineEscape", "Pis con escape", C.urineEscape],
@@ -375,4 +376,9 @@ export function drawModernCharts(doc: Pdf, entries: TimelineEntry[], x: number, 
   y = combined(doc, entries, x, y, width);
   y = calendar(doc, entries, x, y, width);
   return y;
+}
+
+/** Solo la gráfica conjunta, para incrustarla como imagen en el Excel. */
+export function drawCombinedOnly(doc: Pdf, entries: TimelineEntry[], x: number, y: number, width: number) {
+  return combined(doc, entries, x, y, width);
 }
