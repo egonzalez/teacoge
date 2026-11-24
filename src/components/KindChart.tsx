@@ -483,12 +483,10 @@ function combinedSpans(entries: TimelineEntry[], lastDay: string) {
     }
   }
   if (start && last) spans.push({ kind: "PERIOD", start, end: last, open: true, name: "Regla" });
-  for (const e of entries) {
-    if (e.kind !== "ILLNESS" || !e.at) continue;
-    const s = e.at.slice(0, 10);
-    const endRaw = String(e.row["illness_end"] ?? "");
-    const end = endRaw ? endRaw.slice(0, 10) : lastDay > s ? lastDay : s;
-    spans.push({ kind: "ILLNESS", start: s, end, open: !endRaw, name: String(e.row["illness"] ?? "") || "Enfermedad" });
+  for (const ep of illnessChartEpisodes(entries)) {
+    const last = ep.points.reduce((m, p) => (p.day > m ? p.day : m), ep.start);
+    const end = ep.end ?? (lastDay > last ? lastDay : last);
+    spans.push({ kind: "ILLNESS", start: ep.start, end, open: !ep.end, name: ep.name });
   }
   return spans;
 }

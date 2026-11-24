@@ -43,7 +43,7 @@ export function ClinicalChart({ kind, entries, onSelectDay }: { kind: "PERIOD" |
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   const episodes = kind === "ILLNESS" ? illnessChartEpisodes(entries) : [];
-  const days = [...new Set(episodes.flatMap((e) => [e.start, ...(e.end ? [e.end] : [])]))].sort();
+  const days = [...new Set(episodes.flatMap((e) => [e.start, ...e.points.map((p) => p.day), ...(e.end ? [e.end] : [])]))].sort();
   const data = kind === "PERIOD" ? clinicalSeries(entries, kind) : days.map((day) => ({ day, ...Object.fromEntries(episodes.map((e) => [e.key, e.points.find((p) => p.day === day)?.level])) }));
   const color = kind === "PERIOD" ? "var(--color-period-flow)" : "var(--color-sky)";
   const fill = kind === "PERIOD" ? "var(--color-period-fill)" : "var(--color-illness-fill)";

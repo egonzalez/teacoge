@@ -174,12 +174,10 @@ function spansOf(entries: TimelineEntry[], lastDay: string) {
     if (phase === "END") { spans.push({ kind: "PERIOD", start, end: d, open: false, name: "Regla" }); start = null; }
   }
   if (start && last) spans.push({ kind: "PERIOD", start, end: last, open: true, name: "Regla" });
-  for (const e of entries) {
-    if (e.kind !== "ILLNESS" || !e.at) continue;
-    const st = e.at.slice(0, 10);
-    const endRaw = String(e.row["illness_end"] ?? "");
-    const end = endRaw ? endRaw.slice(0, 10) : lastDay > st ? lastDay : st;
-    spans.push({ kind: "ILLNESS", start: st, end, open: !endRaw, name: String(e.row["illness"] ?? "") || "Enfermedad" });
+  for (const ep of illnessChartEpisodes(entries)) {
+    const last = ep.points.reduce((m, p) => (p.day > m ? p.day : m), ep.start);
+    const end = ep.end ?? (lastDay > last ? lastDay : last);
+    spans.push({ kind: "ILLNESS", start: ep.start, end, open: !ep.end, name: ep.name });
   }
   return spans;
 }
