@@ -102,7 +102,7 @@ export function UserMenu({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="card-note w-full max-w-md p-5"
+            className="card-note modal-panel w-full max-w-md p-5"
           >
             <div className="flex items-start gap-2">
               <RoleIcon className="mt-1 size-4 text-coral" />

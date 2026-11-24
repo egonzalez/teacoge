@@ -58,7 +58,7 @@ function MapDialog({
   const text = `${coords.latitude}, ${coords.longitude}`;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-sm" onClick={(e) => e.stopPropagation()}>
+      <DialogContent className="left-0 top-0 h-dvh w-screen max-w-none translate-x-0 translate-y-0 content-start overflow-y-auto rounded-none sm:rounded-none [&>button]:right-5 [&>button]:top-5" onClick={(e) => e.stopPropagation()}>
         <DialogHeader>
           <DialogTitle>Ubicación del registro</DialogTitle>
           <DialogDescription>Elige dónde quieres abrir el mapa.</DialogDescription>

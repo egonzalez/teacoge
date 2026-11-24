@@ -506,7 +506,7 @@ function CombinedTooltip(props: { active?: boolean; label?: string; payload?: { 
   );
 }
 
-export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: TimelineEntry[] }) {
+export function CombinedChart({ kinds, entries, onSelectDay }: { kinds: LogKind[]; entries: TimelineEntry[]; onSelectDay?: (day: string) => void }) {
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   const illnessEpisodes = kinds.includes("ILLNESS") ? illnessChartEpisodes(entries) : [];
@@ -554,7 +554,7 @@ export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: T
   if (!data.length) return <p className="mt-2 text-[13px] text-ink-soft">Todavía no hay datos para el gráfico.</p>;
   return (
     <div className="chart-landscape mt-2">
-      <p className="text-[13px] text-ink-soft">Barras: esfínteres. Curva roja oscura: sangrado. Curva azul: fiebre medida en ºC. Líneas de conducta: suma de niveles y total. I: inicio · F: fin.</p>
+      <p className="text-[13px] text-ink-soft">Barras: esfínteres. Curva roja oscura: sangrado. Curva azul: fiebre medida en ºC. Líneas de conducta: suma de niveles y total. I: inicio · F: fin. Pulsa un día para ver sus registros.</p>
       {spans.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1.5">
           {spans.map((sp) => (
@@ -568,7 +568,7 @@ export function CombinedChart({ kinds, entries }: { kinds: LogKind[]; entries: T
       <div className="chart-landscape-plot h-80 w-full min-w-[440px]">
         {ready && (
           <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart data={data} margin={{ top: 22, right: 0, bottom: illnessEpisodes.length ? 78 : 4, left: -8 }}>
+            <ComposedChart data={data} style={onSelectDay ? { cursor: "pointer" } : undefined} onClick={(payload: unknown) => { const ev = payload as { activePayload?: { payload?: { day?: string } }[]; activeIndex?: number | string | null; activeLabel?: string | number }; const idx = ev?.activeIndex == null ? -1 : Number(ev.activeIndex); const day = ev?.activePayload?.[0]?.payload?.day ?? (idx >= 0 ? data[idx]?.day : undefined) ?? data.find((d) => d.label === ev?.activeLabel)?.day; if (day) onSelectDay?.(day); }} margin={{ top: 22, right: 0, bottom: illnessEpisodes.length ? 78 : 4, left: -8 }}>
               <CartesianGrid vertical={false} stroke="currentColor" opacity={0.12} />
               <XAxis dataKey="label" tick={{ fontSize: 11 }} tickLine={false} axisLine={{ opacity: 0.3 }} />
               <YAxis allowDecimals={false} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} label={{ value: "Registros / nivel", angle: -90, position: "insideLeft", offset: 16, fontSize: 11, opacity: 0.6 }} />

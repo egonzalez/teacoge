@@ -5,6 +5,8 @@ import { toast } from "sonner";
 
 import { ModalPortal } from "@/components/ModalPortal";
 import { SpanishDateInput, Time24Input } from "@/components/SpanishDateTimeInput";
+import { useAuth } from "@/hooks/useAuth";
+import { useProfileIdentity } from "@/hooks/useRole";
 import { useMedicationPlan, type PlanRow } from "@/hooks/useMedicationPlan";
 import { supabase } from "@/integrations/supabase/client";
 import { compareSlots, exportMedicationPlan, type ExportFormat } from "@/lib/export";
@@ -30,7 +32,7 @@ const fmt = (d: string | null) => (d ? new Date(`${d}T12:00:00`).toLocaleDateStr
 export function MedicationPlanDialog({
   patientId,
   patientName,
-  canManage = true,
+  canManage: canManageProp = true,
   onClose,
 }: {
   patientId: string;
@@ -39,6 +41,10 @@ export function MedicationPlanDialog({
   onClose: () => void;
 }) {
   const plan = useMedicationPlan(patientId);
+  const { user } = useAuth();
+  const identity = useProfileIdentity(user?.id);
+  // Solo Padre o Madre pueden añadir, cambiar o borrar medicación.
+  const canManage = canManageProp && identity.role === "FAMILY" && ["MOTHER", "FATHER"].includes(identity.relation ?? "");
   const [editing, setEditing] = useState<PlanRow | "new" | null>(null);
   const rows = plan.data ?? [];
   const medicines = [...new Set(rows.map((row) => row.medication_name))];

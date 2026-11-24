@@ -161,7 +161,7 @@ export function MicFab({
 
       {open && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-canvas/80 px-4 pb-4 sm:items-center sm:pb-0">
-          <div className="card-note w-full max-w-md p-5">
+          <div className="card-note modal-panel w-full max-w-md p-5">
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-xl">Registro por voz</h2>
               <button

@@ -53,6 +53,7 @@ export function PatientHistoryDialog({
   const [openKind, setOpenKind] = useState<LogKind | null>(initialKind ?? null);
   const [view, setView] = useState<"list" | "chart">("list");
   const [day, setDay] = useState<string | null>(null);
+  const [combinedDay, setCombinedDay] = useState<string | null>(null);
 
   const q = "";
   const [patterns, setPatterns] = useState(false);
@@ -108,6 +109,42 @@ export function PatientHistoryDialog({
     setOpenKind(kind);
     setView(mode);
   };
+
+  const renderGroups = (g: Map<string, typeof rows>) => (
+                      <div className="mt-2 grid max-h-72 gap-3 overflow-y-auto">
+                        {[...g.entries()].map(([d, list]) => (
+                          <div key={d}>
+                            <p className="text-[14px] font-extrabold">
+                              {formatDay(`${d}T12:00:00.000Z`)}
+                            </p>
+                            <div className="mt-1.5 space-y-2">
+                              {list.map((e) => (
+                                <div
+                                  key={e.id}
+                                  className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2 rounded-xl bg-cream p-2.5"
+                                >
+                                  <span
+                                    className={`grid size-9 place-items-center rounded-xl font-display text-sm font-semibold ${e.kind === "SPHINCTER" ? SPHINCTER_RECORD_TILE[sphincterChartKey(e.row)] : KIND_ACCENT[e.kind].tile}`}
+                                  >
+                                    {KIND_LABEL[e.kind][0]}
+                                  </span>
+                                  <div className="min-w-0">
+                                    <p className="text-[16px] font-bold leading-tight">{e.title}</p>
+                                    <p className="break-words text-[13px] text-ink-soft">
+                                      {formatTime(e.at)} · {e.subtitle}
+                                    </p>
+                                  </div>
+                                  <LocationButton row={e.row} />
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+  );
+
+  const combinedDayRows = combinedDay ? rows.filter((e) => combinedKinds.includes(e.kind) && e.at.slice(0, 10) === combinedDay) : [];
+  const combinedGroups = new Map<string, typeof rows>(combinedDay ? [[combinedDay, combinedDayRows]] : []);
 
   return (
     <>
@@ -246,7 +283,16 @@ export function PatientHistoryDialog({
             {combined && (
               <div className="mt-3 rounded-2xl bg-canvas p-3">
                 <p className="text-[15px] font-extrabold">Gráfico conjunto</p>
-                <CombinedChart kinds={combinedKinds} entries={rows.filter((e) => combinedKinds.includes(e.kind))} />
+                <CombinedChart kinds={combinedKinds} entries={rows.filter((e) => combinedKinds.includes(e.kind))} onSelectDay={setCombinedDay} />
+                {combinedDay && (
+                  <div className="mt-3 rounded-2xl bg-cream/60 p-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-[14px] font-extrabold">Registros del día</p>
+                      <button type="button" onClick={() => setCombinedDay(null)} className="text-[13px] font-bold text-coral underline">Cerrar</button>
+                    </div>
+                    {combinedDayRows.length === 0 ? <p className="mt-2 text-[13px] text-ink-soft">No hay registros este día.</p> : renderGroups(combinedGroups)}
+                  </div>
+                )}
                 <IntensityCalendar entries={rows} />
               </div>
             )}
@@ -285,36 +331,7 @@ export function PatientHistoryDialog({
                         No hay registros en este periodo.
                       </p>
                     ) : (
-                      <div className="mt-2 grid max-h-72 gap-3 overflow-y-auto">
-                        {[...groups.entries()].map(([d, list]) => (
-                          <div key={d}>
-                            <p className="text-[14px] font-extrabold">
-                              {formatDay(`${d}T12:00:00.000Z`)}
-                            </p>
-                            <div className="mt-1.5 space-y-2">
-                              {list.map((e) => (
-                                <div
-                                  key={e.id}
-                                  className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2 rounded-xl bg-cream p-2.5"
-                                >
-                                  <span
-                                    className={`grid size-9 place-items-center rounded-xl font-display text-sm font-semibold ${e.kind === "SPHINCTER" ? SPHINCTER_RECORD_TILE[sphincterChartKey(e.row)] : KIND_ACCENT[e.kind].tile}`}
-                                  >
-                                    {KIND_LABEL[e.kind][0]}
-                                  </span>
-                                  <div className="min-w-0">
-                                    <p className="text-[16px] font-bold leading-tight">{e.title}</p>
-                                    <p className="break-words text-[13px] text-ink-soft">
-                                      {formatTime(e.at)} · {e.subtitle}
-                                    </p>
-                                  </div>
-                                  <LocationButton row={e.row} />
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
+                      renderGroups(groups)
                     )}
                   </>
                 )}
