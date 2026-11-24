@@ -4,7 +4,7 @@ import { combinedDailyRows, exportCombinedExcel } from "./combinedExcel";
 import type { TimelineEntry } from "./logs";
 
 const e = (kind: TimelineEntry["kind"], at: string, row: Record<string, unknown>): TimelineEntry => ({
-  id: at + kind, rowId: at, table: "t", kind, at, row, title: "", subtitle: "", initial: "", keywords: "",
+  id: at + kind, rowId: at, table: "abc_events", kind, at, row, title: "", subtitle: "", initial: "", keywords: "",
 });
 const entries = [
   e("PERIOD", "2026-10-01T09:00:00Z", { phase: "START", flow: "HEAVY" }),
