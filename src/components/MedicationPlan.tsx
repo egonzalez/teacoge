@@ -81,7 +81,7 @@ export function MedicationPlanDialog({
               <div className="min-w-0 flex-1">
                 <h2 className="text-xl leading-tight break-words">Medicación de {patientName}</h2>
                 <p className="text-[13px] text-ink-soft">
-                  Medicamentos en columnas, horas en filas y cantidad en cada toma.
+                  Medicamentos en columnas, horas en filas y cantidad en cada toma. Pulsa una dosis para editarla.
                 </p>
               </div>
               <button
@@ -108,21 +108,13 @@ export function MedicationPlanDialog({
                   <thead>
                     <tr className="text-[11px] font-bold text-ink-soft uppercase">
                       <th className="px-1 py-2 text-left">Hora</th>
-                      {medicines.map((medicine) => {
-                        const detail = rows.find((row) => row.medication_name === medicine);
-                        return (
-                          <th key={medicine} className="h-28 min-w-12 px-1 py-2 align-bottom sm:h-36 sm:min-w-16">
-                            <button
-                              type="button"
-                              onClick={() => detail && setEditing(detail)}
-                              className="mx-auto block max-h-24 overflow-hidden text-[11px] [writing-mode:vertical-rl] rotate-180 text-left font-extrabold text-ink sm:max-h-32 sm:text-[13px]"
-                              title={`Ver detalles de ${medicine}`}
-                            >
-                              {medicine}
-                            </button>
-                          </th>
-                        );
-                      })}
+                      {medicines.map((medicine) => (
+                        <th key={medicine} className="h-28 min-w-12 px-1 py-2 align-bottom sm:h-36 sm:min-w-16">
+                          <span className="mx-auto block max-h-24 overflow-hidden text-[11px] [writing-mode:vertical-rl] rotate-180 text-left font-extrabold text-ink sm:max-h-32 sm:text-[13px]">
+                            {medicine}
+                          </span>
+                        </th>
+                      ))}
                     </tr>
                   </thead>
                   <tbody>
@@ -131,7 +123,19 @@ export function MedicationPlanDialog({
                         <th className="px-1 py-3 text-left font-extrabold">{time}</th>
                         {medicines.map((medicine) => {
                           const cell = rows.find((row) => row.medication_name === medicine && row.schedule_time === time);
-                          return <td key={medicine} className="px-1 py-3 font-bold">{cell?.dose || "—"}</td>;
+                          if (!cell) return <td key={medicine} className="px-1 py-3 font-bold text-ink-soft">—</td>;
+                          return (
+                            <td key={medicine} className="px-1 py-3 font-bold">
+                              <button
+                                type="button"
+                                onClick={() => setEditing(cell)}
+                                title={canManage ? `Editar ${medicine} a las ${time}` : `Ver ${medicine} a las ${time}`}
+                                className="min-w-12 rounded-xl px-2 py-1 underline decoration-dotted decoration-ink-soft/60 underline-offset-4 hover:bg-coral/20 focus-visible:bg-coral/20 focus-visible:outline-none"
+                              >
+                                {cell.dose || "Sin dosis"}
+                              </button>
+                            </td>
+                          );
                         })}
                       </tr>
                     ))}
