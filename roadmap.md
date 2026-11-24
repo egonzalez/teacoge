@@ -1,7 +1,7 @@
 # Tareas
 
 ## En curso
-- [ ] Activar recordatorios en Android con notificaciones push (requiere conectar Firebase; la conexión se canceló, reintentar con el usuario).
+- [ ] Activar recordatorios en Android con notificaciones push (bloqueado: falta que el usuario complete la conexión de Firebase con Include web push; instrucciones facilitadas).
 
 ## Pendientes anteriores
 - [ ] Verificar edición con una cuenta real de Terapeuta (no existe actualmente ningún perfil Terapeuta para la prueba).
@@ -11,6 +11,7 @@
 - [ ] Página "Apoya el proyecto" en la app con donaciones Stripe y enlace a la campaña.
 
 ## Completadas
+- [x] Explicar dónde encontrar la cuenta de servicio, apiKey, appId y clave pública VAPID de Firebase; la autorización y los datos los aporta el usuario en la tarjeta segura.
 - [x] Imágenes propias en pictogramas (subida al almacenamiento seguro), usables en secuencias e historias sociales; historias muestran todos los pictogramas seguidos con «Leer toda la historia».
 - [x] Pauta de medicación: edición pulsando la dosis de la celda, desplegable con medicamentos existentes al añadir, solo Padre/Madre editan.
 - [x] Historial: pulsar un día del gráfico conjunto muestra sus registros; ventanas maximizadas con título fijo y cierre.

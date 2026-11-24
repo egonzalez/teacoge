@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, ImagePlus, Loader2, Save, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import { PictogramImage, uploadPictogramImage } from "@/components/PictogramImage";
 import { CATALOG } from "@/components/Pictograms";
 import { supabase } from "@/integrations/supabase/client";
@@ -143,7 +144,7 @@ export function PictogramBoard({
                 e.target.value = "";
               }}
             />
-            <button
+            <Button variant="ghost"
               type="button"
               onClick={() => fileRef.current?.click()}
               disabled={uploading}
@@ -151,7 +152,7 @@ export function PictogramBoard({
             >
               {uploading ? <Loader2 className="size-4 animate-spin" /> : <ImagePlus className="size-4" />}
               Imagen propia
-            </button>
+            </Button>
           </>
         )}
         {!embedded && <Link
@@ -181,13 +182,13 @@ export function PictogramBoard({
                   <PictogramImage imagePath={row.image_path} className="h-20 w-24 object-contain" />
                   <span className="text-[13px] font-bold leading-tight">{row.label}</span>
                   {canWrite && (
-                    <button
+                    <Button variant="ghost"
                       type="button"
                       onClick={() => void removeRow(row)}
                       className="flex items-center gap-1 text-[12px] font-bold text-ink-soft"
                     >
                       <Trash2 className="size-3.5" /> Quitar
-                    </button>
+                    </Button>
                   )}
                 </div>
                 {canWrite && (
@@ -221,13 +222,13 @@ export function PictogramBoard({
                       className="rounded-md bg-cream px-2 py-2 text-[13px] font-semibold outline-none"
                     />
                     {drafts[row.id] && (
-                      <button
+                      <Button variant="ghost"
                         type="button"
                         onClick={() => void saveText(row)}
                         className="flex items-center justify-center gap-1.5 rounded-md bg-coral py-2 text-[13px] font-bold text-coral-ink"
                       >
                         <Save className="size-3.5" /> Guardar
-                      </button>
+                      </Button>
                     )}
                   </div>
                 )}
@@ -248,11 +249,11 @@ export function PictogramBoard({
               key={item.arasaac_id}
               className={`card-note p-2 ${on ? "ring-2 ring-coral" : ""}`}
             >
-              <button
+              <Button variant="ghost"
                 type="button"
                 onClick={() => void toggle(aid)}
                 disabled={!canWrite || busy === aid}
-                className="grid w-full place-items-center gap-1 rounded-md bg-canvas px-2 py-2 disabled:opacity-70"
+                className="grid h-auto w-full place-items-center gap-1 whitespace-normal rounded-md bg-canvas px-2 py-2 disabled:opacity-70"
               >
                 <img src={item.image ?? undefined} alt="" className="h-20 w-24 object-contain" />
                 <span className="text-[13px] font-bold leading-tight">
@@ -266,7 +267,7 @@ export function PictogramBoard({
                   ) : null}
                   {on ? "En el tablero" : "Añadir"}
                 </span>
-              </button>
+              </Button>
 
               {on && row && canWrite && (
                 <div className="mt-2 grid gap-1.5">
@@ -299,13 +300,13 @@ export function PictogramBoard({
                     className="rounded-md bg-cream px-2 py-2 text-[13px] font-semibold outline-none"
                   />
                   {drafts[row.id] && (
-                    <button
+                    <Button variant="ghost"
                       type="button"
                       onClick={() => void saveText(row)}
                       className="flex items-center justify-center gap-1.5 rounded-md bg-coral py-2 text-[13px] font-bold text-coral-ink"
                     >
                       <Save className="size-3.5" /> Guardar
-                    </button>
+                    </Button>
                   )}
                 </div>
               )}

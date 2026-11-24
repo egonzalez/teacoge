@@ -13,9 +13,10 @@ export function usePictogramImageUrl(path: string | null | undefined) {
     enabled: Boolean(path),
     staleTime: 30 * 60 * 1000,
     queryFn: async () => {
+      if (!path) return null;
       const { data, error } = await supabase.storage
         .from(PHOTO_BUCKET)
-        .createSignedUrl(path!, 60 * 60);
+        .createSignedUrl(path, 60 * 60);
       if (error) throw new Error(error.message);
       return data.signedUrl;
     },
