@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors } from "@dnd-kit/core";
+import { SortableContext, arrayMove, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import {
   BookOpen,
   Check,
-  ChevronLeft,
-  ChevronRight,
   Grid2x2,
   ImagePlus,
   ListOrdered,
@@ -25,6 +25,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { PictogramBoard } from "@/components/PictogramBoard";
+import { SortableSupportItem } from "@/components/SortableSupportItem";
 import { PictogramImage, arasaacUrl, uploadPictogramImage } from "@/components/PictogramImage";
 import { timerCells, TIMER_PRESET_SECONDS } from "@/lib/timerCells";
 import { speakPictogram } from "@/lib/pictogramSpeech";
@@ -230,7 +231,7 @@ function SupportList({
               </div>
               <div className="min-w-0">
                 <p className="truncate text-[14px] font-bold">{s.title}</p>
-                <p className="text-[12px] text-ink-soft">{s.steps.length} pasos</p>
+                <p className="text-[12px] text-ink-soft">{s.steps.length} {kind === "SEQUENCE" ? "pasos" : "pictogramas"}</p>
               </div>
             </button>
             {canWrite && (
@@ -346,7 +347,7 @@ function SequencePlayer({ s, onClose }: { s: Support; onClose: () => void }) {
 function StoryPlayer({ s, onClose }: { s: Support; onClose: () => void }) {
   return (
     <Overlay title={s.title} onClose={onClose}>
-      <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {s.steps.map((st, i) => (
           <li key={i}>
             <Button variant="ghost"
@@ -354,7 +355,6 @@ function StoryPlayer({ s, onClose }: { s: Support; onClose: () => void }) {
               onClick={() => speak(st.text)}
               className="relative flex h-auto w-full flex-col items-center gap-1 whitespace-normal rounded-2xl bg-cream p-2"
             >
-              <span className="absolute left-2 top-1 text-[12px] font-bold text-ink-soft">{i + 1}</span>
               {st.arasaac_id || st.image_path ? (
                 <PictogramImage arasaacId={st.arasaac_id} imagePath={st.image_path} className="size-20 object-contain" />
               ) : (
@@ -364,7 +364,7 @@ function StoryPlayer({ s, onClose }: { s: Support; onClose: () => void }) {
             </Button>
           </li>
         ))}
-      </ol>
+      </ul>
       <Button
         type="button"
         onClick={() => speak(s.steps.map((st) => st.text).join(" "))}
@@ -390,7 +390,9 @@ function SupportEditor({
   onSaved: () => void;
 }) {
   const [title, setTitle] = useState(initial.title);
-  const [steps, setSteps] = useState<Step[]>(initial.steps);
+  const [steps, setSteps] = useState(() => initial.steps.map((step, i) => ({ ...step, editorId: `initial-${i}` })));
+  const nextId = useRef(0);
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [pickIdx, setPickIdx] = useState<number | null>(null);
@@ -445,16 +447,17 @@ function SupportEditor({
     if (!t) return;
     setBusy(true);
     const id = await findPicto(t);
-    setSteps((s) => [...s, { text: t, arasaac_id: id }]);
+    const editorId = `added-${nextId.current++}`;
+    setSteps((s) => [...s, { text: t, arasaac_id: id, editorId }]);
     setText("");
     setBusy(false);
   };
 
   const save = async () => {
     if (!title.trim()) { toast.error("Escribe un título"); return; }
-    if (steps.length === 0) { toast.error("Añade al menos un paso"); return; }
+    if (steps.length === 0) { toast.error(kind === "SEQUENCE" ? "Añade al menos un paso" : "Añade al menos un pictograma"); return; }
     setBusy(true);
-    const payload = { title: title.trim(), steps: steps as unknown as never };
+    const payload = { title: title.trim(), steps: steps.map(({ editorId: _editorId, ...step }) => step) as unknown as never };
     const { data: auth } = await supabase.auth.getUser();
     const res = initial.id
       ? await supabase.from("visual_supports").update(payload).eq("id", initial.id)
@@ -465,46 +468,31 @@ function SupportEditor({
     onSaved();
   };
 
-  const move = (i: number, d: number) =>
-    setSteps((s) => {
-      const n = [...s];
-      const j = i + d;
-      if (j < 0 || j >= n.length) return s;
-      const a = n[i];
-      const b = n[j];
-      if (!a || !b) return s;
-      [n[i], n[j]] = [b, a];
-      return n;
-    });
-
   return (
     <Overlay title={initial.id ? "Editar" : kind === "SEQUENCE" ? "Nueva secuencia" : "Nueva historia social"} onClose={onClose}>
       <div className="space-y-3">
-        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Título" className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-[14px]" />
-        <ul className="space-y-1.5">
+        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Título" aria-label={kind === "SEQUENCE" ? "Nombre de la secuencia" : "Nombre de la historia social"} className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-[14px]" />
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={({ active, over }) => {
+          if (!over || active.id === over.id) return;
+          setSteps((current) => {
+            const from = current.findIndex((step) => step.editorId === active.id);
+            const to = current.findIndex((step) => step.editorId === over.id);
+            return from < 0 || to < 0 ? current : arrayMove(current, from, to);
+          });
+          setPickIdx(null);
+        }}>
+        <SortableContext items={steps.map((step) => step.editorId)} strategy={verticalListSortingStrategy}>
+        <ul className="space-y-1.5" aria-label={kind === "SEQUENCE" ? "Pictogramas de la secuencia" : "Pictogramas de la historia social"}>
           {steps.map((st, i) => (
-            <li key={i} className="flex items-center gap-2 rounded-xl bg-cream p-2">
-              <span className="w-5 text-center text-[12px] font-bold text-ink-soft">{i + 1}</span>
-              <button
-                type="button"
-                onClick={() => { setPickIdx(i); setQ(st.text); void searchPictos(st.text); }}
-                aria-label="Cambiar pictograma"
-                title="Cambiar pictograma"
-                className="size-10 shrink-0 rounded-lg border border-dashed border-border bg-card"
-              >
-                {st.arasaac_id || st.image_path ? <PictogramImage arasaacId={st.arasaac_id} imagePath={st.image_path} className="size-full object-contain" /> : <Plus className="mx-auto size-4 text-ink-soft" />}
-              </button>
-              <input
-                value={st.text}
-                onChange={(e) => setSteps((s) => s.map((x, k) => (k === i ? { ...x, text: e.target.value } : x)))}
-                className="min-w-0 flex-1 bg-transparent text-[14px]"
-              />
-              <button type="button" onClick={() => move(i, -1)} aria-label="Subir" className="text-ink-soft"><ChevronLeft className="size-4 rotate-90" /></button>
-              <button type="button" onClick={() => move(i, 1)} aria-label="Bajar" className="text-ink-soft"><ChevronRight className="size-4 rotate-90" /></button>
-              <button type="button" onClick={() => setSteps((s) => s.filter((_, k) => k !== i))} aria-label="Quitar"><Trash2 className="size-4" /></button>
-            </li>
+            <SortableSupportItem key={st.editorId} id={st.editorId} text={st.text} arasaacId={st.arasaac_id} imagePath={st.image_path ?? null} number={kind === "SEQUENCE" ? i + 1 : null}
+              onText={(value) => setSteps((s) => s.map((x) => x.editorId === st.editorId ? { ...x, text: value } : x))}
+              onPick={() => { setPickIdx(i); setQ(st.text); void searchPictos(st.text); }}
+              onRemove={() => { setSteps((s) => s.filter((x) => x.editorId !== st.editorId)); setPickIdx(null); }}
+            />
           ))}
         </ul>
+        </SortableContext>
+        </DndContext>
         <div className="flex gap-2">
           <input
             value={text}
@@ -513,15 +501,14 @@ function SupportEditor({
             placeholder={kind === "SEQUENCE" ? "Paso (ej. Lavarse las manos)" : "Frase (ej. Espero mi turno)"}
             className="min-w-0 flex-1 rounded-xl border border-border bg-background px-3 py-2.5 text-[14px]"
           />
-          <button type="button" onClick={() => void add()} disabled={busy} className="rounded-xl bg-cream px-3 font-bold">
+          <Button type="button" variant="outline" aria-label="Añadir pictograma" onClick={() => void add()} disabled={busy} className="rounded-md bg-cream px-3 font-bold">
             {busy ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}
-          </button>
+          </Button>
         </div>
-        <p className="text-[12px] text-ink-soft">El pictograma de ARASAAC se busca automáticamente. Pulsa sobre él para cambiarlo.</p>
         {pickIdx !== null && (
           <div className="space-y-2 rounded-2xl border border-border bg-card p-3">
             <div className="flex items-center justify-between">
-              <p className="text-[13px] font-bold">Elegir pictograma para el paso {pickIdx + 1}</p>
+              <p className="text-[13px] font-bold">{kind === "SEQUENCE" ? `Elegir pictograma para el paso ${pickIdx + 1}` : "Elegir pictograma"}</p>
               <button type="button" onClick={() => setPickIdx(null)} className="text-[12px] font-bold text-ink-soft">Cerrar</button>
             </div>
             <div className="flex gap-2">

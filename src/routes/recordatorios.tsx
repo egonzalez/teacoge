@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Bell, BellOff, Loader2, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
+import { ReminderCalendarButton } from "@/components/ReminderCalendarButton";
 import { SpanishDateInput, Time24Input } from "@/components/SpanishDateTimeInput";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -75,6 +76,7 @@ function ReminderList({ patientId, patientName, canWrite }: { patientId: string;
     <div className="flex flex-wrap items-center gap-2">
       {canWrite && <Button onClick={() => setDraft({ date: "", time: "", text: "", enabled: true })}><Plus className="size-4" />Nuevo recordatorio</Button>}
       {permission !== "granted" && <Button variant="outline" onClick={() => void enableAlerts()}><Bell className="size-4" />Activar avisos</Button>}
+      <ReminderCalendarButton reminders={rows} patientName={patientName} />
     </div>
     <p className="text-[12px] text-ink-soft">Los avisos requieren permiso y la aplicación abierta; no están disponibles con la aplicación cerrada.</p>
     {draft && canWrite && <form className="grid gap-3 border-y border-border py-4" onSubmit={(e) => { e.preventDefault(); void save(); }}>

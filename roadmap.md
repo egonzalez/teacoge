@@ -1,7 +1,7 @@
 # Tareas
 
-## En curso
-- [ ] Recordatorios Android sin servicios externos (pendiente: elegir avisos del calendario del teléfono o solo avisos con TEAcoge abierta; no conectar Firebase).
+## Comprobación en el dispositivo del usuario
+- [ ] Importar el archivo en el calendario Android y confirmar su aviso (requiere el teléfono y su aplicación de calendario).
 
 ## Pendientes anteriores
 - [ ] Verificar edición con una cuenta real de Terapeuta (no existe actualmente ningún perfil Terapeuta para la prueba).
@@ -10,6 +10,8 @@
 - [ ] Página "Apoya el proyecto" en la app con donaciones Stripe y enlace a la campaña.
 
 ## Completadas
+- [x] Descarga de recordatorios para calendario local con fechas, horas, repeticiones y aviso; comprobada la descarga y 6 pruebas del formato.
+- [x] Historias sociales sin pasos ni numeración; ordenar pictogramas arrastrando (ratón y táctil) y editar nombres en historias y secuencias; guardar y reabrir comprobados.
 - [x] Explicar dónde encontrar la cuenta de servicio, apiKey, appId y clave pública VAPID de Firebase; la autorización y los datos los aporta el usuario en la tarjeta segura.
 - [x] Imágenes propias en pictogramas (subida al almacenamiento seguro), usables en secuencias e historias sociales; historias muestran todos los pictogramas seguidos con «Leer toda la historia».
 - [x] Pauta de medicación: edición pulsando la dosis de la celda, desplegable con medicamentos existentes al añadir, solo Padre/Madre editan.

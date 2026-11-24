@@ -4,6 +4,7 @@ import { BellRing, Loader2, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { ModalPortal } from "@/components/ModalPortal";
+import { ReminderCalendarButton } from "@/components/ReminderCalendarButton";
 import { Time24Input } from "@/components/SpanishDateTimeInput";
 import { useMedicationPlan } from "@/hooks/useMedicationPlan";
 import { useReminders } from "@/hooks/useReminders";
@@ -183,6 +184,7 @@ export function RemindersDialog({
             </p>
           )}
 
+          <div className="mt-3"><ReminderCalendarButton reminders={rows} patientName={patientName} /></div>
           {reminders.isLoading && <div className="mt-3 h-20 animate-pulse rounded-2xl bg-canvas" />}
 
           {!reminders.isLoading && rows.length === 0 && (
