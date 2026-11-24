@@ -1,5 +1,5 @@
 import { drawModernCharts } from "./pdfCharts";
-import { periodEpisodes } from "./clinicalCharts";
+import { illnessChartEpisodes, periodEpisodes } from "./clinicalCharts";
 import {
   ENVIRONMENT_LABEL,
   FUNCTION_LABEL,
@@ -72,6 +72,12 @@ type Sheet = { kind: LogKind; rows: Record<string, string>[] };
 
 export function buildSheets(entries: TimelineEntry[]): Sheet[] {
   const of = (kind: LogKind) => entries.filter((e) => e.kind === kind);
+  const illnessEpisodes = illnessChartEpisodes(entries);
+  const illnessEpisodeOf = (e: TimelineEntry) => {
+    const day = e.at.slice(0, 10);
+    const name = (str(e.row["illness"]) || "Enfermedad").trim().toLocaleLowerCase("es");
+    return illnessEpisodes.filter((ep) => ep.name.trim().toLocaleLowerCase("es") === name && ep.start <= day && (!ep.end || day <= ep.end)).at(-1);
+  };
 
   const cycles = new Map(periodCycles(entries).map((c) => [c.at, c.daysSincePrevious]));
   const sheets: Sheet[] = [
@@ -160,8 +166,8 @@ export function buildSheets(entries: TimelineEntry[]): Sheet[] {
         "Fecha y hora": dateTime(e.at),
         "Día de la enfermedad": PERIOD_PHASE[str(e.row["phase"])] ?? "Episodio",
         Inicio: e.row["phase"] && e.row["phase"] !== "START" ? "" : dateTime(str(e.row["illness_start"])),
-        Fin: e.row["phase"] === "END" ? dateTime(e.at) : str(e.row["illness_end"]) ? dateTime(str(e.row["illness_end"])) : "En curso",
-        "Duración (días)": durationDays(str(e.row["illness_start"]), str(e.row["illness_end"])),
+        Fin: (() => { const ep = illnessEpisodeOf(e); return ep?.end ? dateTime(ep.end) : "En curso"; })(),
+        "Duración (días)": (() => { const ep = illnessEpisodeOf(e); return ep ? durationDays(ep.start, ep.end ?? "") : ""; })(),
         "Fiebre (ºC)": val(e.row["fever"]),
         Síntomas: str(e.row["symptoms"]),
         "Medicamentos tomados": str(e.row["medication"]),
