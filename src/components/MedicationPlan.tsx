@@ -9,8 +9,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { useProfileIdentity } from "@/hooks/useRole";
 import { useMedicationPlan, type PlanRow } from "@/hooks/useMedicationPlan";
 import { supabase } from "@/integrations/supabase/client";
-import { compareSlots, exportMedicationPlan, type ExportFormat } from "@/lib/export";
+import { exportMedicationPlan, type ExportFormat } from "@/lib/export";
 import { existingMedicationNames } from "@/lib/medicationNames";
+import { buildPlanTable } from "@/lib/medicationPlanRows";
 
 const SLOTS = ["Mañana", "Mediodía", "Tarde", "Media tarde", "Noche"];
 const ROUTES = ["Oral (por boca)", "Sublingual", "Jarabe / gotas orales", "Tópica (en la piel)", "Inhalada", "Nasal", "Ocular", "Ótica", "Rectal", "Inyectable", "Parche"];
@@ -48,11 +49,13 @@ export function MedicationPlanDialog({
   const canManage = canManageProp && identity.role === "FAMILY" && ["MOTHER", "FATHER"].includes(identity.relation ?? "");
   const [editing, setEditing] = useState<PlanRow | "new" | null>(null);
   const rows = plan.data ?? [];
-  const medicines = [...new Set(rows.map((row) => row.medication_name))];
+  const { medicines, entries } = buildPlanTable(rows);
   const medicineOptions = existingMedicationNames(rows.map((row) => row.medication_name));
-  const times = [...new Set(rows.map((row) => row.schedule_time).filter((time): time is string => Boolean(time)))].sort(compareSlots);
   const now = new Date().toTimeString().slice(0, 5);
-  const nextTime = times.find((time) => time >= now) ?? times[0] ?? null;
+  const nextTime =
+    entries.find((entry) => entry.time && entry.time >= now)?.time ??
+    entries.find((entry) => entry.time)?.time ??
+    null;
   const [exporting, setExporting] = useState<ExportFormat | null>(null);
 
   const doExport = async (format: ExportFormat) => {
@@ -120,18 +123,21 @@ export function MedicationPlanDialog({
                     </tr>
                   </thead>
                   <tbody>
-                    {times.map((time) => (
-                      <tr key={time} className={nextTime === time ? "bg-coral/10 text-[14px]" : "text-[14px]"}>
-                        <th className="px-1 py-3 text-left font-extrabold">{time}</th>
-                        {medicines.map((medicine) => {
-                          const cell = rows.find((row) => row.medication_name === medicine && row.schedule_time === time);
-                          if (!cell) return <td key={medicine} className="px-1 py-3 font-bold text-ink-soft">—</td>;
+                    {entries.map((entry) => (
+                      <tr key={entry.key} className={nextTime !== null && entry.time === nextTime ? "bg-coral/10 text-[14px]" : "text-[14px]"}>
+                        <th className="px-1 py-3 text-left font-extrabold">{entry.label}</th>
+                        {entry.cells.map((cell, index) => {
+                          const medicine = medicines[index];
+                          const when = entry.time ? `a las ${entry.time}` : "sin hora";
+                          if (!cell || medicine === undefined) {
+                            return <td key={`empty-${index}`} className="px-1 py-3 font-bold text-ink-soft">—</td>;
+                          }
                           return (
-                            <td key={medicine} className="px-1 py-3 font-bold">
+                            <td key={cell.id} className="px-1 py-3 font-bold">
                               <button
                                 type="button"
                                 onClick={() => setEditing(cell)}
-                                title={canManage ? `Editar ${medicine} a las ${time}` : `Ver ${medicine} a las ${time}`}
+                                title={canManage ? `Editar ${medicine} ${when}` : `Ver ${medicine} ${when}`}
                                 className="min-w-12 rounded-xl px-2 py-1 underline decoration-dotted decoration-ink-soft/60 underline-offset-4 hover:bg-coral/20 focus-visible:bg-coral/20 focus-visible:outline-none"
                               >
                                 {cell.dose || "Sin dosis"}
