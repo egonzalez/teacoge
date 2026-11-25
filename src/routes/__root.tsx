@@ -11,6 +11,9 @@ import {
 import { useEffect, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
+import { setSpeechNotice } from "@/lib/pictogramSpeech";
+
+if (typeof window !== "undefined") setSpeechNotice((m) => toast.warning(m, { duration: 9000 }));
 import { persistQueryClient } from "@tanstack/react-query-persist-client";
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
 import { get as idbGet, set as idbSet, del as idbDel } from "idb-keyval";
