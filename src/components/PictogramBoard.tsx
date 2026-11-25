@@ -1,12 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ImagePlus, Loader2, Plus, Save, Search, Trash2, X } from "lucide-react";
+import { Check, ImagePlus, Loader2, Pencil, Plus, Save, Search, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { PictogramImage, uploadPictogramImage } from "@/components/PictogramImage";
 import { ModalPortal } from "@/components/ModalPortal";
 import { supabase } from "@/integrations/supabase/client";
+import { speakPictogram } from "@/lib/pictogramSpeech";
 
 type Row = { id: string; label: string; phrase: string; arasaac_id: number | null; image_path: string | null; position: number };
 
@@ -22,6 +23,8 @@ export function PictogramBoard({
   embedded?: boolean;
 }) {
   const qc = useQueryClient();
+  const [editing, setEditing] = useState(false);
+  const edit = canWrite && editing;
   const [busy, setBusy] = useState<number | null>(null);
   const [drafts, setDrafts] = useState<Record<string, { label: string; phrase: string }>>({});
   const [searchOpen, setSearchOpen] = useState(false);
@@ -196,9 +199,15 @@ export function PictogramBoard({
         </p>
       )}
 
-      {canWrite && <Button variant="outline" className="mt-3" onClick={() => { setSearchOpen(true); setSelected(null); }}>
-        <Plus className="size-4" /> Añadir de ARASAAC
-      </Button>}
+      {canWrite && <div className="mt-3 flex flex-wrap gap-2">
+        <Button variant="outline" onClick={() => { setSearchOpen(true); setSelected(null); }}>
+          <Plus className="size-4" /> Añadir de ARASAAC
+        </Button>
+        <Button variant={editing ? "default" : "outline"} aria-pressed={editing} onClick={() => { setEditing((v) => !v); setDrafts({}); }}>
+          {editing ? <><Check className="size-4" /> Terminar edición</> : <><Pencil className="size-4" /> Editar</>}
+        </Button>
+      </div>}
+      <p className="mt-2 text-[13px] text-ink-soft">Pulsa un pictograma para escuchar su frase.</p>
 
       {chosen.isLoading && <div className="card-note mt-4 h-40 animate-pulse" />}
 
@@ -208,20 +217,20 @@ export function PictogramBoard({
           <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
             {customRows.map((row) => (
               <div key={row.id} className="card-note p-2 ring-2 ring-coral">
-                <div className="grid w-full place-items-center gap-1 rounded-md bg-canvas px-2 py-2">
+                <div role="button" tabIndex={0} aria-label={`Escuchar ${row.label}`} onClick={() => speakPictogram(row.phrase || row.label)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); speakPictogram(row.phrase || row.label); } }} className="grid w-full cursor-pointer place-items-center gap-1 rounded-md bg-canvas px-2 py-2 active:scale-95 transition-transform">
                   <PictogramImage imagePath={row.image_path} className="h-20 w-24 object-contain" />
                   <span className="text-[13px] font-bold leading-tight">{row.label}</span>
-                  {canWrite && (
+                  {edit && (
                     <Button variant="ghost"
                       type="button"
-                      onClick={() => void removeRow(row)}
+                      onClick={(e) => { e.stopPropagation(); void removeRow(row); }}
                       className="flex items-center gap-1 text-[12px] font-bold text-ink-soft"
                     >
                       <Trash2 className="size-3.5" /> Quitar
                     </Button>
                   )}
                 </div>
-                {canWrite && (
+                {edit && (
                   <div className="mt-2 grid gap-1.5">
                     <input
                       value={drafts[row.id]?.label ?? row.label}
@@ -276,17 +285,17 @@ export function PictogramBoard({
               key={row.id}
               className="card-note p-2"
             >
-              <div className="grid w-full place-items-center gap-1 rounded-md bg-canvas px-2 py-2">
+              <div role="button" tabIndex={0} aria-label={`Escuchar ${row.label}`} onClick={() => speakPictogram(row.phrase || row.label)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); speakPictogram(row.phrase || row.label); } }} className="grid w-full cursor-pointer place-items-center gap-1 rounded-md bg-canvas px-2 py-2 active:scale-95 transition-transform">
                 <PictogramImage arasaacId={aid} className="h-20 w-24 object-contain" />
                 <span className="text-[13px] font-bold leading-tight">
                   {row.label}
                 </span>
-                {canWrite && <Button variant="ghost" size="sm" aria-label={`Quitar ${row.label}`} onClick={() => void removeRow(row)}>
+                {edit && <Button variant="ghost" size="sm" aria-label={`Quitar ${row.label}`} onClick={(e) => { e.stopPropagation(); void removeRow(row); }}>
                   <Trash2 className="size-3.5" /> Quitar
                 </Button>}
               </div>
 
-              {canWrite && (
+              {edit && (
                 <div className="mt-2 grid gap-1.5">
                   <input
                     value={drafts[row.id]?.label ?? row.label}
