@@ -1,5 +1,10 @@
 # Tareas
 
+## Solicitud actual
+- [x] Añadir temporizador, historias sociales, secuencias y pictogramas a las fichas de la persona.
+- [x] Centrar los temporizadores y marcar los últimos 15 segundos en rojo en casillas y círculo.
+- [x] Eliminar Apoyos visuales del menú; conservar los accesos desde la ficha de persona.
+
 ## Comprobación en el dispositivo del usuario
 - [ ] Importar el archivo en el calendario Android y confirmar su aviso (requiere el teléfono y su aplicación de calendario).
 

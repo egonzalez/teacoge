@@ -142,15 +142,6 @@ export function UserMenu({
               </Link>
 
               {role !== "THERAPIST" && <Link
-                to="/apoyos"
-                onClick={() => setOpen(false)}
-                className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-[14px] font-bold"
-              >
-                <Clock className="size-4 text-coral" />
-                Apoyos visuales
-              </Link>}
-
-              {role !== "THERAPIST" && <Link
                 to="/recordatorios"
                 onClick={() => setOpen(false)}
                 className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-[14px] font-bold"

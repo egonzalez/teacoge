@@ -1,11 +1,14 @@
 import { useState } from "react";
 import {
   BellRing,
+  BookOpen,
   Eye,
   Grid2x2,
   History as HistoryIcon,
+  ListOrdered,
   Pencil,
   Pill,
+  Timer,
   UserPlus,
   X,
 } from "lucide-react";
@@ -17,7 +20,8 @@ import { MedicationPlanDialog } from "@/components/MedicationPlan";
 import { PatientAccessDialog } from "@/components/PatientAccess";
 import { PatientHistoryDialog } from "@/components/PatientHistory";
 import { RemindersDialog } from "@/components/Reminders";
-import { PictogramsDialog } from "@/components/Pictograms";
+import { VisualSupportDialog, type SupportTab } from "@/components/VisualSupports";
+import { Button } from "@/components/ui/button";
 
 import type { Patient } from "@/hooks/usePatientData";
 import { useProfileIdentity } from "@/hooks/useRole";
@@ -49,7 +53,7 @@ export function PatientQuickDialog({
   const [history, setHistory] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [alerts, setAlerts] = useState(false);
-  const [board, setBoard] = useState(false);
+  const [support, setSupport] = useState<SupportTab | null>(null);
   const { role } = useProfileIdentity(currentUserId ?? undefined);
   const therapist = role === "THERAPIST";
   // Quien creó a la persona y los administradores pueden dar accesos.
@@ -120,14 +124,17 @@ export function PatientQuickDialog({
                 <BellRing className="size-3.5" />
                 Recordatorios
               </button>}
-              {!therapist && <button
-                type="button"
-                onClick={() => setBoard(true)}
-                className="flex items-center justify-center gap-1.5 rounded-xl bg-cream px-2 py-2.5 text-[13px] font-bold"
-              >
-                <Grid2x2 className="size-3.5" />
-                Pictogramas
-              </button>}
+              {!therapist && ([
+                { tab: "PICTOGRAMS", label: "Pictogramas", icon: Grid2x2 },
+                { tab: "TIMER", label: "Temporizador", icon: Timer },
+                { tab: "SEQUENCE", label: "Secuencias", icon: ListOrdered },
+                { tab: "STORY", label: "Historias sociales", icon: BookOpen },
+              ] as const).map(({ tab, label, icon: Icon }) => (
+                <Button key={tab} variant="ghost" type="button" onClick={() => setSupport(tab)}
+                  className="flex h-auto min-w-0 items-center justify-center gap-1.5 whitespace-normal rounded-xl bg-cream px-2 py-2.5 text-[13px] font-bold">
+                  <Icon className="size-3.5 shrink-0" />{label}
+                </Button>
+              ))}
               {canManage && owner ? (
                 <button
                   type="button"
@@ -186,8 +193,8 @@ export function PatientQuickDialog({
         />
       )}
 
-      {board && (
-        <PictogramsDialog patientId={patient.id} patientName={patient.first_name} canWrite={canWrite} onClose={() => setBoard(false)} />
+      {support && (
+        <VisualSupportDialog key={`${patient.id}-${support}`} tab={support} patientId={patient.id} patientName={patient.first_name} canWrite={canWrite} onClose={() => setSupport(null)} />
       )}
 
       {sharing && (
