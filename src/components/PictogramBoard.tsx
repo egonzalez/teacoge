@@ -1,11 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, ImagePlus, Loader2, Save, Trash2, X } from "lucide-react";
+import { ImagePlus, Loader2, Plus, Save, Search, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { PictogramImage, uploadPictogramImage } from "@/components/PictogramImage";
-import { CATALOG } from "@/components/Pictograms";
+import { ModalPortal } from "@/components/ModalPortal";
 import { supabase } from "@/integrations/supabase/client";
 
 type Row = { id: string; label: string; phrase: string; arasaac_id: number | null; image_path: string | null; position: number };
@@ -24,6 +24,15 @@ export function PictogramBoard({
   const qc = useQueryClient();
   const [busy, setBusy] = useState<number | null>(null);
   const [drafts, setDrafts] = useState<Record<string, { label: string; phrase: string }>>({});
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [term, setTerm] = useState("");
+  const [searching, setSearching] = useState(false);
+  const [searched, setSearched] = useState(false);
+  const [results, setResults] = useState<{ id: number; label: string }[]>([]);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [newLabel, setNewLabel] = useState("");
+  const [newPhrase, setNewPhrase] = useState("");
+  const searchRequest = useRef(0);
 
   const chosen = useQuery({
     queryKey: ["patient-pictograms", patientId],
@@ -78,27 +87,48 @@ export function PictogramBoard({
     await refresh();
   };
 
-  const toggle = async (arasaacId: number) => {
-    if (!canWrite) return;
-    const existing = byArasaac.get(arasaacId);
-    const catalog = CATALOG.find((p) => p.arasaac_id === arasaacId);
-    if (!catalog) return;
-    setBusy(arasaacId);
-    const { error } = existing
-      ? await supabase.from("patient_pictograms").delete().eq("id", existing.id)
-      : await supabase.from("patient_pictograms").insert({
-          patient_id: patientId,
-          label: catalog.label,
-          phrase: catalog.phrase,
-          arasaac_id: catalog.arasaac_id,
-          position: rows.length,
-        });
+  const search = async () => {
+    const query = term.trim();
+    if (!query) return;
+    const request = ++searchRequest.current;
+    setSearching(true);
+    setSelected(null);
+    setResults([]);
+    setSearched(false);
+    try {
+      const response = await fetch(`https://api.arasaac.org/v1/pictograms/es/search/${encodeURIComponent(query)}`);
+      if (!response.ok) throw new Error("No se pudo consultar ARASAAC");
+      const data = await response.json() as { _id: number; keywords?: { keyword: string }[] }[];
+      if (request !== searchRequest.current) return;
+      setResults(data.slice(0, 60).map((item) => ({ id: item._id, label: item.keywords?.[0]?.keyword || query })));
+      setSearched(true);
+    } catch {
+      if (request === searchRequest.current) toast.error("No se pudo consultar ARASAAC. Inténtalo de nuevo.");
+    } finally {
+      if (request === searchRequest.current) setSearching(false);
+    }
+  };
+
+  const addArasaac = async () => {
+    if (!canWrite || selected === null || !newLabel.trim() || !newPhrase.trim()) return;
+    if (byArasaac.has(selected)) { toast.error("Este pictograma ya está en el tablero"); return; }
+    setBusy(selected);
+    const { error } = await supabase.from("patient_pictograms").insert({
+      patient_id: patientId,
+      label: newLabel.trim(),
+      phrase: newPhrase.trim(),
+      arasaac_id: selected,
+      position: rows.length,
+    });
     setBusy(null);
     if (error) {
       toast.error(error.message);
       return;
     }
     await refresh();
+    setSearchOpen(false);
+    setSelected(null);
+    toast.success("Pictograma añadido al tablero");
   };
 
   const saveText = async (row: Row) => {
@@ -126,10 +156,6 @@ export function PictogramBoard({
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <h2 className="text-xl leading-tight">Pictogramas del tablero</h2>
-          <p className="mt-1 text-[14px] text-ink-soft">
-            Marca los pictogramas de ARASAAC que verá {patientName} en su tablero. Si no marcas
-            ninguno, se muestran los básicos de agua, baño, descansar y dolor.
-          </p>
         </div>
         {canWrite && (
           <>
@@ -169,6 +195,10 @@ export function PictogramBoard({
           Con permiso de solo ver puedes consultar la selección, pero no cambiarla.
         </p>
       )}
+
+      {canWrite && <Button variant="outline" className="mt-3" onClick={() => { setSearchOpen(true); setSelected(null); }}>
+        <Plus className="size-4" /> Añadir de ARASAAC
+      </Button>}
 
       {chosen.isLoading && <div className="card-note mt-4 h-40 animate-pulse" />}
 
@@ -239,37 +269,24 @@ export function PictogramBoard({
       )}
 
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
-        {CATALOG.map((item) => {
-          if (item.arasaac_id === null || !item.image) return null;
-          const aid = item.arasaac_id;
-          const row = byArasaac.get(aid);
-          const on = Boolean(row);
+        {rows.filter((row) => !row.image_path && row.arasaac_id !== null).map((row) => {
+          const aid = row.arasaac_id;
           return (
             <div
-              key={item.arasaac_id}
-              className={`card-note p-2 ${on ? "ring-2 ring-coral" : ""}`}
+              key={row.id}
+              className="card-note p-2"
             >
-              <Button variant="ghost"
-                type="button"
-                onClick={() => void toggle(aid)}
-                disabled={!canWrite || busy === aid}
-                className="grid h-auto w-full place-items-center gap-1 whitespace-normal rounded-md bg-canvas px-2 py-2 disabled:opacity-70"
-              >
-                <img src={item.image ?? undefined} alt="" className="h-20 w-24 object-contain" />
+              <div className="grid w-full place-items-center gap-1 rounded-md bg-canvas px-2 py-2">
+                <PictogramImage arasaacId={aid} className="h-20 w-24 object-contain" />
                 <span className="text-[13px] font-bold leading-tight">
-                  {row?.label ?? item.label}
+                  {row.label}
                 </span>
-                <span className="flex items-center gap-1 text-[12px] font-bold text-ink-soft">
-                  {busy === aid ? (
-                    <Loader2 className="size-3.5 animate-spin" />
-                  ) : on ? (
-                    <Check className="size-3.5 text-coral" />
-                  ) : null}
-                  {on ? "En el tablero" : "Añadir"}
-                </span>
-              </Button>
+                {canWrite && <Button variant="ghost" size="sm" aria-label={`Quitar ${row.label}`} onClick={() => void removeRow(row)}>
+                  <Trash2 className="size-3.5" /> Quitar
+                </Button>}
+              </div>
 
-              {on && row && canWrite && (
+              {canWrite && (
                 <div className="mt-2 grid gap-1.5">
                   <input
                     value={drafts[row.id]?.label ?? row.label}
@@ -282,7 +299,7 @@ export function PictogramBoard({
                         },
                       }))
                     }
-                    aria-label={`Nombre de ${item.label}`}
+                    aria-label={`Nombre de ${row.label}`}
                     className="rounded-md bg-cream px-2 py-2 text-[13px] font-semibold outline-none"
                   />
                   <input
@@ -296,7 +313,7 @@ export function PictogramBoard({
                         },
                       }))
                     }
-                    aria-label={`Frase de ${item.label}`}
+                    aria-label={`Frase de ${row.label}`}
                     className="rounded-md bg-cream px-2 py-2 text-[13px] font-semibold outline-none"
                   />
                   {drafts[row.id] && (
@@ -314,6 +331,35 @@ export function PictogramBoard({
           );
         })}
       </div>
+      {searchOpen && <ModalPortal>
+        <div className="fixed inset-0 z-[160] bg-ink/40">
+          <div className="modal-panel bg-card p-4" role="dialog" aria-modal="true" aria-label="Añadir pictograma de ARASAAC">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-xl">Añadir de ARASAAC</h2>
+              <Button variant="ghost" size="icon" aria-label="Cerrar búsqueda" onClick={() => { searchRequest.current++; setSearching(false); setSearchOpen(false); }}><X className="size-4" /></Button>
+            </div>
+            <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void search(); }}>
+              <input aria-label="Buscar en ARASAAC" value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Buscar pictograma" className="min-w-0 flex-1 rounded-md border border-border bg-background px-3 py-2" />
+              <Button type="submit" disabled={searching || !term.trim()}><Search className="size-4" />Buscar</Button>
+            </form>
+            {searching && <Loader2 className="mx-auto my-4 size-6 animate-spin" />}
+            {searched && results.length === 0 && <p className="my-4 text-ink-soft">Sin resultados.</p>}
+            {selected !== null && <form className="my-4 grid gap-2" onSubmit={(e) => { e.preventDefault(); void addArasaac(); }}>
+              <PictogramImage arasaacId={selected} className="mx-auto size-24 object-contain" />
+              <label className="grid gap-1 text-sm">Nombre<input required value={newLabel} onChange={(e) => setNewLabel(e.target.value)} className="rounded-md border border-border bg-background px-3 py-2" /></label>
+              <label className="grid gap-1 text-sm">Frase<input required value={newPhrase} onChange={(e) => setNewPhrase(e.target.value)} className="rounded-md border border-border bg-background px-3 py-2" /></label>
+              <Button type="submit" disabled={busy !== null || !newLabel.trim() || !newPhrase.trim()}>{busy !== null ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}Añadir al tablero</Button>
+            </form>}
+            <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-8">
+              {results.map((item) => <Button key={item.id} variant="outline" disabled={byArasaac.has(item.id)} aria-label={`Seleccionar ${item.label} (${item.id})`} aria-pressed={selected === item.id}
+                className={`flex h-auto flex-col gap-1 whitespace-normal p-2 ${selected === item.id ? "ring-2 ring-coral" : ""}`}
+                onClick={() => { setSelected(item.id); setNewLabel(item.label); setNewPhrase(item.label); }}>
+                <PictogramImage arasaacId={item.id} className="h-20 w-full object-contain" /><span className="text-xs">{item.label}</span>
+              </Button>)}
+            </div>
+          </div>
+        </div>
+      </ModalPortal>}
     </>
   );
 }

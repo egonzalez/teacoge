@@ -1,6 +1,8 @@
 # Tareas
 
 ## Solicitud actual
+- [x] Dejar solo Agua, Descansar y Baño en el tablero de Julia, sin modificar historias ni secuencias.
+- [x] Añadir búsqueda de ARASAAC para incorporar nuevos pictogramas al tablero; búsqueda, guardado y reapertura comprobados en móvil.
 - [x] Añadir temporizador, historias sociales, secuencias y pictogramas a las fichas de la persona.
 - [x] Centrar los temporizadores y marcar los últimos 15 segundos en rojo en casillas y círculo.
 - [x] Eliminar Apoyos visuales del menú; conservar los accesos desde la ficha de persona.

@@ -4,7 +4,7 @@ import { Loader2, Pencil, Plus, Save, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { ModalPortal } from "@/components/ModalPortal";
-import { PictogramImage } from "@/components/PictogramImage";
+import { PictogramImage, arasaacUrl } from "@/components/PictogramImage";
 import { speakPictogram as speak } from "@/lib/pictogramSpeech";
 import { supabase } from "@/integrations/supabase/client";
 import agua from "@/assets/pictograms/agua.png.asset.json";
@@ -89,7 +89,7 @@ export function PictogramsDialog({
           label: row.label,
           phrase: row.phrase,
           arasaac_id: row.arasaac_id,
-          image: row.image_path ? null : (catalog?.image ?? agua.url),
+          image: row.image_path ? null : (catalog?.image ?? arasaacUrl(row.arasaac_id)),
           imagePath: row.image_path,
         };
       })
