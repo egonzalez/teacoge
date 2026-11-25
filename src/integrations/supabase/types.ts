@@ -733,11 +733,13 @@ export type Database = {
         Row: {
           created_at: string
           created_by: string
+          duration_minutes: number
           enabled: boolean
           id: string
           kind: string
           note: string | null
           patient_id: string
+          repeat: string | null
           scheduled_date: string | null
           time_of_day: string
           title: string
@@ -747,11 +749,13 @@ export type Database = {
         Insert: {
           created_at?: string
           created_by?: string
+          duration_minutes?: number
           enabled?: boolean
           id?: string
           kind?: string
           note?: string | null
           patient_id: string
+          repeat?: string | null
           scheduled_date?: string | null
           time_of_day: string
           title: string
@@ -761,11 +765,13 @@ export type Database = {
         Update: {
           created_at?: string
           created_by?: string
+          duration_minutes?: number
           enabled?: boolean
           id?: string
           kind?: string
           note?: string | null
           patient_id?: string
+          repeat?: string | null
           scheduled_date?: string | null
           time_of_day?: string
           title?: string

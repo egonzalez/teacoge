@@ -37,3 +37,11 @@ describe("calendario local de recordatorios", () => {
     expect(content).toContain("UID:reminder-1@teacoge.local");
   });
 });
+import { buildReminderCalendar as build2 } from "./reminderCalendar";
+describe("duración y periodicidad en el calendario", () => {
+  it("usa la duración y la regla mensual", () => {
+    const { content } = build2([{ id: "m", patient_id: "p", title: "Cita", kind: "OTHER", time_of_day: "09:30", weekdays: [], note: null, enabled: true, scheduled_date: "2026-11-04", duration_minutes: 30, repeat: "MONTHLY" }], "Ana", new Date(2026, 10, 1));
+    expect(content).toContain("DURATION:PT30M");
+    expect(content).toContain("RRULE:FREQ=MONTHLY");
+  });
+});

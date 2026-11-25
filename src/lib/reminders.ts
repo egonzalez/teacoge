@@ -8,7 +8,65 @@ export type Reminder = {
   note: string | null;
   enabled: boolean;
   scheduled_date?: string | null;
+  duration_minutes?: number | null;
+  repeat?: string | null;
 };
+
+export type ReminderRepeat = "ONCE" | "DAILY" | "WEEKLY" | "MONTHLY" | "YEARLY";
+
+export const REPEAT_LABEL: Record<ReminderRepeat, string> = {
+  ONCE: "Una vez",
+  DAILY: "Cada día",
+  WEEKLY: "Cada semana",
+  MONTHLY: "Cada mes",
+  YEARLY: "Cada año",
+};
+
+export const DURATION_OPTIONS = [5, 15, 30, 60, 90, 120, 240, 1440];
+
+export function durationLabel(minutes: number) {
+  if (minutes >= 1440 && minutes % 1440 === 0) return minutes === 1440 ? "Todo el día" : `${minutes / 1440} días`;
+  if (minutes >= 60) return minutes % 60 ? `${Math.floor(minutes / 60)} h ${minutes % 60} min` : `${minutes / 60} h`;
+  return `${minutes} min`;
+}
+
+/** Legacy rows have no repeat: a date means once, otherwise weekly by weekdays. */
+export function reminderRepeat(r: Reminder): ReminderRepeat {
+  const v = r.repeat as ReminderRepeat | null | undefined;
+  if (v && v in REPEAT_LABEL) return v;
+  return r.scheduled_date ? "ONCE" : "WEEKLY";
+}
+
+function isoDay(d: Date) {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/** Whether the reminder fires on the given local day. scheduled_date is the first day. */
+export function occursOn(r: Reminder, day: Date) {
+  const key = isoDay(day);
+  const start = r.scheduled_date ?? null;
+  if (start && key < start) return false;
+  const repeat = reminderRepeat(r);
+  if (repeat === "ONCE") return key === start;
+  if (repeat === "DAILY") return true;
+  if (repeat === "WEEKLY") {
+    const days = r.weekdays.length ? r.weekdays : [0, 1, 2, 3, 4, 5, 6];
+    return days.includes(day.getDay());
+  }
+  if (!start) return false;
+  const [, sm, sd] = start.split("-").map(Number);
+  if (repeat === "MONTHLY") return day.getDate() === sd;
+  return day.getMonth() + 1 === sm && day.getDate() === sd;
+}
+
+export function repeatLabel(r: Reminder) {
+  const repeat = reminderRepeat(r);
+  const date = r.scheduled_date ? r.scheduled_date.split("-").reverse().join("/") : "";
+  if (repeat === "ONCE") return date;
+  if (repeat === "WEEKLY") return `${weekdaysLabel(r.weekdays.length ? r.weekdays : [0, 1, 2, 3, 4, 5, 6])}${date ? ` · desde ${date}` : ""}`;
+  return `${REPEAT_LABEL[repeat]}${date ? ` · desde ${date}` : ""}`;
+}
 
 export const REMINDER_KIND: Record<string, string> = {
   MEDICATION: "Medicación",
@@ -48,17 +106,12 @@ export function nextOccurrence(reminder: Reminder, from = new Date()): Date | nu
   const h = Number(hs);
   const m = Number(ms);
   if (!Number.isInteger(h) || !Number.isInteger(m) || h < 0 || h > 23 || m < 0 || m > 59) return null;
-  if (reminder.scheduled_date) {
-    const at = new Date(`${reminder.scheduled_date}T${reminder.time_of_day.slice(0, 5)}:00`);
-    return Number.isFinite(at.getTime()) && at.getTime() > from.getTime() ? at : null;
-  }
-  const days = reminder.weekdays.length ? reminder.weekdays : [0, 1, 2, 3, 4, 5, 6];
-  for (let i = 0; i < 8; i += 1) {
+  for (let i = 0; i < 400; i += 1) {
     const d = new Date(from);
     d.setDate(d.getDate() + i);
     d.setHours(h, m, 0, 0);
     if (d.getTime() <= from.getTime()) continue;
-    if (days.includes(d.getDay())) return d;
+    if (occursOn(reminder, d)) return d;
   }
   return null;
 }
@@ -114,14 +167,13 @@ export function dueReminders(reminders: Reminder[], patientName: (id: string) =>
 
   for (const r of reminders) {
     if (!r.enabled || !r.time_of_day) continue;
-    const days = r.weekdays.length ? r.weekdays : [0, 1, 2, 3, 4, 5, 6];
-    if (!r.scheduled_date && !days.includes(now.getDay())) continue;
     const [hs, ms] = r.time_of_day.split(":");
     const h = Number(hs);
     const m = Number(ms);
     if (Number.isNaN(h) || Number.isNaN(m)) continue;
-    const at = r.scheduled_date ? new Date(`${r.scheduled_date}T00:00:00`) : new Date(now);
+    const at = new Date(now);
     at.setHours(h, m, 0, 0);
+    if (!occursOn(r, at)) continue;
     const diff = now.getTime() - at.getTime();
     if (diff < 0 || diff > 10 * 60000) continue;
     const key = `${stamp}:${r.id}:${r.time_of_day}`;

@@ -1,4 +1,4 @@
-import { nextOccurrence, type Reminder } from "@/lib/reminders";
+import { nextOccurrence, reminderRepeat, type Reminder } from "@/lib/reminders";
 
 const DAY_CODES = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
 
@@ -39,18 +39,23 @@ export function buildReminderCalendar(reminders: Reminder[], patientName: string
     const at = nextOccurrence(reminder, now);
     if (!at) continue;
     // Reject dates normalized by Date (for example 31 February).
-    if (reminder.scheduled_date && localStamp(at).slice(0, 8) !== reminder.scheduled_date.replace(/-/g, "")) continue;
+    const repeat = reminderRepeat(reminder);
+    if (repeat === "ONCE" && reminder.scheduled_date && localStamp(at).slice(0, 8) !== reminder.scheduled_date.replace(/-/g, "")) continue;
+    const minutes = Math.max(1, Math.round(reminder.duration_minutes ?? 1));
     const title = `${reminder.title} · ${patientName}`;
     lines.push(
       "BEGIN:VEVENT",
       `UID:${escapeText(reminder.id)}@teacoge.local`,
       `DTSTAMP:${now.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z")}`,
       `DTSTART:${localStamp(at)}`,
-      "DURATION:PT1M",
+      `DURATION:PT${minutes}M`,
       `SUMMARY:${escapeText(title)}`,
       `DESCRIPTION:${escapeText(reminder.note ?? "")}`,
     );
-    if (!reminder.scheduled_date) {
+    if (repeat === "DAILY") lines.push("RRULE:FREQ=DAILY");
+    if (repeat === "MONTHLY") lines.push("RRULE:FREQ=MONTHLY");
+    if (repeat === "YEARLY") lines.push("RRULE:FREQ=YEARLY");
+    if (repeat === "WEEKLY") {
       const days = reminder.weekdays.length ? [...new Set(reminder.weekdays)].sort((a, b) => a - b) : [0, 1, 2, 3, 4, 5, 6];
       const codes = days.map((day) => DAY_CODES[day]).filter((day): day is string => Boolean(day));
       lines.push(`RRULE:FREQ=WEEKLY;BYDAY=${codes.join(",")}`);
@@ -62,11 +67,11 @@ export function buildReminderCalendar(reminders: Reminder[], patientName: string
   return { count, content: `${lines.map(foldLine).join("\r\n")}\r\n` };
 }
 
-export function downloadReminderCalendar(content: string) {
+export function downloadReminderCalendar(content: string, fileName = "TEAcoge-recordatorios") {
   const url = URL.createObjectURL(new Blob([content], { type: "text/calendar;charset=utf-8" }));
   const anchor = document.createElement("a");
   anchor.href = url;
-  anchor.download = "TEAcoge-recordatorios.ics";
+  anchor.download = `${fileName.replace(/[^\p{L}\p{N} _-]+/gu, "").trim() || "recordatorio"}.ics`;
   document.body.append(anchor);
   anchor.click();
   anchor.remove();

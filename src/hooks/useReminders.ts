@@ -11,7 +11,7 @@ export function useReminders(patientId: string | undefined) {
     queryFn: async (): Promise<Reminder[]> => {
       const { data, error } = await supabase
         .from("reminders")
-        .select("id, patient_id, title, kind, time_of_day, weekdays, note, enabled, scheduled_date")
+        .select("id, patient_id, title, kind, time_of_day, weekdays, note, enabled, scheduled_date, duration_minutes, repeat")
         .eq("patient_id", patientId ?? "")
         .order("time_of_day", { ascending: true });
       if (error) throw new Error(error.message);
@@ -29,7 +29,7 @@ export function useAllReminders(enabled: boolean) {
     queryFn: async (): Promise<Reminder[]> => {
       const { data, error } = await supabase
         .from("reminders")
-        .select("id, patient_id, title, kind, time_of_day, weekdays, note, enabled, scheduled_date")
+        .select("id, patient_id, title, kind, time_of_day, weekdays, note, enabled, scheduled_date, duration_minutes, repeat")
         .eq("enabled", true);
       if (error) throw new Error(error.message);
       return (data ?? []) as Reminder[];

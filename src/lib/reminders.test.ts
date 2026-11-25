@@ -30,3 +30,18 @@ describe("recordatorios con fecha", () => {
     expect(notify).toHaveBeenCalledTimes(1);
   });
 });
+describe("periodicidad", () => {
+  it("diario desde la fecha de inicio", () => {
+    const r = { ...reminder, repeat: "DAILY" };
+    expect(nextOccurrence(r, new Date(2026, 10, 1))?.getTime()).toBe(new Date(2026, 10, 4, 9, 30).getTime());
+    expect(nextOccurrence(r, new Date(2026, 10, 4, 10))?.getTime()).toBe(new Date(2026, 10, 5, 9, 30).getTime());
+  });
+  it("mensual el mismo día del mes", () => {
+    const r = { ...reminder, repeat: "MONTHLY" };
+    expect(nextOccurrence(r, new Date(2026, 10, 4, 10))?.getTime()).toBe(new Date(2026, 11, 4, 9, 30).getTime());
+  });
+  it("semanal solo los días elegidos", () => {
+    const r = { ...reminder, repeat: "WEEKLY", weekdays: [1] };
+    expect(nextOccurrence(r, new Date(2026, 10, 4, 10))?.getDay()).toBe(1);
+  });
+});

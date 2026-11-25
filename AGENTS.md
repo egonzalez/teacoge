@@ -35,3 +35,4 @@
 - Custom pictograms and support steps store private patient-photos paths, never signed URLs; PictogramImage resolves temporary URLs so images remain reusable without expiring saved content. Filtered image selectors use a distinct query key to avoid overwriting the full board cache.
 - Reminder calendar downloads share a browser-only RFC 5545 serializer with floating local times, weekday recurrence, stable UIDs and DISPLAY alarms; no provider connection is needed, and imported events are independent copies rather than synchronized reminders.
 - Support editing uses dnd-kit with stable temporary item IDs, pointer/touch handles and keyboard sorting; only content and final array order are persisted so dragging never changes pictogram identity.
+- Reminder periodicity lives in reminders.repeat (null = legacy: dated once, else weekly) with scheduled_date as first day; occursOn drives alarms, nextOccurrence and the .ics RRULE so all three agree.
