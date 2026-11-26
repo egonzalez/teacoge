@@ -1,7 +1,8 @@
 # Tareas
 
 ## Solicitud actual
-- [ ] Restringir la edición de la ficha del niño y la lectura de medicación a Padre/Madre; comprobar pantallas y permisos.
+- [x] Restringir la edición de la ficha y la medicación a Padre/Madre en pantallas y permisos; 36 pruebas y pantalla de Padre comprobadas.
+- [ ] Comprobar el bloqueo con sesión de otro perfil (cuenta temporal no autorizada; la conexión de pruebas no permite asumir el rol autenticado).
 - [x] Dejar solo Agua, Descansar y Baño en el tablero de Julia, sin modificar historias ni secuencias.
 - [x] Añadir búsqueda de ARASAAC para incorporar nuevos pictogramas al tablero; búsqueda, guardado y reapertura comprobados en móvil.
 - [x] Añadir temporizador, historias sociales, secuencias y pictogramas a las fichas de la persona.
