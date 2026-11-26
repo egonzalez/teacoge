@@ -17,6 +17,9 @@ import { KIND_ACCENT, KIND_LABEL, formatDay, formatTime, type LogKind } from "@/
 import { SPHINCTER_RECORD_TILE, sphincterChartKey } from "@/lib/sphincterChart";
 import { historyCategories } from "@/lib/historyCategories";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/useAuth";
+import { useProfileIdentity } from "@/hooks/useRole";
+import { isParentProfile } from "@/lib/parentAccess";
 
 const PERIODS: { key: string; label: string; days: number | null }[] = [
   { key: "7", label: "7 días", days: 7 },
@@ -43,9 +46,12 @@ export function PatientHistoryDialog({
   onClose: () => void;
 }) {
   const logs = useAllLogs(true);
+  const { user } = useAuth();
+  const { role, relation } = useProfileIdentity(user?.id);
+  const parent = isParentProfile(role, relation);
   const { therapistMode } = useAppMode();
   const behaviorOnly = therapistMode || schoolMode;
-  const { kinds: KINDS, combinedKinds } = historyCategories(behaviorOnly);
+  const { kinds: KINDS, combinedKinds } = historyCategories(behaviorOnly, parent);
   const [combined, setCombined] = useState(false);
   const [period, setPeriod] = useState("30");
   const [from, setFrom] = useState("");
@@ -77,6 +83,7 @@ export function PatientHistoryDialog({
 
   const rows = (logs.data ?? []).filter((e) => {
     if (e.patientId !== patientId) return false;
+    if (e.kind === "MEDICATION" && !parent) return false;
     if (behaviorOnly && e.kind !== "ABC") return false;
     if (!matches(e)) return false;
     if (custom) {

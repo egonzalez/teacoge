@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
+import { isParentProfile } from "@/lib/parentAccess";
 
 export function useIsAdmin(userId: string | undefined) {
   const query = useQuery({
@@ -48,7 +49,7 @@ function useProfile(userId: string | undefined) {
 
 export function useIsGuardian(userId: string | undefined) {
   const query = useProfile(userId);
-  return { isGuardian: query.data?.role === "FAMILY", loading: query.isLoading };
+  return { isGuardian: isParentProfile(query.data?.role, query.data?.relation), loading: query.isLoading };
 }
 
 /** Rol y vínculo (Madre, Padre, Especialista, Educador/a). */

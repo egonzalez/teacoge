@@ -81,7 +81,7 @@ function LogsPage() {
     <AppShell requestedPatientId={requestedPatientId}>
       {({ patient, patients, logs, loading, selectPatient, canWrite, familyFilter, familyPatients, onFamilyChange }) => {
         const entries = (logs?.entries ?? []).filter((entry) => !schoolMode || entry.kind === "ABC");
-        const KINDS = patientKinds(patient, { isFamily: role === "FAMILY", isTherapist: schoolMode });
+        const KINDS = patientKinds(patient, { isFamily: isGuardian, isTherapist: schoolMode });
         const visiblePatients =
           familyFilter === "all" || !familyPatients
             ? patients
@@ -105,7 +105,7 @@ function LogsPage() {
               <button
                 type="button"
                 onClick={() => setEditingPatient(true)}
-                aria-label={`Editar ${patient.first_name}`}
+                aria-label={`${isGuardian && canWrite ? "Editar" : "Ver ficha de"} ${patient.first_name}`}
                 className="shrink-0 rounded-md ring-0 transition hover:ring-2 hover:ring-coral"
               >
                 <PatientAvatar

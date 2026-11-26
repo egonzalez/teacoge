@@ -1010,6 +1010,7 @@ export type Database = {
         Args: { p_proof_hash: string; p_token: string }
         Returns: boolean
       }
+      is_parent_profile: { Args: never; Returns: boolean }
       is_therapist_profile: { Args: never; Returns: boolean }
       verify_invitation_code: {
         Args: {

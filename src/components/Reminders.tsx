@@ -7,6 +7,9 @@ import { ModalPortal } from "@/components/ModalPortal";
 import { ReminderCalendarButton } from "@/components/ReminderCalendarButton";
 import { Time24Input } from "@/components/SpanishDateTimeInput";
 import { useMedicationPlan } from "@/hooks/useMedicationPlan";
+import { useAuth } from "@/hooks/useAuth";
+import { useProfileIdentity } from "@/hooks/useRole";
+import { isParentProfile } from "@/lib/parentAccess";
 import { useReminders } from "@/hooks/useReminders";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -42,6 +45,9 @@ export function RemindersDialog({
   onClose: () => void;
 }) {
   const qc = useQueryClient();
+  const { user } = useAuth();
+  const { role, relation } = useProfileIdentity(user?.id);
+  const parent = isParentProfile(role, relation);
   const reminders = useReminders(patientId);
   const plan = useMedicationPlan(patientId);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -106,6 +112,7 @@ export function RemindersDialog({
   };
 
   const fromPlan = async () => {
+    if (!parent) return;
     const times = (plan.data ?? []).filter((p) => /^\d{1,2}:\d{2}/.test(p.schedule_time ?? ""));
     if (!times.length) {
       toast.error("No hay medicación con hora en la pauta");
@@ -244,7 +251,7 @@ export function RemindersDialog({
                 <Plus className="size-4" />
                 Nuevo recordatorio
               </button>
-              <button
+              {parent && <button
                 type="button"
                 onClick={() => void fromPlan()}
                 disabled={saving}
@@ -252,7 +259,7 @@ export function RemindersDialog({
               >
                 {saving ? <Loader2 className="size-4 animate-spin" /> : null}
                 Crear desde la medicación
-              </button>
+              </button>}
             </div>
           )}
 
@@ -268,7 +275,7 @@ export function RemindersDialog({
                     onChange={(e) => setDraft({ ...draft, kind: e.target.value, title: "" })}
                     className="rounded-2xl bg-cream px-3 py-2.5 text-[15px] font-semibold outline-none"
                   >
-                    {Object.entries(REMINDER_KIND).map(([v, label]) => (
+                    {Object.entries(REMINDER_KIND).filter(([v]) => parent || v !== "MEDICATION").map(([v, label]) => (
                       <option key={v} value={v}>
                         {label}
                       </option>

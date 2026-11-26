@@ -27,6 +27,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { listPendingInvites } from "@/lib/access.functions";
 import { FamilySearch } from "@/components/FamilySearch";
 import { useIsAdmin, useProfileIdentity } from "@/hooks/useRole";
+import { useAuth } from "@/hooks/useAuth";
+import { canEditPatientProfile, isParentProfile } from "@/lib/parentAccess";
 import type { Patient } from "@/hooks/usePatientData";
 import {
   BEHAVIORS,
@@ -70,7 +72,8 @@ export function PatientsDialog({
   const busyChild = Boolean(editing || sharing || meds || history);
 
   const { canOpenAdminPanel } = useIsAdmin(currentUserId ?? undefined);
-  const { role } = useProfileIdentity(currentUserId ?? undefined);
+  const { role, relation } = useProfileIdentity(currentUserId ?? undefined);
+  const parent = isParentProfile(role, relation);
   const showFamilyFilter = canOpenAdminPanel;
 
   const [familyFilter, setFamilyFilter] = useState("all");
@@ -151,7 +154,7 @@ export function PatientsDialog({
               {visiblePatients.map((p) => {
                 const on = p.id === selectedId;
                 const owner = p.created_by === currentUserId;
-                const canEdit = role !== "THERAPIST" && canWriteFor(p);
+                const canEdit = canEditPatientProfile(role, relation, canWriteFor(p));
                 const areas = parseSensory(p.sensory_difficulties);
                 const behaviors = parseBehaviors(p.behaviors);
                 return (
@@ -211,7 +214,7 @@ export function PatientsDialog({
                     )}
 
                     <div className="mt-2 grid grid-cols-2 gap-1.5">
-                      {role !== "THERAPIST" && (
+                      {parent && (
                         <button
                           type="button"
                           onClick={() => setMeds(p)}
@@ -292,7 +295,7 @@ export function PatientsDialog({
         <PatientForm
           patient={editing === "new" ? null : editing}
           canDelete={editing !== "new" && (editing.created_by === currentUserId || canManage)}
-              readOnly={editing !== "new" && (role === "THERAPIST" || !canWriteFor(editing))}
+          readOnly={!parent || (editing !== "new" && !canWriteFor(editing))}
           lockIdentity={editing !== "new" && !canManage}
           onClose={() => setEditing(null)}
           onSelect={onSelect}
@@ -307,7 +310,7 @@ export function PatientsDialog({
         />
       )}
 
-      {meds && (
+      {meds && parent && (
         <MedicationPlanDialog
           patientId={meds.id}
           patientName={meds.first_name}
@@ -331,7 +334,7 @@ export function PatientsDialog({
 export function PatientForm({
   patient,
   canDelete,
-  readOnly = false,
+  readOnly: readOnlyProp = false,
   lockIdentity = false,
   onClose,
   onSelect,
@@ -343,6 +346,9 @@ export function PatientForm({
   onClose: () => void;
   onSelect: (id: string) => void;
 }) {
+  const { user } = useAuth();
+  const { role, relation } = useProfileIdentity(user?.id);
+  const readOnly = readOnlyProp || !isParentProfile(role, relation);
   const parts = (patient?.first_name ?? "").trim().split(/\s+/);
   const [name, setName] = useState(parts[0] ?? "");
   const [surname, setSurname] = useState(parts.slice(1).join(" "));
@@ -407,6 +413,7 @@ export function PatientForm({
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (readOnly) return;
     if (!name.trim() || !surname.trim()) return;
     setBusy(true);
     const fullName = `${name.trim()} ${surname.trim()}`;
@@ -483,7 +490,7 @@ export function PatientForm({
   };
 
   const remove = async () => {
-    if (!patient) return;
+    if (!patient || readOnly) return;
     setBusy(true);
     const { error } = await supabase.from("patients").delete().eq("id", patient.id);
     setBusy(false);

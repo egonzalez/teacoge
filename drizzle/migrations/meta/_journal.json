@@ -120,6 +120,13 @@
       "when": 1795625980918,
       "tag": "0016_reminder_duration_repeat",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1795735240362,
+      "tag": "0017_parent_only_patient_profile_and_medication",
+      "breakpoints": true
     }
   ]
 }

@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { isParentProfile } from "@/lib/parentAccess";
 
 const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 const STT_GATEWAY = "https://ai.gateway.lovable.dev/v1/audio/transcriptions";
@@ -191,7 +192,7 @@ export const processVoice = createServerFn({ method: "POST" })
       .parse(data),
   )
   .handler(async ({ data, context }) => {
-    const { data: profile, error: profileError } = await context.supabase.from("profiles").select("role").eq("id", context.userId).maybeSingle();
+    const { data: profile, error: profileError } = await context.supabase.from("profiles").select("role, relation").eq("id", context.userId).maybeSingle();
     if (profileError) throw new Error(profileError.message);
     const behaviorOnly = data.schoolMode || profile?.role === "THERAPIST";
     const names = data.patients.map((p) => p.name).filter(Boolean);
@@ -216,7 +217,7 @@ export const processVoice = createServerFn({ method: "POST" })
     }
 
     const arr = (key: string) =>
-      behaviorOnly && key !== "abc_events" ? [] : (Array.isArray(parsed[key]) ? (parsed[key] as Record<string, unknown>[]) : []).slice(0, 5);
+      (behaviorOnly && key !== "abc_events") || (key === "medication_logs" && !isParentProfile(profile?.role, profile?.relation)) ? [] : (Array.isArray(parsed[key]) ? (parsed[key] as Record<string, unknown>[]) : []).slice(0, 5);
 
     const supabase = context.supabase;
     const spoken = text(parsed["person"]);

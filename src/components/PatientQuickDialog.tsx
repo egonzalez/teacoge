@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/button";
 
 import type { Patient } from "@/hooks/usePatientData";
 import { useProfileIdentity } from "@/hooks/useRole";
+import { canEditPatientProfile, isParentProfile } from "@/lib/parentAccess";
 
 export function PatientQuickDialog({
   patient,
@@ -54,7 +55,9 @@ export function PatientQuickDialog({
   const [sharing, setSharing] = useState(false);
   const [alerts, setAlerts] = useState(false);
   const [support, setSupport] = useState<SupportTab | null>(null);
-  const { role } = useProfileIdentity(currentUserId ?? undefined);
+  const { role, relation } = useProfileIdentity(currentUserId ?? undefined);
+  const parent = isParentProfile(role, relation);
+  const canEdit = canEditPatientProfile(role, relation, canWrite);
   const therapist = role === "THERAPIST";
   // Quien creó a la persona y los administradores pueden dar accesos.
   const owner = patient.created_by === currentUserId || isAdmin;
@@ -95,10 +98,10 @@ export function PatientQuickDialog({
                 onClick={() => setEditing(true)}
                 className="flex items-center justify-center gap-1.5 rounded-xl bg-cream px-2 py-2.5 text-[13px] font-bold"
               >
-                {canWrite && !therapist ? <Pencil className="size-3.5" /> : <Eye className="size-3.5" />}
-                {canWrite && !therapist ? "Editar" : "Ver ficha"}
+                {canEdit ? <Pencil className="size-3.5" /> : <Eye className="size-3.5" />}
+                {canEdit ? "Editar" : "Ver ficha"}
               </button>
-              {!therapist && !schoolMode && (
+              {parent && !schoolMode && (
                 <button
                   type="button"
                   onClick={() => setMeds(true)}
@@ -158,14 +161,14 @@ export function PatientQuickDialog({
         <PatientForm
           patient={patient}
           canDelete={false}
-          readOnly={!canWrite || therapist}
+          readOnly={!canEdit}
           lockIdentity={!canManage}
           onClose={() => setEditing(false)}
           onSelect={onSelect}
         />
       )}
 
-      {meds && (
+      {meds && parent && (
         <MedicationPlanDialog
           patientId={patient.id}
           patientName={patient.first_name}

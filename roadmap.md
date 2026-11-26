@@ -1,6 +1,7 @@
 # Tareas
 
 ## Solicitud actual
+- [ ] Restringir la edición de la ficha del niño y la lectura de medicación a Padre/Madre; comprobar pantallas y permisos.
 - [x] Dejar solo Agua, Descansar y Baño en el tablero de Julia, sin modificar historias ni secuencias.
 - [x] Añadir búsqueda de ARASAAC para incorporar nuevos pictogramas al tablero; búsqueda, guardado y reapertura comprobados en móvil.
 - [x] Añadir temporizador, historias sociales, secuencias y pictogramas a las fichas de la persona.

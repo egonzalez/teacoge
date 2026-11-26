@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { exportMedicationPlan, type ExportFormat } from "@/lib/export";
 import { existingMedicationNames } from "@/lib/medicationNames";
 import { buildPlanTable } from "@/lib/medicationPlanRows";
+import { isParentProfile } from "@/lib/parentAccess";
 
 const SLOTS = ["Mañana", "Mediodía", "Tarde", "Media tarde", "Noche"];
 const ROUTES = ["Oral (por boca)", "Sublingual", "Jarabe / gotas orales", "Tópica (en la piel)", "Inhalada", "Nasal", "Ocular", "Ótica", "Rectal", "Inyectable", "Parche"];
@@ -46,7 +47,8 @@ export function MedicationPlanDialog({
   const { user } = useAuth();
   const identity = useProfileIdentity(user?.id);
   // Solo Padre o Madre pueden añadir, cambiar o borrar medicación.
-  const canManage = canManageProp && identity.role === "FAMILY" && ["MOTHER", "FATHER"].includes(identity.relation ?? "");
+  const parent = isParentProfile(identity.role, identity.relation);
+  const canManage = canManageProp && parent;
   const [editing, setEditing] = useState<PlanRow | "new" | null>(null);
   const rows = plan.data ?? [];
   const { medicines, entries } = buildPlanTable(rows);
@@ -69,6 +71,8 @@ export function MedicationPlanDialog({
     setExporting(null);
   };
 
+
+  if (!parent) return null;
 
   return (
     <>

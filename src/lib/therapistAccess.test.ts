@@ -20,12 +20,15 @@ describe("categorías por perfil", () => {
     expect(patientKinds({ sex: "FEMALE", enabled_kinds: [] })).toEqual([]);
   });
   it("usa las fichas predeterminadas si no existe selección guardada", () => {
-    expect(patientKinds({ sex: "MALE", enabled_kinds: null })).toEqual(["ABC", "SLEEP", "MEAL", "SPHINCTER", "MEDICATION", "ILLNESS"]);
+    expect(patientKinds({ sex: "MALE", enabled_kinds: null }, { isFamily: true })).toEqual(["ABC", "SLEEP", "MEAL", "SPHINCTER", "MEDICATION", "ILLNESS"]);
   });
   it("quita Salud para Familia sin recuperar otras fichas desmarcadas", () => {
     expect(patientKinds({ sex: "MALE", enabled_kinds: ["ABC", "HEALTH"] }, { isFamily: true })).toEqual(["ABC"]);
   });
   it("Terapeuta sigue limitado a Conducta incluso con otras fichas y Salud", () => {
     expect(patientKinds({ sex: "FEMALE", enabled_kinds: ["PERIOD", "ILLNESS"] }, { isFamily: true, isTherapist: true })).toEqual(["ABC"]);
+  });
+  it("oculta Medicación a los perfiles que no son Padre/Madre aunque esté seleccionada", () => {
+    expect(patientKinds({ sex: "FEMALE", enabled_kinds: ["ABC", "MEDICATION", "ILLNESS"] }, { isFamily: false })).toEqual(["ABC", "ILLNESS"]);
   });
 });

@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { buildTimeline, type TimelineEntry } from "@/lib/logs";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfileIdentity } from "@/hooks/useRole";
+import { isParentProfile } from "@/lib/parentAccess";
 
 export type HistoryEntry = TimelineEntry & { patientId: string };
 
@@ -23,13 +24,14 @@ type Row = Record<string, unknown>;
 
 export function useAllLogs(enabled: boolean) {
   const { user } = useAuth();
-  const { role, loading: roleLoading } = useProfileIdentity(user?.id);
+  const { role, relation, loading: roleLoading } = useProfileIdentity(user?.id);
+  const parent = isParentProfile(role, relation);
   return useQuery({
-    queryKey: ["history", role],
+    queryKey: ["history", user?.id, role, relation],
     enabled: enabled && !roleLoading,
     queryFn: async (): Promise<HistoryEntry[]> => {
       const results = await Promise.all(
-        TABLES.map((t) => role === "THERAPIST" && t !== "abc_events" ? Promise.resolve({ data: [], error: null }) : supabase.from(t).select("*").limit(2000)),
+        TABLES.map((t) => (role === "THERAPIST" && t !== "abc_events") || (t === "medication_logs" && !parent) ? Promise.resolve({ data: [], error: null }) : supabase.from(t).select("*").limit(2000)),
       );
       for (const res of results) if (res.error) throw new Error(res.error.message);
 

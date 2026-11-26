@@ -155,6 +155,7 @@ export function patientKinds(
   if (opts?.isTherapist) return ["ABC"];
   const saved = patient?.enabled_kinds;
   return ALL_KINDS.filter((kind) => {
+    if (kind === "MEDICATION" && opts?.isFamily !== true) return false;
     if (kind === "PERIOD" && patient?.sex !== "FEMALE") return false;
     return saved == null || saved.includes(kind);
   });
