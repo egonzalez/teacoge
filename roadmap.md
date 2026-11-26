@@ -1,6 +1,8 @@
 # Tareas
 
 ## Solicitud actual
+- [x] Crear guía PDF de 15 páginas con pictograma de niño, Lucas Martín (15/04/2018), sin modo administrador y con beneficios; todas las páginas revisadas.
+- [x] Actualizar y comprobar el EULA con Eulogio Gonzalez como titular de los derechos originales; preservar licencias de terceros.
 - [x] Separar las curvas de cada episodio menstrual y enfermedad en gráficas dedicadas, conjunta e informes; Historial real y 17 pruebas comprobados.
 - [x] Restringir la edición de la ficha y la medicación a Padre/Madre en pantallas y permisos; 36 pruebas y pantalla de Padre comprobadas.
 - [ ] Comprobar el bloqueo con sesión de otro perfil (cuenta temporal no autorizada; la conexión de pruebas no permite asumir el rol autenticado).

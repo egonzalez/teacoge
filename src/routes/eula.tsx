@@ -72,6 +72,10 @@ const sections = [
     title: "12. Cambios y baja",
     body: "Estas condiciones pueden actualizarse; los cambios relevantes se avisarán en la aplicación. Puedes solicitar la eliminación de tu cuenta y de tus datos en cualquier momento.",
   },
+  {
+    title: "13. Titularidad y derechos de autor",
+    body: "Eulogio Gonzalez es el titular de los derechos de autor sobre los elementos originales de TEAcoge, incluidos su código, diseño y contenidos propios. © 2026 Eulogio Gonzalez. Todos los derechos reservados. La licencia de uso no transmite la propiedad intelectual de la aplicación. Los componentes, imágenes y pictogramas de terceros conservan sus respectivas licencias y atribuciones; en particular, los pictogramas de ARASAAC pertenecen al Gobierno de Aragón, con autoría de Sergio Palao y licencia CC BY-NC-SA. Esta titularidad no implica derechos de propiedad sobre los datos, fotografías o contenidos aportados por las personas usuarias.",
+  },
 ];
 
 function EulaPage() {
@@ -87,10 +91,13 @@ function EulaPage() {
 
       <h1 className="mt-5 text-3xl leading-tight">Condiciones de uso</h1>
       <p className="mt-2 text-[14px] text-ink-soft">
-        Última actualización: septiembre de 2026. Léelas antes de registrar datos de otras personas.
+        Última actualización: 26 de noviembre de 2026. Léelas antes de registrar datos de otras personas.
       </p>
       <p className="mt-1 text-[13px] text-ink-soft">
         TEAcoge · teacoge.org
+      </p>
+      <p className="mt-1 text-[13px] text-ink-soft">
+        © 2026 Eulogio Gonzalez. Todos los derechos reservados sobre los elementos originales de TEAcoge.
       </p>
 
       <div className="mt-5 grid gap-3">
