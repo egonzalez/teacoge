@@ -19,7 +19,7 @@
 - Timer setup and fullscreen share TimerDisplay and one countdown state so the selected circle or five-second cells keep progressing consistently; closing the opaque fullscreen dialog pauses without resetting.
 - Visual support pages and patient-sheet dialogs reuse VisualSupports with explicit patient IDs and write permissions so their saved supports and timer behavior stay identical.
 - PictogramBoard is shared by the visual-supports section and the existing pictogram URL so both preserve the same patient selection and editing behavior.
-- PictogramBoard displays saved patient rows and adds ARASAAC search results by numeric ID; playback resolves uncatalogued IDs through PictogramImage so arbitrary selections retain their actual image.
+- PictogramBoard displays saved patient rows, using defaultPictograms only after a successful empty read without writing defaults to storage; ARASAAC additions and playback use numeric IDs through PictogramImage so saved selections stay authoritative.
 - Person selection from the user menu navigates to the home route with a validated patient search parameter; AppShell resolves it only against accessible patients so selection survives route changes without opening an unrelated person.
 - Dated reminders reuse the existing reminders store and browser alarm loop; a scheduled date makes an alert one-time while null dates preserve existing recurring medication reminders. Closed-app push delivery is not implemented.
 - Therapist category access is enforced by restrictive database policies and authenticated voice role checks; log caches are role-keyed and therapist mode filters exports so hidden records cannot be reused from earlier views.

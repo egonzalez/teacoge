@@ -8,6 +8,7 @@ import { PictogramImage, uploadPictogramImage } from "@/components/PictogramImag
 import { ModalPortal } from "@/components/ModalPortal";
 import { supabase } from "@/integrations/supabase/client";
 import { speakPictogram } from "@/lib/pictogramSpeech";
+import { defaultPictograms } from "@/lib/defaultPictograms";
 
 type Row = { id: string; label: string; phrase: string; arasaac_id: number | null; image_path: string | null; position: number };
 
@@ -278,6 +279,15 @@ export function PictogramBoard({
       )}
 
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+        {defaultPictograms(rows.length, chosen.isSuccess).map((item) => (
+          <Button key={item.arasaac_id} variant="ghost"
+            aria-label={`Escuchar ${item.label}`}
+            onClick={() => speakPictogram(item.phrase)}
+            className="card-note flex h-auto flex-col gap-1 whitespace-normal p-2 active:scale-95 transition-transform">
+            <PictogramImage arasaacId={item.arasaac_id} className="h-20 w-24 object-contain" />
+            <span className="text-[13px] font-bold leading-tight">{item.label}</span>
+          </Button>
+        ))}
         {rows.filter((row) => !row.image_path && row.arasaac_id !== null).map((row) => {
           const aid = row.arasaac_id;
           return (
