@@ -1,6 +1,7 @@
 # Tareas
 
 ## Solicitud actual
+- [x] Separar las curvas de cada episodio menstrual y enfermedad en gráficas dedicadas, conjunta e informes; Historial real y 17 pruebas comprobados.
 - [x] Restringir la edición de la ficha y la medicación a Padre/Madre en pantallas y permisos; 36 pruebas y pantalla de Padre comprobadas.
 - [ ] Comprobar el bloqueo con sesión de otro perfil (cuenta temporal no autorizada; la conexión de pruebas no permite asumir el rol autenticado).
 - [x] Dejar solo Agua, Descansar y Baño en el tablero de Julia, sin modificar historias ni secuencias.

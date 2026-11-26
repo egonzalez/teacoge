@@ -17,7 +17,7 @@ import {
 
 import { KIND_LABEL, periodCycles, type LogKind, type TimelineEntry } from "@/lib/logs";
 import { behaviorChartSeries } from "@/lib/behaviorChart";
-import { clinicalSeries, illnessChartEpisodes } from "@/lib/clinicalCharts";
+import { clinicalSeries, illnessChartEpisodes, periodChartEpisodes } from "@/lib/clinicalCharts";
 import { ClinicalChart, ClinicalDot, ClinicalSingleFill, IllnessDateMarkers } from "@/components/ClinicalChart";
 import { SPHINCTER_CHART_SERIES, sphincterChartKey, sphincterChartSeries, type SphincterChartKey, type SphincterChartPoint } from "@/lib/sphincterChart";
 
@@ -510,6 +510,7 @@ export function CombinedChart({ kinds, entries, onSelectDay }: { kinds: LogKind[
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   const illnessEpisodes = kinds.includes("ILLNESS") ? illnessChartEpisodes(entries) : [];
+  const periodEpisodes = kinds.includes("PERIOD") ? periodChartEpisodes(entries) : [];
   const byDay = new Map<string, CombinedPoint>();
   const get = (day: string) => {
     const p = byDay.get(day) ?? { day, label: dayLabel(day) };
@@ -544,6 +545,9 @@ export function CombinedChart({ kinds, entries, onSelectDay }: { kinds: LogKind[
     if (episode.end) get(episode.end);
     for (const point of episode.points) Object.assign(get(point.day), { [episode.key]: point.level });
   }
+  for (const episode of periodEpisodes) {
+    for (const point of episode.points) Object.assign(get(point.day), { [episode.key]: point.level });
+  }
   const sortedDays = [...byDay.keys()].sort();
   const lastDay = sortedDays[sortedDays.length - 1] ?? "";
   const spans = combinedSpans(entries.filter((e) => kinds.includes(e.kind)), lastDay);
@@ -576,8 +580,8 @@ export function CombinedChart({ kinds, entries, onSelectDay }: { kinds: LogKind[
               {kinds.includes("ILLNESS") && <YAxis yAxisId="fever" orientation="right" domain={feverValues.length ? [Math.min(...feverValues) - 0.5, Math.max(...feverValues) + 0.5] : [36, 37]} tick={{ fontSize: 10 }} unit=" ºC" width={54} />}
               <Tooltip content={<CombinedTooltip />} cursor={{ fill: "currentColor", opacity: 0.05 }} />
               <Legend wrapperStyle={{ fontSize: 12, paddingTop: illnessEpisodes.length ? 52 : 0 }} iconType="circle" formatter={(value: string) => <span className="text-ink">{value}</span>} />
-              {illnessEpisodes.filter((episode) => episode.points.length > 0).map((episode) => <Area key={episode.key} type="monotone" fill="var(--color-illness-fill)" fillOpacity={0.3} baseValue="dataMin" dataKey={episode.key} yAxisId="fever" name={`${episode.name}: fiebre (ºC)`} stroke="var(--color-sky)" strokeWidth={3} isAnimationActive={false} dot={<ClinicalDot color="var(--color-sky)" />} />)}
-              {illnessEpisodes.flatMap((episode) => episode.points.map((point) => <Customized key={`${episode.key}-${point.day}`} component={<ClinicalSingleFill day={dayLabel(point.day)} level={point.level} color="var(--color-illness-fill)" axisId="fever" />} />))}
+              {illnessEpisodes.filter((episode) => episode.points.length > 0).map((episode) => <Area key={episode.key} type="monotone" fill="var(--color-illness-fill)" fillOpacity={0.3} baseValue="dataMin" dataKey={episode.key} yAxisId="fever" name={`${episode.name}: fiebre (ºC)`} stroke="var(--color-sky)" strokeWidth={3} connectNulls isAnimationActive={false} dot={(p: { cx?: number; cy?: number; payload?: CombinedPoint }) => <ClinicalDot cx={p.cx} cy={p.cy} payload={episode.points.find((point) => point.day === p.payload?.day)} color="var(--color-sky)" />} />)}
+              {illnessEpisodes.filter((episode) => episode.points.length === 1).flatMap((episode) => episode.points.map((point) => <Customized key={`${episode.key}-${point.day}`} component={<ClinicalSingleFill day={dayLabel(point.day)} level={point.level} color="var(--color-illness-fill)" axisId="fever" />} />))}
               {illnessEpisodes.length > 0 && <Customized component={<IllnessDateMarkers entries={entries} label={dayLabel} />} />}
               {kinds.includes("SPHINCTER") && SPHINCTER_CHART_SERIES.map((series) => (
                 <Bar key={series.key} dataKey={series.key} name={series.name} fill={series.color} fillOpacity={series.opacity} stroke={series.color} radius={[6, 6, 0, 0]} />
@@ -586,9 +590,8 @@ export function CombinedChart({ kinds, entries, onSelectDay }: { kinds: LogKind[
               {kinds.includes("ABC") && (
                 <Line yAxisId="abc" type="monotone" dataKey="ABC_LEVEL" name="Conducta: suma de niveles" stroke="var(--color-behavior-level)" strokeWidth={3} connectNulls dot={{ r: 5, fill: "var(--color-behavior-level)", stroke: "white", strokeWidth: 2 }} />
               )}
-              {kinds.includes("PERIOD") && (
-                <Area type="monotone" fill="var(--color-period-fill)" fillOpacity={0.3} baseValue={0} dataKey="PERIOD" name="Menstruación (sangrado 1-3)" stroke="var(--color-period-flow)" strokeWidth={3} connectNulls isAnimationActive={false} dot={(p: { cx?: number; cy?: number; payload?: CombinedPoint }) => <ClinicalDot cx={p.cx} cy={p.cy} color="var(--color-period-flow)" payload={p.payload?.PERIOD == null ? undefined : { day: p.payload.day, level: p.payload.PERIOD, start: p.payload.periodStart ?? false, end: p.payload.periodEnd ?? false }} />} />
-              )}
+              {periodEpisodes.map((episode, index) => <Area key={episode.key} type="monotone" fill="var(--color-period-fill)" fillOpacity={0.3} baseValue={0} dataKey={episode.key} name="Menstruación (sangrado 1-3)" legendType={index === 0 ? "circle" : "none"} stroke="var(--color-period-flow)" strokeWidth={3} connectNulls isAnimationActive={false} dot={(p: { cx?: number; cy?: number; payload?: CombinedPoint }) => <ClinicalDot cx={p.cx} cy={p.cy} color="var(--color-period-flow)" payload={episode.points.find((point) => point.day === p.payload?.day)} />} />)}
+              {periodEpisodes.filter((episode) => episode.points.length === 1).flatMap((episode) => episode.points.map((point) => <Customized key={`${episode.key}-${point.day}`} component={<ClinicalSingleFill day={dayLabel(point.day)} level={point.level} color="var(--color-period-fill)" />} />))}
             </ComposedChart>
           </ResponsiveContainer>
         )}

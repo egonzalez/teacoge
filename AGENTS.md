@@ -25,7 +25,7 @@
 - Therapist category access is enforced by restrictive database policies and authenticated voice role checks; log caches are role-keyed and therapist mode filters exports so hidden records cannot be reused from earlier views.
 - The combined chart and the calendar (behavior intensity plus period, illness and sphincter marks) share chartViews data helpers; the PDF draws the same views in pdfCharts so app and reports stay consistent.
 
-- Dedicated clinical charts and PDF/app combined charts share clinicalSeries for measured daily fever maxima and bleeding; periodEpisodes supplies all episode bounds so no temperatures are inferred.
+- Dedicated and combined app/PDF curves use periodChartEpisodes and illnessChartEpisodes for independent paths; clinicalSeries supplies daily maxima and periodEpisodes table bounds, so no curves join distinct episodes or infer temperatures.
 - Illness charts share illnessChartEpisodes for independent curves and a separate I/F date lane in app/PDF; dates without readings must remain visible without implying a temperature.
 - Illness daily phases group chronologically by normalized illness name in illnessChartEpisodes; nullable phases preserve legacy episode dates and only actual daily readings enter the curve.
 - PDF clinical fills and strokes reuse the same cubic path in the vector renderer so the shading follows the measured curve exactly.

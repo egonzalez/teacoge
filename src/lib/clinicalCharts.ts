@@ -2,6 +2,33 @@ import type { TimelineEntry } from "./logs";
 
 const FLOW: Record<string, number> = { LIGHT: 1, MEDIUM: 2, HEAVY: 3 };
 export type ClinicalPoint = { day: string; level: number; start: boolean; end: boolean };
+/** Independent menstrual paths; END closes a path and START always opens a new one. */
+export function periodChartEpisodes(entries: TimelineEntry[]) {
+  type Episode = { key: string; start: string; end: string | null; name: string; points: ClinicalPoint[] };
+  const episodes: Episode[] = [];
+  let current: Episode | null = null;
+  for (const entry of entries.filter((e) => e.kind === "PERIOD" && e.at).sort((a, b) => a.at.localeCompare(b.at))) {
+    const day = entry.at.slice(0, 10);
+    if (!current || entry.row["phase"] === "START") {
+      current = { key: `period${episodes.length}`, start: day, end: null, name: "Menstruación", points: [] };
+      episodes.push(current);
+    }
+    const point = clinicalSeries([entry], "PERIOD")[0];
+    if (point) {
+      const previous = current.points.find((p) => p.day === day);
+      if (previous) {
+        previous.level = Math.max(previous.level, point.level);
+        previous.start ||= point.start;
+        previous.end ||= point.end;
+      } else current.points.push(point);
+    }
+    if (entry.row["phase"] === "END") {
+      current.end = day;
+      current = null;
+    }
+  }
+  return episodes;
+}
 /** Episode dates are independent of temperature measurements. Never extend a fever to the end date. */
 export function illnessChartEpisodes(entries: TimelineEntry[]) {
   type Episode = { key: string; start: string; end: string | null; name: string; points: ClinicalPoint[] };

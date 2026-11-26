@@ -1,4 +1,4 @@
-import { clinicalSeries, illnessChartEpisodes } from "./clinicalCharts";
+import { clinicalSeries, illnessChartEpisodes, periodChartEpisodes } from "./clinicalCharts";
 import { GState } from "jspdf";
 import type { TimelineEntry } from "./logs";
 import { behaviorChartSeries } from "./behaviorChart";
@@ -242,9 +242,9 @@ function combined(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
   const feverY = (v: number) => top + h - (v - feverMin) / (feverMax - feverMin) * h;
   const slot = pw / days.length;
   const cx = (i: number) => px + i * slot + slot / 2;
-  const periodPoints = days.map((d, i): [number, number] | null => { const v = period.get(d); return v === undefined ? null : [cx(i), top + h - v / leftTop * h]; });
+  const periodPoints = periodChartEpisodes(entries).map((episode) => episode.points.filter((p) => days.includes(p.day)).map((p): [number, number] => [cx(days.indexOf(p.day)), top + h - p.level / leftTop * h]));
   const illnessPoints = episodes.map((e) => e.points.filter((p) => days.includes(p.day)).map((p): [number, number] => [cx(days.indexOf(p.day)), feverY(p.level)]));
-  polyline(doc, periodPoints, C.flow, 1.6, undefined, "none", true, top + h, C.flowFill);
+  for (const points of periodPoints) polyline(doc, points, C.flow, 1.6, undefined, "none", true, top + h, C.flowFill);
   for (const points of illnessPoints) polyline(doc, points, C.sky, 1.8, undefined, "none", true, top + h, C.illnessFill);
   grid(doc, px, top, pw, h, leftTop);
   doc.setFontSize(6.5);
@@ -266,7 +266,7 @@ function combined(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
   });
   polyline(doc, days.map((d, i) => (abc.get(d) ? [cx(i), top + h - ((abc.get(d)?.count ?? 0) / rightMax) * h] : null)), C.count, 1.4, [4, 2.5], "ring");
   polyline(doc, days.map((d, i) => (abc.get(d) ? [cx(i), top + h - ((abc.get(d)?.total ?? 0) / rightMax) * h] : null)), C.level, 1.8, undefined, "dot");
-  polyline(doc, periodPoints, C.flow, 1.6, undefined, "square", true);
+  for (const points of periodPoints) polyline(doc, points, C.flow, 1.6, undefined, "square", true);
   for (const points of illnessPoints) polyline(doc, points, C.sky, 1.8, undefined, "square", true);
   for (const kind of ["PERIOD"] as const) {
     for (const p of clinicalSeries(entries, kind)) {
