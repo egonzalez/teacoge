@@ -118,8 +118,8 @@ export function MedicationPlanDialog({
                     <tr className="text-[11px] font-bold text-ink-soft uppercase">
                       <th className="px-1 py-2 text-left">Hora</th>
                       {medicines.map((medicine) => (
-                        <th key={medicine} className="h-28 min-w-12 px-1 py-2 align-bottom sm:h-36 sm:min-w-16">
-                          <span className="mx-auto block max-h-24 overflow-hidden text-[11px] [writing-mode:vertical-rl] rotate-180 text-left font-extrabold text-ink sm:max-h-32 sm:text-[13px]">
+                        <th key={medicine} className="min-w-14 px-1 py-2 align-bottom">
+                          <span className="mx-auto block whitespace-normal text-[10px] leading-tight font-extrabold normal-case text-ink [overflow-wrap:normal] [word-break:keep-all] [hyphens:none] sm:text-[12px]">
                             {medicine}
                           </span>
                         </th>

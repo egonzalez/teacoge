@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { FileText, History as HistoryIcon, Loader2, Pencil, Plus, Repeat, Search } from "lucide-react";
+import { BookOpen, FileText, History as HistoryIcon, ListOrdered, Timer, Loader2, Pencil, Plus, Repeat, Search } from "lucide-react";
 import { toast } from "sonner";
 import { FamilySearch } from "@/components/FamilySearch";
 import { PatientHistoryDialog } from "@/components/PatientHistory";
 import { PatientQuickDialog } from "@/components/PatientQuickDialog";
+import { VisualSupportDialog, type SupportTab } from "@/components/VisualSupports";
 import { exportSummaryPdf } from "@/lib/report";
 
 import { AppShell } from "@/components/AppShell";
@@ -66,6 +67,7 @@ function LogsPage() {
   const [editingPatient, setEditingPatient] = useState(false);
   const [historyKind, setHistoryKind] = useState<LogKind | null>(null);
   const [reporting, setReporting] = useState(false);
+  const [support, setSupport] = useState<SupportTab | null>(null);
 
   if (loading) {
     return (
@@ -245,6 +247,18 @@ function LogsPage() {
                 );
               })}
             </div>
+
+            <h2 className="sr-only">Apoyos visuales</h2>
+            <div className="mt-2 grid grid-cols-3 gap-2">
+              {([["STORY", "Historias sociales", BookOpen], ["SEQUENCE", "Rutinas", ListOrdered], ["TIMER", "Temporizador", Timer]] as const).map(([tab, text, Icon]) => (
+                <button key={tab} type="button" onClick={() => setSupport(tab)} className="card-note flex min-w-0 items-center justify-center gap-1.5 px-2 py-2 text-[13px] font-extrabold leading-tight">
+                  <Icon className="size-4 shrink-0 text-coral" /> <span className="min-w-0 break-words">{text}</span>
+                </button>
+              ))}
+            </div>
+            {support && (
+              <VisualSupportDialog key={`${patient.id}-${support}`} tab={support} patientId={patient.id} patientName={patient.first_name} canWrite={canWrite} onClose={() => setSupport(null)} />
+            )}
 
             {activeKind && (() => {
               const list = filtered

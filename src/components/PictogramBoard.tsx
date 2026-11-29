@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, ImagePlus, Loader2, Pencil, Plus, Save, Search, Trash2, X } from "lucide-react";
+import { Check, ImagePlus, Loader2, Mic, Pencil, Plus, Save, Search, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { PictogramImage, uploadPictogramImage } from "@/components/PictogramImage";
@@ -9,6 +9,7 @@ import { ModalPortal } from "@/components/ModalPortal";
 import { supabase } from "@/integrations/supabase/client";
 import { speakPictogram } from "@/lib/pictogramSpeech";
 import { defaultPictograms } from "@/lib/defaultPictograms";
+import { VoiceDictation } from "@/components/VoiceDictation";
 
 type Row = { id: string; label: string; phrase: string; arasaac_id: number | null; image_path: string | null; position: number };
 
@@ -37,6 +38,9 @@ export function PictogramBoard({
   const [newLabel, setNewLabel] = useState("");
   const [newPhrase, setNewPhrase] = useState("");
   const searchRequest = useRef(0);
+  const [source, setSource] = useState<"ARASAAC" | "OWN" | "VOICE">("ARASAAC");
+  const [ownFile, setOwnFile] = useState<File | null>(null);
+  const [ownPreview, setOwnPreview] = useState<string | null>(null);
 
   const chosen = useQuery({
     queryKey: ["patient-pictograms", patientId],
@@ -59,23 +63,43 @@ export function PictogramBoard({
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
 
-  const uploadOwn = async (file: File) => {
-    if (!canWrite) return;
+  const chooseOwn = (file: File) => {
+    if (ownPreview) URL.revokeObjectURL(ownPreview);
+    setOwnFile(file);
+    setOwnPreview(URL.createObjectURL(file));
+    const label = file.name.replace(/\.[^.]+$/, "").slice(0, 60) || "Imagen propia";
+    setNewLabel(label);
+    setNewPhrase(label);
+  };
+
+  const closeAdd = () => {
+    searchRequest.current++;
+    setSearching(false);
+    setSearchOpen(false);
+    setSelected(null);
+    setOwnFile(null);
+    if (ownPreview) URL.revokeObjectURL(ownPreview);
+    setOwnPreview(null);
+  };
+
+  const uploadOwn = async () => {
+    const file = ownFile;
+    if (!canWrite || !file || !newLabel.trim() || !newPhrase.trim()) return;
     setUploading(true);
     try {
       const path = await uploadPictogramImage(patientId, file);
-      const label = file.name.replace(/\.[^.]+$/, "").slice(0, 60) || "Imagen propia";
       const { error } = await supabase.from("patient_pictograms").insert({
         patient_id: patientId,
-        label,
-        phrase: label,
+        label: newLabel.trim(),
+        phrase: newPhrase.trim(),
         arasaac_id: null,
         image_path: path,
         position: rows.length,
       });
       if (error) throw new Error(error.message);
       await refresh();
-      toast.success("Imagen añadida al tablero");
+      closeAdd();
+      toast.success("Pictograma añadido al tablero");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "No se pudo subir la imagen");
     }
@@ -91,8 +115,8 @@ export function PictogramBoard({
     await refresh();
   };
 
-  const search = async () => {
-    const query = term.trim();
+  const search = async (value = term) => {
+    const query = value.trim();
     if (!query) return;
     const request = ++searchRequest.current;
     setSearching(true);
@@ -130,8 +154,7 @@ export function PictogramBoard({
       return;
     }
     await refresh();
-    setSearchOpen(false);
-    setSelected(null);
+    closeAdd();
     toast.success("Pictograma añadido al tablero");
   };
 
@@ -161,30 +184,6 @@ export function PictogramBoard({
         <div className="min-w-0 flex-1">
           <h2 className="text-xl leading-tight">Pictogramas del tablero</h2>
         </div>
-        {canWrite && (
-          <>
-            <input
-              ref={fileRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) void uploadOwn(f);
-                e.target.value = "";
-              }}
-            />
-            <Button variant="ghost"
-              type="button"
-              onClick={() => fileRef.current?.click()}
-              disabled={uploading}
-              className="flex shrink-0 items-center gap-1.5 rounded-md bg-cream px-3 py-2 text-[13px] font-bold"
-            >
-              {uploading ? <Loader2 className="size-4 animate-spin" /> : <ImagePlus className="size-4" />}
-              Imagen propia
-            </Button>
-          </>
-        )}
         {!embedded && <Link
           to="/"
           aria-label="Cerrar"
@@ -201,8 +200,8 @@ export function PictogramBoard({
       )}
 
       {canWrite && <div className="mt-3 flex flex-wrap gap-2">
-        <Button variant="outline" onClick={() => { setSearchOpen(true); setSelected(null); }}>
-          <Plus className="size-4" /> Añadir de ARASAAC
+        <Button onClick={() => { setSearchOpen(true); setSelected(null); setSource("ARASAAC"); }}>
+          <Plus className="size-4" /> Añadir pictograma
         </Button>
         <Button variant={editing ? "default" : "outline"} aria-pressed={editing} onClick={() => { setEditing((v) => !v); setDrafts({}); }}>
           {editing ? <><Check className="size-4" /> Terminar edición</> : <><Pencil className="size-4" /> Editar</>}
@@ -352,30 +351,50 @@ export function PictogramBoard({
       </div>
       {searchOpen && <ModalPortal>
         <div className="fixed inset-0 z-[160] bg-ink/40">
-          <div className="modal-panel bg-card p-4" role="dialog" aria-modal="true" aria-label="Añadir pictograma de ARASAAC">
+          <div className="modal-panel bg-card p-4" role="dialog" aria-modal="true" aria-label="Añadir pictograma">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-xl">Añadir de ARASAAC</h2>
-              <Button variant="ghost" size="icon" aria-label="Cerrar búsqueda" onClick={() => { searchRequest.current++; setSearching(false); setSearchOpen(false); }}><X className="size-4" /></Button>
+              <h2 className="text-xl">Añadir pictograma</h2>
+              <Button variant="ghost" size="icon" aria-label="Cerrar búsqueda" onClick={closeAdd}><X className="size-4" /></Button>
             </div>
-            <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void search(); }}>
+            <div className="mb-3 grid grid-cols-3 gap-2" role="tablist" aria-label="Origen del pictograma">
+              {([["ARASAAC", "ARASAAC", Search], ["OWN", "Imagen propia", ImagePlus], ["VOICE", "Por voz", Mic]] as const).map(([key, text, Icon]) => (
+                <Button key={key} type="button" role="tab" aria-selected={source === key} variant={source === key ? "default" : "outline"} className="h-auto whitespace-normal py-2"
+                  onClick={() => { setSource(key); setSelected(null); setOwnFile(null); }}>
+                  <Icon className="size-4" /> {text}
+                </Button>
+              ))}
+            </div>
+            {source === "ARASAAC" && <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void search(); }}>
               <input aria-label="Buscar en ARASAAC" value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Buscar pictograma" className="min-w-0 flex-1 rounded-md border border-border bg-background px-3 py-2" />
               <Button type="submit" disabled={searching || !term.trim()}><Search className="size-4" />Buscar</Button>
-            </form>
-            {searching && <Loader2 className="mx-auto my-4 size-6 animate-spin" />}
-            {searched && results.length === 0 && <p className="my-4 text-ink-soft">Sin resultados.</p>}
-            {selected !== null && <form className="my-4 grid gap-2" onSubmit={(e) => { e.preventDefault(); void addArasaac(); }}>
-              <PictogramImage arasaacId={selected} className="mx-auto size-24 object-contain" />
+            </form>}
+            {source === "VOICE" && <div className="grid gap-2">
+              <p className="text-[13px] text-ink-soft">Di el nombre del pictograma, por ejemplo «agua» o «parque».</p>
+              <VoiceDictation label="Decir pictograma" onText={(t) => { setTerm(t); void search(t); }} />
+              {term && <p className="text-[13px]">Buscando: <b>{term}</b></p>}
+            </div>}
+            {source === "OWN" && <div className="grid gap-2">
+              <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) chooseOwn(f); e.target.value = ""; }} />
+              <Button type="button" variant="outline" onClick={() => fileRef.current?.click()}><ImagePlus className="size-4" /> {ownFile ? "Cambiar imagen" : "Elegir imagen"}</Button>
+            </div>}
+            {source !== "OWN" && searching && <Loader2 className="mx-auto my-4 size-6 animate-spin" />}
+            {source !== "OWN" && searched && results.length === 0 && <p className="my-4 text-ink-soft">Sin resultados.</p>}
+            {(source === "OWN" ? ownFile !== null : selected !== null) && <form className="my-4 grid gap-2" onSubmit={(e) => { e.preventDefault(); void (source === "OWN" ? uploadOwn() : addArasaac()); }}>
+              {source === "OWN" ? (ownPreview && <img src={ownPreview} alt="Imagen elegida" className="mx-auto size-24 object-contain" />) : selected !== null && <PictogramImage arasaacId={selected} className="mx-auto size-24 object-contain" />}
               <label className="grid gap-1 text-sm">Nombre<input required value={newLabel} onChange={(e) => setNewLabel(e.target.value)} className="rounded-md border border-border bg-background px-3 py-2" /></label>
               <label className="grid gap-1 text-sm">Frase<input required value={newPhrase} onChange={(e) => setNewPhrase(e.target.value)} className="rounded-md border border-border bg-background px-3 py-2" /></label>
-              <Button type="submit" disabled={busy !== null || !newLabel.trim() || !newPhrase.trim()}>{busy !== null ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}Añadir al tablero</Button>
+              <div className="grid grid-cols-2 gap-2">
+                <Button type="button" variant="outline" onClick={closeAdd}>Cancelar</Button>
+                <Button type="submit" disabled={busy !== null || uploading || !newLabel.trim() || !newPhrase.trim()}>{busy !== null || uploading ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}Añadir al tablero</Button>
+              </div>
             </form>}
-            <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-8">
+            {source !== "OWN" && <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-8">
               {results.map((item) => <Button key={item.id} variant="outline" disabled={byArasaac.has(item.id)} aria-label={`Seleccionar ${item.label} (${item.id})`} aria-pressed={selected === item.id}
                 className={`flex h-auto flex-col gap-1 whitespace-normal p-2 ${selected === item.id ? "ring-2 ring-coral" : ""}`}
                 onClick={() => { setSelected(item.id); setNewLabel(item.label); setNewPhrase(item.label); }}>
                 <PictogramImage arasaacId={item.id} className="h-20 w-full object-contain" /><span className="text-xs">{item.label}</span>
               </Button>)}
-            </div>
+            </div>}
           </div>
         </div>
       </ModalPortal>}

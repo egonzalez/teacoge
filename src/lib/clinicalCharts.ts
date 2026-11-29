@@ -100,3 +100,14 @@ export function episodeFever(entries: TimelineEntry[], start: string, end: strin
     .map((e) => recordedFever(e.row["fever"])).filter((v): v is number => v != null);
   return values.length ? Math.max(...values) : null;
 }
+/** Días entre menstruaciones: ciclo (inicio a inicio) y días sin regla (fin a siguiente inicio). */
+export function periodEpisodeGaps(episodes: { start: string; end: string | null; last: string }[]) {
+  const day = (iso: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 86400000;
+  const rows = episodes.map((e, i) => {
+    const prev = episodes[i - 1];
+    if (!prev) return { start: e.start, cycleDays: null as number | null, gapDays: null as number | null };
+    return { start: e.start, cycleDays: day(e.start) - day(prev.start), gapDays: Math.max(0, day(e.start) - day(prev.end ?? prev.last) - 1) };
+  });
+  const cycles = rows.map((r) => r.cycleDays).filter((v): v is number => v != null);
+  return { rows, averageCycle: cycles.length ? Math.round(cycles.reduce((a, b) => a + b, 0) / cycles.length) : null };
+}

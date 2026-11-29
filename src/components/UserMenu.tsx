@@ -8,7 +8,6 @@ import {
   FileText,
   KeyRound,
   LogOut,
-  School,
   ShieldCheck,
   Users,
   X,
@@ -21,7 +20,6 @@ import { useCanWritePatient, useIsAdmin, useIsGuardian, useProfileIdentity } fro
 import { roleIdentity } from "@/lib/roles";
 import { UserAvatar } from "@/components/UserAvatar";
 import { useTheme } from "@/hooks/useTheme";
-import { useAppMode } from "@/hooks/useAppMode";
 import type { Patient } from "@/hooks/usePatientData";
 import { supabase } from "@/integrations/supabase/client";
 import { useExportTarget } from "@/lib/exportContext";
@@ -47,7 +45,6 @@ export function UserMenu({
   const { isGuardian } = useIsGuardian(currentUserId ?? undefined);
   const [exporting, setExporting] = useState(false);
   useTheme();
-  const { schoolMode, setMode } = useAppMode();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const target = useExportTarget();
@@ -123,15 +120,6 @@ export function UserMenu({
             </div>
 
             <div className="mt-4 grid gap-2">
-              <button
-                onClick={() => setMode(schoolMode ? "complete" : "therapist")}
-                disabled={role === "THERAPIST"}
-                className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-left text-[14px] font-bold"
-              >
-                <School className="size-4 text-mint" />
-                {role === "THERAPIST" ? "Modo terapeuta" : schoolMode ? "Salir del modo terapeuta" : "Entrar en modo terapeuta"}
-              </button>
-
               <Link
                 to="/familias"
                 onClick={() => setOpen(false)}
@@ -140,7 +128,26 @@ export function UserMenu({
                 <Users className="size-4 text-sky" />
                 Familias
               </Link>
-
+              <button
+                onClick={() => {
+                  setOpen(false);
+                  setPeople(true);
+                }}
+                className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-left text-[14px] font-bold"
+              >
+                <Users className="size-4 text-coral" />
+                Personas
+              </button>
+              {!isAdmin && (
+                <Link
+                  to="/accesos"
+                  onClick={() => setOpen(false)}
+                  className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-[14px] font-bold"
+                >
+                  <Eye className="size-4 text-mint" />
+                  Accesos
+                </Link>
+              )}
               {role !== "THERAPIST" && <Link
                 to="/recordatorios"
                 onClick={() => setOpen(false)}
@@ -149,20 +156,6 @@ export function UserMenu({
                 <Clock className="size-4 text-mint" />
                 Recordatorios
               </Link>}
-
-              <Link
-                to="/perfil"
-                onClick={() => setOpen(false)}
-                className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-[14px] font-bold"
-              >
-                <KeyRound className="size-4 text-coral" />
-                Tu perfil y contraseña
-              </Link>
-
-
-
-
-
               {target && canExport && (
                 <button
                   onClick={() => {
@@ -175,30 +168,22 @@ export function UserMenu({
                   Exportar
                 </button>
               )}
-
-              <button
-                onClick={() => {
-                  setOpen(false);
-                  setPeople(true);
-                }}
-                className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-left text-[14px] font-bold"
+              <Link
+                to="/perfil"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-[14px] font-bold"
               >
-                <Users className="size-4 text-coral" />
-                Personas
-              </button>
-
-
-              {!isAdmin && (
-                <Link
-                  to="/accesos"
-                  onClick={() => setOpen(false)}
-                  className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-[14px] font-bold"
-                >
-                  <Eye className="size-4 text-mint" />
-                  Mis accesos
-                </Link>
-              )}
-
+                <KeyRound className="size-4 text-coral" />
+                Perfil y contraseña
+              </Link>
+              <Link
+                to="/eula"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-[14px] font-bold"
+              >
+                <FileText className="size-4 text-mint" />
+                EULA · Condiciones de uso
+              </Link>
               {canOpenAdminPanel && (
                 <Link
                   to="/admin"
@@ -209,16 +194,6 @@ export function UserMenu({
                   Panel de administración
                 </Link>
               )}
-
-              <Link
-                to="/eula"
-                onClick={() => setOpen(false)}
-                className="flex items-center gap-2.5 rounded-2xl bg-canvas px-3 py-3 text-[14px] font-bold"
-              >
-                <FileText className="size-4 text-mint" />
-                Condiciones de uso (EULA)
-              </Link>
-
               <button
                 onClick={signOut}
                 className="flex items-center gap-2.5 rounded-2xl border-2 border-berry/40 bg-berry/10 px-3 py-3 text-left text-[14px] font-bold text-berry"

@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { ModalPortal } from "@/components/ModalPortal";
 import { SpanishDateTimeInput } from "@/components/SpanishDateTimeInput";
 
-import { PERIOD_PHASE, allowedPeriodPhases, BEHAVIOR_CHOICES, KIND_LABEL, KIND_TABLE, type LogKind, type TimelineEntry } from "@/lib/logs";
+import { PERIOD_PHASE, allowedPeriodPhases, BEHAVIOR_CHOICES, BEHAVIOR_GROUPS, KIND_LABEL, KIND_TABLE, type LogKind, type TimelineEntry } from "@/lib/logs";
 import { useMedicationPlan } from "@/hooks/useMedicationPlan";
 import { usePatientLogs } from "@/hooks/usePatientData";
 import { deleteLog, fromInputValue, insertLog, toInputValue, updateLog } from "@/lib/logCrud";
@@ -18,7 +18,7 @@ type Field = {
   name: string;
   label: string;
   type: "datetime" | "text" | "textarea" | "number" | "select";
-  options?: { value: string; label: string }[];
+  options?: { value: string; label: string; group?: string }[];
   min?: number;
   max?: number;
   required?: boolean;
@@ -64,7 +64,7 @@ const FIELDS: Record<LogKind, Field[]> = {
       type: "select",
       options: [
         { value: "", label: "Elegir de la lista…" },
-        ...BEHAVIOR_CHOICES.map((b) => ({ value: b, label: b })),
+        ...BEHAVIOR_GROUPS.flatMap((g) => g.items.map((b) => ({ value: b, label: b, group: g.label }))),
       ],
     },
     { name: "behavior", label: "Conducta observada (detalle)", type: "textarea" },
@@ -410,11 +410,16 @@ export function LogEditor({
                   onChange={(e) => setValues((v) => ({ ...v, [field.name]: e.target.value }))}
                   className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
                 >
-                  {field.options?.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ))}
+                  {(() => {
+                    const opts = field.options ?? [];
+                    const groups = [...new Set(opts.map((o) => o.group).filter((g): g is string => !!g))];
+                    return <>
+                      {opts.filter((o) => !o.group).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                      {groups.map((g) => <optgroup key={g} label={g}>
+                        {opts.filter((o) => o.group === g).map((o) => <option key={`${g}-${o.value}`} value={o.value}>{o.label}</option>)}
+                      </optgroup>)}
+                    </>;
+                  })()}
                 </select>
               ) : (
                 <input

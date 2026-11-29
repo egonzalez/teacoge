@@ -73,7 +73,19 @@ const sections = [
     body: "Estas condiciones pueden actualizarse; los cambios relevantes se avisarán en la aplicación. Puedes solicitar la eliminación de tu cuenta y de tus datos en cualquier momento.",
   },
   {
-    title: "13. Titularidad y derechos de autor",
+    title: "13. Funciones de voz e inteligencia artificial",
+    body: "Puedes dictar registros, pictogramas, secuencias e historias sociales. El texto dictado se procesa con un servicio de inteligencia artificial solo para proponer el contenido, que siempre puedes revisar antes de guardarlo. Las propuestas pueden contener errores y no sustituyen el criterio de la familia ni de los profesionales.",
+  },
+  {
+    title: "14. Imágenes propias",
+    body: "Las imágenes que subas para usarlas como pictogramas se guardan en un espacio privado de la persona y solo las ven quienes tienen acceso a ella. Sube solo imágenes sobre las que tengas derecho de uso.",
+  },
+  {
+    title: "15. Ayuda y contacto",
+    body: "Para dudas, incidencias o solicitudes sobre tus datos puedes escribir a teayudo@teacoge.org.",
+  },
+  {
+    title: "16. Titularidad y derechos de autor",
     body: "Eulogio Gonzalez es el titular de los derechos de autor sobre los elementos originales de TEAcoge, incluidos su código, diseño y contenidos propios. © 2026 Eulogio Gonzalez. Todos los derechos reservados. La licencia de uso no transmite la propiedad intelectual de la aplicación. Los componentes, imágenes y pictogramas de terceros conservan sus respectivas licencias y atribuciones; en particular, los pictogramas de ARASAAC pertenecen al Gobierno de Aragón, con autoría de Sergio Palao y licencia CC BY-NC-SA. Esta titularidad no implica derechos de propiedad sobre los datos, fotografías o contenidos aportados por las personas usuarias.",
   },
 ];
@@ -91,7 +103,7 @@ function EulaPage() {
 
       <h1 className="mt-5 text-3xl leading-tight">Condiciones de uso</h1>
       <p className="mt-2 text-[14px] text-ink-soft">
-        Última actualización: 26 de noviembre de 2026. Léelas antes de registrar datos de otras personas.
+        Última actualización: 29 de noviembre de 2026. Léelas antes de registrar datos de otras personas.
       </p>
       <p className="mt-1 text-[13px] text-ink-soft">
         TEAcoge · teacoge.org

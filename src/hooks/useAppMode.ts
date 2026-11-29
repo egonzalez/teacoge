@@ -27,6 +27,7 @@ export function useAppMode() {
     window.dispatchEvent(new Event(EVENT));
   };
 
-  const therapistMode = role === "THERAPIST" || mode === "therapist";
+  // El modo terapeuta manual se retiró del menú; solo el rol Terapeuta limita las fichas.
+  const therapistMode = role === "THERAPIST";
   return { mode, setMode: update, therapistMode, schoolMode: therapistMode };
 }

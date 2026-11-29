@@ -97,19 +97,38 @@ export const ENVIRONMENT_LABEL: Record<string, string> = {
 };
 
 /** Conductas frecuentes que se pueden elegir al registrar. */
-export const BEHAVIOR_CHOICES = [
-  "Lanzarse contra algo",
-  "Darse en las articulaciones contra algo",
-  "Darle en las articulaciones contra sí misma/o",
-  "Apretarse fuerte y arañarse",
-  "Apretar a los demás (pellizco)",
-  "Risa descontrolada",
-  "Agitación",
-  "Ecolalia constante (cantar)",
-  "Escaparse",
-  "Darse a sí misma/o",
-  "Estimulación con la voz",
-] as const;
+export const BEHAVIOR_GROUPS: { label: string; items: readonly string[] }[] = [
+  {
+    label: "Habituales",
+    items: [
+      "Lanzarse contra algo",
+      "Darse en las articulaciones contra algo",
+      "Darle en las articulaciones contra sí misma/o",
+      "Apretarse fuerte y arañarse",
+      "Apretar a los demás (pellizco)",
+      "Risa descontrolada",
+      "Agitación",
+      "Ecolalia constante (cantar)",
+      "Escaparse",
+      "Darse a sí misma/o",
+      "Estimulación con la voz",
+      "Golpear a los demás",
+      "Acatasia",
+    ],
+  },
+  { label: "Autoagresión", items: ["Golpearse la cabeza con las manos", "Golpearse la cabeza contra superficies", "Morderse las manos o brazos", "Tirarse del pelo", "Rascarse hasta hacerse daño", "Darse bofetadas", "Pellizcarse", "Introducirse objetos en la boca de forma repetitiva"] },
+  { label: "Agresión a otros", items: ["Empujar a otras personas", "Golpear a otras personas", "Morder a otras personas", "Tirar objetos a otras personas", "Arañar a otras personas", "Tirar del pelo a otras personas", "Invadir el espacio personal de forma brusca"] },
+  { label: "Conductas de fuga o evitación", items: ["Salir corriendo del aula", "Intentar abandonar el centro", "Esconderse", "Negarse a seguir al grupo", "Alejarse sin avisar", "Encerrarse en una estancia"] },
+  { label: "Estereotipias motoras", items: ["Aleteo de manos", "Balanceo del cuerpo", "Saltos repetitivos", "Giro sobre sí mismo", "Movimiento repetitivo de dedos delante de los ojos", "Caminar de puntillas", "Correr en círculos", "Sacudir objetos repetidamente"] },
+  { label: "Estimulación sensorial", items: ["Mirar objetos giratorios", "Acercar objetos a los ojos", "Oler objetos constantemente", "Buscar presión profunda", "Taparse los oídos", "Emitir sonidos repetitivos", "Buscar luces o reflejos", "Frotar superficies continuamente"] },
+  { label: "Comunicación y lenguaje", items: ["Ecolalia inmediata", "Ecolalia diferida", "Repetición insistente de preguntas", "Monólogos sobre intereses específicos", "Gritos para comunicarse", "Negativa a responder", "Cambio brusco de tema", "Uso repetitivo de frases aprendidas"] },
+  { label: "Regulación emocional", items: ["Llanto prolongado", "Gritos intensos", "Rabieta o crisis conductual", "Tirarse al suelo", "Bloqueo o inmovilidad", "Risa inadecuada al contexto", "Agitación psicomotora", "Conducta desafiante ante demandas"] },
+  { label: "Rigidez e intereses restringidos", items: ["Insistencia en mantener rutinas", "Malestar ante cambios inesperados", "Alineación de objetos", "Ordenación compulsiva de materiales", "Fijación en un tema concreto", "Revisión repetitiva de los mismos objetos", "Necesidad de realizar rituales"] },
+  { label: "Otras conductas frecuentes", items: ["Romper material", "Lanzar objetos", "Golpear puertas o muebles", "Desvestirse de forma inapropiada", "Negativa a participar en actividades", "Permanecer aislado del grupo", "Acercamiento excesivo a desconocidos", "Manipulación repetitiva de objetos"] },
+];
+
+/** Todas las conductas de la lista, sin duplicados; la más larga primero para reconocer registros guardados. */
+export const BEHAVIOR_CHOICES: string[] = [...new Set(BEHAVIOR_GROUPS.flatMap((g) => g.items))].sort((x, y) => y.length - x.length);
 
 export const PERIOD_PHASE: Record<string, string> = {
   START: "Inicio",

@@ -39,3 +39,5 @@
 - [x] Tablero de pictogramas ARASAAC personalizable; selecciones guardadas en el historial.
 - [x] PDF mensual con resúmenes, gráficas y detalle por persona; informe resumen por periodo.
 - [x] Datos de prueba de Julia: 2 meses de registros en todas las fichas (ficticios, borrar antes de uso real).
+- [x] Conducta: añadir «Golpear a los demás» y «Acatasia»
+- [x] Conducta: integrar lista de autoagresiones del texto subido

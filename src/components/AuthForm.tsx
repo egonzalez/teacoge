@@ -341,6 +341,10 @@ export function AuthForm() {
       </div>
 
       <footer className="pb-4 text-center text-[11px] text-ink-soft">
+        <a href="mailto:teayudo@teacoge.org?subject=Ayuda%20con%20TEAcoge" className="mb-2 inline-block rounded-2xl bg-canvas px-3 py-2 text-[13px] font-bold text-ink">
+          ¿Necesitas ayuda? Escríbenos a teayudo@teacoge.org
+        </a>
+        <br />
         © {new Date().getFullYear()} TEAcoge
       </footer>
     </main>

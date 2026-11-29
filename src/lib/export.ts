@@ -1,5 +1,5 @@
 import { drawModernCharts } from "./pdfCharts";
-import { illnessChartEpisodes, periodEpisodes } from "./clinicalCharts";
+import { illnessChartEpisodes, periodEpisodeGaps, periodEpisodes } from "./clinicalCharts";
 import { buildPlanTable } from "./medicationPlanRows";
 import {
   ENVIRONMENT_LABEL,
@@ -81,6 +81,7 @@ export function buildSheets(entries: TimelineEntry[]): Sheet[] {
   };
 
   const cycles = new Map(periodCycles(entries).map((c) => [c.at, c.daysSincePrevious]));
+  const gaps = new Map(periodEpisodeGaps(periodEpisodes(entries)).rows.map((g) => [g.start, g.gapDays]));
   const sheets: Sheet[] = [
     {
       kind: "ABC",
@@ -144,6 +145,7 @@ export function buildSheets(entries: TimelineEntry[]): Sheet[] {
         ...periodBounds(entries, e.at),
         "Días desde la menstruación anterior":
           e.row["phase"] === "START" && cycles.get(e.at) != null ? String(cycles.get(e.at)) : "",
+        "Días sin regla antes": gaps.get(e.at) != null ? String(gaps.get(e.at)) : "",
         Sangrado: PERIOD_FLOW[str(e.row["flow"])] ?? "",
         Dolor: val(e.row["pain"]),
         "Estado de ánimo": str(e.row["mood"]),

@@ -37,3 +37,6 @@
 - Support editing uses dnd-kit with stable temporary item IDs, pointer/touch handles and keyboard sorting; only content and final array order are persisted so dragging never changes pictogram identity.
 - Reminder periodicity lives in reminders.repeat (null = legacy: dated once, else weekly) with scheduled_date as first day; occursOn drives alarms, nextOccurrence and the .ics RRULE so all three agree.
 - Parent-only access uses parentAccess for UI decisions and restrictive RLS for patient updates and medication reads; medication caches include user and profile identity so other sessions cannot reuse protected data.
+- Voice-drafted sequences/stories use `draftSupportFromVoice` (src/lib/supportsVoice.functions.ts, @lovable.dev/ai-gateway Responses JSON schema) and browser `startLiveTranscription`; drafts open in SupportEditor so nothing saves without review.
+- ABC behavior options come from `BEHAVIOR_GROUPS` (rendered as optgroups); `BEHAVIOR_CHOICES` is the flattened, longest-first list used to recognise saved behaviors.
+- Therapist restrictions come only from the THERAPIST role; the manual therapist-mode toggle was removed from the menu.

@@ -30,6 +30,9 @@ import { speakPictogram } from "@/lib/pictogramSpeech";
 import { supabase } from "@/integrations/supabase/client";
 
 import { ModalPortal } from "@/components/ModalPortal";
+import { VoiceDictation } from "@/components/VoiceDictation";
+import { useServerFn } from "@tanstack/react-start";
+import { draftSupportFromVoice } from "@/lib/supportsVoice.functions";
 
 type Step = { text: string; arasaac_id: number | null; image_path?: string | null };
 type Support = {
@@ -175,6 +178,22 @@ function SupportList({
     setEditing({ title: t.title, steps });
   };
 
+  const draft = useServerFn(draftSupportFromVoice);
+  const [drafting, setDrafting] = useState(false);
+  const fromVoice = async (transcription: string) => {
+    setDrafting(true);
+    try {
+      const r = await draft({ data: { kind, transcription } });
+      if (!r.ok) { toast.error(r.error); return; }
+      const steps = await Promise.all(r.steps.map(async (st) => ({ text: st.text, arasaac_id: (await findPicto(st.search)) ?? (await findPicto(st.text)) })));
+      setEditing({ title: r.title, steps });
+    } catch {
+      toast.error("No se pudo crear con la voz. Inténtalo de nuevo.");
+    } finally {
+      setDrafting(false);
+    }
+  };
+
   return (
     <div className="space-y-3">
       {q.isLoading && <Loader2 className="mx-auto size-6 animate-spin text-ink-soft" />}
@@ -225,6 +244,8 @@ function SupportList({
           >
             <Plus className="size-4" /> {kind === "SEQUENCE" ? "Nueva secuencia" : "Nueva historia social"}
           </button>
+          <VoiceDictation label={kind === "SEQUENCE" ? "Crear secuencia por voz" : "Crear historia por voz"} disabled={drafting} onText={(t) => void fromVoice(t)} />
+          {drafting && <p className="flex items-center gap-2 text-[13px] text-ink-soft"><Loader2 className="size-4 animate-spin" /> Preparando los pasos y pictogramas…</p>}
           <div className="flex flex-wrap gap-1.5">
             <span className="self-center text-[12px] text-ink-soft">Plantillas:</span>
             {TEMPLATES[kind].map((t) => (
