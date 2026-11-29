@@ -650,7 +650,7 @@ export function VisualTimer() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-lg flex-col items-center gap-4 p-5">
+    <div className="mx-auto my-auto flex w-full max-w-lg flex-col items-center gap-4 p-5">
       <Dialog open={foreground} onOpenChange={(open) => { setForeground(open); if (!open) setRunning(false); }}>
         <DialogContent aria-describedby={undefined} className="left-0 top-0 z-[200] flex h-dvh w-screen max-w-none translate-x-0 translate-y-0 items-center justify-center rounded-none border-0 bg-background p-4 sm:rounded-none [&>button]:right-5 [&>button]:top-5 [&>button]:p-3">
           <DialogTitle className="sr-only">Temporizador</DialogTitle>
@@ -728,12 +728,12 @@ export function VisualSupportDialog({ tab, patientId, patientName, canWrite, onC
   return (
     <ModalPortal>
       <div className="fixed inset-0 z-[110] bg-ink/40" onClick={onClose}>
-        <div className="modal-panel bg-cream p-4" role="dialog" aria-modal="true" aria-label={`${titles[tab]} de ${patientName}`} onClick={(e) => e.stopPropagation()}>
+        <div className="modal-panel flex flex-col bg-cream p-4" role="dialog" aria-modal="true" aria-label={`${titles[tab]} de ${patientName}`} onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-xl">{titles[tab]} · {patientName}</h2>
             <Button variant="ghost" size="icon" aria-label="Cerrar apoyo" onClick={onClose}><X className="size-4" /></Button>
           </div>
-          {tab === "TIMER" ? <VisualTimer /> : tab === "PICTOGRAMS" ? (
+          {tab === "TIMER" ? <div className="flex flex-1 flex-col"><VisualTimer /></div> : tab === "PICTOGRAMS" ? (
             <PictogramBoard patientId={patientId} patientName={patientName} canWrite={canWrite} embedded />
           ) : <SupportList kind={tab} patientId={patientId} canWrite={canWrite} />}
         </div>
