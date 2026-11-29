@@ -406,6 +406,7 @@ export type Database = {
           created_at: string
           id: string
           patient_id: string
+          relation: string | null
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
@@ -416,6 +417,7 @@ export type Database = {
           created_at?: string
           id?: string
           patient_id: string
+          relation?: string | null
           role?: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
@@ -426,6 +428,7 @@ export type Database = {
           created_at?: string
           id?: string
           patient_id?: string
+          relation?: string | null
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
         }
@@ -454,6 +457,7 @@ export type Database = {
           full_name: string | null
           id: string
           patient_id: string
+          relation: string | null
           role: Database["public"]["Enums"]["app_role"]
           surname: string | null
         }
@@ -471,6 +475,7 @@ export type Database = {
           full_name?: string | null
           id?: string
           patient_id: string
+          relation?: string | null
           role?: Database["public"]["Enums"]["app_role"]
           surname?: string | null
         }
@@ -488,6 +493,7 @@ export type Database = {
           full_name?: string | null
           id?: string
           patient_id?: string
+          relation?: string | null
           role?: Database["public"]["Enums"]["app_role"]
           surname?: string | null
         }

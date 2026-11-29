@@ -250,7 +250,7 @@ function LogsPage() {
 
             <h2 className="sr-only">Apoyos visuales</h2>
             <div className="mt-2 grid grid-cols-3 gap-2">
-              {([["STORY", "Historias sociales", BookOpen], ["SEQUENCE", "Rutinas", ListOrdered], ["TIMER", "Temporizador", Timer]] as const).map(([tab, text, Icon]) => (
+              {([["STORY", "Historias sociales", BookOpen], ["SEQUENCE", "Rutinas", ListOrdered], ["TIMER", "Tempus", Timer]] as const).map(([tab, text, Icon]) => (
                 <button key={tab} type="button" onClick={() => setSupport(tab)} className="card-note flex min-w-0 items-center justify-center gap-1.5 px-2 py-2 text-[13px] font-extrabold leading-tight">
                   <Icon className="size-4 shrink-0 text-coral" /> <span className="min-w-0 break-words">{text}</span>
                 </button>

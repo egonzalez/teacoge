@@ -94,7 +94,7 @@ export function Supports({
   const [tab, setTab] = useState<SupportTab>("SEQUENCE");
   const tabs: { id: SupportTab; label: string; icon: typeof Timer }[] = [
     { id: "PICTOGRAMS", label: "Pictogramas", icon: Grid2x2 },
-    { id: "TIMER", label: "Temporizador", icon: Timer },
+    { id: "TIMER", label: "Tempus", icon: Timer },
     { id: "SEQUENCE", label: "Secuencias", icon: ListOrdered },
     { id: "STORY", label: "Historias sociales", icon: BookOpen },
   ];
@@ -595,7 +595,7 @@ function TimerDisplay({ display, total, left, fullscreen = false }: {
   return display === "CELLS" ? (
     <div className="mx-auto w-full max-w-lg" role="timer" aria-label={`Quedan ${mm}:${ss}`}>
       <p className="mb-4 text-center font-display text-5xl font-bold tabular-nums">{mm}:{ss}</p>
-      <ol className={`mx-auto grid w-full max-w-xs grid-cols-10 gap-1 overflow-y-auto ${fullscreen ? "max-h-[calc(100dvh-12rem)]" : "max-h-80"}`} aria-label="Intervalos de 5 segundos del temporizador">
+      <ol className={`mx-auto grid w-full max-w-xs grid-cols-10 gap-1 overflow-y-auto ${fullscreen ? "max-h-[calc(100dvh-12rem)]" : "max-h-80"}`} aria-label="Intervalos de 5 segundos de Tempus">
         {timerCells(total, left).map((cell) => (
           <li key={cell.number} aria-label={`Intervalo ${cell.number} de 5 segundos: ${cell.crossed ? "transcurrido" : "pendiente"}`} className={`relative grid min-w-0 aspect-square place-items-center rounded border ${cell.warning ? "border-timer-warning bg-timer-warning/30" : cell.crossed ? "border-mint bg-mint/15" : "border-border bg-canvas"}`}>
             {cell.crossed && <X aria-hidden="true" className={`absolute inset-0 m-auto size-full p-0.5 ${cell.warning ? "text-timer-warning" : "text-mint"}`} />}
@@ -653,11 +653,11 @@ export function VisualTimer() {
     <div className="mx-auto my-auto flex w-full max-w-lg flex-col items-center gap-4 p-5">
       <Dialog open={foreground} onOpenChange={(open) => { setForeground(open); if (!open) setRunning(false); }}>
         <DialogContent aria-describedby={undefined} className="left-0 top-0 z-[200] flex h-dvh w-screen max-w-none translate-x-0 translate-y-0 items-center justify-center rounded-none border-0 bg-background p-4 sm:rounded-none [&>button]:right-5 [&>button]:top-5 [&>button]:p-3">
-          <DialogTitle className="sr-only">Temporizador</DialogTitle>
+          <DialogTitle className="sr-only">Tempus</DialogTitle>
           <TimerDisplay display={display} total={total} left={left} fullscreen />
         </DialogContent>
       </Dialog>
-      <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Tipo de temporizador">
+      <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Tipo de Tempus">
         <Button variant={display === "CIRCLE" ? "default" : "secondary"} aria-pressed={display === "CIRCLE"} onClick={() => setDisplay("CIRCLE")}><Timer />Circular</Button>
         <Button variant={display === "CELLS" ? "default" : "secondary"} aria-pressed={display === "CELLS"} onClick={() => setDisplay("CELLS")}><ListOrdered />Casillas</Button>
       </div>
@@ -724,7 +724,7 @@ export function VisualSupportDialog({ tab, patientId, patientName, canWrite, onC
   canWrite: boolean;
   onClose: () => void;
 }) {
-  const titles: Record<SupportTab, string> = { TIMER: "Temporizador", STORY: "Historias sociales", SEQUENCE: "Secuencias", PICTOGRAMS: "Pictogramas" };
+  const titles: Record<SupportTab, string> = { TIMER: "Tempus", STORY: "Historias sociales", SEQUENCE: "Secuencias", PICTOGRAMS: "Pictogramas" };
   return (
     <ModalPortal>
       <div className="fixed inset-0 z-[110] bg-ink/40" onClick={onClose}>

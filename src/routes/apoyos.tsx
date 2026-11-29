@@ -10,7 +10,7 @@ export const Route = createFileRoute("/apoyos")({
       {
         name: "description",
         content:
-          "Pictogramas de comunicación, secuencias paso a paso, historias sociales y temporizadores visuales para personas con TEA.",
+          "Pictogramas de comunicación, secuencias paso a paso, historias sociales y Tempus visual para personas con TEA.",
       },
       { property: "og:title", content: "Apoyos visuales · TEAcoge" },
       {

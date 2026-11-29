@@ -127,6 +127,20 @@
       "when": 1795735240362,
       "tag": "0017_parent_only_patient_profile_and_medication",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1795989312350,
+      "tag": "0018_invitation_parent_relation",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1795989612574,
+      "tag": "0019_patient_access_parent_relation",
+      "breakpoints": true
     }
   ]
 }

@@ -40,3 +40,4 @@
 - Voice-drafted sequences/stories use `draftSupportFromVoice` (src/lib/supportsVoice.functions.ts, @lovable.dev/ai-gateway Responses JSON schema) and browser `startLiveTranscription`; drafts open in SupportEditor so nothing saves without review.
 - ABC behavior options come from `BEHAVIOR_GROUPS` (rendered as optgroups); `BEHAVIOR_CHOICES` is the flattened, longest-first list used to recognise saved behaviors.
 - Therapist restrictions come only from the THERAPIST role; the manual therapist-mode toggle was removed from the menu.
+- Access parent relation travels invite to access; profile fallback preserves legacy rows.

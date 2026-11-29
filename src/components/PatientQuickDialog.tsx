@@ -129,7 +129,7 @@ export function PatientQuickDialog({
               </button>}
               {!therapist && ([
                 { tab: "PICTOGRAMS", label: "Pictogramas", icon: Grid2x2 },
-                { tab: "TIMER", label: "Temporizador", icon: Timer },
+                { tab: "TIMER", label: "Tempus", icon: Timer },
                 { tab: "SEQUENCE", label: "Secuencias", icon: ListOrdered },
                 { tab: "STORY", label: "Historias sociales", icon: BookOpen },
               ] as const).map(({ tab, label, icon: Icon }) => (

@@ -161,6 +161,7 @@ export const activateInvite = createServerFn({ method: "POST" })
       full_name: first.full_name ?? null,
       surname: first.surname ?? null,
       role: first.role,
+      relation: first.relation,
       password_set: true,
     };
 
@@ -197,7 +198,7 @@ export const activateInvite = createServerFn({ method: "POST" })
     // Existing accounts retain their identity and global profile; the invitation role is per patient.
     if (!existingProfile) {
       const { error: profileError } = await supabaseAdmin.from("profiles").insert({
-        id: userId, email, full_name: first.full_name, surname: first.surname, role: first.role,
+        id: userId, email, full_name: first.full_name, surname: first.surname, role: first.role, relation: first.relation,
       });
       if (profileError) throw new Error(profileError.message);
     }

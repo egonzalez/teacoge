@@ -1,6 +1,9 @@
 # Tareas
 
 ## Solicitud actual
+- [x] Distinguir Madre y Padre en Accesos y reflejarlo en la guía; guardado probado sin correos reales y Padre leído en la sesión autorizada.
+- [x] Crear guía sencilla y extensa en PDF de 40 páginas con capturas anónimas, pictogramas ARASAAC y registros existentes como ejemplos; todas las páginas revisadas.
+- [x] Renombrar Temporizador a Tempus en todas las pantallas y en la guía; Inicio y ventana comprobados.
 - [x] Crear guía PDF de 15 páginas con pictograma de niño, Lucas Martín (15/04/2018), sin modo administrador y con beneficios; todas las páginas revisadas.
 - [x] Actualizar y comprobar el EULA con Eulogio Gonzalez como titular de los derechos originales; preservar licencias de terceros.
 - [x] Separar las curvas de cada episodio menstrual y enfermedad en gráficas dedicadas, conjunta e informes; Historial real y 17 pruebas comprobados.

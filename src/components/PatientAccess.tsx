@@ -5,6 +5,7 @@ import { Loader2, Trash2, UserPlus, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { ModalPortal } from "@/components/ModalPortal";
+import { ACCESS_PROFILES, accessProfileLabel } from "@/lib/accessProfiles";
 import {
   cancelInvite,
   listAccess,
@@ -14,21 +15,6 @@ import {
 } from "@/lib/access.functions";
 
 const PUBLIC_APP_ORIGIN = "https://appteacoge.teacoge.org";
-
-const ROLES = [
-  { v: "FAMILY", label: "Madre o Padre" },
-  { v: "THERAPIST", label: "Terapeuta" },
-  { v: "EDUCATOR", label: "Docente" },
-  { v: "SUPPORT", label: "Apoyo" },
-] as const;
-
-const ROLE_LABEL: Record<string, string> = {
-  FAMILY: "Madre o Padre",
-  THERAPIST: "Terapeuta",
-  EDUCATOR: "Docente",
-  SUPPORT: "Apoyo",
-  PATIENT_TEA: "Persona TEA",
-};
 
 const LEVEL_LABEL: Record<"ADMIN" | "WRITE" | "READ", string> = {
   ADMIN: "Administración",
@@ -56,7 +42,7 @@ export function PatientAccessDialog({
   const [name, setName] = useState("");
   const [surname, setSurname] = useState("");
   const [canWrite, setCanWrite] = useState(false);
-  const [role, setRole] = useState<(typeof ROLES)[number]["v"]>("THERAPIST");
+  const [profileKey, setProfileKey] = useState("THERAPIST");
   const [busy, setBusy] = useState(false);
 
   const access = useQuery({
@@ -88,6 +74,8 @@ export function PatientAccessDialog({
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !name.trim() || !surname.trim()) return;
+    const profile = ACCESS_PROFILES.find((p) => p.key === profileKey);
+    if (!profile) return;
     setBusy(true);
     try {
       const res = await share({
@@ -97,7 +85,8 @@ export function PatientAccessDialog({
           name: name.trim(),
           surname: surname.trim(),
           canWrite,
-          role,
+          role: profile.role,
+          relation: profile.relation,
           origin: PUBLIC_APP_ORIGIN,
         },
       });
@@ -159,7 +148,7 @@ export function PatientAccessDialog({
                     <p className="break-words text-[15px] font-bold">{entry.name}</p>
                     <p className="break-words text-[12px] text-ink-soft">
                       {entry.email ?? "sin correo"}
-                      {entry.role ? ` · ${ROLE_LABEL[entry.role] ?? entry.role}` : ""}
+                      {entry.role ? ` · ${accessProfileLabel(entry.role, entry.relation)}` : ""}
                     </p>
                     <span className="mt-1 inline-block bg-coral/15 px-2 py-0.5 text-[11px] font-bold text-coral">
                       {LEVEL_LABEL[entry.level]}
@@ -224,7 +213,7 @@ export function PatientAccessDialog({
                   </p>
                   <p className="break-words text-[12px] text-ink-soft">
                     {invite.email ?? "sin correo"}
-                    {invite.role ? ` · ${ROLE_LABEL[invite.role] ?? invite.role}` : ""}
+                    {invite.role ? ` · ${accessProfileLabel(invite.role, invite.relation)}` : ""}
                   </p>
                   <p className="text-[12px] text-ink-soft">
                     Inactivo · pendiente de aceptar · {invite.canWrite ? "Edición" : "Ver"}
@@ -293,12 +282,13 @@ export function PatientAccessDialog({
                 Perfil
               </span>
               <select
-                value={role}
-                onChange={(e) => setRole(e.target.value as typeof role)}
+                aria-label="Perfil de la invitación"
+                value={profileKey}
+                onChange={(e) => setProfileKey(e.target.value)}
                 className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
               >
-                {ROLES.map((r) => (
-                  <option key={r.v} value={r.v}>
+                {ACCESS_PROFILES.map((r) => (
+                  <option key={r.key} value={r.key}>
                     {r.label}
                   </option>
                 ))}

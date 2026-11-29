@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { hashInvitationSecret, randomInvitationToken, randomVerificationCode } from "./invitationSecurity";
+import { accessProfileLabel, invitationProfileSchema } from "./accessProfiles";
 
 export type AccessEntry = {
   userId: string;
@@ -11,6 +12,7 @@ export type AccessEntry = {
   canWrite: boolean;
   isOwner: boolean;
   role: string | null;
+  relation: string | null;
   level: "ADMIN" | "WRITE" | "READ";
 };
 
@@ -19,6 +21,7 @@ export type PendingInvite = {
   email: string | null;
   name: string | null;
   role: string | null;
+  relation: string | null;
   canWrite: boolean;
   expiresAt: string;
 };
@@ -59,13 +62,6 @@ async function assertCanManage(context: Ctx, patientId: string) {
 const displayName = (p: { full_name: string | null; surname: string | null; email: string | null }) =>
   [p.full_name, p.surname].filter(Boolean).join(" ").trim() || p.email || "Sin nombre";
 
-const ACCESS_ROLE_LABEL: Record<string, string> = {
-  FAMILY: "Madre o Padre",
-  THERAPIST: "Terapeuta",
-  EDUCATOR: "Docente",
-  SUPPORT: "Apoyo",
-};
-
 const PUBLIC_APP_ORIGIN = "https://appteacoge.teacoge.org";
 
 export const listAccess = createServerFn({ method: "GET" })
@@ -77,13 +73,13 @@ export const listAccess = createServerFn({ method: "GET" })
 
     const { data: rows, error } = await supabaseAdmin
       .from("patient_access")
-      .select("user_id, can_write, role")
+      .select("user_id, can_write, role, relation")
       .eq("patient_id", data.patientId);
     if (error) throw new Error(error.message);
 
     const ids = [...new Set((rows ?? []).map((r) => r.user_id))];
     const { data: people } = ids.length
-      ? await supabaseAdmin.from("profiles").select("id, full_name, surname, email, role").in("id", ids)
+      ? await supabaseAdmin.from("profiles").select("id, full_name, surname, email, role, relation").in("id", ids)
       : {
           data: [] as {
             id: string;
@@ -91,6 +87,7 @@ export const listAccess = createServerFn({ method: "GET" })
             surname: string | null;
             email: string | null;
             role: string | null;
+            relation: string | null;
           }[],
         };
     const byId = new Map((people ?? []).map((p) => [p.id, p]));
@@ -105,13 +102,14 @@ export const listAccess = createServerFn({ method: "GET" })
         canWrite: r.can_write,
         isOwner,
         role: (r as { role?: string | null }).role ?? profile?.role ?? null,
+        relation: r.relation ?? profile?.relation ?? null,
         level: isOwner ? ("ADMIN" as const) : r.can_write ? ("WRITE" as const) : ("READ" as const),
       };
     });
 
     const { data: invites } = await supabaseAdmin
       .from("patient_invites")
-      .select("code, email, full_name, surname, role, can_write, expires_at, accepted_at")
+      .select("code, email, full_name, surname, role, relation, can_write, expires_at, accepted_at")
       .eq("patient_id", data.patientId)
       .is("accepted_at", null);
 
@@ -122,6 +120,7 @@ export const listAccess = createServerFn({ method: "GET" })
         email: i.email,
         name: [i.full_name, i.surname].filter(Boolean).join(" ").trim() || null,
         role: (i as { role?: string | null }).role ?? null,
+        relation: i.relation,
         canWrite: i.can_write,
         expiresAt: i.expires_at,
       }));
@@ -151,7 +150,7 @@ export const listPendingInvites = createServerFn({ method: "POST" })
 
     const { data: invites, error } = await supabaseAdmin
       .from("patient_invites")
-      .select("patient_id, code, email, full_name, surname, role, can_write, expires_at, accepted_at")
+      .select("patient_id, code, email, full_name, surname, role, relation, can_write, expires_at, accepted_at")
       .in("patient_id", allowed)
       .is("accepted_at", null);
     if (error) throw new Error(error.message);
@@ -164,6 +163,7 @@ export const listPendingInvites = createServerFn({ method: "POST" })
         email: i.email,
         name: [i.full_name, i.surname].filter(Boolean).join(" ").trim() || null,
         role: (i as { role?: string | null }).role ?? null,
+        relation: i.relation,
         canWrite: i.can_write,
         expiresAt: i.expires_at,
       }));
@@ -179,9 +179,9 @@ export const shareAccess = createServerFn({ method: "POST" })
         name: z.string().trim().min(1, "Escribe el nombre").max(100),
         surname: z.string().trim().min(1, "Escribe los apellidos").max(150),
         canWrite: z.boolean(),
-        role: z.enum(["FAMILY", "THERAPIST", "EDUCATOR", "SUPPORT"]).default("THERAPIST"),
         origin: z.string().url().optional(),
       })
+      .and(invitationProfileSchema)
       .parse(data),
   )
   .handler(async ({ data, context }) => {
@@ -209,6 +209,7 @@ export const shareAccess = createServerFn({ method: "POST" })
       full_name: data.name,
       surname: data.surname,
       role: data.role,
+      relation: data.relation ?? null,
       can_read: true,
       can_write: data.canWrite,
       can_view_analytics: false,
@@ -244,7 +245,7 @@ export const shareAccess = createServerFn({ method: "POST" })
             patientName: patient?.first_name ?? "una persona",
             activationUrl,
             accessLevel: data.canWrite ? "Edición" : "Solo ver",
-            profileLabel: ACCESS_ROLE_LABEL[data.role] ?? data.role,
+            profileLabel: accessProfileLabel(data.role, data.relation),
             recipientEmail: email,
             invitationCode: verificationCode,
           },
