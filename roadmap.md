@@ -47,4 +47,4 @@
 - [x] Datos de prueba de Julia: 2 meses de registros en todas las fichas (ficticios, borrar antes de uso real).
 - [x] Conducta: añadir «Golpear a los demás» y «Acatasia»
 - [x] Conducta: integrar lista de autoagresiones del texto subido
-- [ ] Actualizar el manual PDF (Guia-TEAcoge) con los cambios recientes: Historial con varias gráficas, gráficas por ficha, exportación de la selección, calendario con horas/comida e I/M/F, rangos de fechas, Comida en amarillo, PDF apaisado
+- [x] Manual PDF actualizado (v4)
