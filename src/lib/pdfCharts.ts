@@ -353,7 +353,7 @@ function calendar(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
   for (const m of months) {
     const rows = m.weeks.length;
     const recordLines = Math.max(0, ...m.weeks.flat().map((cell) => cell ? calendarRecordCounts(cell).length : 0));
-    const cellH = 30 + recordLines * 8;
+    const cellH = 34 + recordLines * 8;
     y = ensure(doc, y, 44 + rows * cellH);
     title(doc, `Calendario · ${m.title}`, x, y);
     y += 8;
@@ -396,13 +396,14 @@ function calendar(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
         if (c.feces) sq.push([C.fecesNormal, c.feces, false]);
         if (c.escapes) sq.push([C.fecesEscape, c.escapes, false]);
         let sx = cx0 + 2;
-        for (const [col, n, big] of sq) {
-          const s = big ? 7.5 : 5.5;
+        for (const [col, n, edge] of sq) {
+          const big = typeof n === "string";
+          const s = big ? 11 : 5.5;
           doc.setFillColor(...col);
-          doc.setDrawColor(...(big ? ([60, 60, 70] as RGB) : ([200, 200, 205] as RGB)));
-          doc.setLineWidth(big ? 0.8 : 0.3);
+          doc.setDrawColor(...(edge ? ([60, 60, 70] as RGB) : ([200, 200, 205] as RGB)));
+          doc.setLineWidth(edge ? 0.8 : 0.3);
           doc.roundedRect(sx, cy0 + cellH - 2 - s, s, s, 0.8, 0.8, "FD");
-          if (n) { doc.setFont("helvetica", "bold"); doc.setFontSize(big ? 5.5 : 4.5); doc.setTextColor(30, 30, 40); doc.text(String(n), sx + s / 2, cy0 + cellH - 2 - s / 2 + 1.6, { align: "center" }); doc.setFont("helvetica", "normal"); doc.setTextColor(0); }
+          if (n) { doc.setFont("helvetica", "bold"); doc.setFontSize(big ? 8.5 : 4.5); doc.setTextColor(30, 30, 40); doc.text(String(n), sx + s / 2, cy0 + cellH - 2 - s / 2 + (big ? 3 : 1.6), { align: "center" }); doc.setFont("helvetica", "normal"); doc.setTextColor(0); }
           sx += s + 1;
         }
         doc.setLineWidth(0.2);
@@ -411,9 +412,9 @@ function calendar(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
     y += rows * cellH + 10;
     doc.setFontSize(7.5);
     doc.setTextColor(...C.text);
-    const note = doc.splitTextToSize("Conducta S: suma de niveles, C: total (más oscuro = más intensidad). El número de cada cuadrado es la cantidad de registros; cuadrado grande con borde = inicio o fin.", width) as string[];
+    const note = doc.splitTextToSize("Conducta S: suma de niveles, C: total (más oscuro = más intensidad). El número de cada cuadrado es la cantidad de registros; I = inicio, M = días del medio, F = final.", width) as string[];
     doc.text(note, x, y);
-    y += (note.length - 1) * 9 + 6;
+    y += (note.length - 1) * 9 + 16;
     const selected = new Set(entries.map((e) => e.kind));
     const calendarLegend: [string, RGB, "box"][] = [];
     if (selected.has("SLEEP")) calendarLegend.push(["Descanso", C.sleep, "box"]);
