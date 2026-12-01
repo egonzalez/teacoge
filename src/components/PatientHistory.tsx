@@ -294,7 +294,7 @@ export function PatientHistoryDialog({
                         setListKinds((cur) => [...new Set([...cur, ...joint])]);
                       }}
                     />
-                    {joint.includes("ABC") && <IntensityCalendar entries={rows.filter((e) => joint.includes(e.kind))} />}
+                    <IntensityCalendar entries={withEpisodes(rows.filter((e) => joint.includes(e.kind)))} />
                   </div>
                 )}
                 {ordered(chartKinds).filter((k) => joint.length < 2 || !joint.includes(k)).map((kind) => (
