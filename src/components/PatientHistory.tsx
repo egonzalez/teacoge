@@ -373,7 +373,7 @@ export function PatientHistoryDialog({
                       ? `${from ? new Date(`${from}T12:00:00`).toLocaleDateString("es-ES") : "inicio"} — ${to ? new Date(`${to}T12:00:00`).toLocaleDateString("es-ES") : "hoy"}`
                       : (PERIODS.find((p) => p.key === period)?.label ?? "");
                     try {
-                      await exportSummaryPdf(patientName, label, rows);
+                      await exportSummaryPdf(patientName, label, [...periodExtra, ...rows]);
                       toast.success("Informe resumen descargado");
                     } catch (err) {
                       toast.error(
@@ -393,7 +393,7 @@ export function PatientHistoryDialog({
                       ? `${from ? new Date(`${from}T12:00:00`).toLocaleDateString("es-ES") : "inicio"} — ${to ? new Date(`${to}T12:00:00`).toLocaleDateString("es-ES") : "hoy"}`
                       : (PERIODS.find((p) => p.key === period)?.label ?? "");
                     try {
-                      await exportCombinedExcel(patientName, label, rows);
+                      await exportCombinedExcel(patientName, label, [...periodExtra, ...rows]);
                       toast.success("Excel del historial descargado");
                     } catch (err) {
                       toast.error(err instanceof Error ? err.message : "No se pudo crear el Excel");

@@ -259,7 +259,7 @@ export function KindChart({
                   dot={{ r: 4, cursor: "pointer" }}
                   activeDot={{ r: 6, cursor: "pointer" }}
                 />
-                {isCrisis && <Line type="monotone" dataKey="count" name="Total de conductas" stroke="var(--color-behavior-count)" strokeWidth={3} dot={{ r: 4, cursor: "pointer" }} activeDot={{ r: 6, cursor: "pointer" }} />}
+                {isCrisis && <Line isAnimationActive={false} type="monotone" dataKey="count" name="Total de conductas" stroke="var(--color-behavior-count)" strokeWidth={3} dot={{ r: 4, cursor: "pointer" }} activeDot={{ r: 6, cursor: "pointer" }} />}
                 {isCrisis && <Legend wrapperStyle={{ fontSize: 12 }} formatter={(value: string) => <span className="text-ink">{value}</span>} />}
               </LineChart>
             ) : (
@@ -408,7 +408,7 @@ function PeriodChart({
                 tickFormatter={(v: number) => ["Sin indicar", "Leve", "Moderado", "Abundante"][v] ?? ""}
               />
               <Tooltip content={tooltip} />
-              <Line type="monotone" dataKey="level" stroke="var(--color-period-flow)" strokeWidth={3} dot={<PhaseDot />} activeDot={false} />
+              <Line isAnimationActive={false} type="monotone" dataKey="level" stroke="var(--color-period-flow)" strokeWidth={3} dot={<PhaseDot />} activeDot={false} />
             </LineChart>
           </ResponsiveContainer>
         )}
@@ -451,7 +451,7 @@ function SphincterChart({
               <Tooltip labelFormatter={(l: string) => `Día ${l}`} />
               <Legend wrapperStyle={{ fontSize: 12 }} formatter={(value: string) => <span className="text-ink">{value}</span>} />
               {SPHINCTER_CHART_SERIES.map((series) => (
-                <Bar key={series.key} dataKey={series.key} name={series.name} fill={series.color} fillOpacity={series.opacity} radius={[4, 4, 0, 0]} cursor="pointer" />
+                <Bar isAnimationActive={false} key={series.key} dataKey={series.key} name={series.name} fill={series.color} fillOpacity={series.opacity} radius={[4, 4, 0, 0]} cursor="pointer" />
               ))}
             </BarChart>
           </ResponsiveContainer>
