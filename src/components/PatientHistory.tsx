@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { findPatterns } from "@/lib/patterns";
 import { exportSummaryPdf } from "@/lib/report";
 import { exportCombinedExcel } from "@/lib/combinedExcel";
-import { KindChart } from "@/components/KindChart";
+import { CombinedChart, KindChart } from "@/components/KindChart";
 import { PeriodEpisodes } from "@/components/PeriodEpisodes";
 import { IntensityCalendar } from "@/components/ChartViews";
 import { LocationButton } from "@/components/LocationButton";
@@ -95,6 +95,8 @@ export function PatientHistoryDialog({
   });
 
   const ordered = (list: LogKind[]) => KINDS.filter((k) => list.includes(k));
+  const JOINT: LogKind[] = ["ABC", "SPHINCTER", "PERIOD", "ILLNESS"];
+  const joint = ordered(chartKinds).filter((k) => JOINT.includes(k));
   const kindRows = rows.filter((e) => listKinds.includes(e.kind));
   const listRows = day ? kindRows.filter((e) => e.at.slice(0, 10) === day) : kindRows;
 
@@ -273,7 +275,21 @@ export function PatientHistoryDialog({
 
             {chartKinds.length > 0 && (
               <div className="mt-3 grid gap-3">
-                {ordered(chartKinds).map((kind) => (
+                {joint.length > 1 && (
+                  <div className="rounded-2xl bg-canvas p-3">
+                    <p className="text-[15px] font-extrabold">Gráfico conjunto · {joint.map((k) => KIND_LABEL[k]).join(", ")}</p>
+                    <CombinedChart
+                      kinds={joint}
+                      entries={rows.filter((e) => joint.includes(e.kind))}
+                      onSelectDay={(d) => {
+                        setDay(d);
+                        setListKinds((cur) => [...new Set([...cur, ...joint])]);
+                      }}
+                    />
+                    {joint.includes("ABC") && <IntensityCalendar entries={rows.filter((e) => joint.includes(e.kind))} />}
+                  </div>
+                )}
+                {ordered(chartKinds).filter((k) => joint.length < 2 || !joint.includes(k)).map((kind) => (
                   <div key={kind} className="rounded-2xl bg-canvas p-3">
                     <p className="text-[15px] font-extrabold">{KIND_LABEL[kind]} · gráfico</p>
                     <KindChart
