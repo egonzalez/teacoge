@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { findPatterns } from "@/lib/patterns";
 import { exportSummaryPdf } from "@/lib/report";
 import { exportCombinedExcel } from "@/lib/combinedExcel";
-import { CombinedChart, KindChart } from "@/components/KindChart";
+import { KindChart } from "@/components/KindChart";
 import { PeriodEpisodes } from "@/components/PeriodEpisodes";
 import { IntensityCalendar } from "@/components/ChartViews";
 import { LocationButton } from "@/components/LocationButton";
@@ -51,15 +51,13 @@ export function PatientHistoryDialog({
   const parent = isParentProfile(role, relation);
   const { therapistMode } = useAppMode();
   const behaviorOnly = therapistMode || schoolMode;
-  const { kinds: KINDS, combinedKinds } = historyCategories(behaviorOnly, parent);
-  const [combined, setCombined] = useState(false);
+  const { kinds: KINDS } = historyCategories(behaviorOnly, parent);
   const [period, setPeriod] = useState("30");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
-  const [openKind, setOpenKind] = useState<LogKind | null>(initialKind ?? null);
-  const [view, setView] = useState<"list" | "chart">("list");
+  const [listKinds, setListKinds] = useState<LogKind[]>(initialKind ? [initialKind] : []);
+  const [chartKinds, setChartKinds] = useState<LogKind[]>([]);
   const [day, setDay] = useState<string | null>(null);
-  const [combinedDay, setCombinedDay] = useState<string | null>(null);
 
   const q = "";
   const [patterns, setPatterns] = useState(false);
@@ -96,7 +94,8 @@ export function PatientHistoryDialog({
     return true;
   });
 
-  const kindRows = openKind ? rows.filter((e) => e.kind === openKind) : [];
+  const ordered = (list: LogKind[]) => KINDS.filter((k) => list.includes(k));
+  const kindRows = rows.filter((e) => listKinds.includes(e.kind));
   const listRows = day ? kindRows.filter((e) => e.at.slice(0, 10) === day) : kindRows;
 
   const groups = new Map<string, typeof rows>();
@@ -105,16 +104,10 @@ export function PatientHistoryDialog({
     groups.set(key, [...(groups.get(key) ?? []), e]);
   }
 
-  const open = (kind: LogKind, mode: "list" | "chart") => {
-    setDay(null);
-    setCombined(false);
-    setPatterns(false);
-    if (openKind === kind && view === mode) {
-      setOpenKind(null);
-      return;
-    }
-    setOpenKind(kind);
-    setView(mode);
+  const toggle = (kind: LogKind, mode: "list" | "chart") => {
+    const set = mode === "list" ? setListKinds : setChartKinds;
+    set((cur) => (cur.includes(kind) ? cur.filter((k) => k !== kind) : [...cur, kind]));
+    if (mode === "list") setDay(null);
   };
 
   const renderGroups = (g: Map<string, typeof rows>) => (
@@ -150,8 +143,6 @@ export function PatientHistoryDialog({
                       </div>
   );
 
-  const combinedDayRows = combinedDay ? rows.filter((e) => combinedKinds.includes(e.kind) && e.at.slice(0, 10) === combinedDay) : [];
-  const combinedGroups = new Map<string, typeof rows>(combinedDay ? [[combinedDay, combinedDayRows]] : []);
 
   return (
     <>
@@ -232,7 +223,9 @@ export function PatientHistoryDialog({
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
               {KINDS.map((kind) => {
                 const count = rows.filter((e) => e.kind === kind).length;
-                const active = openKind === kind;
+                const listOn = listKinds.includes(kind);
+                const chartOn = chartKinds.includes(kind);
+                const active = listOn || chartOn;
                 return (
                   <div
                     key={kind}
@@ -253,20 +246,22 @@ export function PatientHistoryDialog({
                     </div>
                     <button
                       type="button"
-                      onClick={() => open(kind, "list")}
+                      onClick={() => toggle(kind, "list")}
+                      aria-pressed={listOn}
                       aria-label={`Ver registros de ${KIND_LABEL[kind]}`}
                       className={`grid size-8 shrink-0 place-items-center rounded-xl ${
-                        active && view === "list" ? "bg-coral text-coral-ink" : "bg-cream"
+                        listOn ? "bg-coral text-coral-ink" : "bg-cream"
                       }`}
                     >
                       <List className="size-4" />
                     </button>
                     <button
                       type="button"
-                      onClick={() => open(kind, "chart")}
+                      onClick={() => toggle(kind, "chart")}
+                      aria-pressed={chartOn}
                       aria-label={`Ver gráfico de ${KIND_LABEL[kind]}`}
                       className={`grid size-8 shrink-0 place-items-center rounded-xl ${
-                        active && view === "chart" ? "bg-coral text-coral-ink" : "bg-cream"
+                        chartOn ? "bg-coral text-coral-ink" : "bg-cream"
                       }`}
                     >
                       <ChartIcon className="size-4" />
@@ -276,82 +271,54 @@ export function PatientHistoryDialog({
               })}
             </div>
 
-            {combinedKinds.length > 1 && (
-              <button
-                type="button"
-                onClick={() => { setCombined((c) => !c); setOpenKind(null); setPatterns(false); }}
-                className={`mt-2 flex w-full items-center justify-center gap-2 rounded-2xl py-2.5 text-[14px] font-bold ${combined ? "bg-coral text-coral-ink" : "bg-cream"}`}
-              >
-                <ChartIcon className="size-4" />
-                {combined ? "Ocultar gráfico conjunto" : `Ver ${combinedKinds.map((k) => KIND_LABEL[k]).join(", ")} en un mismo gráfico`}
-              </button>
-            )}
-
-            {combined && (
-              <div className="mt-3 rounded-2xl bg-canvas p-3">
-                <p className="text-[15px] font-extrabold">Gráfico conjunto</p>
-                <CombinedChart kinds={combinedKinds} entries={rows.filter((e) => combinedKinds.includes(e.kind))} onSelectDay={setCombinedDay} />
-                {combinedDay && (
-                  <div className="mt-3 rounded-2xl bg-cream/60 p-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-[14px] font-extrabold">Registros del día</p>
-                      <button type="button" onClick={() => setCombinedDay(null)} className="text-[13px] font-bold text-coral underline">Cerrar</button>
-                    </div>
-                    {combinedDayRows.length === 0 ? <p className="mt-2 text-[13px] text-ink-soft">No hay registros este día.</p> : renderGroups(combinedGroups)}
+            {chartKinds.length > 0 && (
+              <div className="mt-3 grid gap-3">
+                {ordered(chartKinds).map((kind) => (
+                  <div key={kind} className="rounded-2xl bg-canvas p-3">
+                    <p className="text-[15px] font-extrabold">{KIND_LABEL[kind]} · gráfico</p>
+                    <KindChart
+                      kind={kind}
+                      entries={rows.filter((e) => e.kind === kind)}
+                      onSelectDay={(d) => {
+                        setDay(d);
+                        setListKinds((cur) => (cur.includes(kind) ? cur : [...cur, kind]));
+                      }}
+                    />
+                    {kind === "ABC" && <IntensityCalendar entries={rows.filter((e) => e.kind === "ABC")} />}
                   </div>
-                )}
-                <IntensityCalendar entries={rows} />
+                ))}
               </div>
             )}
 
-            {openKind && (
+            {listKinds.length > 0 && (
               <div className="mt-3 rounded-2xl bg-canvas p-3">
                 <p className="text-[15px] font-extrabold">
-                  {KIND_LABEL[openKind]} · {view === "chart" ? "gráfico" : "registros"}
+                  Registros · {ordered(listKinds).map((k) => KIND_LABEL[k]).join(", ")}
                 </p>
-
-                {view === "chart" && (
-                  <KindChart
-                    kind={openKind}
-                    entries={kindRows}
-                    onSelectDay={(d) => {
-                      setDay(d);
-                      setView("list");
-                    }}
-                  />
+                {day && (
+                  <button
+                    type="button"
+                    onClick={() => setDay(null)}
+                    className="mt-1 text-[13px] font-bold text-coral underline"
+                  >
+                    Ver todos los días
+                  </button>
                 )}
-                {view === "chart" && openKind === "ABC" && <IntensityCalendar entries={kindRows} />}
-
-                {view === "list" && (
-                  <>
-                    {day && (
-                      <button
-                        type="button"
-                        onClick={() => setDay(null)}
-                        className="mt-1 text-[13px] font-bold text-coral underline"
-                      >
-                        Ver todos los días
-                      </button>
-                    )}
-                    {listRows.length === 0 ? (
-                      <p className="mt-2 text-[13px] text-ink-soft">
-                        No hay registros en este periodo.
-                      </p>
-                    ) : (
-                      renderGroups(groups)
-                    )}
-                  </>
+                {listRows.length === 0 ? (
+                  <p className="mt-2 text-[13px] text-ink-soft">No hay registros en este periodo.</p>
+                ) : (
+                  renderGroups(groups)
                 )}
               </div>
             )}
 
-            {!openKind && !combined && !logs.isLoading && (
+            {listKinds.length === 0 && chartKinds.length === 0 && !logs.isLoading && (
               <p className="mt-3 rounded-2xl bg-canvas p-4 text-[14px] text-ink-soft">
-                Elige una tarjeta para ver sus registros o su gráfico.
+                Pulsa los iconos de lista o de gráfico para ver los registros o las gráficas de una o varias fichas a la vez.
               </p>
             )}
 
-            {combined && <Button
+            {chartKinds.length > 0 && <Button
               type="button"
               variant="secondary"
               onClick={() => setPatterns((v) => !v)}
@@ -361,7 +328,7 @@ export function PatientHistoryDialog({
               {patterns ? "Ocultar patrones" : "Ver patrones automáticos"}
             </Button>}
 
-            {combined && patterns && (
+            {chartKinds.length > 0 && patterns && (
               <ul className="mt-2 grid gap-2 rounded-2xl bg-canvas p-3">
                 {findPatterns(rows).map((line) => (
                   <li key={line} className="text-[14px] leading-snug">
