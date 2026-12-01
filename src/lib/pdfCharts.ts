@@ -35,9 +35,18 @@ const SPH: [SphincterChartKey, string, RGB][] = [
   ["fecesEscape", "Caca con escape", C.fecesEscape],
 ];
 
+const MARGIN = 40;
+
+/** Añade una página con el mismo tamaño y la misma orientación que la actual. */
+function addSamePage(doc: Pdf) {
+  const w = doc.internal.pageSize.getWidth();
+  const h = doc.internal.pageSize.getHeight();
+  doc.addPage([w, h], w > h ? "landscape" : "portrait");
+}
+
 function ensure(doc: Pdf, y: number, need: number) {
   if (y + need > doc.internal.pageSize.getHeight() - 40) {
-    doc.addPage();
+    addSamePage(doc);
     return 40;
   }
   return y;
@@ -420,11 +429,14 @@ function calendar(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
   return y;
 }
 
-/** Las tres vistas modernas de gráficas para los informes en PDF. */
+/** Las vistas modernas de gráficas para los informes en PDF: la conjunta, en apaisado. */
 export function drawModernCharts(doc: Pdf, entries: TimelineEntry[], x: number, y: number, width: number) {
-  y = combined(doc, entries, x, y, width);
-  y = calendar(doc, entries, x, y, width);
-  return y;
+  doc.addPage("a4", "landscape");
+  const chartWidth = doc.internal.pageSize.getWidth() - MARGIN * 2;
+  const drawn = combined(doc, entries, MARGIN, MARGIN, chartWidth);
+  if (drawn === MARGIN) doc.deletePage(doc.getNumberOfPages());
+  doc.addPage("a4", "portrait");
+  return calendar(doc, entries, x, MARGIN, width);
 }
 
 /** Solo la gráfica conjunta, para incrustarla como imagen en el Excel. */
