@@ -1,6 +1,7 @@
 # Tareas
 
 ## Solicitud actual
+- [x] Exportar PDF y Excel con gráficas y registros seleccionados independientemente; seis descargas reales y 14 pruebas comprobadas.
 - [x] Distinguir Madre y Padre en Accesos y reflejarlo en la guía; guardado probado sin correos reales y Padre leído en la sesión autorizada.
 - [x] Crear guía sencilla y extensa en PDF de 40 páginas con capturas anónimas, pictogramas ARASAAC y registros existentes como ejemplos; todas las páginas revisadas.
 - [x] Renombrar Temporizador a Tempus en todas las pantallas y en la guía; Inicio y ventana comprobados.

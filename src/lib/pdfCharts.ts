@@ -1,3 +1,4 @@
+import { sleepSeries, mealSeries } from "./extraChartSeries";
 import { clinicalSeries, illnessChartEpisodes, periodChartEpisodes } from "./clinicalCharts";
 import { GState } from "jspdf";
 import type { TimelineEntry } from "./logs";
@@ -20,6 +21,9 @@ export const PDF_COLORS = {
   sky: [120, 180, 228] as RGB,
   flowFill: [228, 189, 184] as RGB,
   illnessFill: [168, 209, 226] as RGB,
+  sleep: [180, 158, 213] as RGB,
+  meal: [225, 163, 104] as RGB,
+  medication: [125, 185, 178] as RGB,
   grid: [228, 228, 232] as RGB,
   text: [70, 70, 80] as RGB,
 };
@@ -190,7 +194,17 @@ function combined(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
   const period = new Map(clinicalSeries(entries, "PERIOD").map((p) => [p.day, p.level]));
   const illness = new Map(clinicalSeries(entries, "ILLNESS").map((p) => [p.day, p.level]));
   const episodes = illnessChartEpisodes(entries);
-  let all = [...new Set([...sph.keys(), ...abc.keys(), ...period.keys(), ...illness.keys(), ...episodes.flatMap((e) => [e.start, ...(e.end ? [e.end] : [])])])].sort();
+  const medication = new Map<string, number>();
+  for (const entry of entries.filter((e) => e.kind === "MEDICATION")) {
+    const day = entry.at.slice(0, 10);
+    medication.set(day, (medication.get(day) ?? 0) + 1);
+  }
+  const extras = [
+    { name: "Descanso (h)", values: new Map(sleepSeries(entries).map((p) => [p.day, p.total])), max: 12, unit: "h", color: C.sleep },
+    { name: "Comida (% comido)", values: new Map(mealSeries(entries).map((p) => [p.day, p.total])), max: 100, unit: "%", color: C.meal },
+    { name: "Medicación (tomas)", values: medication, max: Math.max(1, ...medication.values()), unit: "", color: C.medication },
+  ].filter((extra) => extra.values.size > 0);
+  let all = [...new Set([...extras.flatMap((e) => [...e.values.keys()]), ...sph.keys(), ...abc.keys(), ...period.keys(), ...illness.keys(), ...episodes.flatMap((e) => [e.start, ...(e.end ? [e.end] : [])])])].sort();
   if (!all.length) return y;
   const lastDay = all[all.length - 1];
   if (!lastDay) return y;
@@ -198,7 +212,7 @@ function combined(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
   const set = new Set(all);
   for (const sp of spans) for (let d = sp.start; d <= sp.end && d <= lastDay; d = addDayPdf(d)) set.add(d);
   all = [...set].sort();
-  const days = all.slice(-31);
+  const days = all;
   const first = days[0];
   if (!first) return y;
   const visible = spans.filter((sp) => sp.end >= first);
@@ -207,7 +221,15 @@ function combined(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
   y += 12;
   doc.setFontSize(7.5);
   doc.setTextColor(...C.text);
-  const desc = doc.splitTextToSize("Barras: esfínteres. Curva roja oscura: sangrado. Curva azul: fiebre medida en ºC. Líneas de conducta: suma de niveles y total. I: inicio · F: fin.", width) as string[];
+  const descriptions = [
+    ...(sph.size ? ["Barras: esfínteres."] : []),
+    ...(period.size ? ["Curva roja: sangrado."] : []),
+    ...(illness.size ? ["Curva azul: fiebre medida en ºC."] : []),
+    ...(abc.size ? ["Conducta: suma de niveles y total."] : []),
+    ...extras.map((extra) => `${extra.name}: eje 0–${extra.max}${extra.unit}.`),
+    ...(spans.length ? ["I: inicio · F: fin."] : []),
+  ];
+  const desc = doc.splitTextToSize(descriptions.join(" "), width) as string[];
   doc.text(desc, x, y);
   y += desc.length * 9;
   doc.setTextColor(0);
@@ -232,7 +254,7 @@ function combined(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
   const h = 160;
   card(doc, x, y, width, h + 72);
   const px = x + 28;
-  const pw = width - 92;
+  const pw = width - 92 - extras.length * 28;
   const top = y + 20;
   const leftMax = Math.max(3, ...days.map((d) => { const p = sph.get(d); return p ? Math.max(p.urineNormal, p.urineEscape, p.fecesNormal, p.fecesEscape) : 0; }), ...days.map((d) => period.get(d) ?? 0));
   const leftTop = Math.ceil(leftMax / 4) * 4;
@@ -246,10 +268,10 @@ function combined(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
   const illnessPoints = episodes.map((e) => e.points.filter((p) => days.includes(p.day)).map((p): [number, number] => [cx(days.indexOf(p.day)), feverY(p.level)]));
   for (const points of periodPoints) polyline(doc, points, C.flow, 1.6, undefined, "none", true, top + h, C.flowFill);
   for (const points of illnessPoints) polyline(doc, points, C.sky, 1.8, undefined, "none", true, top + h, C.illnessFill);
-  grid(doc, px, top, pw, h, leftTop);
+  grid(doc, px, top, pw, h, leftTop, !sph.size && !period.size ? () => "" : undefined);
   doc.setFontSize(6.5);
   doc.setTextColor(...C.count);
-  for (let i = 0; i <= 4; i++) doc.text(String(Math.round((rightMax / 4) * i)), px + pw + 3, top + h - (i / 4) * h + 2);
+  if (abc.size) for (let i = 0; i <= 4; i++) doc.text(String(Math.round((rightMax / 4) * i)), px + pw + 3, top + h - (i / 4) * h + 2);
   doc.setTextColor(0);
   const nBars = 4;
   const bw = Math.min(9, (slot * 0.8) / nBars);
@@ -294,20 +316,31 @@ function combined(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
       doc.text(mark, xx, top + h + 20.5, { align: "center" });
     }
   }
+  extras.forEach((extra, index) => {
+    const pts = days.map((day, i): [number, number] | null => {
+      const value = extra.values.get(day);
+      return value === undefined ? null : [cx(i), top + h - Math.min(value, extra.max) / extra.max * h];
+    });
+    polyline(doc, pts, extra.color, 1.6, [2, 3], "dot", true);
+    doc.setTextColor(...extra.color); doc.setFontSize(6);
+    for (let i = 0; i <= 4; i++) doc.text(`${Math.round(extra.max * i / 4)}${extra.unit}`, px + pw + 62 + index * 28, top + h - i / 4 * h + 2);
+    doc.setTextColor(0);
+  });
   xLabels(doc, days, px, slot, top + h + 9, 16);
   const items: [string, RGB, "box" | "line" | "dash"][] = [];
   if (episodes.length) items.push(["Enfermedad: fechas I/F", C.sky, "box"]);
   if (illness.size) items.push(["Fiebre medida (ºC)", C.sky, "line"]);
-  items.push(...SPH.map(([, n, rgb]) => [n, rgb, "box"] as [string, RGB, "box"]));
-  items.push(["Conducta: total", C.count, "dash"], ["Conducta: suma de niveles", C.level, "line"]);
+  if (sph.size) items.push(...SPH.map(([, n, rgb]) => [n, rgb, "box"] as [string, RGB, "box"]));
+  if (abc.size) items.push(["Conducta: total", C.count, "dash"], ["Conducta: suma de niveles", C.level, "line"]);
   if (period.size) items.push(["Menstruación (sangrado 1-3)", C.flow, "line"]);
+  items.push(...extras.map((extra) => [extra.name, extra.color, "dash"] as [string, RGB, "dash"]));
   legend(doc, items, x + 10, top + h + 36, width - 20);
   return y + h + 72 + 18;
 }
 
 /** Opción 3: calendario mensual de intensidad de conducta. */
 function calendar(doc: Pdf, entries: TimelineEntry[], x: number, y: number, width: number) {
-  const months = behaviorCalendar(entries).slice(-3);
+  const months = behaviorCalendar(entries);
   for (const m of months) {
     const rows = m.weeks.length;
     const cellH = 26;
@@ -326,7 +359,7 @@ function calendar(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
       week.forEach((c, i) => {
         const cx0 = x + i * cw;
         const cy0 = y + r * cellH;
-        const mix = [0, 0.15, 0.3, 0.48, 0.68, 0.9][c?.level ?? 0]!;
+        const mix = [0, 0.15, 0.3, 0.48, 0.68, 0.9][c?.level ?? 0] ?? 0;
         const rgb = C.count.map((v) => Math.round(v * mix + 255 * (1 - mix))) as RGB;
         doc.setFillColor(...(c ? rgb : ([248, 248, 250] as RGB)));
         doc.setDrawColor(225, 225, 230);
@@ -363,7 +396,12 @@ function calendar(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
     const note = doc.splitTextToSize("Conducta S: suma de niveles, C: total (más oscuro = más intensidad). El número de cada cuadrado es la cantidad de registros; cuadrado grande con borde = inicio o fin.", width) as string[];
     doc.text(note, x, y);
     y += (note.length - 1) * 9 + 6;
-    legend(doc, [["Menstruación", C.flow, "box"], ["Enfermedad", C.sky, "box"], ["Pis", C.urineNormal, "box"], ["Caca", C.fecesNormal, "box"], ["Escapes", C.fecesEscape, "box"]], x, y, width);
+    const selected = new Set(entries.map((e) => e.kind));
+    const calendarLegend: [string, RGB, "box"][] = [];
+    if (selected.has("PERIOD")) calendarLegend.push(["Menstruación", C.flow, "box"]);
+    if (selected.has("ILLNESS")) calendarLegend.push(["Enfermedad", C.sky, "box"]);
+    if (selected.has("SPHINCTER")) calendarLegend.push(["Pis", C.urineNormal, "box"], ["Caca", C.fecesNormal, "box"], ["Escapes", C.fecesEscape, "box"]);
+    legend(doc, calendarLegend, x, y, width);
     y += 8;
     doc.setTextColor(0);
     y += 18;

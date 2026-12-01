@@ -28,4 +28,30 @@ describe("Excel del historial conjunto", () => {
     const XLSX = await import("xlsx");
     expect(XLSX.read(await blob.arrayBuffer()).SheetNames).toEqual(["Registros", "Calendario", "Gráfica", "Patrones"]);
   });
+  it("exporta solo los registros seleccionados sin hojas de gráficas", async () => {
+    vi.stubGlobal("URL", { createObjectURL: () => "blob:x", revokeObjectURL: vi.fn() });
+    vi.stubGlobal("document", { createElement: () => ({ click: vi.fn(), remove: vi.fn() }), body: { appendChild: vi.fn() } });
+    const { blob } = await exportCombinedExcel("Prueba", "Todo", entries, { chartKinds: [], listKinds: ["ABC"], day: "2026-10-02" });
+    const XLSX = await import("xlsx");
+    const book = XLSX.read(await blob.arrayBuffer());
+    expect(book.SheetNames).toEqual(["Registros"]);
+    const sheet = book.Sheets["Registros"];
+    if (!sheet) throw new Error("Falta la hoja de registros");
+    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 }) as unknown[][];
+    expect(rows.slice(4)).toHaveLength(1);
+    expect(rows[4]).toContain("Grito");
+    expect(rows[4]).toContain("4");
+  });
+  it("exporta gráficas sin registros de fichas no seleccionadas", async () => {
+    vi.stubGlobal("URL", { createObjectURL: () => "blob:x", revokeObjectURL: vi.fn() });
+    vi.stubGlobal("document", { createElement: () => ({ click: vi.fn(), remove: vi.fn() }), body: { appendChild: vi.fn() } });
+    const { blob } = await exportCombinedExcel("Prueba", "Todo", entries, { chartKinds: ["ABC"], listKinds: [], day: null });
+    const XLSX = await import("xlsx");
+    const book = XLSX.read(await blob.arrayBuffer());
+    expect(book.SheetNames).toEqual(["Calendario", "Gráfica", "Patrones"]);
+    const sheet = book.Sheets["Gráfica"];
+    if (!sheet) throw new Error("Falta la gráfica");
+    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 }) as unknown[][];
+    expect(rows[4]).toEqual(["02/10/2026", 4, 1]);
+  });
 });

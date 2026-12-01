@@ -30,7 +30,8 @@
 - Illness daily phases group chronologically by normalized illness name in illnessChartEpisodes; nullable phases preserve legacy episode dates and only actual daily readings enter the curve.
 - PDF clinical fills and strokes reuse the same cubic path in the vector renderer so the shading follows the measured curve exactly.
 - ClinicalSingleFill shades only the marker footprint for isolated measurements; PDF uses the same fallback and transparent graphics states to blend overlapping clinical fills.
-- The combined-history Excel export (combinedExcel) reuses buildSheets, behaviorCalendar, chart series and findPatterns, and it uses exceljs for PDF_COLORS styling and embeds the PDF combined chart rasterized via pdfjs (no JS lib writes native Excel charts); its period-vs-behavior comparison uses live formulas over the Gráfica sheet so it matches the PDF and recalculates.
+- Excel uses exceljs, PDF_COLORS and the PDF chart rasterized via pdfjs; comparisons use live formulas over Gráfica so values recalculate.
+- History exports share selectHistoryExport to separate chart context from selected records and the visible day; app, PDF and Excel share extraChartSeries for sleep/meal values.
 - Every overlay panel uses `.modal-panel`; global CSS in styles.css maximizes it and makes its first child (title + close) sticky, so new screens must keep the header as the panel's first child.
 - Custom pictograms and support steps store private patient-photos paths, never signed URLs; PictogramImage resolves temporary URLs so images remain reusable without expiring saved content. Filtered image selectors use a distinct query key to avoid overwriting the full board cache.
 - Reminder calendar downloads share a browser-only RFC 5545 serializer with floating local times, weekday recurrence, stable UIDs and DISPLAY alarms; no provider connection is needed, and imported events are independent copies rather than synchronized reminders.

@@ -1,3 +1,4 @@
+import { selectHistoryExport, type HistoryExportSelection } from "./historyExportSelection";
 import {
   FUNCTION_LABEL,
   KIND_LABEL,
@@ -172,9 +173,11 @@ export async function exportSummaryPdf(
   patientName: string,
   periodLabel: string,
   entries: TimelineEntry[],
+  selection?: HistoryExportSelection,
 ) {
-  const blocks = buildSummary(entries);
-  if (!blocks.length) throw new Error("No hay registros que resumir");
+  const { charts, records } = selectHistoryExport(entries, selection);
+  const blocks = buildSummary(records);
+  if (!charts.length && !records.length) throw new Error("No hay datos en la selección que exportar");
 
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "pt", format: "a4" });
@@ -200,20 +203,20 @@ export async function exportSummaryPdf(
   line(`Generado el ${new Date().toLocaleDateString("es-ES")} con TEAcoge`, 10);
   y += 10;
 
-  y = drawCombinedChart(doc, entries, margin, y, width);
+  y = drawCombinedChart(doc, charts, margin, y, width);
 
   for (const block of blocks) {
     y = await pdfTable(doc, y, block.title, ["Dato"], block.lines.map((l) => [l]));
   }
 
-  const menstruation = buildSheets(entries).find((s) => s.kind === "PERIOD");
+  const menstruation = buildSheets(records).find((s) => s.kind === "PERIOD");
   if (menstruation?.rows.length) {
     const headings = Object.keys(menstruation.rows[0] ?? {});
     y = await pdfTable(doc, y, "Menstruación · registros", headings, menstruation.rows.map((row) => headings.map((key) => row[key] ?? "")));
   }
 
-  const real = [...entries].filter((e) => e.kind !== "PICTOGRAM").sort((a, b) => (a.at < b.at ? -1 : 1));
-  y = await pdfTable(doc, y, "Registros del periodo", ["Fecha", "Hora", "Ficha", "Registro", "Detalle"], real.map((entry) => {
+  const real = [...records].filter((e) => e.kind !== "PICTOGRAM").sort((a, b) => (a.at < b.at ? -1 : 1));
+  if (real.length) y = await pdfTable(doc, y, "Registros del periodo", ["Fecha", "Hora", "Ficha", "Registro", "Detalle"], real.map((entry) => {
     const date = new Date(entry.at);
     return [
       date.toLocaleDateString("es-ES"),
@@ -231,7 +234,9 @@ export async function exportSummaryPdf(
   const a = document.createElement("a");
   a.href = url;
   a.download = name;
+  document.body?.appendChild(a);
   a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  a.remove?.();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
   return name;
 }

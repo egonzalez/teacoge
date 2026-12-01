@@ -16,6 +16,7 @@ import {
 } from "recharts";
 
 import { KIND_LABEL, periodCycles, type LogKind, type TimelineEntry } from "@/lib/logs";
+import { sleepSeries as sleepDaily, mealSeries as mealDaily } from "@/lib/extraChartSeries";
 import { behaviorChartSeries } from "@/lib/behaviorChart";
 import { clinicalSeries, illnessChartEpisodes, periodChartEpisodes } from "@/lib/clinicalCharts";
 import { ClinicalChart, ClinicalDot, ClinicalSingleFill, IllnessDateMarkers } from "@/components/ClinicalChart";
@@ -37,41 +38,8 @@ function toSeries(byDay: Map<string, number>, round?: (n: number) => number): Se
 }
 
 const crisisSeries = behaviorChartSeries;
-
-function sleepSeries(entries: TimelineEntry[]): SeriesPoint[] {
-  const byDay = new Map<string, number>();
-  for (const e of entries) {
-    if (e.kind !== "SLEEP") continue;
-    const start = e.row["sleep_start"];
-    const end = e.row["sleep_end"];
-    if (typeof start !== "string" || typeof end !== "string") continue;
-    const hours = (new Date(end).getTime() - new Date(start).getTime()) / 3600000;
-    if (hours < 0 || hours > 24) continue;
-    const day = (end || start).slice(0, 10);
-    byDay.set(day, (byDay.get(day) ?? 0) + hours);
-  }
-  return toSeries(byDay, (n) => Number(n.toFixed(1)));
-}
-
-function mealSeries(entries: TimelineEntry[]): SeriesPoint[] {
-  const sumByDay = new Map<string, number>();
-  const countByDay = new Map<string, number>();
-  for (const e of entries) {
-    if (e.kind !== "MEAL") continue;
-    const pct = e.row["amount_eaten_percentage"];
-    if (typeof pct !== "number") continue;
-    const day = e.at.slice(0, 10);
-    sumByDay.set(day, (sumByDay.get(day) ?? 0) + pct);
-    countByDay.set(day, (countByDay.get(day) ?? 0) + 1);
-  }
-  return [...sumByDay.entries()]
-    .sort((a, b) => (a[0] < b[0] ? -1 : 1))
-    .map(([day, sum]) => ({
-      day,
-      label: dayLabel(day),
-      total: Math.round((sum / (countByDay.get(day) || 1)) * 10) / 10,
-    }));
-}
+const sleepSeries = (entries: TimelineEntry[]) => sleepDaily(entries).map((point) => ({ ...point, label: dayLabel(point.day) }));
+const mealSeries = (entries: TimelineEntry[]) => mealDaily(entries).map((point) => ({ ...point, label: dayLabel(point.day) }));
 
 function countSeries(entries: TimelineEntry[], kind: LogKind): SeriesPoint[] {
   const byDay = new Map<string, number>();

@@ -1,3 +1,5 @@
+import { selectHistoryExport, type HistoryExportSelection } from "./historyExportSelection";
+import { sleepSeries, mealSeries } from "./extraChartSeries";
 import { buildSheets, fileBase } from "./export";
 import { behaviorCalendar, addDay } from "./chartViews";
 import { behaviorChartSeries } from "./behaviorChart";
@@ -30,14 +32,18 @@ export function combinedDailyRows(entries: TimelineEntry[]) {
   const sph = new Map(sphincterChartSeries(entries).map((p) => [p.day, p]));
   const flow = new Map(clinicalSeries(entries, "PERIOD").map((p) => [p.day, p.level]));
   const fever = new Map(clinicalSeries(entries, "ILLNESS").map((p) => [p.day, p.level]));
+  const sleep = new Map(sleepSeries(entries).map((p) => [p.day, p.total]));
+  const meals = new Map(mealSeries(entries).map((p) => [p.day, p.total]));
   const pDays = periodDays(entries);
   const illDays = new Map<string, string>();
   for (const ep of illnessChartEpisodes(entries)) {
     const end = ep.end ?? ep.points.at(-1)?.day ?? ep.start;
     for (let d = ep.start; d <= end; d = addDay(d)) illDays.set(d, ep.name);
   }
+  const firstDay = days[0], lastDay = days.at(-1);
+  if (!firstDay || !lastDay) return [];
   const out = [];
-  for (let d = days[0]!; d <= days[days.length - 1]! && out.length < 400; d = addDay(d)) {
+  for (let d = firstDay; d <= lastDay && out.length < 400; d = addDay(d)) {
     const b = behavior.get(d), s = sph.get(d);
     out.push({
       day: d,
@@ -51,6 +57,9 @@ export function combinedDailyRows(entries: TimelineEntry[]) {
       fever: fever.get(d) ?? null,
       period: pDays.has(d),
       illness: illDays.get(d) ?? "",
+      sleep: sleep.get(d) ?? null,
+      meal: meals.get(d) ?? null,
+      medication: entries.filter((e) => e.kind === "MEDICATION" && e.at.slice(0, 10) === d).length,
     });
   }
   return out;
@@ -108,21 +117,26 @@ async function chartPng(entries: TimelineEntry[]) {
   const viewport = page.getViewport({ scale: 2 });
   const canvas = document.createElement("canvas");
   canvas.width = viewport.width; canvas.height = viewport.height;
-  await page.render({ canvas, canvasContext: canvas.getContext("2d")!, viewport }).promise;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("No se pudo preparar la gráfica de Excel");
+  await page.render({ canvas, canvasContext: context, viewport }).promise;
   return { base64: canvas.toDataURL("image/png"), width: viewport.width / 2, height: viewport.height / 2 };
 }
 
-export async function exportCombinedExcel(patientName: string, rangeLabel: string, entries: TimelineEntry[]) {
-  const sheets = buildSheets(entries);
-  if (!sheets.length) throw new Error("No hay registros que exportar");
+export async function exportCombinedExcel(patientName: string, rangeLabel: string, entries: TimelineEntry[], selection?: HistoryExportSelection) {
+  const { charts, records, chartKinds } = selectHistoryExport(entries, selection);
+  const sheets = buildSheets(records);
+  if (!charts.length && !records.length) throw new Error("No hay registros que exportar");
   const { default: ExcelJS } = await import("exceljs");
   const book = new ExcelJS.Workbook();
+  let hasChart = false;
   book.calcProperties.fullCalcOnLoad = true;
   const sub = `Periodo: ${rangeLabel} · Generado el ${new Date().toLocaleDateString("es-ES")}`;
 
   // 1. Registros
+  if (records.length) {
   const ws1 = book.addWorksheet("Registros");
-  titleRows(ws1, `${patientName} · Todos los registros`, sub);
+  titleRows(ws1, `${patientName} · Registros seleccionados`, sub);
   const cols = ["Ficha", ...new Set(sheets.flatMap((s) => s.rows.flatMap((r) => Object.keys(r))))];
   headerRow(ws1, cols);
   for (const s of sheets) for (const r of s.rows) {
@@ -135,11 +149,13 @@ export async function exportCombinedExcel(patientName: string, rangeLabel: strin
   ws1.columns.forEach((c, i) => { c.width = i === 0 ? 14 : 20; });
   ws1.views = [{ state: "frozen", ySplit: 4 }];
 
+  }
+  if (charts.length) {
   // 2. Calendario con los mismos tonos del PDF
   const ws2 = book.addWorksheet("Calendario");
   titleRows(ws2, `${patientName} · Calendario`, sub);
   ws2.columns = WEEK.map(() => ({ width: 22 }));
-  for (const m of behaviorCalendar(entries)) {
+  for (const m of behaviorCalendar(charts)) {
     ws2.addRow([m.title]).font = { name: "Arial", bold: true, size: 12, color: { argb: hex(TITLE) } };
     const hr = ws2.addRow(WEEK);
     hr.eachCell((c) => { fill(c, [236, 238, 243]); c.font = { name: "Arial", bold: true, size: 9 }; c.alignment = { horizontal: "center" }; });
@@ -156,7 +172,7 @@ export async function exportCombinedExcel(patientName: string, rangeLabel: strin
       row.height = 62;
       w.forEach((c, i) => {
         const cell = row.getCell(i + 1);
-        const mix = [0, 0.15, 0.3, 0.48, 0.68, 0.9][c?.level ?? 0]!;
+        const mix = [0, 0.15, 0.3, 0.48, 0.68, 0.9][c?.level ?? 0] ?? 0;
         fill(cell, c ? tint(PDF_COLORS.count, mix) : [248, 248, 250]);
         cell.border = { top: LINE, bottom: LINE, left: LINE, right: LINE };
         cell.alignment = { vertical: "top", wrapText: true };
@@ -167,34 +183,49 @@ export async function exportCombinedExcel(patientName: string, rangeLabel: strin
     }
     ws2.addRow([]);
   }
-  const lg = ws2.addRow(["Menstruación", "Enfermedad", "Pis", "Caca", "Escapes", "Conducta (más oscuro = más intensa)"]);
-  [PDF_COLORS.flowFill, PDF_COLORS.illnessFill, PDF_COLORS.urineNormal, PDF_COLORS.fecesNormal, PDF_COLORS.fecesEscape, tint(PDF_COLORS.count, 0.48)].forEach((c, i) => { const cell = lg.getCell(i + 1); fill(cell, c); cell.font = { name: "Arial", size: 8, bold: true }; });
+  const legends = [
+    { kind: "PERIOD", label: "Menstruación", color: PDF_COLORS.flowFill },
+    { kind: "ILLNESS", label: "Enfermedad", color: PDF_COLORS.illnessFill },
+    { kind: "SPHINCTER", label: "Pis", color: PDF_COLORS.urineNormal },
+    { kind: "SPHINCTER", label: "Caca", color: PDF_COLORS.fecesNormal },
+    { kind: "SPHINCTER", label: "Escapes", color: PDF_COLORS.fecesEscape },
+    { kind: "ABC", label: "Conducta", color: tint(PDF_COLORS.count, 0.48) },
+  ].filter((item) => chartKinds.some((kind) => kind === item.kind));
+  const lg = ws2.addRow(legends.map((item) => item.label));
+  legends.forEach((item, i) => { const cell = lg.getCell(i + 1); fill(cell, item.color); cell.font = { name: "Arial", size: 8, bold: true }; });
 
   // 3. Gráfica: imagen idéntica al PDF + datos con los mismos colores
   const ws3 = book.addWorksheet("Gráfica");
   titleRows(ws3, `${patientName} · Gráfica conjunta`, sub);
-  let start = 4;
-  const img = await chartPng(entries).catch(() => null);
+  const img = await chartPng(charts);
   if (img) {
+    hasChart = true;
     const id = book.addImage({ base64: img.base64, extension: "png" });
     ws3.addImage(id, { tl: { col: 0, row: 3 }, ext: { width: img.width, height: img.height } });
     const rows = Math.ceil(img.height / 20) + 1;
     for (let i = 0; i < rows; i++) ws3.addRow([]);
-    start += rows;
   }
-  const daily = combinedDailyRows(entries);
-  const gHead = ["Fecha", "Suma de niveles", "Nº conductas", "Barra conducta", "Pis sin escape", "Pis con escape", "Caca sin escape", "Caca con escape", "Sangrado (1-3)", "Fiebre (ºC)", "Día de regla", "Enfermedad"];
-  const gColors: (RGB | null)[] = [null, PDF_COLORS.level, PDF_COLORS.count, PDF_COLORS.level, PDF_COLORS.urineNormal, PDF_COLORS.urineEscape, PDF_COLORS.fecesNormal, PDF_COLORS.fecesEscape, PDF_COLORS.flowFill, PDF_COLORS.illnessFill, PDF_COLORS.flowFill, PDF_COLORS.illnessFill];
-  const hr3 = headerRow(ws3, gHead);
-  gColors.forEach((c, i) => { if (c) fill(hr3.getCell(i + 1), c); });
+  const daily = combinedDailyRows(charts);
+  const columnDefs = [
+    { kind: null, label: "Fecha", color: null, value: (r: typeof daily[number]) => es(r.day) },
+    { kind: "ABC", label: "Suma de niveles", color: PDF_COLORS.level, value: (r: typeof daily[number]) => r.level },
+    { kind: "ABC", label: "Nº conductas", color: PDF_COLORS.count, value: (r: typeof daily[number]) => r.count },
+    { kind: "SPHINCTER", label: "Pis sin escape", color: PDF_COLORS.urineNormal, value: (r: typeof daily[number]) => r.urineNormal },
+    { kind: "SPHINCTER", label: "Pis con escape", color: PDF_COLORS.urineEscape, value: (r: typeof daily[number]) => r.urineEscape },
+    { kind: "SPHINCTER", label: "Caca sin escape", color: PDF_COLORS.fecesNormal, value: (r: typeof daily[number]) => r.fecesNormal },
+    { kind: "SPHINCTER", label: "Caca con escape", color: PDF_COLORS.fecesEscape, value: (r: typeof daily[number]) => r.fecesEscape },
+    { kind: "PERIOD", label: "Sangrado (1-3)", color: PDF_COLORS.flowFill, value: (r: typeof daily[number]) => r.flow },
+    { kind: "ILLNESS", label: "Fiebre (ºC)", color: PDF_COLORS.illnessFill, value: (r: typeof daily[number]) => r.fever },
+    { kind: "PERIOD", label: "Día de regla", color: PDF_COLORS.flowFill, value: (r: typeof daily[number]) => r.period ? "Sí" : "No" },
+    { kind: "ILLNESS", label: "Enfermedad", color: PDF_COLORS.illnessFill, value: (r: typeof daily[number]) => r.illness },
+    { kind: "SLEEP", label: "Descanso (h)", color: PDF_COLORS.sleep, value: (r: typeof daily[number]) => r.sleep },
+    { kind: "MEAL", label: "Comida (% comido)", color: PDF_COLORS.meal, value: (r: typeof daily[number]) => r.meal },
+    { kind: "MEDICATION", label: "Medicación (tomas)", color: PDF_COLORS.medication, value: (r: typeof daily[number]) => r.medication },
+  ].filter((column) => !selection || column.kind === null || chartKinds.some((kind) => kind === column.kind));
+  const hr3 = headerRow(ws3, columnDefs.map((column) => column.label));
+  columnDefs.forEach((column, i) => { if (column.color) fill(hr3.getCell(i + 1), column.color); });
   const first = hr3.number + 1;
-  daily.forEach((r, i) => {
-    const n = first + i;
-    const row = ws3.addRow([es(r.day), r.level, r.count, { formula: `REPT("█",B${n})` }, r.urineNormal, r.urineEscape, r.fecesNormal, r.fecesEscape, r.flow, r.fever, r.period ? "Sí" : "No", r.illness]);
-    row.getCell(4).font = { color: { argb: hex(PDF_COLORS.count) } };
-    if (r.period) fill(row.getCell(11), tint(PDF_COLORS.flowFill, 0.7));
-    if (r.illness) fill(row.getCell(12), tint(PDF_COLORS.illnessFill, 0.7));
-  });
+  daily.forEach((r) => ws3.addRow(columnDefs.map((column) => column.value(r))));
   bodyStyle(ws3, first);
   ws3.columns.forEach((c, i) => { c.width = i === 3 ? 30 : 14; });
   const last = first + daily.length - 1;
@@ -205,23 +236,27 @@ export async function exportCombinedExcel(patientName: string, rangeLabel: strin
   ws4.columns = [{ width: 70 }, { width: 16 }, { width: 16 }, { width: 14 }];
   const sec = (t: string, c: RGB) => { const r = ws4.addRow([t]); fill(r.getCell(1), c); r.font = { name: "Arial", bold: true, size: 11, color: { argb: hex(TITLE) } }; };
   sec("Patrones generales", HEAD);
-  findPatterns(entries).forEach((l, i) => { const r = ws4.addRow([`· ${l}`]); r.getCell(1).alignment = { wrapText: true }; r.font = { name: "Arial", size: 10 }; if (i % 2) fill(r.getCell(1), ALT); });
+  findPatterns(charts).forEach((l, i) => { const r = ws4.addRow([`· ${l}`]); r.getCell(1).alignment = { wrapText: true }; r.font = { name: "Arial", size: 10 }; if (i % 2) fill(r.getCell(1), ALT); });
   ws4.addRow([]);
+  if (chartKinds.includes("ABC") && chartKinds.includes("PERIOD")) {
   sec("Menstruación y conducta", PDF_COLORS.flowFill);
   const h4 = headerRow(ws4, ["", "Días con regla", "Días sin regla", "Diferencia"]);
   fill(h4.getCell(2), PDF_COLORS.flowFill);
+  const periodCol = String.fromCharCode(65 + columnDefs.findIndex((c) => c.label === "Día de regla"));
   const rg = (c: string) => `'Gráfica'!${c}${first}:${c}${Math.max(last, first)}`;
   const b0 = h4.number + 1;
-  const avg = (col: string, v: string) => ({ formula: `IFERROR(AVERAGEIF(${rg("K")},"${v}",${rg(col)}),0)` });
-  ws4.addRow(["Días", { formula: `COUNTIF(${rg("K")},"Sí")` }, { formula: `COUNTIF(${rg("K")},"No")` }, ""]);
+  const avg = (col: string, v: string) => ({ formula: `IFERROR(AVERAGEIF(${rg(periodCol)},"${v}",${rg(col)}),0)` });
+  ws4.addRow(["Días", { formula: `COUNTIF(${rg(periodCol)},"Sí")` }, { formula: `COUNTIF(${rg(periodCol)},"No")` }, ""]);
   ws4.addRow(["Media diaria de suma de niveles", avg("B", "Sí"), avg("B", "No"), { formula: `B${b0 + 1}-C${b0 + 1}` }]);
   ws4.addRow(["Media diaria de nº de conductas", avg("C", "Sí"), avg("C", "No"), { formula: `B${b0 + 2}-C${b0 + 2}` }]);
-  ws4.addRow(["Total de conductas", { formula: `SUMIF(${rg("K")},"Sí",${rg("C")})` }, { formula: `SUMIF(${rg("K")},"No",${rg("C")})` }, ""]);
+  ws4.addRow(["Total de conductas", { formula: `SUMIF(${rg(periodCol)},"Sí",${rg("C")})` }, { formula: `SUMIF(${rg(periodCol)},"No",${rg("C")})` }, ""]);
   bodyStyle(ws4, b0);
   for (let i = b0; i < b0 + 4; i++) { fill(ws4.getCell(`B${i}`), tint(PDF_COLORS.flowFill, 0.5)); for (const c of ["B", "C", "D"]) ws4.getCell(`${c}${i}`).numFmt = "0.0;-0.0;-"; }
   ws4.addRow([]);
   ws4.addRow(["Nota: los días con regla van del inicio al fin de cada episodio registrado."]).font = { name: "Arial", italic: true, size: 9 };
 
+  }
+  }
   const data = await book.xlsx.writeBuffer();
   const blob = new Blob([data], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
   const name = `${fileBase(patientName)}-historial-conjunto.xlsx`;
@@ -229,5 +264,5 @@ export async function exportCombinedExcel(patientName: string, rangeLabel: strin
   const a = document.createElement("a");
   a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
-  return { blob, name, hasChart: !!img };
+  return { blob, name, hasChart };
 }
