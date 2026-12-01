@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { behaviorCalendar, calendarRecordCounts, heatLevel, illnessLevel, panelSeries } from "./chartViews";
+import { behaviorCalendar, calendarRecordCounts, episodeMark, heatLevel, illnessLevel, panelSeries } from "./chartViews";
 import type { TimelineEntry } from "./logs";
 
 const e = (kind: string, at: string, row: Record<string, unknown>) => ({ kind, at, row }) as unknown as TimelineEntry;
@@ -7,7 +7,7 @@ const e = (kind: string, at: string, row: Record<string, unknown>) => ({ kind, a
 describe("chartViews", () => {
   it("cuenta registros diarios de cada ficha sin confundir cantidad con horas o porcentaje", () => {
     const rows = [
-      e("SLEEP", "2026-11-04T10:00:00Z", {}),
+      e("SLEEP", "2026-11-04T10:00:00Z", { sleep_start: "2026-11-03T22:00:00Z", sleep_end: "2026-11-04T06:30:00Z" }),
       e("MEAL", "2026-11-04T12:00:00Z", { amount_eaten_percentage: 75 }),
       e("MEAL", "2026-11-04T18:00:00Z", { amount_eaten_percentage: 100 }),
       e("MEDICATION", "2026-11-04T09:00:00Z", {}),
@@ -19,7 +19,15 @@ describe("chartViews", () => {
     const cell = behaviorCalendar(rows).flatMap((month) => month.weeks.flat()).find((c) => c?.day === "2026-11-04");
     expect(cell?.records).toEqual({ SLEEP: 1, MEAL: 2, MEDICATION: 1, ABC: 1, SPHINCTER: 1, PERIOD: 1, ILLNESS: 1 });
     if (!cell) throw new Error("Falta el día registrado");
-    expect(calendarRecordCounts(cell).map((record) => [record.kind, record.count])).toEqual([["ABC", 1], ["SLEEP", 1], ["MEAL", 2], ["SPHINCTER", 1], ["PERIOD", 1], ["ILLNESS", 1], ["MEDICATION", 1]]);
+    expect(calendarRecordCounts(cell).map((record) => [record.kind, record.count])).toEqual([["ABC", 1], ["SLEEP", 1], ["MEAL", 2], ["SPHINCTER", 1], ["MEDICATION", 1]]);
+    const values = Object.fromEntries(calendarRecordCounts(cell).map((r) => [r.kind, r.value]));
+    expect(values["SLEEP"]).toBe("8.5h");
+    expect(values["MEAL"]).toBe("87.5%");
+  });
+  it("marca inicio con I, días intermedios con M y final con F", () => {
+    expect(episodeMark(true, false)).toBe("I");
+    expect(episodeMark(false, false)).toBe("M");
+    expect(episodeMark(false, true)).toBe("F");
   });
   it("crea calendario aunque solo haya comida o descanso y respeta las fichas recibidas", () => {
     const months = behaviorCalendar([e("SLEEP", "2026-10-04T10:00:00Z", {}), e("MEAL", "2026-11-05T10:00:00Z", {})]);

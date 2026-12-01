@@ -1,7 +1,7 @@
 import { selectHistoryExport, type HistoryExportSelection } from "./historyExportSelection";
 import { sleepSeries, mealSeries } from "./extraChartSeries";
 import { buildSheets, fileBase } from "./export";
-import { behaviorCalendar, calendarRecordCounts, addDay } from "./chartViews";
+import { behaviorCalendar, calendarRecordCounts, episodeMark, addDay } from "./chartViews";
 import { behaviorChartSeries } from "./behaviorChart";
 import { sphincterChartSeries } from "./sphincterChart";
 import { clinicalSeries, illnessChartEpisodes, periodEpisodes } from "./clinicalCharts";
@@ -163,11 +163,11 @@ export async function exportCombinedExcel(patientName: string, rangeLabel: strin
       const row = ws2.addRow(w.map((c) => {
         if (!c) return "";
         const parts = [String(+c.day.slice(8, 10))];
-        for (const record of calendarRecordCounts(c)) parts.push(`${record.label}: ${record.count}`);
+        for (const record of calendarRecordCounts(c)) parts.push(`${record.label}: ${record.value}`);
         if (c.count) parts.push(`Conducta S:${c.total} C:${c.count}`);
         if (c.urine || c.feces) parts.push(`Pis ${c.urine} · Caca ${c.feces}${c.escapes ? ` · Escapes ${c.escapes}` : ""}`);
-        if (c.period || c.periodN) parts.push(`Regla (${c.periodN})${c.periodStart ? " [I]" : ""}${c.periodEnd ? " [F]" : ""}`);
-        if (c.illness || c.illnessN) parts.push(`Enfermedad (${c.illnessN})${c.illnessStart ? " [I]" : ""}${c.illnessEnd ? " [F]" : ""}`);
+        if (c.period || c.periodN) parts.push(`Regla [${episodeMark(c.periodStart, c.periodEnd)}]`);
+        if (c.illness || c.illnessN) parts.push(`Enfermedad [${episodeMark(c.illnessStart, c.illnessEnd)}]`);
         return parts.join("\n");
       }));
       row.height = Math.max(62, ...w.map((c) => c ? 28 + calendarRecordCounts(c).length * 14 + (c.period ? 14 : 0) + (c.illness ? 14 : 0) + (c.count ? 14 : 0) + (c.urine || c.feces ? 14 : 0) : 0));

@@ -4,7 +4,7 @@ import { GState } from "jspdf";
 import type { TimelineEntry } from "./logs";
 import { behaviorChartSeries } from "./behaviorChart";
 import { sphincterChartSeries, type SphincterChartKey } from "./sphincterChart";
-import { behaviorCalendar, calendarRecordCounts, shortDay } from "./chartViews";
+import { behaviorCalendar, calendarRecordCounts, episodeMark, shortDay } from "./chartViews";
 
 type Pdf = InstanceType<typeof import("jspdf").jsPDF>;
 type RGB = [number, number, number];
@@ -378,11 +378,11 @@ function calendar(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
           doc.setFillColor(...(recordColors[record.kind] ?? C.sky));
           doc.rect(cx0 + 3, yy - 5, 5, 5, "F");
           doc.setFontSize(6.5);
-          doc.text(`${record.short} ${record.count}`, cx0 + 10, yy);
+          doc.text(`${record.short} ${record.value}`, cx0 + 10, yy);
         });
         const sq: [RGB, number | string, boolean][] = [];
-        if (c.period) sq.push([C.flow, c.periodStart ? "I" : c.periodEnd ? "F" : c.periodN, c.periodStart || c.periodEnd]);
-        if (c.illness) sq.push([C.sky, c.illnessStart ? "I" : c.illnessEnd ? "F" : c.illnessN, c.illnessStart || c.illnessEnd]);
+        if (c.period) sq.push([C.flow, episodeMark(c.periodStart, c.periodEnd), c.periodStart || c.periodEnd]);
+        if (c.illness) sq.push([C.sky, episodeMark(c.illnessStart, c.illnessEnd), c.illnessStart || c.illnessEnd]);
         if (c.urine) sq.push([C.urineNormal, c.urine, false]);
         if (c.feces) sq.push([C.fecesNormal, c.feces, false]);
         if (c.escapes) sq.push([C.fecesEscape, c.escapes, false]);

@@ -1,6 +1,7 @@
 import { KIND_LABEL, type LogKind, type TimelineEntry } from "./logs";
 import { illnessChartEpisodes } from "./clinicalCharts";
 import { behaviorChartSeries } from "./behaviorChart";
+import { mealSeries, sleepSeries } from "./extraChartSeries";
 
 const DAY_MS = 86400000;
 export const addDay = (day: string, n = 1) =>
@@ -69,14 +70,23 @@ export const CALENDAR_RECORD_SERIES: { kind: LogKind; short: string; color: stri
   { kind: "HEALTH", short: "Salud", color: "var(--color-coral)" },
   { kind: "PICTOGRAM", short: "Comun.", color: "var(--color-mint)" },
 ];
+/** Menstruación y Enfermedad se marcan con I/M/F; el resto con su cantidad, horas dormidas o % medio comido. */
 export function calendarRecordCounts(cell: NonNullable<CalendarCell>) {
   return CALENDAR_RECORD_SERIES.flatMap((series) => {
+    if (series.kind === "PERIOD" || series.kind === "ILLNESS") return [];
     const count = cell.records[series.kind] ?? 0;
-    return count ? [{ ...series, label: KIND_LABEL[series.kind], count }] : [];
+    if (!count) return [];
+    const value = series.kind === "SLEEP" && cell.sleepHours != null ? `${cell.sleepHours}h`
+      : series.kind === "MEAL" && cell.mealPct != null ? `${cell.mealPct}%` : String(count);
+    const detail = series.kind === "SLEEP" && cell.sleepHours != null ? `${cell.sleepHours} horas dormidas`
+      : series.kind === "MEAL" && cell.mealPct != null ? `${cell.mealPct}% comido de media` : `${count} registros`;
+    return [{ ...series, label: KIND_LABEL[series.kind], count, value, detail }];
   });
 }
-export type CalendarExtras = { records: Partial<Record<LogKind, number>>; period: number; illness: number; urine: number; feces: number; escapes: number; periodN: number; illnessN: number; periodStart: boolean; periodEnd: boolean; illnessStart: boolean; illnessEnd: boolean };
-const emptyExtras = (): CalendarExtras => ({ records: {}, period: 0, illness: 0, urine: 0, feces: 0, escapes: 0, periodN: 0, illnessN: 0, periodStart: false, periodEnd: false, illnessStart: false, illnessEnd: false });
+/** Letra del cuadrado de un episodio: I inicio, F final, M días intermedios. */
+export const episodeMark = (start: boolean, end: boolean) => (start ? "I" : end ? "F" : "M");
+export type CalendarExtras = { records: Partial<Record<LogKind, number>>; period: number; illness: number; urine: number; feces: number; escapes: number; periodN: number; illnessN: number; periodStart: boolean; periodEnd: boolean; illnessStart: boolean; illnessEnd: boolean; sleepHours: number | null; mealPct: number | null };
+const emptyExtras = (): CalendarExtras => ({ records: {}, period: 0, illness: 0, urine: 0, feces: 0, escapes: 0, periodN: 0, illnessN: 0, periodStart: false, periodEnd: false, illnessStart: false, illnessEnd: false, sleepHours: null, mealPct: null });
 export type CalendarCell = ({ day: string; total: number; count: number; level: number } & CalendarExtras) | null;
 export type CalendarMonth = { key: string; title: string; weeks: CalendarCell[][] };
 
@@ -120,6 +130,8 @@ export function behaviorCalendar(entries: TimelineEntry[]): CalendarMonth[] {
       for (let x = d; x <= end; x = addDay(x)) ex(x).illness = Math.max(ex(x).illness, lvl);
     }
   }
+  for (const p of sleepSeries(entries)) ex(p.day).sleepHours = p.total;
+  for (const p of mealSeries(entries)) ex(p.day).mealPct = p.total;
   for (const episode of illnessChartEpisodes(entries)) {
     ex(episode.start).illnessStart = true;
     if (episode.end) ex(episode.end).illnessEnd = true;

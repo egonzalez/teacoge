@@ -1,5 +1,5 @@
 import type { TimelineEntry } from "@/lib/logs";
-import { behaviorCalendar, calendarRecordCounts, CALENDAR_RECORD_SERIES, ILLNESS_LEVELS } from "@/lib/chartViews";
+import { behaviorCalendar, calendarRecordCounts, episodeMark, CALENDAR_RECORD_SERIES, ILLNESS_LEVELS } from "@/lib/chartViews";
 
 const FLOW_TEXT = ["", "leve", "moderado", "abundante"];
 
@@ -55,14 +55,14 @@ export function IntensityCalendar({ entries }: { entries: TimelineEntry[] }) {
                   {c.count > 0 && <div className="text-[9px] font-bold leading-tight">S:{c.total} C:{c.count}</div>}
                   <div className="mt-0.5 grid gap-0.5">
                     {calendarRecordCounts(c).map((record) => (
-                      <span key={record.kind} title={`${record.label}: ${record.count} registros`} aria-label={`${record.label}: ${record.count} registros`} className="flex min-w-0 flex-wrap items-center gap-0.5 text-[9px] font-semibold leading-tight">
-                        <Square color={record.color} n={record.count} />{record.short}
+                      <span key={record.kind} title={`${record.label}: ${record.detail}`} aria-label={`${record.label}: ${record.detail}`} className="flex min-w-0 flex-wrap items-center gap-0.5 text-[9px] font-semibold leading-tight">
+                        <Square color={record.color} />{record.short} {record.value}
                       </span>
                     ))}
                   </div>
                   <div className="mt-0.5 flex flex-wrap gap-0.5">
-                    {c.period > 0 && <Square color={MARKS[0].color} n={c.periodStart ? "I" : c.periodEnd ? "F" : c.periodN} big={c.periodStart || c.periodEnd} title={`Sangrado ${FLOW_TEXT[c.period]}${c.periodStart ? " · Inicio" : ""}${c.periodEnd ? " · Fin" : ""}`} />}
-                    {c.illness > 0 && <Square color={MARKS[1].color} n={c.illnessStart ? "I" : c.illnessEnd ? "F" : c.illnessN || undefined} big={c.illnessStart || c.illnessEnd} title={`${ILLNESS_LEVELS[c.illness]}${c.illnessStart ? " · Inicio" : ""}${c.illnessEnd ? " · Fin" : ""}`} />}
+                    {c.period > 0 && <Square color={MARKS[0].color} n={episodeMark(c.periodStart, c.periodEnd)} big={c.periodStart || c.periodEnd} title={`Sangrado ${FLOW_TEXT[c.period]}${c.periodStart ? " · Inicio" : ""}${c.periodEnd ? " · Fin" : ""}`} />}
+                    {c.illness > 0 && <Square color={MARKS[1].color} n={episodeMark(c.illnessStart, c.illnessEnd)} big={c.illnessStart || c.illnessEnd} title={`${ILLNESS_LEVELS[c.illness]}${c.illnessStart ? " · Inicio" : ""}${c.illnessEnd ? " · Fin" : ""}`} />}
                     {c.urine > 0 && <Square color={MARKS[2].color} n={c.urine} title={`Pis: ${c.urine}`} />}
                     {c.feces > 0 && <Square color={MARKS[3].color} n={c.feces} title={`Caca: ${c.feces}`} />}
                     {c.escapes > 0 && <Square color={MARKS[4].color} n={c.escapes} title={`Escapes: ${c.escapes}`} />}
