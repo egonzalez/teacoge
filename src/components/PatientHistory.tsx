@@ -16,6 +16,7 @@ import { useAppMode } from "@/hooks/useAppMode";
 import { KIND_ACCENT, KIND_LABEL, formatDay, formatTime, type LogKind } from "@/lib/logs";
 import { SPHINCTER_RECORD_TILE, sphincterChartKey } from "@/lib/sphincterChart";
 import { historyCategories } from "@/lib/historyCategories";
+import { periodChartEpisodes } from "@/lib/clinicalCharts";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfileIdentity } from "@/hooks/useRole";
@@ -97,6 +98,13 @@ export function PatientHistoryDialog({
   const ordered = (list: LogKind[]) => KINDS.filter((k) => list.includes(k));
   const JOINT: LogKind[] = ["ABC", "SPHINCTER", "PERIOD", "ILLNESS"];
   const joint = ordered(chartKinds).filter((k) => JOINT.includes(k));
+  // Completa las reglas que empiezan antes del periodo elegido para que inicio y fin sean los reales.
+  const patientPeriods = (logs.data ?? []).filter((e) => e.patientId === patientId && e.kind === "PERIOD");
+  const inRows = new Set(rows.map((e) => e.id));
+  const periodExtra = periodChartEpisodes(patientPeriods)
+    .filter((ep) => rows.some((e) => e.kind === "PERIOD" && e.at.slice(0, 10) >= ep.start && (!ep.end || e.at.slice(0, 10) <= ep.end)))
+    .flatMap((ep) => patientPeriods.filter((e) => !inRows.has(e.id) && e.at.slice(0, 10) >= ep.start && (!ep.end || e.at.slice(0, 10) <= ep.end)));
+  const withEpisodes = (list: typeof rows) => (list.some((e) => e.kind === "PERIOD") ? [...periodExtra, ...list] : list);
   const kindRows = rows.filter((e) => listKinds.includes(e.kind));
   const listRows = day ? kindRows.filter((e) => e.at.slice(0, 10) === day) : kindRows;
 
@@ -280,7 +288,7 @@ export function PatientHistoryDialog({
                     <p className="text-[15px] font-extrabold">Gráfico conjunto · {joint.map((k) => KIND_LABEL[k]).join(", ")}</p>
                     <CombinedChart
                       kinds={joint}
-                      entries={rows.filter((e) => joint.includes(e.kind))}
+                      entries={withEpisodes(rows.filter((e) => joint.includes(e.kind)))}
                       onSelectDay={(d) => {
                         setDay(d);
                         setListKinds((cur) => [...new Set([...cur, ...joint])]);
@@ -294,7 +302,7 @@ export function PatientHistoryDialog({
                     <p className="text-[15px] font-extrabold">{KIND_LABEL[kind]} · gráfico</p>
                     <KindChart
                       kind={kind}
-                      entries={rows.filter((e) => e.kind === kind)}
+                      entries={withEpisodes(rows.filter((e) => e.kind === kind))}
                       onSelectDay={(d) => {
                         setDay(d);
                         setListKinds((cur) => (cur.includes(kind) ? cur : [...cur, kind]));
