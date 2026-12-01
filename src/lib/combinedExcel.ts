@@ -7,7 +7,7 @@ import { sphincterChartSeries } from "./sphincterChart";
 import { clinicalSeries, illnessChartEpisodes, periodEpisodes } from "./clinicalCharts";
 import { findPatterns } from "./patterns";
 import { KIND_LABEL, type TimelineEntry } from "./logs";
-import { PDF_COLORS, drawCombinedOnly } from "./pdfCharts";
+import { PDF_COLORS, drawCombinedOnly, individualChartKinds } from "./pdfCharts";
 import type { Worksheet, Cell } from "exceljs";
 
 const WEEK = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
@@ -100,15 +100,15 @@ function bodyStyle(ws: Worksheet, from: number) {
 }
 
 /** Dibuja la gráfica conjunta del PDF y la convierte en PNG (solo en el navegador). */
-async function chartPng(entries: TimelineEntry[]) {
+async function chartPng(entries: TimelineEntry[], heading?: string) {
   if (typeof window === "undefined" || typeof document.createElement("canvas").getContext !== "function") return null;
   const { jsPDF } = await import("jspdf");
   const W = 760;
   const probe = new jsPDF({ unit: "pt", format: [W, 2000] });
-  const h = drawCombinedOnly(probe, entries, 20, 30, W - 40) + 10;
+  const h = drawCombinedOnly(probe, entries, 20, 30, W - 40, heading) + 10;
   const H = Math.max(h, 360);
   const doc = new jsPDF({ unit: "pt", format: [W, H], orientation: W > H ? "landscape" : "portrait" });
-  drawCombinedOnly(doc, entries, 20, 30, W - 40);
+  drawCombinedOnly(doc, entries, 20, 30, W - 40, heading);
   const pdfjs = await import("pdfjs-dist");
   const { default: workerUrl } = await import("pdfjs-dist/build/pdf.worker.min.mjs?url");
   pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
@@ -233,6 +233,20 @@ export async function exportCombinedExcel(patientName: string, rangeLabel: strin
   bodyStyle(ws3, first);
   ws3.columns.forEach((c, i) => { c.width = i === 3 ? 30 : 14; });
   const last = first + daily.length - 1;
+
+  // 3b. Una hoja por ficha con su gráfica aislada
+  const individual = individualChartKinds(charts);
+  if (individual.length > 1) {
+    for (const kind of individual) {
+      const wsK = book.addWorksheet(`Gráfica ${KIND_LABEL[kind]}`.slice(0, 31));
+      titleRows(wsK, `${patientName} · Gráfica ${KIND_LABEL[kind]}`, sub);
+      const kImg = await chartPng(charts.filter((e) => e.kind === kind), `Gráfica · ${KIND_LABEL[kind]}`);
+      if (kImg) {
+        const kId = book.addImage({ base64: kImg.base64, extension: "png" });
+        wsK.addImage(kId, { tl: { col: 0, row: 3 }, ext: { width: kImg.width, height: kImg.height } });
+      }
+    }
+  }
 
   // 4. Patrones
   const ws4 = book.addWorksheet("Patrones");

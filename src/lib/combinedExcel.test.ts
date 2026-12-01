@@ -20,13 +20,13 @@ describe("Excel del historial conjunto", () => {
     expect(rows.filter((r) => r.period).map((r) => r.day)).toEqual(["2026-10-01", "2026-10-02", "2026-10-03"]);
     expect(rows.find((r) => r.day === "2026-10-02")?.level).toBe(4);
   });
-  it("crea las cuatro hojas", async () => {
+  it("crea las hojas generales y una gráfica por ficha", async () => {
     vi.stubGlobal("URL", { createObjectURL: () => "blob:x", revokeObjectURL: vi.fn() });
     vi.stubGlobal("document", { createElement: () => ({ click: vi.fn(), remove: vi.fn() }), body: { appendChild: vi.fn() } });
     const { blob } = await exportCombinedExcel("Prueba", "Todo", entries);
     if (process.env["XLSX_OUT"]) writeFileSync(process.env["XLSX_OUT"], Buffer.from(await blob.arrayBuffer()));
     const XLSX = await import("xlsx");
-    expect(XLSX.read(await blob.arrayBuffer()).SheetNames).toEqual(["Registros", "Calendario", "Gráfica", "Patrones"]);
+    expect(XLSX.read(await blob.arrayBuffer()).SheetNames).toEqual(["Registros", "Calendario", "Gráfica", "Gráfica Conducta", "Gráfica Menstruación", "Patrones"]);
   });
   it("exporta solo los registros seleccionados sin hojas de gráficas", async () => {
     vi.stubGlobal("URL", { createObjectURL: () => "blob:x", revokeObjectURL: vi.fn() });

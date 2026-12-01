@@ -4,6 +4,7 @@ import { GState } from "jspdf";
 import type { TimelineEntry } from "./logs";
 import { behaviorChartSeries } from "./behaviorChart";
 import { sphincterChartSeries, type SphincterChartKey } from "./sphincterChart";
+import { KIND_LABEL } from "./logs";
 import { behaviorCalendar, calendarRecordCounts, episodeMark, shortDay } from "./chartViews";
 
 type Pdf = InstanceType<typeof import("jspdf").jsPDF>;
@@ -197,7 +198,7 @@ function spansOf(entries: TimelineEntry[], lastDay: string) {
 }
 
 /** Gráfica conjunta: mismo formato que en la app (barras, líneas de conducta, curvas clínicas con relleno inferior). */
-function combined(doc: Pdf, entries: TimelineEntry[], x: number, y: number, width: number) {
+function combined(doc: Pdf, entries: TimelineEntry[], x: number, y: number, width: number, heading = "Gráfica conjunta") {
   const sph = new Map(sphincterChartSeries(entries).map((p) => [p.day, p]));
   const abc = new Map(behaviorChartSeries(entries).map((p) => [p.day, p]));
   const period = new Map(clinicalSeries(entries, "PERIOD").map((p) => [p.day, p.level]));
@@ -226,7 +227,7 @@ function combined(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
   if (!first) return y;
   const visible = spans.filter((sp) => sp.end >= first);
   y = ensure(doc, y, 260);
-  title(doc, "Gráfica conjunta", x, y);
+  title(doc, heading, x, y);
   y += 12;
   doc.setFontSize(7.5);
   doc.setTextColor(...C.text);
@@ -436,11 +437,26 @@ export function drawModernCharts(doc: Pdf, entries: TimelineEntry[], x: number, 
   const chartWidth = doc.internal.pageSize.getWidth() - MARGIN * 2;
   const drawn = combined(doc, entries, MARGIN, MARGIN, chartWidth);
   if (drawn === MARGIN) doc.deletePage(doc.getNumberOfPages());
+  const kinds = individualChartKinds(entries);
+  if (kinds.length > 1) {
+    for (const kind of kinds) {
+      doc.addPage("a4", "landscape");
+      const end = combined(doc, entries.filter((e) => e.kind === kind), MARGIN, MARGIN, chartWidth, `Gráfica · ${KIND_LABEL[kind]}`);
+      if (end === MARGIN) doc.deletePage(doc.getNumberOfPages());
+    }
+  }
   doc.addPage("a4", "portrait");
   return calendar(doc, entries, x, MARGIN, width);
 }
 
 /** Solo la gráfica conjunta, para incrustarla como imagen en el Excel. */
-export function drawCombinedOnly(doc: Pdf, entries: TimelineEntry[], x: number, y: number, width: number) {
-  return combined(doc, entries, x, y, width);
+export function drawCombinedOnly(doc: Pdf, entries: TimelineEntry[], x: number, y: number, width: number, heading?: string) {
+  return combined(doc, entries, x, y, width, heading);
+}
+
+const INDIVIDUAL_ORDER: TimelineEntry["kind"][] = ["ABC", "SPHINCTER", "PERIOD", "ILLNESS", "SLEEP", "MEAL", "MEDICATION"];
+/** Fichas con datos que tienen gráfica individual, en orden fijo. */
+export function individualChartKinds(entries: TimelineEntry[]) {
+  const present = new Set(entries.map((e) => e.kind));
+  return INDIVIDUAL_ORDER.filter((k) => present.has(k));
 }
