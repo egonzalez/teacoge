@@ -96,7 +96,7 @@ export function PatientHistoryDialog({
   });
 
   const ordered = (list: LogKind[]) => KINDS.filter((k) => list.includes(k));
-  const JOINT: LogKind[] = ["ABC", "SPHINCTER", "PERIOD", "ILLNESS"];
+  const JOINT: LogKind[] = ["ABC", "SPHINCTER", "PERIOD", "ILLNESS", "SLEEP", "MEAL", "MEDICATION"];
   const joint = ordered(chartKinds).filter((k) => JOINT.includes(k));
   // Completa las reglas que empiezan antes del periodo elegido para que inicio y fin sean los reales.
   const patientPeriods = (logs.data ?? []).filter((e) => e.patientId === patientId && e.kind === "PERIOD");
