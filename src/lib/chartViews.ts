@@ -1,4 +1,4 @@
-import type { TimelineEntry } from "./logs";
+import { KIND_LABEL, type LogKind, type TimelineEntry } from "./logs";
 import { illnessChartEpisodes } from "./clinicalCharts";
 import { behaviorChartSeries } from "./behaviorChart";
 
@@ -58,8 +58,25 @@ export function panelSeries(entries: TimelineEntry[]): PanelPoint[] {
   return [...map.values()];
 }
 
-export type CalendarExtras = { period: number; illness: number; urine: number; feces: number; escapes: number; periodN: number; illnessN: number; periodStart: boolean; periodEnd: boolean; illnessStart: boolean; illnessEnd: boolean };
-const emptyExtras = (): CalendarExtras => ({ period: 0, illness: 0, urine: 0, feces: 0, escapes: 0, periodN: 0, illnessN: 0, periodStart: false, periodEnd: false, illnessStart: false, illnessEnd: false });
+export const CALENDAR_RECORD_SERIES: { kind: LogKind; short: string; color: string }[] = [
+  { kind: "ABC", short: "Cond.", color: "var(--color-behavior-count)" },
+  { kind: "SLEEP", short: "Desc.", color: "var(--color-chart-sleep)" },
+  { kind: "MEAL", short: "Com.", color: "var(--color-chart-meal)" },
+  { kind: "SPHINCTER", short: "Esf.", color: "var(--color-sph-urine-normal)" },
+  { kind: "PERIOD", short: "Mens.", color: "var(--color-period-flow)" },
+  { kind: "ILLNESS", short: "Enf.", color: "var(--color-sky)" },
+  { kind: "MEDICATION", short: "Med.", color: "var(--color-chart-medication)" },
+  { kind: "HEALTH", short: "Salud", color: "var(--color-coral)" },
+  { kind: "PICTOGRAM", short: "Comun.", color: "var(--color-mint)" },
+];
+export function calendarRecordCounts(cell: NonNullable<CalendarCell>) {
+  return CALENDAR_RECORD_SERIES.flatMap((series) => {
+    const count = cell.records[series.kind] ?? 0;
+    return count ? [{ ...series, label: KIND_LABEL[series.kind], count }] : [];
+  });
+}
+export type CalendarExtras = { records: Partial<Record<LogKind, number>>; period: number; illness: number; urine: number; feces: number; escapes: number; periodN: number; illnessN: number; periodStart: boolean; periodEnd: boolean; illnessStart: boolean; illnessEnd: boolean };
+const emptyExtras = (): CalendarExtras => ({ records: {}, period: 0, illness: 0, urine: 0, feces: 0, escapes: 0, periodN: 0, illnessN: 0, periodStart: false, periodEnd: false, illnessStart: false, illnessEnd: false });
 export type CalendarCell = ({ day: string; total: number; count: number; level: number } & CalendarExtras) | null;
 export type CalendarMonth = { key: string; title: string; weeks: CalendarCell[][] };
 
@@ -79,6 +96,8 @@ export function behaviorCalendar(entries: TimelineEntry[]): CalendarMonth[] {
   for (const e of entries) {
     if (!e.at) continue;
     const d = e.at.slice(0, 10);
+    const recordCounts = ex(d).records;
+    recordCounts[e.kind] = (recordCounts[e.kind] ?? 0) + 1;
     if (e.kind === "PERIOD") {
       const v = ex(d);
       v.period = Math.max(v.period, FLOW[String(e.row["flow"] ?? "")] ?? 1);

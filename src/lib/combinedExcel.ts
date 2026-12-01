@@ -1,7 +1,7 @@
 import { selectHistoryExport, type HistoryExportSelection } from "./historyExportSelection";
 import { sleepSeries, mealSeries } from "./extraChartSeries";
 import { buildSheets, fileBase } from "./export";
-import { behaviorCalendar, addDay } from "./chartViews";
+import { behaviorCalendar, calendarRecordCounts, addDay } from "./chartViews";
 import { behaviorChartSeries } from "./behaviorChart";
 import { sphincterChartSeries } from "./sphincterChart";
 import { clinicalSeries, illnessChartEpisodes, periodEpisodes } from "./clinicalCharts";
@@ -163,13 +163,14 @@ export async function exportCombinedExcel(patientName: string, rangeLabel: strin
       const row = ws2.addRow(w.map((c) => {
         if (!c) return "";
         const parts = [String(+c.day.slice(8, 10))];
+        for (const record of calendarRecordCounts(c)) parts.push(`${record.label}: ${record.count}`);
         if (c.count) parts.push(`Conducta S:${c.total} C:${c.count}`);
         if (c.urine || c.feces) parts.push(`Pis ${c.urine} · Caca ${c.feces}${c.escapes ? ` · Escapes ${c.escapes}` : ""}`);
-        if (c.period || c.periodN) parts.push(`Regla${c.periodStart ? " [I]" : ""}${c.periodEnd ? " [F]" : ""}`);
-        if (c.illness || c.illnessN) parts.push(`Enfermedad${c.illnessStart ? " [I]" : ""}${c.illnessEnd ? " [F]" : ""}`);
+        if (c.period || c.periodN) parts.push(`Regla (${c.periodN})${c.periodStart ? " [I]" : ""}${c.periodEnd ? " [F]" : ""}`);
+        if (c.illness || c.illnessN) parts.push(`Enfermedad (${c.illnessN})${c.illnessStart ? " [I]" : ""}${c.illnessEnd ? " [F]" : ""}`);
         return parts.join("\n");
       }));
-      row.height = 62;
+      row.height = Math.max(62, ...w.map((c) => c ? 28 + calendarRecordCounts(c).length * 14 + (c.period ? 14 : 0) + (c.illness ? 14 : 0) + (c.count ? 14 : 0) + (c.urine || c.feces ? 14 : 0) : 0));
       w.forEach((c, i) => {
         const cell = row.getCell(i + 1);
         const mix = [0, 0.15, 0.3, 0.48, 0.68, 0.9][c?.level ?? 0] ?? 0;
@@ -190,6 +191,9 @@ export async function exportCombinedExcel(patientName: string, rangeLabel: strin
     { kind: "SPHINCTER", label: "Caca", color: PDF_COLORS.fecesNormal },
     { kind: "SPHINCTER", label: "Escapes", color: PDF_COLORS.fecesEscape },
     { kind: "ABC", label: "Conducta", color: tint(PDF_COLORS.count, 0.48) },
+    { kind: "SLEEP", label: "Descanso", color: PDF_COLORS.sleep },
+    { kind: "MEAL", label: "Comida", color: PDF_COLORS.meal },
+    { kind: "MEDICATION", label: "Medicación", color: PDF_COLORS.medication },
   ].filter((item) => chartKinds.some((kind) => kind === item.kind));
   const lg = ws2.addRow(legends.map((item) => item.label));
   legends.forEach((item, i) => { const cell = lg.getCell(i + 1); fill(cell, item.color); cell.font = { name: "Arial", size: 8, bold: true }; });

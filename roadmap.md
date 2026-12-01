@@ -1,6 +1,8 @@
 # Tareas
 
 ## Solicitud actual
+- [x] Añadir selección de rango de fechas en Periodo del Historial; intervalo 1–7 noviembre comprobado desde el calendario.
+- [x] Mostrar recuentos diarios de todas las fichas seleccionadas en calendario, PDF y Excel; valores reales y móvil comprobados, 16 pruebas pasadas.
 - [x] Exportar PDF y Excel con gráficas y registros seleccionados independientemente; seis descargas reales y 14 pruebas comprobadas.
 - [x] Distinguir Madre y Padre en Accesos y reflejarlo en la guía; guardado probado sin correos reales y Padre leído en la sesión autorizada.
 - [x] Crear guía sencilla y extensa en PDF de 40 páginas con capturas anónimas, pictogramas ARASAAC y registros existentes como ejemplos; todas las páginas revisadas.

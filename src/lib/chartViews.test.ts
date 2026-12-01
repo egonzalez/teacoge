@@ -1,10 +1,37 @@
 import { describe, expect, it } from "vitest";
-import { behaviorCalendar, heatLevel, illnessLevel, panelSeries } from "./chartViews";
+import { behaviorCalendar, calendarRecordCounts, heatLevel, illnessLevel, panelSeries } from "./chartViews";
 import type { TimelineEntry } from "./logs";
 
 const e = (kind: string, at: string, row: Record<string, unknown>) => ({ kind, at, row }) as unknown as TimelineEntry;
 
 describe("chartViews", () => {
+  it("cuenta registros diarios de cada ficha sin confundir cantidad con horas o porcentaje", () => {
+    const rows = [
+      e("SLEEP", "2026-11-04T10:00:00Z", {}),
+      e("MEAL", "2026-11-04T12:00:00Z", { amount_eaten_percentage: 75 }),
+      e("MEAL", "2026-11-04T18:00:00Z", { amount_eaten_percentage: 100 }),
+      e("MEDICATION", "2026-11-04T09:00:00Z", {}),
+      e("ABC", "2026-11-04T09:00:00Z", { intensity: 4 }),
+      e("SPHINCTER", "2026-11-04T09:00:00Z", {}),
+      e("PERIOD", "2026-11-04T09:00:00Z", { phase: "START" }),
+      e("ILLNESS", "2026-11-04T09:00:00Z", { phase: "START" }),
+    ];
+    const cell = behaviorCalendar(rows).flatMap((month) => month.weeks.flat()).find((c) => c?.day === "2026-11-04");
+    expect(cell?.records).toEqual({ SLEEP: 1, MEAL: 2, MEDICATION: 1, ABC: 1, SPHINCTER: 1, PERIOD: 1, ILLNESS: 1 });
+    if (!cell) throw new Error("Falta el día registrado");
+    expect(calendarRecordCounts(cell).map((record) => [record.kind, record.count])).toEqual([["ABC", 1], ["SLEEP", 1], ["MEAL", 2], ["SPHINCTER", 1], ["PERIOD", 1], ["ILLNESS", 1], ["MEDICATION", 1]]);
+  });
+  it("crea calendario aunque solo haya comida o descanso y respeta las fichas recibidas", () => {
+    const months = behaviorCalendar([e("SLEEP", "2026-10-04T10:00:00Z", {}), e("MEAL", "2026-11-05T10:00:00Z", {})]);
+    expect(months.map((month) => month.key)).toEqual(["2026-10", "2026-11"]);
+    const cell = months.flatMap((month) => month.weeks.flat()).find((c) => c?.day === "2026-11-05");
+    expect(cell?.records).toEqual({ MEAL: 1 });
+  });
+  it("no cuenta días sin registro como nuevos registros durante una enfermedad", () => {
+    const cells = behaviorCalendar([e("ILLNESS", "2026-11-03T10:00:00Z", { illness_end: "2026-11-07" })]).flatMap((month) => month.weeks.flat());
+    expect(cells.find((c) => c?.day === "2026-11-04")?.records).toEqual({});
+    expect(cells.find((c) => c?.day === "2026-11-07")).toMatchObject({ records: {}, illnessEnd: true });
+  });
   it("marca solo inicio y final en enfermedad y cuenta cada día registrado", () => {
     const calendar = behaviorCalendar([
       e("ILLNESS", "2026-11-03T10:00:00Z", { illness: "Resfriado", phase: "START" }),

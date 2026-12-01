@@ -9,7 +9,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useAppMode } from "@/hooks/useAppMode";
 import { ALL_KINDS, KIND_ACCENT, KIND_LABEL, formatDay, formatTime, type LogKind } from "@/lib/logs";
 import { LocationButton } from "@/components/LocationButton";
-import { SpanishDateInput } from "@/components/SpanishDateTimeInput";
+import { HistoryDateRange } from "@/components/HistoryDateRange";
 
 export const Route = createFileRoute("/historial")({
   staticData: { sitemap: false },
@@ -39,7 +39,7 @@ const PERIODS: { key: string; label: string; days: number | null }[] = [
   { key: "30", label: "30 días", days: 30 },
   { key: "90", label: "3 meses", days: 90 },
   { key: "all", label: "Todo", days: null },
-  { key: "custom", label: "Otro (elegir fechas)", days: null },
+  { key: "custom", label: "Rango de fechas", days: null },
 ];
 
 function HistoryPage() {
@@ -139,36 +139,11 @@ function HistoryPage() {
                   ))}
                 </select>
               </label>
-              {custom && (
-                <>
-                  <label className="grid gap-1.5">
-                    <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
-                      Desde
-                    </span>
-                    <SpanishDateInput
-                      value={from}
-                      onChange={(value) => {
-                        setFrom(value);
-                        setDay(null);
-                      }}
-                      className="rounded-md bg-cream px-3 py-2.5 text-[15px] font-semibold outline-none"
-                    />
-                  </label>
-                  <label className="grid gap-1.5">
-                    <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
-                      Hasta
-                    </span>
-                    <SpanishDateInput
-                      value={to}
-                      onChange={(value) => {
-                        setTo(value);
-                        setDay(null);
-                      }}
-                      className="rounded-md bg-cream px-3 py-2.5 text-[15px] font-semibold outline-none"
-                    />
-                  </label>
-                </>
-              )}
+              {custom && <HistoryDateRange from={from} to={to} onChange={(start, end) => {
+                setFrom(start);
+                setTo(end);
+                setDay(null);
+              }} />}
             </div>
 
 

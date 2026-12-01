@@ -10,7 +10,7 @@ import { PeriodEpisodes } from "@/components/PeriodEpisodes";
 import { IntensityCalendar } from "@/components/ChartViews";
 import { LocationButton } from "@/components/LocationButton";
 import { ModalPortal } from "@/components/ModalPortal";
-import { SpanishDateInput } from "@/components/SpanishDateTimeInput";
+import { HistoryDateRange } from "@/components/HistoryDateRange";
 import { useAllLogs } from "@/hooks/useAllLogs";
 import { useAppMode } from "@/hooks/useAppMode";
 import { KIND_ACCENT, KIND_LABEL, formatDay, formatTime, type LogKind } from "@/lib/logs";
@@ -27,7 +27,7 @@ const PERIODS: { key: string; label: string; days: number | null }[] = [
   { key: "30", label: "30 días", days: 30 },
   { key: "90", label: "3 meses", days: 90 },
   { key: "all", label: "Todo", days: null },
-  { key: "custom", label: "Otro (elegir fechas)", days: null },
+  { key: "custom", label: "Rango de fechas", days: null },
 ];
 
 export function PatientHistoryDialog({
@@ -196,36 +196,11 @@ export function PatientHistoryDialog({
                   ))}
                 </select>
               </label>
-              {custom && (
-                <>
-                  <label className="grid gap-1.5">
-                    <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
-                      Desde
-                    </span>
-                    <SpanishDateInput
-                      value={from}
-                      onChange={(v) => {
-                        setFrom(v);
-                        setDay(null);
-                      }}
-                      className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
-                    />
-                  </label>
-                  <label className="grid gap-1.5">
-                    <span className="text-[11px] font-bold tracking-wide text-ink-soft uppercase">
-                      Hasta
-                    </span>
-                    <SpanishDateInput
-                      value={to}
-                      onChange={(v) => {
-                        setTo(v);
-                        setDay(null);
-                      }}
-                      className="rounded-2xl bg-canvas px-3 py-2.5 text-[15px] font-semibold outline-none"
-                    />
-                  </label>
-                </>
-              )}
+              {custom && <HistoryDateRange from={from} to={to} onChange={(start, end) => {
+                setFrom(start);
+                setTo(end);
+                setDay(null);
+              }} />}
             </div>
 
             {logs.isLoading && <div className="mt-3 h-24 animate-pulse rounded-2xl bg-canvas" />}
@@ -308,7 +283,7 @@ export function PatientHistoryDialog({
                         setListKinds((cur) => (cur.includes(kind) ? cur : [...cur, kind]));
                       }}
                     />
-                    {kind === "ABC" && <IntensityCalendar entries={rows.filter((e) => e.kind === "ABC")} />}
+                    <IntensityCalendar entries={withEpisodes(rows.filter((e) => e.kind === kind))} />
                   </div>
                 ))}
               </div>

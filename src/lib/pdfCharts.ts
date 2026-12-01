@@ -4,7 +4,7 @@ import { GState } from "jspdf";
 import type { TimelineEntry } from "./logs";
 import { behaviorChartSeries } from "./behaviorChart";
 import { sphincterChartSeries, type SphincterChartKey } from "./sphincterChart";
-import { behaviorCalendar, ILLNESS_LEVELS, shortDay } from "./chartViews";
+import { behaviorCalendar, calendarRecordCounts, shortDay } from "./chartViews";
 
 type Pdf = InstanceType<typeof import("jspdf").jsPDF>;
 type RGB = [number, number, number];
@@ -343,7 +343,8 @@ function calendar(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
   const months = behaviorCalendar(entries);
   for (const m of months) {
     const rows = m.weeks.length;
-    const cellH = 26;
+    const recordLines = Math.max(0, ...m.weeks.flat().map((cell) => cell ? calendarRecordCounts(cell).length : 0));
+    const cellH = 30 + recordLines * 8;
     y = ensure(doc, y, 44 + rows * cellH);
     title(doc, `Calendario · ${m.title}`, x, y);
     y += 8;
@@ -371,6 +372,14 @@ function calendar(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
         doc.setFont("helvetica", "normal");
         doc.setFontSize(6.5);
         if (c.count) doc.text(`S:${c.total} C:${c.count}`, cx0 + 3, cy0 + 16);
+        const recordColors: Partial<Record<TimelineEntry["kind"], RGB>> = { ABC: C.count, SLEEP: C.sleep, MEAL: C.meal, SPHINCTER: C.urineNormal, PERIOD: C.flow, ILLNESS: C.sky, MEDICATION: C.medication };
+        calendarRecordCounts(c).forEach((record, index) => {
+          const yy = cy0 + 23 + index * 8;
+          doc.setFillColor(...(recordColors[record.kind] ?? C.sky));
+          doc.rect(cx0 + 3, yy - 5, 5, 5, "F");
+          doc.setFontSize(6.5);
+          doc.text(`${record.short} ${record.count}`, cx0 + 10, yy);
+        });
         const sq: [RGB, number | string, boolean][] = [];
         if (c.period) sq.push([C.flow, c.periodStart ? "I" : c.periodEnd ? "F" : c.periodN, c.periodStart || c.periodEnd]);
         if (c.illness) sq.push([C.sky, c.illnessStart ? "I" : c.illnessEnd ? "F" : c.illnessN, c.illnessStart || c.illnessEnd]);
@@ -398,11 +407,13 @@ function calendar(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
     y += (note.length - 1) * 9 + 6;
     const selected = new Set(entries.map((e) => e.kind));
     const calendarLegend: [string, RGB, "box"][] = [];
+    if (selected.has("SLEEP")) calendarLegend.push(["Descanso", C.sleep, "box"]);
+    if (selected.has("MEAL")) calendarLegend.push(["Comida", C.meal, "box"]);
+    if (selected.has("MEDICATION")) calendarLegend.push(["Medicación", C.medication, "box"]);
     if (selected.has("PERIOD")) calendarLegend.push(["Menstruación", C.flow, "box"]);
     if (selected.has("ILLNESS")) calendarLegend.push(["Enfermedad", C.sky, "box"]);
     if (selected.has("SPHINCTER")) calendarLegend.push(["Pis", C.urineNormal, "box"], ["Caca", C.fecesNormal, "box"], ["Escapes", C.fecesEscape, "box"]);
-    legend(doc, calendarLegend, x, y, width);
-    y += 8;
+    y = legend(doc, calendarLegend, x, y, width);
     doc.setTextColor(0);
     y += 18;
   }
