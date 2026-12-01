@@ -22,7 +22,7 @@ export const PDF_COLORS = {
   flowFill: [228, 189, 184] as RGB,
   illnessFill: [168, 209, 226] as RGB,
   sleep: [180, 158, 213] as RGB,
-  meal: [225, 163, 104] as RGB,
+  meal: [240, 214, 110] as RGB,
   medication: [125, 185, 178] as RGB,
   grid: [228, 228, 232] as RGB,
   text: [70, 70, 80] as RGB,

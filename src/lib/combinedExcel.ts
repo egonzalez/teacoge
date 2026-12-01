@@ -75,7 +75,7 @@ const LINE = { style: "thin" as const, color: { argb: "FFE1E1E6" } };
 const fill = (cell: Cell, c: RGB) => { cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: hex(c) } }; };
 const KIND_COLOR: Partial<Record<string, RGB>> = {
   ABC: PDF_COLORS.level, PERIOD: PDF_COLORS.flowFill, ILLNESS: PDF_COLORS.illnessFill,
-  SPHINCTER: PDF_COLORS.urineNormal, MEAL: PDF_COLORS.fecesNormal, SLEEP: [200, 196, 232], MEDICATION: [214, 226, 190],
+  SPHINCTER: PDF_COLORS.urineNormal, MEAL: PDF_COLORS.meal, SLEEP: [200, 196, 232], MEDICATION: [214, 226, 190],
 };
 
 function titleRows(ws: Worksheet, text: string, sub: string) {

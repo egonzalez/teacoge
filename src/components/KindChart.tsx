@@ -476,7 +476,7 @@ function CombinedTooltip(props: { active?: boolean; label?: string; payload?: { 
 
 const EXTRA_SERIES = [
   { kind: "SLEEP", name: "Descanso (horas)", color: "oklch(0.68 0.11 295)" },
-  { kind: "MEAL", name: "Comida (% comido)", color: "oklch(0.7 0.13 70)" },
+  { kind: "MEAL", name: "Comida (% comido)", color: "var(--color-chart-meal)" },
   { kind: "MEDICATION", name: "Medicación (tomas)", color: "oklch(0.66 0.09 190)" },
 ] as const;
 
