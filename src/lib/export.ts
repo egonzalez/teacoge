@@ -220,18 +220,10 @@ async function buildPdfBlob(patientName: string, entries: TimelineEntry[]) {
   const doc = new jsPDF({ unit: "pt", format: "a4" });
   const margin = 40;
   const width = doc.internal.pageSize.getWidth() - margin * 2;
-  let y = margin;
+  const header = pdfHeader([[`TEAcoge · ${patientName}`, 18, true], [`Informe generado el ${new Date().toLocaleDateString("es-ES")}`, 10, false]]);
+  let y = header(doc, margin, margin, width);
 
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(18);
-  doc.text(`TEAcoge · ${patientName}`, margin, y);
-  y += 16;
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(10);
-  doc.text(`Informe generado el ${new Date().toLocaleDateString("es-ES")}`, margin, y);
-  y += 22;
-
-  y = drawCombinedChart(doc, entries, margin, y, width);
+  y = drawCombinedChart(doc, entries, margin, y, width, header);
 
   for (const sheet of sheets) {
     const cols = Object.keys(sheet.rows[0] ?? {}).filter((k) => sheet.rows.some((r) => r[k]));
@@ -244,8 +236,23 @@ async function buildPdfBlob(patientName: string, entries: TimelineEntry[]) {
 type Pdf = InstanceType<typeof import("jspdf").jsPDF>;
 
 /** Gráficas del PDF: combinada, panel por ficha y calendario de intensidad. */
-export function drawCombinedChart(doc: Pdf, entries: TimelineEntry[], x: number, y: number, width: number) {
-  return drawModernCharts(doc, entries, x, y, width);
+export function drawCombinedChart(doc: Pdf, entries: TimelineEntry[], x: number, y: number, width: number, header?: PdfHeader) {
+  return drawModernCharts(doc, entries, x, y, width, header);
+}
+
+export type PdfHeader = (doc: Pdf, x: number, y: number, width: number) => number;
+/** Escribe líneas de cabecera [texto, tamaño, negrita] y devuelve la y siguiente. */
+export function pdfHeader(lines: [string, number, boolean][]): PdfHeader {
+  return (doc, x, y) => {
+    for (const [text, size, bold] of lines) {
+      doc.setFont("helvetica", bold ? "bold" : "normal");
+      doc.setFontSize(size);
+      doc.text(text, x, y);
+      y += size + 5;
+    }
+    doc.setFont("helvetica", "normal");
+    return y + 10;
+  };
 }
 
 export type ExportFormat = "excel" | "pdf";

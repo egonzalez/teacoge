@@ -7,7 +7,7 @@ import {
   type TimelineEntry,
 } from "@/lib/logs";
 import { illnessChartEpisodes } from "@/lib/clinicalCharts";
-import { drawCombinedChart, pdfTable, buildSheets } from "@/lib/export";
+import { drawCombinedChart, pdfTable, buildSheets, pdfHeader } from "@/lib/export";
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 const num = (v: unknown) => (typeof v === "number" ? v : null);
@@ -185,25 +185,11 @@ export async function exportSummaryPdf(
   const width = doc.internal.pageSize.getWidth() - margin * 2;
   let y = margin;
 
-  const line = (text: string, size: number, bold = false) => {
-    doc.setFont("helvetica", bold ? "bold" : "normal");
-    doc.setFontSize(size);
-    for (const part of doc.splitTextToSize(text, width) as string[]) {
-      if (y > doc.internal.pageSize.getHeight() - margin) {
-        doc.addPage();
-        y = margin;
-      }
-      doc.text(part, margin, y);
-      y += size + 5;
-    }
-  };
 
-  line(`Informe resumen · ${patientName}`, 18, true);
-  line(`Periodo: ${periodLabel}`, 11);
-  line(`Generado el ${new Date().toLocaleDateString("es-ES")} con TEAcoge`, 10);
-  y += 10;
+  const header = pdfHeader([[`Informe resumen · ${patientName}`, 18, true], [`Periodo: ${periodLabel}`, 11, false], [`Generado el ${new Date().toLocaleDateString("es-ES")} con TEAcoge`, 10, false]]);
+  y = header(doc, margin, y, width);
 
-  y = drawCombinedChart(doc, charts, margin, y, width);
+  y = drawCombinedChart(doc, charts, margin, y, width, header);
 
   for (const block of blocks) {
     y = await pdfTable(doc, y, block.title, ["Dato"], block.lines.map((l) => [l]));

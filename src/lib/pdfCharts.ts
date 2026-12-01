@@ -432,11 +432,15 @@ function calendar(doc: Pdf, entries: TimelineEntry[], x: number, y: number, widt
 }
 
 /** Las vistas modernas de gráficas para los informes en PDF: la conjunta, en apaisado. */
-export function drawModernCharts(doc: Pdf, entries: TimelineEntry[], x: number, y: number, width: number) {
+export function drawModernCharts(doc: Pdf, entries: TimelineEntry[], x: number, y: number, width: number, header?: (doc: Pdf, x: number, y: number, width: number) => number) {
+  // Con cabecera: la gráfica comparte página con el título del documento, sin una hoja solo para él.
+  const moveHeader = !!header && doc.getNumberOfPages() === 1 && !!entries.length;
   doc.addPage("a4", "landscape");
+  if (moveHeader) doc.deletePage(1);
   const chartWidth = doc.internal.pageSize.getWidth() - MARGIN * 2;
-  const drawn = combined(doc, entries, MARGIN, MARGIN, chartWidth);
-  if (drawn === MARGIN) doc.deletePage(doc.getNumberOfPages());
+  const top = moveHeader && header ? header(doc, MARGIN, MARGIN, chartWidth) : MARGIN;
+  const drawn = combined(doc, entries, MARGIN, top, chartWidth);
+  if (drawn === top && !moveHeader) doc.deletePage(doc.getNumberOfPages());
   const kinds = individualChartKinds(entries);
   if (kinds.length > 1) {
     for (const kind of kinds) {
