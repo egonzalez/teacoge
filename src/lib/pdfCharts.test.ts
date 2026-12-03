@@ -30,15 +30,15 @@ describe("PDF illness dates and measured geometry", () => {
     expect(markers[1]?.[0]).toBeGreaterThan(markers[0]?.[0] ?? Infinity);
     expect(lines.mock.calls.filter((call) => call[5] === false)).toHaveLength(0);
   });
-  it("puts the combined chart on a landscape page and the calendar back on a portrait one", () => {
-    const doc = new jsPDF({ unit: "pt", format: "a4" });
+  it("puts the combined chart on a landscape page and every chart and calendar page in landscape", () => {
+    const doc = new jsPDF({ unit: "pt", format: "a4", orientation: "landscape" });
     drawModernCharts(doc, [illness("2026-11-03", { fever: 38 })], 40, 40, 515);
     const sizes = Array.from({ length: doc.getNumberOfPages() }, (_, i) => {
       doc.setPage(i + 1);
       return [doc.internal.pageSize.getWidth(), doc.internal.pageSize.getHeight()] as const;
     });
-    expect(sizes.some(([w, h]) => w > h)).toBe(true);
-    expect(sizes.at(-1)).toEqual([595.28, 841.89]);
+    expect(sizes.length).toBeGreaterThan(1);
+    expect(sizes.every(([w, h]) => w > h)).toBe(true);
   });
   it("never draws a connecting fever curve between distinct episodes", () => {
     const doc = new jsPDF({ unit: "pt" });

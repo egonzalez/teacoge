@@ -180,7 +180,7 @@ export async function exportSummaryPdf(
   if (!charts.length && !records.length) throw new Error("No hay datos en la selección que exportar");
 
   const { jsPDF } = await import("jspdf");
-  const doc = new jsPDF({ unit: "pt", format: "a4" });
+  const doc = new jsPDF({ unit: "pt", format: "a4", orientation: "landscape" });
   const margin = 40;
   const width = doc.internal.pageSize.getWidth() - margin * 2;
   let y = margin;

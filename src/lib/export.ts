@@ -62,7 +62,8 @@ export async function pdfTable(doc: PdfDoc, y: number, title: string, head: stri
     head: [head],
     body: body.map((r) => r.map((c) => c || "—")),
     margin: { left: 40, right: 40 },
-    styles: { font: "helvetica", fontSize: 9, cellPadding: 4, textColor: 40, lineColor: 225, lineWidth: 0.5, overflow: "linebreak" },
+    // Apaisado y letra compacta para que cada registro quepa, si es posible, en una línea.
+    styles: { font: "helvetica", fontSize: 7.5, cellPadding: { top: 2.5, bottom: 2.5, left: 3, right: 3 }, textColor: 40, lineColor: 225, lineWidth: 0.5, overflow: "linebreak" },
     headStyles: { fillColor: PDF_HEAD, textColor: 30, fontStyle: "bold" },
     alternateRowStyles: { fillColor: [250, 248, 245] },
   });
@@ -217,7 +218,7 @@ async function buildPdfBlob(patientName: string, entries: TimelineEntry[]) {
   const sheets = buildSheets(entries);
   if (!sheets.length) throw new Error("No hay registros que exportar");
   const { jsPDF } = await import("jspdf");
-  const doc = new jsPDF({ unit: "pt", format: "a4" });
+  const doc = new jsPDF({ unit: "pt", format: "a4", orientation: "landscape" });
   const margin = 40;
   const width = doc.internal.pageSize.getWidth() - margin * 2;
   const header = pdfHeader([[`TEAcoge · ${patientName}`, 18, true], [`Informe generado el ${new Date().toLocaleDateString("es-ES")}`, 10, false]]);
@@ -361,7 +362,7 @@ export async function exportMedicationPlan(
   }
 
   const { jsPDF } = await import("jspdf");
-  const doc = new jsPDF({ unit: "pt", format: "a4" });
+  const doc = new jsPDF({ unit: "pt", format: "a4", orientation: "landscape" });
   const margin = 40;
   const pageWidth = doc.internal.pageSize.getWidth();
   let y = margin;

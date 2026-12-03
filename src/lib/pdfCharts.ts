@@ -449,8 +449,8 @@ export function drawModernCharts(doc: Pdf, entries: TimelineEntry[], x: number, 
       if (end === MARGIN) doc.deletePage(doc.getNumberOfPages());
     }
   }
-  doc.addPage("a4", "portrait");
-  return calendar(doc, entries, x, MARGIN, width);
+  doc.addPage("a4", "landscape");
+  return calendar(doc, entries, MARGIN, MARGIN, chartWidth);
 }
 
 /** Solo la gráfica conjunta, para incrustarla como imagen en el Excel. */
