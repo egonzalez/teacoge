@@ -141,6 +141,13 @@
       "when": 1795989612574,
       "tag": "0019_patient_access_parent_relation",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797518499486,
+      "tag": "0020_add_mulberry_symbol_to_pictograms",
+      "breakpoints": true
     }
   ]
 }

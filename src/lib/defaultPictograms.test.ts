@@ -4,9 +4,9 @@ import { defaultPictograms } from "./defaultPictograms";
 describe("empty pictogram board", () => {
   it("offers exactly Agua, Baño and Descansar with their playable phrases", () => {
     expect(defaultPictograms(0, true)).toEqual([
-      { arasaac_id: 32464, label: "Agua", phrase: "Quiero agua" },
-      { arasaac_id: 6929, label: "Baño", phrase: "Quiero ir al baño" },
-      { arasaac_id: 16643, label: "Descansar", phrase: "Quiero descansar" },
+      { symbol_id: 3022, label: "Agua", phrase: "Quiero agua" },
+      { symbol_id: 2870, label: "Baño", phrase: "Quiero ir al baño" },
+      { symbol_id: 3318, label: "Descansar", phrase: "Quiero descansar" },
     ]);
   });
 

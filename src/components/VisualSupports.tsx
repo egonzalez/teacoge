@@ -24,7 +24,9 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { PictogramBoard } from "@/components/PictogramBoard";
 import { SortableSupportItem } from "@/components/SortableSupportItem";
-import { PictogramImage, arasaacUrl, uploadPictogramImage } from "@/components/PictogramImage";
+import { PictogramImage, uploadPictogramImage } from "@/components/PictogramImage";
+import { loadMulberry } from "@/lib/mulberry";
+import { bestSymbol, searchSymbols } from "@/lib/mulberrySearch";
 import { timerCells, timerAngles, TIMER_PRESET_SECONDS } from "@/lib/timerCells";
 import { speakPictogram } from "@/lib/pictogramSpeech";
 import { supabase } from "@/integrations/supabase/client";
@@ -34,7 +36,7 @@ import { VoiceDictation } from "@/components/VoiceDictation";
 import { useServerFn } from "@tanstack/react-start";
 import { draftSupportFromVoice } from "@/lib/supportsVoice.functions";
 
-type Step = { text: string; arasaac_id: number | null; image_path?: string | null };
+type Step = { text: string; symbol_id?: number | null; image_path?: string | null };
 type Support = {
   id: string;
   patient_id: string;
@@ -45,24 +47,11 @@ type Support = {
 export type SupportTab = "SEQUENCE" | "STORY" | "TIMER" | "PICTOGRAMS";
 
 async function findPicto(text: string): Promise<number | null> {
-  const words = text
-    .toLowerCase()
-    .replace(/[^\p{L}\s]/gu, " ")
-    .split(/\s+/)
-    .filter((w) => w.length > 2);
-  for (const w of [text.trim(), ...words]) {
-    try {
-      const r = await fetch(
-        `https://api.arasaac.org/v1/pictograms/es/bestsearch/${encodeURIComponent(w)}`,
-      );
-      if (!r.ok) continue;
-      const data = (await r.json()) as { _id: number }[];
-      if (data[0]?._id) return data[0]._id;
-    } catch {
-      /* sin conexión */
-    }
+  try {
+    return bestSymbol(await loadMulberry(), text);
+  } catch {
+    return null;
   }
-  return null;
 }
 
 function speak(text: string) {
@@ -173,7 +162,7 @@ function SupportList({
 
   const fromTemplate = async (t: { title: string; steps: string[] }) => {
     const steps = await Promise.all(
-      t.steps.map(async (text) => ({ text, arasaac_id: await findPicto(text) })),
+      t.steps.map(async (text) => ({ text, symbol_id: await findPicto(text) })),
     );
     setEditing({ title: t.title, steps });
   };
@@ -185,7 +174,7 @@ function SupportList({
     try {
       const r = await draft({ data: { kind, transcription } });
       if (!r.ok) { toast.error(r.error); return; }
-      const steps = await Promise.all(r.steps.map(async (st) => ({ text: st.text, arasaac_id: (await findPicto(st.search)) ?? (await findPicto(st.text)) })));
+      const steps = await Promise.all(r.steps.map(async (st) => ({ text: st.text, symbol_id: (await findPicto(st.search)) ?? (await findPicto(st.text)) })));
       setEditing({ title: r.title, steps });
     } catch {
       toast.error("No se pudo crear con la voz. Inténtalo de nuevo.");
@@ -208,8 +197,8 @@ function SupportList({
           <div key={s.id} className="card-note flex items-center gap-3 p-3">
             <button type="button" onClick={() => setOpen(s)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
               <div className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-cream">
-                {s.steps[0]?.arasaac_id || s.steps[0]?.image_path ? (
-                  <PictogramImage arasaacId={s.steps[0]?.arasaac_id ?? null} imagePath={s.steps[0]?.image_path ?? null} className="size-11 object-contain" />
+                {s.steps[0]?.symbol_id || s.steps[0]?.image_path ? (
+                  <PictogramImage symbolId={s.steps[0]?.symbol_id ?? null} imagePath={s.steps[0]?.image_path ?? null} className="size-11 object-contain" />
                 ) : kind === "SEQUENCE" ? (
                   <ListOrdered className="size-5" />
                 ) : (
@@ -317,7 +306,7 @@ function SequencePlayer({ s, onClose }: { s: Support; onClose: () => void }) {
                 className={`relative flex w-full flex-col items-center gap-1 rounded-2xl border-2 p-2 transition ${ok ? "border-mint bg-mint/15 opacity-60" : "border-transparent bg-cream"}`}
               >
                 <span className="absolute left-2 top-1 text-[12px] font-bold text-ink-soft">{i + 1}</span>
-                {st.arasaac_id || st.image_path ? <PictogramImage arasaacId={st.arasaac_id} imagePath={st.image_path} className="size-20 object-contain" /> : <div className="size-20" />}
+                {st.symbol_id || st.image_path ? <PictogramImage symbolId={st.symbol_id} imagePath={st.image_path} className="size-20 object-contain" /> : <div className="size-20" />}
                 <span className="text-center text-[13px] font-bold">{st.text}</span>
                 {ok && <Check className="absolute right-2 top-2 size-5 text-mint" />}
               </button>
@@ -344,8 +333,8 @@ function StoryPlayer({ s, onClose }: { s: Support; onClose: () => void }) {
               onClick={() => speak(st.text)}
               className="relative flex h-auto w-full flex-col items-center gap-1 whitespace-normal rounded-2xl bg-cream p-2"
             >
-              {st.arasaac_id || st.image_path ? (
-                <PictogramImage arasaacId={st.arasaac_id} imagePath={st.image_path} className="size-20 object-contain" />
+              {st.symbol_id || st.image_path ? (
+                <PictogramImage symbolId={st.symbol_id} imagePath={st.image_path} className="size-20 object-contain" />
               ) : (
                 <BookOpen className="size-16 text-ink-soft" />
               )}
@@ -409,7 +398,7 @@ function SupportEditor({
     setUploadingOwn(true);
     try {
       const path = await uploadPictogramImage(patientId, file);
-      setSteps((s) => s.map((x, k) => (k === pickIdx ? { ...x, arasaac_id: null, image_path: path } : x)));
+      setSteps((s) => s.map((x, k) => (k === pickIdx ? { ...x, symbol_id: null, image_path: path } : x)));
       setPickIdx(null);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "No se pudo subir la imagen");
@@ -422,9 +411,7 @@ function SupportEditor({
     if (!t) return;
     setSearching(true);
     try {
-      const r = await fetch(`https://api.arasaac.org/v1/pictograms/es/search/${encodeURIComponent(t)}`);
-      const data = r.ok ? ((await r.json()) as { _id: number }[]) : [];
-      setResults(data.slice(0, 36).map((d) => d._id));
+      setResults(searchSymbols(await loadMulberry(), t, 36).map((d) => d.id));
     } catch {
       setResults([]);
     }
@@ -437,7 +424,7 @@ function SupportEditor({
     setBusy(true);
     const id = await findPicto(t);
     const editorId = `added-${nextId.current++}`;
-    setSteps((s) => [...s, { text: t, arasaac_id: id, editorId }]);
+    setSteps((s) => [...s, { text: t, symbol_id: id, editorId }]);
     setText("");
     setBusy(false);
   };
@@ -473,7 +460,7 @@ function SupportEditor({
         <SortableContext items={steps.map((step) => step.editorId)} strategy={verticalListSortingStrategy}>
         <ul className="space-y-1.5" aria-label={kind === "SEQUENCE" ? "Pictogramas de la secuencia" : "Pictogramas de la historia social"}>
           {steps.map((st, i) => (
-            <SortableSupportItem key={st.editorId} id={st.editorId} text={st.text} arasaacId={st.arasaac_id} imagePath={st.image_path ?? null} number={kind === "SEQUENCE" ? i + 1 : null}
+            <SortableSupportItem key={st.editorId} id={st.editorId} text={st.text} symbolId={st.symbol_id ?? null} imagePath={st.image_path ?? null} number={kind === "SEQUENCE" ? i + 1 : null}
               onText={(value) => setSteps((s) => s.map((x) => x.editorId === st.editorId ? { ...x, text: value } : x))}
               onPick={() => { setPickIdx(i); setQ(st.text); void searchPictos(st.text); }}
               onRemove={() => { setSteps((s) => s.filter((x) => x.editorId !== st.editorId)); setPickIdx(null); }}
@@ -505,7 +492,7 @@ function SupportEditor({
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && void searchPictos(q)}
-                placeholder="Buscar en ARASAAC"
+                placeholder="Buscar pictograma"
                 className="min-w-0 flex-1 rounded-xl border border-border bg-background px-3 py-2 text-[14px]"
               />
               <button type="button" onClick={() => void searchPictos(q)} className="rounded-xl bg-cream px-3 text-[13px] font-bold">
@@ -541,7 +528,7 @@ function SupportEditor({
                     type="button"
                     title={img.label}
                     onClick={() => {
-                      setSteps((s) => s.map((x, k) => (k === pickIdx ? { ...x, arasaac_id: null, image_path: img.image_path } : x)));
+                      setSteps((s) => s.map((x, k) => (k === pickIdx ? { ...x, symbol_id: null, image_path: img.image_path } : x)));
                       setPickIdx(null);
                     }}
                     className="rounded-xl border border-border bg-background p-1 hover:border-coral"
@@ -560,12 +547,12 @@ function SupportEditor({
                     key={id}
                     type="button"
                     onClick={() => {
-                      setSteps((s) => s.map((x, k) => (k === pickIdx ? { ...x, arasaac_id: id, image_path: null } : x)));
+                      setSteps((s) => s.map((x, k) => (k === pickIdx ? { ...x, symbol_id: id, image_path: null } : x)));
                       setPickIdx(null);
                     }}
                     className="rounded-xl border border-border bg-background p-1 hover:border-coral"
                   >
-                    <img src={arasaacUrl(id) ?? undefined} alt="" loading="lazy" className="aspect-square w-full object-contain" />
+                    <PictogramImage symbolId={id} className="aspect-square w-full object-contain" />
                   </button>
                 ))}
               </div>

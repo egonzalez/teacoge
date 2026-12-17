@@ -86,7 +86,7 @@ const sections = [
   },
   {
     title: "16. Titularidad y derechos de autor",
-    body: "Eulogio Gonzalez es el titular de los derechos de autor sobre los elementos originales de TEAcoge, incluidos su código, diseño y contenidos propios. © 2026 Eulogio Gonzalez. Todos los derechos reservados. La licencia de uso no transmite la propiedad intelectual de la aplicación. Los componentes, imágenes y pictogramas de terceros conservan sus respectivas licencias y atribuciones; en particular, los pictogramas de ARASAAC pertenecen al Gobierno de Aragón, con autoría de Sergio Palao y licencia CC BY-NC-SA. Esta titularidad no implica derechos de propiedad sobre los datos, fotografías o contenidos aportados por las personas usuarias.",
+    body: "Eulogio Gonzalez es el titular de los derechos de autor sobre los elementos originales de TEAcoge, incluidos su código, diseño y contenidos propios. © 2026 Eulogio Gonzalez. Todos los derechos reservados. La licencia de uso no transmite la propiedad intelectual de la aplicación. Los componentes, imágenes y pictogramas de terceros conservan sus respectivas licencias y atribuciones; en particular, los pictogramas proceden de Mulberry Symbols, © Steve Lee, con licencia Creative Commons Atribución-CompartirIgual (CC BY-SA 4.0), y se muestran con sus nombres traducidos al español. Esta titularidad no implica derechos de propiedad sobre los datos, fotografías o contenidos aportados por las personas usuarias.",
   },
 ];
 

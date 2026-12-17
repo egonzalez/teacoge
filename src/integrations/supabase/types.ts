@@ -34,6 +34,7 @@ export type Database = {
           timestamp: string
           triggers: string | null
         }
+        ComputedFields: never
         Insert: {
           antecedent?: string | null
           behavior: string
@@ -95,6 +96,7 @@ export type Database = {
           patient_id: string
           timestamp: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -146,6 +148,7 @@ export type Database = {
           phase: string | null
           symptoms: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string
@@ -197,6 +200,7 @@ export type Database = {
           token: string
           verified_until: string | null
         }
+        ComputedFields: never
         Insert: {
           activation_started_at?: string | null
           attempts?: number
@@ -230,6 +234,7 @@ export type Database = {
           sensory_rejection: string | null
           timestamp: string
         }
+        ComputedFields: never
         Insert: {
           amount_eaten_percentage?: number | null
           created_at?: string
@@ -283,6 +288,7 @@ export type Database = {
           scheduled_time: string | null
           side_effects: string | null
         }
+        ComputedFields: never
         Insert: {
           administered_time?: string
           created_at?: string
@@ -337,6 +343,7 @@ export type Database = {
           start_date: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           administration_route?: string | null
           created_at?: string
@@ -384,6 +391,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           hash: string
@@ -410,6 +418,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           can_read?: boolean
           can_view_analytics?: boolean
@@ -461,6 +470,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           surname: string | null
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           accepted_by?: string | null
@@ -518,8 +528,10 @@ export type Database = {
           patient_id: string
           phrase: string
           position: number
+          symbol_id: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           arasaac_id?: number | null
           created_at?: string
@@ -530,6 +542,7 @@ export type Database = {
           patient_id: string
           phrase: string
           position?: number
+          symbol_id?: number | null
           updated_at?: string
         }
         Update: {
@@ -542,6 +555,7 @@ export type Database = {
           patient_id?: string
           phrase?: string
           position?: number
+          symbol_id?: number | null
           updated_at?: string
         }
         Relationships: [
@@ -556,7 +570,7 @@ export type Database = {
       }
       patients: {
         Row: {
-          behaviors: Json
+          behaviors: NonNullable<Json>
           birth_date: string | null
           created_at: string
           created_by: string
@@ -564,12 +578,13 @@ export type Database = {
           first_name: string
           id: string
           photo_path: string | null
-          sensory_difficulties: Json
+          sensory_difficulties: NonNullable<Json>
           sensory_notes: string | null
           sex: string | null
         }
+        ComputedFields: never
         Insert: {
-          behaviors?: Json
+          behaviors?: NonNullable<Json>
           birth_date?: string | null
           created_at?: string
           created_by?: string
@@ -577,12 +592,12 @@ export type Database = {
           first_name: string
           id?: string
           photo_path?: string | null
-          sensory_difficulties?: Json
+          sensory_difficulties?: NonNullable<Json>
           sensory_notes?: string | null
           sex?: string | null
         }
         Update: {
-          behaviors?: Json
+          behaviors?: NonNullable<Json>
           birth_date?: string | null
           created_at?: string
           created_by?: string
@@ -590,7 +605,7 @@ export type Database = {
           first_name?: string
           id?: string
           photo_path?: string | null
-          sensory_difficulties?: Json
+          sensory_difficulties?: NonNullable<Json>
           sensory_notes?: string | null
           sex?: string | null
         }
@@ -614,6 +629,7 @@ export type Database = {
           phase: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string
@@ -669,6 +685,7 @@ export type Database = {
           phrase: string
           timestamp: string
         }
+        ComputedFields: never
         Insert: {
           arasaac_id?: number | null
           created_at?: string
@@ -711,6 +728,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           surname: string | null
         }
+        ComputedFields: never
         Insert: {
           activated_at?: string | null
           avatar_path?: string | null
@@ -752,6 +770,7 @@ export type Database = {
           updated_at: string
           weekdays: number[]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string
@@ -809,6 +828,7 @@ export type Database = {
           sleep_end: string | null
           sleep_start: string
         }
+        ComputedFields: never
         Insert: {
           awakenings?: number
           created_at?: string
@@ -863,6 +883,7 @@ export type Database = {
           timestamp: string
           type: Database["public"]["Enums"]["sphincter_type"]
         }
+        ComputedFields: never
         Insert: {
           bristol_scale?: number | null
           created_at?: string
@@ -910,6 +931,7 @@ export type Database = {
           role: Database["public"]["Enums"]["platform_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -931,17 +953,18 @@ export type Database = {
           id: string
           kind: string
           patient_id: string
-          steps: Json
+          steps: NonNullable<Json>
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string
           id?: string
           kind: string
           patient_id: string
-          steps?: Json
+          steps?: NonNullable<Json>
           title: string
           updated_at?: string
         }
@@ -951,7 +974,7 @@ export type Database = {
           id?: string
           kind?: string
           patient_id?: string
-          steps?: Json
+          steps?: NonNullable<Json>
           title?: string
           updated_at?: string
         }
@@ -975,6 +998,7 @@ export type Database = {
           support_request: string | null
           timestamp: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string
@@ -1016,8 +1040,11 @@ export type Database = {
         Args: { p_proof_hash: string; p_token: string }
         Returns: boolean
       }
-      is_parent_profile: { Args: never; Returns: boolean }
-      is_therapist_profile: { Args: never; Returns: boolean }
+      is_parent_profile: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_therapist_profile: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       verify_invitation_code: {
         Args: {
           p_code_hash: string

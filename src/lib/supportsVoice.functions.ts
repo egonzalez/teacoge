@@ -16,7 +16,7 @@ export const draftSupportFromVoice = createServerFn({ method: "POST" })
     try {
       const res = await generateResponse({
         model: "openai/gpt-6-astra",
-        instructions: `Convierte lo que dicta la familia en ${what}. Escribe en español de España, lenguaje sencillo. Para cada paso da "search": una o dos palabras clave para buscar un pictograma en ARASAAC. "title": título breve.`,
+        instructions: `Convierte lo que dicta la familia en ${what}. Escribe en español de España, lenguaje sencillo. Para cada paso da "search": una o dos palabras clave en español para buscar un pictograma en el catálogo (un sustantivo o un verbo en infinitivo). "title": título breve.`,
         input: data.transcription,
         text: {
           format: {

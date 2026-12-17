@@ -10,12 +10,12 @@ export const Route = createFileRoute("/pictogramas")({
       {
         name: "description",
         content:
-          "Elige qué pictogramas de ARASAAC aparecen en el tablero de comunicación de cada persona y personaliza su nombre y su frase.",
+          "Elige qué pictogramas aparecen en el tablero de comunicación de cada persona y personaliza su nombre y su frase.",
       },
       { property: "og:title", content: "Pictogramas del tablero · TEAcoge" },
       {
         property: "og:description",
-        content: "El equipo decide qué pictogramas de ARASAAC ve la persona en su tablero.",
+        content: "El equipo decide qué pictogramas ve la persona en su tablero.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

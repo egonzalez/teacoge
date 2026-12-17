@@ -1,10 +1,22 @@
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import { PHOTO_BUCKET } from "@/components/PatientAvatar";
 import { supabase } from "@/integrations/supabase/client";
+import { loadMulberry } from "@/lib/mulberry";
+import { mulberryUrl, type MulberryIndex } from "@/lib/mulberrySearch";
 
-export const arasaacUrl = (id: number | null | undefined) =>
-  id ? `https://static.arasaac.org/pictograms/${id}/${id}_300.png` : null;
+/** Catálogo Mulberry compartido por todas las pantallas. */
+export function useMulberry() {
+  // Fuera de la caché de consultas: el índice usa Map y no debe guardarse en el dispositivo.
+  const [data, setData] = useState<MulberryIndex | undefined>(undefined);
+  useEffect(() => {
+    let alive = true;
+    loadMulberry().then((index) => { if (alive) setData(index); }).catch(() => undefined);
+    return () => { alive = false; };
+  }, []);
+  return { data };
+}
 
 /** URL temporal firmada para ver una imagen propia subida por la familia. */
 export function usePictogramImageUrl(path: string | null | undefined) {
@@ -34,20 +46,22 @@ export async function uploadPictogramImage(patientId: string, file: File): Promi
   return path;
 }
 
-/** Imagen de un pictograma: propia (ruta firmada) o de ARASAAC. */
+/** Imagen de un pictograma: propia (ruta firmada) o del catálogo Mulberry. */
 export function PictogramImage({
-  arasaacId,
+  symbolId,
   imagePath,
   className,
   alt = "",
 }: {
-  arasaacId?: number | null | undefined;
+  symbolId?: number | null | undefined;
   imagePath?: string | null | undefined;
   className?: string;
   alt?: string;
 }) {
   const { data: signed } = usePictogramImageUrl(imagePath);
-  const src = imagePath ? signed : arasaacUrl(arasaacId);
-  if (!src) return null;
+  const { data: catalog } = useMulberry();
+  const symbol = !imagePath && symbolId ? catalog?.byId.get(symbolId) : undefined;
+  const src = imagePath ? signed : symbol ? mulberryUrl(symbol) : null;
+  if (!src) return <span aria-hidden className={`inline-block ${className ?? ""}`} />;
   return <img src={src} alt={alt} className={className} loading="lazy" />;
 }
