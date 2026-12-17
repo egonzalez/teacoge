@@ -45,7 +45,10 @@ function score(s: MulberrySymbol, q: string, tokens: string[]) {
   }
   if (tokens.every((t) => s.words.some((w) => same(w, t)))) return 78 - Math.min(s.words.length, 10);
   if (tokens.every((t) => s.words.some((w) => same(w, t)) || s.synWords.some((w) => same(w, t)))) return 60;
-  return 0;
+  // Frases como «coger el cepillo»: basta con que coincida alguna palabra, por debajo de las coincidencias completas.
+  const hits = tokens.filter((t) => t.length > 2 && s.words.some((w) => same(w, t))).length;
+  if (hits > 0) return 30 + Math.round((20 * hits) / tokens.length) - Math.min(s.words.length, 10);
+  return tokens.some((t) => t.length > 2 && s.synWords.some((w) => same(w, t))) ? 15 : 0;
 }
 
 function tokensOf(q: string) {

@@ -377,6 +377,11 @@ function SupportEditor({
   const [pickIdx, setPickIdx] = useState<number | null>(null);
   const [q, setQ] = useState("");
   const { results, searching, searched, search: searchPictos } = usePictogramSearch(36);
+  const pickerRef = useRef<HTMLDivElement>(null);
+  // En el móvil el selector queda debajo de la lista: lo acercamos a la vista al abrirlo y al llegar resultados.
+  useEffect(() => {
+    if (pickIdx !== null) pickerRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [pickIdx, results.length]);
   const ownFileRef = useRef<HTMLInputElement>(null);
   const [uploadingOwn, setUploadingOwn] = useState(false);
   const ownImages = useQuery({
@@ -470,7 +475,7 @@ function SupportEditor({
           </Button>
         </div>
         {pickIdx !== null && (
-          <div className="space-y-2 rounded-2xl border border-border bg-card p-3">
+          <div ref={pickerRef} className="space-y-2 rounded-2xl border border-border bg-card p-3">
             <div className="flex items-center justify-between">
               <p className="text-[13px] font-bold">{kind === "SEQUENCE" ? `Elegir pictograma para el paso ${pickIdx + 1}` : "Elegir pictograma"}</p>
               <button type="button" onClick={() => setPickIdx(null)} className="text-[12px] font-bold text-ink-soft">Cerrar</button>

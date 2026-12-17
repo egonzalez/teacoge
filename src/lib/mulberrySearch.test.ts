@@ -65,3 +65,10 @@ describe("búsqueda con traducción al inglés", () => {
     expect(searchSymbols(en, "agua", 60, ["elephant"]).map((s) => s.id)).toEqual([1]);
   });
 });
+
+describe("frases de varios pasos", () => {
+  it("ofrece símbolos aunque solo coincida una palabra de la frase", () => {
+    expect(searchSymbols(index, "coger el cepillo").map((s) => s.id)).toEqual([5]);
+    expect(searchSymbols(index, "lavarse las manos")[0]?.id).toBe(4);
+  });
+});
