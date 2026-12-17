@@ -26,7 +26,8 @@ import { PictogramBoard } from "@/components/PictogramBoard";
 import { SortableSupportItem } from "@/components/SortableSupportItem";
 import { PictogramImage, uploadPictogramImage } from "@/components/PictogramImage";
 import { loadMulberry } from "@/lib/mulberry";
-import { bestSymbol, searchSymbols } from "@/lib/mulberrySearch";
+import { bestSymbol } from "@/lib/mulberrySearch";
+import { usePictogramSearch } from "@/components/usePictogramSearch";
 import { timerCells, timerAngles, TIMER_PRESET_SECONDS } from "@/lib/timerCells";
 import { speakPictogram } from "@/lib/pictogramSpeech";
 import { supabase } from "@/integrations/supabase/client";
@@ -375,8 +376,7 @@ function SupportEditor({
   const [busy, setBusy] = useState(false);
   const [pickIdx, setPickIdx] = useState<number | null>(null);
   const [q, setQ] = useState("");
-  const [results, setResults] = useState<number[]>([]);
-  const [searching, setSearching] = useState(false);
+  const { results, searching, searched, search: searchPictos } = usePictogramSearch(36);
   const ownFileRef = useRef<HTMLInputElement>(null);
   const [uploadingOwn, setUploadingOwn] = useState(false);
   const ownImages = useQuery({
@@ -404,18 +404,6 @@ function SupportEditor({
       toast.error(e instanceof Error ? e.message : "No se pudo subir la imagen");
     }
     setUploadingOwn(false);
-  };
-
-  const searchPictos = async (term: string) => {
-    const t = term.trim();
-    if (!t) return;
-    setSearching(true);
-    try {
-      setResults(searchSymbols(await loadMulberry(), t, 36).map((d) => d.id));
-    } catch {
-      setResults([]);
-    }
-    setSearching(false);
   };
 
   const add = async () => {
@@ -493,6 +481,7 @@ function SupportEditor({
                 onChange={(e) => setQ(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && void searchPictos(q)}
                 placeholder="Buscar pictograma"
+                aria-label="Buscar pictograma en el catálogo"
                 className="min-w-0 flex-1 rounded-xl border border-border bg-background px-3 py-2 text-[14px]"
               />
               <button type="button" onClick={() => void searchPictos(q)} className="rounded-xl bg-cream px-3 text-[13px] font-bold">
@@ -538,14 +527,17 @@ function SupportEditor({
                 ))}
               </div>
             </div>
-            {results.length === 0 && !searching ? (
-              <p className="text-[12px] text-ink-soft">Sin resultados.</p>
+            <p className="text-[12px] text-ink-soft">Busca en español: también se traduce al inglés para encontrar más símbolos. Símbolos Mulberry © Steve Lee, CC BY-SA.</p>
+            {results.length === 0 ? (
+              searched && <p className="text-[12px] text-ink-soft">Sin resultados.</p>
             ) : (
               <div className="grid max-h-64 grid-cols-4 gap-2 overflow-y-auto sm:grid-cols-6">
-                {results.map((id) => (
+                {results.map(({ id, label }) => (
                   <button
                     key={id}
                     type="button"
+                    title={label}
+                    aria-label={`Usar ${label}`}
                     onClick={() => {
                       setSteps((s) => s.map((x, k) => (k === pickIdx ? { ...x, symbol_id: id, image_path: null } : x)));
                       setPickIdx(null);

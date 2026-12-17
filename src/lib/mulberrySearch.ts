@@ -1,6 +1,6 @@
 /** Búsqueda en español sobre el catálogo Mulberry Symbols (CC BY-SA, © Steve Lee). */
-export type MulberryRaw = [id: number, label: string, synonyms: string, asset: string];
-export type MulberrySymbol = { id: number; label: string; asset: string; nl: string; words: string[]; ns: string[]; synWords: string[] };
+export type MulberryRaw = [id: number, label: string, synonyms: string, asset: string, english?: string];
+export type MulberrySymbol = { id: number; label: string; asset: string; nl: string; words: string[]; ns: string[]; synWords: string[]; en: string; enWords: string[]; enTags: string[] };
 export type MulberryIndex = { list: MulberrySymbol[]; byId: Map<number, MulberrySymbol> };
 
 const STOP = new Set("el la los las un una unos unas de del al a en con y o mi me te se por para su lo que es muy hay no si esta este estan estoy soy son van voy vamos puedo puede".split(" "));
@@ -10,10 +10,12 @@ export function normalizeTerm(text: string) {
 }
 
 export function buildMulberryIndex(raw: MulberryRaw[]): MulberryIndex {
-  const list = raw.map(([id, label, synonyms, asset]) => {
+  const list = raw.map(([id, label, synonyms, asset, english = ""]) => {
     const nl = normalizeTerm(label);
     const ns = synonyms.split("|").map(normalizeTerm).filter(Boolean);
-    return { id, label, asset, nl, words: nl.split(" "), ns, synWords: ns.flatMap((s) => s.split(" ")) };
+    const [name = "", tags = ""] = english.split("|");
+    const en = normalizeTerm(name);
+    return { id, label, asset, nl, words: nl.split(" "), ns, synWords: ns.flatMap((s) => s.split(" ")), en, enWords: en.split(" ").filter(Boolean), enTags: normalizeTerm(tags).split(" ").filter(Boolean) };
   });
   return { list, byId: new Map(list.map((s) => [s.id, s])) };
 }
@@ -62,9 +64,41 @@ function ranked(index: MulberryIndex, text: string) {
     .sort((a, b) => b.v - a.v || a.s.nl.length - b.s.nl.length || a.s.id - b.s.id);
 }
 
-/** Símbolos que coinciden con lo tecleado, del más al menos parecido. */
-export function searchSymbols(index: MulberryIndex, text: string, limit = 60) {
-  return ranked(index, text).slice(0, limit).map((x) => x.s);
+const EN_STOP = new Set("the a an to of and in on at for with my i is it be".split(" "));
+const enStem = (w: string) => (w.length > 3 ? w.replace(/(ing|es|s)$/, "") : w);
+const sameEn = (a: string, b: string) =>
+  a === b || (a.length > 3 && b.length > 3 && (enStem(a) === enStem(b) || a.startsWith(b) || b.startsWith(a)));
+
+/** Parecido con el nombre original en inglés de Mulberry, para una traducción de lo buscado. */
+function scoreEnglish(s: MulberrySymbol, term: string) {
+  const q = normalizeTerm(term);
+  if (!q || !s.en) return 0;
+  if (s.en === q) return 96;
+  const all = q.split(" ");
+  const useful = all.filter((t) => !EN_STOP.has(t));
+  const tokens = useful.length > 0 ? useful : all;
+  const hit = (t: string) => s.enWords.some((w) => sameEn(w, t));
+  if (tokens.every(hit)) return 76 - Math.min(s.enWords.length, 10);
+  if (tokens.some(hit)) return 48 - Math.min(s.enWords.length, 10);
+  return tokens.some((t) => s.enTags.some((w) => sameEn(w, t))) ? 25 : 0;
+}
+
+/**
+ * Símbolos que coinciden con lo tecleado en español, del más al menos parecido.
+ * `english` son traducciones al inglés de lo buscado: añaden al final los símbolos
+ * que solo se encuentran por su nombre original, sin mover los resultados en español.
+ */
+export function searchSymbols(index: MulberryIndex, text: string, limit = 60, english: string[] = []) {
+  const spanish = ranked(index, text).slice(0, limit).map((x) => x.s);
+  if (english.length === 0 || spanish.length >= limit) return spanish;
+  const seen = new Set(spanish.map((s) => s.id));
+  const extra = index.list
+    .filter((s) => !seen.has(s.id))
+    .map((s) => ({ s, v: Math.max(0, ...english.map((term) => scoreEnglish(s, term))) }))
+    .filter((x) => x.v > 0)
+    .sort((a, b) => b.v - a.v || a.s.en.length - b.s.en.length || a.s.id - b.s.id)
+    .map((x) => x.s);
+  return [...spanish, ...extra].slice(0, limit);
 }
 
 /** Mejor símbolo para una frase corta (paso de secuencia o frase de historia); null si nada encaja bien. */

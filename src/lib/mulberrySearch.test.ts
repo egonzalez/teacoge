@@ -42,3 +42,26 @@ describe("búsqueda de pictogramas en español", () => {
     expect(mulberryUrl({ id: 3, asset: "a3" })).toBe("/__l5e/assets-v1/a3/3.svg");
   });
 });
+
+describe("búsqueda con traducción al inglés", () => {
+  const en = buildMulberryIndex([
+    [1, "agua", "beber", "a1", "water|drink"],
+    [2, "clase de natación", "nadar", "a2", "swimming class|class school"],
+    [3, "grúa de piscina", "", "a3", "pool hoist|clinic"],
+    [4, "gorro de baño", "", "a4", "swimming cap|clothes swimwear"],
+    [5, "triste", "", "a5", "sad|feelings"],
+  ]);
+
+  it("añade símbolos que solo coinciden por su nombre en inglés", () => {
+    expect(searchSymbols(en, "alberca", 60)).toEqual([]);
+    expect(searchSymbols(en, "alberca", 60, ["swimming pool"]).map((s) => s.id).sort()).toEqual([2, 3, 4]);
+  });
+
+  it("mantiene primero los resultados en español y no los repite", () => {
+    expect(searchSymbols(en, "agua", 60, ["water", "swimming"]).map((s) => s.id)).toEqual([1, 4, 2]);
+  });
+
+  it("no añade nada si la traducción no coincide", () => {
+    expect(searchSymbols(en, "agua", 60, ["elephant"]).map((s) => s.id)).toEqual([1]);
+  });
+});

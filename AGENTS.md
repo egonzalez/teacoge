@@ -42,3 +42,4 @@
 - ABC behavior options come from `BEHAVIOR_GROUPS` (rendered as optgroups); `BEHAVIOR_CHOICES` is the flattened, longest-first list used to recognise saved behaviors.
 - Therapist restrictions come only from the THERAPIST role; the manual therapist-mode toggle was removed from the menu.
 - Access parent relation travels invite to access; profile fallback preserves legacy rows.
+- Every pictogram picker (board add/replace, sequence and story editors) searches through usePictogramSearch: local Spanish matches first, then English matches from translatePictogramTerm against the Mulberry names stored as the fifth index field, so translation failures never block the Spanish results.

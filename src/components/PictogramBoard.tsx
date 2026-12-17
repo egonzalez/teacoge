@@ -9,8 +9,7 @@ import { ModalPortal } from "@/components/ModalPortal";
 import { supabase } from "@/integrations/supabase/client";
 import { speakPictogram } from "@/lib/pictogramSpeech";
 import { defaultPictograms } from "@/lib/defaultPictograms";
-import { loadMulberry } from "@/lib/mulberry";
-import { searchSymbols } from "@/lib/mulberrySearch";
+import { usePictogramSearch } from "@/components/usePictogramSearch";
 import { VoiceDictation } from "@/components/VoiceDictation";
 
 type Row = { id: string; label: string; phrase: string; symbol_id: number | null; image_path: string | null; position: number };
@@ -33,13 +32,12 @@ export function PictogramBoard({
   const [drafts, setDrafts] = useState<Record<string, { label: string; phrase: string }>>({});
   const [searchOpen, setSearchOpen] = useState(false);
   const [term, setTerm] = useState("");
-  const [searching, setSearching] = useState(false);
-  const [searched, setSearched] = useState(false);
-  const [results, setResults] = useState<{ id: number; label: string }[]>([]);
+  const { results: found, searching, searched, failed, search: runSearch, reset: resetSearch } = usePictogramSearch(60);
+  const results = found.map((item) => ({ id: item.id, label: item.label.charAt(0).toUpperCase() + item.label.slice(1) }));
+  const [replacing, setReplacing] = useState<Row | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [newLabel, setNewLabel] = useState("");
   const [newPhrase, setNewPhrase] = useState("");
-  const searchRequest = useRef(0);
   const [source, setSource] = useState<"CATALOG" | "OWN" | "VOICE">("CATALOG");
   const [ownFile, setOwnFile] = useState<File | null>(null);
   const [ownPreview, setOwnPreview] = useState<string | null>(null);
@@ -75,8 +73,8 @@ export function PictogramBoard({
   };
 
   const closeAdd = () => {
-    searchRequest.current++;
-    setSearching(false);
+    resetSearch();
+    setReplacing(null);
     setSearchOpen(false);
     setSelected(null);
     setOwnFile(null);
@@ -118,23 +116,41 @@ export function PictogramBoard({
   };
 
   const search = async (value = term) => {
-    const query = value.trim();
-    if (!query) return;
-    const request = ++searchRequest.current;
-    setSearching(true);
+    if (!value.trim()) return;
     setSelected(null);
-    setResults([]);
-    setSearched(false);
+    await runSearch(value);
+  };
+
+  /** Cambia la imagen de un pictograma ya guardado, conservando su nombre y su frase. */
+  const openReplace = (row: Row) => {
+    setReplacing(row);
+    setSource("CATALOG");
+    setSelected(null);
+    setOwnFile(null);
+    setTerm(row.label);
+    setSearchOpen(true);
+    void runSearch(row.label);
+  };
+
+  const replaceImage = async () => {
+    const row = replacing;
+    if (!canWrite || !row) return;
+    if (source !== "OWN" && selected === null) return;
+    if (source === "OWN" && !ownFile) return;
+    setUploading(true);
     try {
-      const index = await loadMulberry();
-      if (request !== searchRequest.current) return;
-      setResults(searchSymbols(index, query, 60).map((item) => ({ id: item.id, label: item.label.charAt(0).toUpperCase() + item.label.slice(1) })));
-      setSearched(true);
-    } catch {
-      if (request === searchRequest.current) toast.error("No se pudo cargar el catálogo. Inténtalo de nuevo.");
-    } finally {
-      if (request === searchRequest.current) setSearching(false);
+      const change = source === "OWN" && ownFile
+        ? { symbol_id: null, image_path: await uploadPictogramImage(patientId, ownFile) }
+        : { symbol_id: selected, image_path: null };
+      const { error } = await supabase.from("patient_pictograms").update(change).eq("id", row.id);
+      if (error) throw new Error(error.message);
+      await refresh();
+      closeAdd();
+      toast.success("Imagen del pictograma cambiada");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "No se pudo cambiar la imagen");
     }
+    setUploading(false);
   };
 
   const addSymbol = async () => {
@@ -200,7 +216,7 @@ export function PictogramBoard({
       )}
 
       {canWrite && <div className="mt-3 flex flex-wrap gap-2">
-        <Button onClick={() => { setSearchOpen(true); setSelected(null); setSource("CATALOG"); }}>
+        <Button onClick={() => { setReplacing(null); setSearchOpen(true); setSelected(null); setSource("CATALOG"); }}>
           <Plus className="size-4" /> Añadir pictograma
         </Button>
         <Button variant={editing ? "default" : "outline"} aria-pressed={editing} onClick={() => { setEditing((v) => !v); setDrafts({}); }}>
@@ -232,6 +248,9 @@ export function PictogramBoard({
                 </div>
                 {edit && (
                   <div className="mt-2 grid gap-1.5">
+                    <Button type="button" variant="outline" size="sm" aria-label={`Cambiar imagen de ${row.label}`} onClick={() => openReplace(row)}>
+                      <Search className="size-3.5" /> Cambiar imagen
+                    </Button>
                     <input
                       value={drafts[row.id]?.label ?? row.label}
                       onChange={(e) =>
@@ -306,6 +325,9 @@ export function PictogramBoard({
 
               {edit && (
                 <div className="mt-2 grid gap-1.5">
+                  <Button type="button" variant="outline" size="sm" aria-label={`Cambiar imagen de ${row.label}`} onClick={() => openReplace(row)}>
+                    <Search className="size-3.5" /> Cambiar imagen
+                  </Button>
                   <input
                     value={drafts[row.id]?.label ?? row.label}
                     onChange={(e) =>
@@ -351,9 +373,9 @@ export function PictogramBoard({
       </div>
       {searchOpen && <ModalPortal>
         <div className="fixed inset-0 z-[160] bg-ink/40">
-          <div className="modal-panel bg-card p-4" role="dialog" aria-modal="true" aria-label="Añadir pictograma">
+          <div className="modal-panel bg-card p-4" role="dialog" aria-modal="true" aria-label={replacing ? `Cambiar imagen de ${replacing.label}` : "Añadir pictograma"}>
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-xl">Añadir pictograma</h2>
+              <h2 className="text-xl">{replacing ? `Cambiar imagen de «${replacing.label}»` : "Añadir pictograma"}</h2>
               <Button variant="ghost" size="icon" aria-label="Cerrar búsqueda" onClick={closeAdd}><X className="size-4" /></Button>
             </div>
             <div className="mb-3 grid grid-cols-3 gap-2" role="tablist" aria-label="Origen del pictograma">
@@ -377,10 +399,18 @@ export function PictogramBoard({
               <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) chooseOwn(f); e.target.value = ""; }} />
               <Button type="button" variant="outline" onClick={() => fileRef.current?.click()}><ImagePlus className="size-4" /> {ownFile ? "Cambiar imagen" : "Elegir imagen"}</Button>
             </div>}
-            {source !== "OWN" && <p className="mt-2 text-[12px] text-ink-soft">Símbolos Mulberry © Steve Lee, licencia CC BY-SA.</p>}
-            {source !== "OWN" && searching && <Loader2 className="mx-auto my-4 size-6 animate-spin" />}
-            {source !== "OWN" && searched && results.length === 0 && <p className="my-4 text-ink-soft">Sin resultados.</p>}
-            {(source === "OWN" ? ownFile !== null : selected !== null) && <form className="my-4 grid gap-2" onSubmit={(e) => { e.preventDefault(); void (source === "OWN" ? uploadOwn() : addSymbol()); }}>
+            {source !== "OWN" && <p className="mt-2 text-[12px] text-ink-soft">Busca en español: también se traduce al inglés para encontrar más símbolos. Símbolos Mulberry © Steve Lee, licencia CC BY-SA.</p>}
+            {source !== "OWN" && failed && <p className="my-4 text-ink-soft">No se pudo cargar el catálogo. Inténtalo de nuevo.</p>}
+            {source !== "OWN" && searching && results.length === 0 && <Loader2 className="mx-auto my-4 size-6 animate-spin" />}
+            {source !== "OWN" && searched && !searching && results.length === 0 && <p className="my-4 text-ink-soft">Sin resultados.</p>}
+            {replacing && (source === "OWN" ? ownFile !== null : selected !== null) && <div className="my-4 grid gap-2">
+              {source === "OWN" ? (ownPreview && <img src={ownPreview} alt="Imagen elegida" className="mx-auto size-24 object-contain" />) : selected !== null && <PictogramImage symbolId={selected} className="mx-auto size-24 object-contain" />}
+              <div className="grid grid-cols-2 gap-2">
+                <Button type="button" variant="outline" onClick={closeAdd}>Cancelar</Button>
+                <Button type="button" disabled={uploading} onClick={() => void replaceImage()}>{uploading ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}Usar esta imagen</Button>
+              </div>
+            </div>}
+            {!replacing && (source === "OWN" ? ownFile !== null : selected !== null) && <form className="my-4 grid gap-2" onSubmit={(e) => { e.preventDefault(); void (source === "OWN" ? uploadOwn() : addSymbol()); }}>
               {source === "OWN" ? (ownPreview && <img src={ownPreview} alt="Imagen elegida" className="mx-auto size-24 object-contain" />) : selected !== null && <PictogramImage symbolId={selected} className="mx-auto size-24 object-contain" />}
               <label className="grid gap-1 text-sm">Nombre<input required value={newLabel} onChange={(e) => setNewLabel(e.target.value)} className="rounded-md border border-border bg-background px-3 py-2" /></label>
               <label className="grid gap-1 text-sm">Frase<input required value={newPhrase} onChange={(e) => setNewPhrase(e.target.value)} className="rounded-md border border-border bg-background px-3 py-2" /></label>
@@ -390,7 +420,7 @@ export function PictogramBoard({
               </div>
             </form>}
             {source !== "OWN" && <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-8">
-              {results.map((item) => <Button key={item.id} variant="outline" disabled={bySymbol.has(item.id)} aria-label={`Seleccionar ${item.label} (${item.id})`} aria-pressed={selected === item.id}
+              {results.map((item) => <Button key={item.id} variant="outline" disabled={bySymbol.has(item.id) && bySymbol.get(item.id)?.id !== replacing?.id} aria-label={`Seleccionar ${item.label} (${item.id})`} aria-pressed={selected === item.id}
                 className={`flex h-auto flex-col gap-1 whitespace-normal p-2 ${selected === item.id ? "ring-2 ring-coral" : ""}`}
                 onClick={() => { setSelected(item.id); setNewLabel(item.label); setNewPhrase(item.label); }}>
                 <PictogramImage symbolId={item.id} className="h-20 w-full object-contain" /><span className="text-xs">{item.label}</span>
